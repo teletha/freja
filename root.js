@@ -21,6 +21,21 @@ const root = {
 	],
 	"types": [
 		{
+			"name": "InspectorSupport",
+			"packageName": "laevatain.util",
+			"type": "Class"
+		},
+		{
+			"name": "Colors",
+			"packageName": "laevatain.util",
+			"type": "Class"
+		},
+		{
+			"name": "ARXTheme",
+			"packageName": "laevatain.util",
+			"type": "Class"
+		},
+		{
 			"name": "Language",
 			"packageName": "laevatain.util",
 			"type": "Class"
