@@ -8,6 +8,7 @@
  *          https://opensource.org/licenses/MIT
  */
 package laevatain.composite;
+import static laevatain.util.ARXTheme.NAV_BACKGROUND;
 
 import java.awt.BorderLayout;
 import java.awt.Color;
@@ -18,6 +19,7 @@ import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.UIManager;
 import laevatain.api.ComponentHelper;
+import laevatain.util.InspectorSupport;
 
 /**
  * The shell around a sidebar list: a shared section heading above a caller-supplied scroll pane.
@@ -32,10 +34,11 @@ public final class ARXSectionListPanel extends JPanel implements ComponentHelper
         layout(new BorderLayout()).opaque(false);
         this.scroll = scroll;
         this.scroll.setBorder(BorderFactory.createEmptyBorder());
-        Object background = UIManager.get("ARX.navBackground");
+        Object background = UIManager.get(NAV_BACKGROUND);
         this.scroll.getViewport().setBackground(background instanceof Color chosen
                 ? chosen : new Color(0xF1F3F6));
         add(this.scroll, BorderLayout.CENTER);
+        InspectorSupport.register(this);
     }
 
     public ARXSectionListPanel(String title, JScrollPane scroll, ARXSectionHeader.Action... actions) {

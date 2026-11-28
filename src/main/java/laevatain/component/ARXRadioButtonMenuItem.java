@@ -15,6 +15,7 @@ import javax.swing.JRadioButtonMenuItem;
 import kiss.Variable;
 import laevatain.ARXTextBinding;
 import laevatain.api.ComponentHelper;
+import laevatain.util.InspectorSupport;
 
 /** A radio menu item whose caption can follow a {@link Variable}, mirroring {@link ARXMenuItem}. */
 public final class ARXRadioButtonMenuItem extends JRadioButtonMenuItem implements ComponentHelper<ARXRadioButtonMenuItem> {
@@ -23,37 +24,45 @@ public final class ARXRadioButtonMenuItem extends JRadioButtonMenuItem implement
 
     public ARXRadioButtonMenuItem() {
         this((String) null);
+        InspectorSupport.register(this);
     }
 
     public ARXRadioButtonMenuItem(String text) {
         super(text);
+        InspectorSupport.register(this);
     }
 
     public ARXRadioButtonMenuItem(Variable<String> text) {
         super(ARXTextBinding.get(text));
         setText(text);
+        InspectorSupport.register(this);
     }
 
     public ARXRadioButtonMenuItem(String text, boolean selected) {
         super(text, selected);
+        InspectorSupport.register(this);
     }
 
     public ARXRadioButtonMenuItem(Variable<String> text, boolean selected) {
         super(ARXTextBinding.get(text), selected);
         setText(text);
+        InspectorSupport.register(this);
     }
 
     public ARXRadioButtonMenuItem(Icon icon) {
         super(icon);
+        InspectorSupport.register(this);
     }
 
     public ARXRadioButtonMenuItem(String text, Icon icon, boolean selected) {
         super(text, icon, selected);
+        InspectorSupport.register(this);
     }
 
     public ARXRadioButtonMenuItem(Variable<String> text, Icon icon, boolean selected) {
         super(ARXTextBinding.get(text), icon, selected);
         setText(text);
+        InspectorSupport.register(this);
     }
 
     /** Binds the caption to a live value; passing null clears it. */

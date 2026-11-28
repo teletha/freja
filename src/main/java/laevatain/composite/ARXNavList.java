@@ -9,6 +9,8 @@
  */
 package laevatain.composite;
 
+import static laevatain.util.ARXTheme.*;
+
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
@@ -53,6 +55,7 @@ import laevatain.api.ComponentHelper;
 import laevatain.api.LabelHelper;
 import laevatain.component.ARXLabel;
 import laevatain.component.ARXScrollPane;
+import laevatain.util.InspectorSupport;
 
 /**
  * A Windows 11-style navigation list: icon rows with a rounded selection wash, an optional
@@ -86,8 +89,7 @@ public final class ARXNavList extends JPanel implements ComponentHelper<ARXNavLi
     }
 
     /** A title that shrinks with an ellipsis so the trailing annotation always stays in view. */
-    private static final class TruncatedLabel extends JLabel
-            implements ComponentHelper<TruncatedLabel>, LabelHelper<TruncatedLabel> {
+    private static final class TruncatedLabel extends JLabel implements ComponentHelper<TruncatedLabel>, LabelHelper<TruncatedLabel> {
 
         TruncatedLabel(String text) {
             super(text);
@@ -136,7 +138,7 @@ public final class ARXNavList extends JPanel implements ComponentHelper<ARXNavLi
      * reports, so a scaled SVG and a plain glyph start the text at different x positions.
      */
     private static int iconSlot() {
-        Object configured = UIManager.get("ARX.navIconSize");
+        Object configured = UIManager.get(NAV_ICON_SIZE);
         int size = configured instanceof Integer value ? value : 15;
         // The stored value is logical; the icons apply UIScale themselves.
         return UIScale.scale(size + 5);
@@ -163,7 +165,8 @@ public final class ARXNavList extends JPanel implements ComponentHelper<ARXNavLi
             this.key = key;
             // Opaque so a deselected row erases its own highlight; transparent rows left stale
             // accent paint behind when the selection moved quickly between rows.
-            opaque(true).background(navBackground()).layout(new BorderLayout(9, 0))
+            opaque(true).background(navBackground())
+                    .layout(new BorderLayout(9, 0))
                     .border(BorderFactory.createEmptyBorder(9, 11, 9, 11))
                     .alignmentX(Component.LEFT_ALIGNMENT)
                     .cursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR))
@@ -225,7 +228,7 @@ public final class ARXNavList extends JPanel implements ComponentHelper<ARXNavLi
          * constructor, before this row's label exists.
          */
         public void setTitleColor(Color color) {
-            label.foreground(color);
+            label.color(color);
         }
 
         @Override
@@ -295,8 +298,8 @@ public final class ARXNavList extends JPanel implements ComponentHelper<ARXNavLi
     private JPanel headerHolder;
 
     public ARXNavList() {
-        opaque(false).layout(new BoxLayout(this, BoxLayout.Y_AXIS))
-                .alignmentX(Component.LEFT_ALIGNMENT);
+        opaque(false).layout(new BoxLayout(this, BoxLayout.Y_AXIS)).alignmentX(Component.LEFT_ALIGNMENT);
+        InspectorSupport.register(this);
     }
 
     /**
@@ -697,23 +700,23 @@ public final class ARXNavList extends JPanel implements ComponentHelper<ARXNavLi
     }
 
     private static Color navBackground() {
-        return color("ARX.navBackground", "PackageList.background", new Color(0xF1F3F6));
+        return color(NAV_BACKGROUND, "PackageList.background", new Color(0xF1F3F6));
     }
 
     private static Color selectionColor() {
-        return color("ARX.selection", "Button.background", new Color(46, 107, 230, 80));
+        return color(SELECTION, "Button.background", new Color(46, 107, 230, 80));
     }
 
     private static Color hoverColor() {
-        return color("ARX.hover", "List.selectionBackground", new Color(0xE7EAEF));
+        return color(HOVER, "List.selectionBackground", new Color(0xE7EAEF));
     }
 
     private static Color textColor() {
-        return color("ARX.text", "Label.foreground", new Color(0x25282D));
+        return color(TEXT, "Label.foreground", new Color(0x25282D));
     }
 
     private static Color mutedColor() {
-        return color("ARX.textMuted", "Label.disabledForeground", new Color(0x7B818B));
+        return color(TEXT_MUTED, "Label.disabledForeground", new Color(0x7B818B));
     }
 
     private static Color color(String key, String fallbackKey, Color fallback) {
@@ -725,18 +728,18 @@ public final class ARXNavList extends JPanel implements ComponentHelper<ARXNavLi
     }
 
     private static Font rowFont() {
-        return font("ARX.font.row", Font.PLAIN, 13);
+        return uiFont(FONT_ROW, Font.PLAIN, 13);
     }
 
     private static Font annotationFont() {
-        return font("ARX.font.annotation", Font.PLAIN, 11);
+        return uiFont(FONT_ANNOTATION, Font.PLAIN, 11);
     }
 
     private static Font sectionFont() {
-        return font("ARX.font.section", Font.BOLD, 11);
+        return uiFont(FONT_SECTION, Font.BOLD, 11);
     }
 
-    private static Font font(String key, int style, int size) {
+    private static Font uiFont(String key, int style, int size) {
         Font value = UIManager.getFont(key);
         return value == null ? new Font(UIManager.getFont("defaultFont") == null ? "SansSerif"
                 : UIManager.getFont("defaultFont").getFamily(), style, size) : value;

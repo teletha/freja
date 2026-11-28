@@ -9,16 +9,7 @@
  */
 package freja.file.ui;
 
-import freja.Icons;
-import freja.Theme;
-import freja.file.FileBrowser;
-import freja.file.FileLocation;
-import freja.file.FileOperations;
-import freja.file.FileTab;
-import freja.file.FileTabs;
-
 import java.awt.BorderLayout;
-import java.awt.Color;
 import java.awt.Component;
 import java.awt.Cursor;
 import java.awt.Desktop;
@@ -47,6 +38,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import java.util.function.Function;
+
 import javax.swing.AbstractAction;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
@@ -54,28 +46,25 @@ import javax.swing.DefaultListModel;
 import javax.swing.Icon;
 import javax.swing.InputMap;
 import javax.swing.JButton;
-import javax.swing.JComboBox;
-import javax.swing.ListCellRenderer;
-import javax.swing.RowSorter;
-import javax.swing.RowSorter.SortKey;
-import javax.swing.Scrollable;
-import javax.swing.SortOrder;
 import javax.swing.JComponent;
 import javax.swing.JDialog;
 import javax.swing.JFileChooser;
 import javax.swing.JLabel;
 import javax.swing.JList;
 import javax.swing.JMenu;
-import javax.swing.JProgressBar;
 import javax.swing.JMenuItem;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JPopupMenu;
+import javax.swing.JProgressBar;
 import javax.swing.JScrollPane;
 import javax.swing.JSplitPane;
-import javax.swing.JTable;
 import javax.swing.KeyStroke;
+import javax.swing.ListCellRenderer;
 import javax.swing.ListSelectionModel;
+import javax.swing.RowSorter.SortKey;
+import javax.swing.Scrollable;
+import javax.swing.SortOrder;
 import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 import javax.swing.filechooser.FileNameExtensionFilter;
@@ -84,11 +73,18 @@ import javax.swing.table.AbstractTableModel;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.TableRowSorter;
 import javax.swing.text.JTextComponent;
+
+import freja.Icons;
+import freja.Theme;
+import freja.file.FileBrowser;
+import freja.file.FileLocation;
+import freja.file.FileOperations;
+import freja.file.FileTab;
+import freja.file.FileTabs;
 import freja.setting.FavoriteFolders;
 import freja.setting.WindowSettings;
 import freja.util.FileIcons;
 import freja.util.PathUtil;
-import psychopath.Progress;
 import laevatain.api.ComponentHelper;
 import laevatain.component.ARXComboBox;
 import laevatain.component.ARXLabel;
@@ -100,32 +96,43 @@ import laevatain.component.ARXTable;
 import laevatain.composite.ARXNavList;
 import laevatain.composite.ARXSectionHeader;
 import laevatain.composite.ARXSectionListPanel;
+import laevatain.util.InspectorSupport;
+import psychopath.Progress;
 
 /** A file manager with pinned folder tabs and a detailed file list, without a directory tree. */
 public final class FileManagerPanel extends JPanel implements ComponentHelper<FileManagerPanel> {
     public interface Listener {
         /** Opens a supported image or video in Freja's own viewer. */
         void openMedia(Path path);
+
         /** Called after files were added, removed or renamed so the catalog can be refreshed. */
         default void filesChanged() {
         }
     }
+
     private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("yyyy/MM/dd HH:mm");
+
     private final Listener listener;
+
     private final FileTabs tabs;
+
     private final FileBrowser browser = new FileBrowser();
+
     private final FileOperations operations = new FileOperations();
+
     /** The pinned folders use the same navigation list as the library sidebar and settings. */
     private final ARXNavList tabList = new ARXNavList();
+
     private final List<FileBrowser.Entry> entries = new ArrayList<>();
+
     private final FileTableModel tableModel = new FileTableModel();
+
     /** Header clicks cycle ascending, descending and back to the list's original order. */
     private final TableRowSorter<FileTableModel> sorter = new TableRowSorter<>(tableModel) {
         @Override
         public void toggleSortOrder(int column) {
             List<? extends SortKey> keys = getSortKeys();
-            SortOrder current = keys.isEmpty() || keys.get(0).getColumn() != column
-                    ? null : keys.get(0).getSortOrder();
+            SortOrder current = keys.isEmpty() || keys.get(0).getColumn() != column ? null : keys.get(0).getSortOrder();
             if (current == null) {
                 setSortKeys(List.of(new SortKey(column, SortOrder.ASCENDING)));
             } else if (current == SortOrder.ASCENDING) {
@@ -135,6 +142,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
             }
         }
     };
+
     private final ARXTable table = new ARXTable(tableModel);
 
     /** The three explorer-style presentations of the same directory. */
@@ -161,17 +169,25 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
     private final ARXList<FileBrowser.Entry> tileList = new ARXList<>(entryListModel);
 
     private final JButton back = new JButton(Icons.chevron(15, Theme.MUTED, true));
+
     private final JButton forward = new JButton(Icons.chevron(15, Theme.MUTED, false));
+
     private final JButton up = new JButton(Icons.of("mdi:arrow-up", 15, Theme.MUTED));
+
     private final JButton reload = new JButton(Icons.refresh(15, Theme.MUTED));
-    private final JLabel pathLabel = new ARXLabel()
-            .font(Theme.font(Font.PLAIN, 12)).foreground(Theme.MUTED);
-    private final JLabel status = new ARXLabel()
-            .font(Theme.font(Font.PLAIN, 11)).foreground(Theme.MUTED).padding(4, 10, 4, 10);
+
+    private final JLabel pathLabel = new ARXLabel().font(Theme.font(Font.PLAIN, 12)).color(Theme.MUTED);
+
+    private final JLabel status = new ARXLabel().font(Theme.font(Font.PLAIN, 11)).color(Theme.MUTED).padding(4, 10, 4, 10);
+
     private long request;
+
     private JDialog progressDialog;
+
     private JProgressBar progressBar;
+
     private JLabel progressLabel;
+
     public FileManagerPanel(Listener listener) {
         this.listener = listener;
         this.tabs = new FileTabs(this::tabsChanged);
@@ -184,7 +200,9 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         add(split, BorderLayout.CENTER);
         tabsChanged();
         installKeys();
+        InspectorSupport.register(this);
     }
+
     /** Pane shortcuts: A goes to the parent, B and N walk the active tab's history. */
     private void installKeys() {
         bind(KeyEvent.VK_A, "fileUp", this::goUp);
@@ -195,6 +213,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
             bind(KeyEvent.VK_0 + key, "favorite." + key, () -> goFavoriteByKey(digit));
         }
     }
+
     /**
      * Bound to the window so the keys work whichever child has focus, but guarded by visibility so
      * the shortcuts stay confined to the file manager card of the main window.
@@ -214,6 +233,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         keys.put(KeyStroke.getKeyStroke(keyCode, 0), name);
         keys.put(KeyStroke.getKeyStroke(keyCode, KeyEvent.SHIFT_DOWN_MASK), name);
     }
+
     /** A plain digit opens the favourite that was assigned to it. */
     private void goFavoriteByKey(int key) {
         for (Path folder : FavoriteFolders.folders()) {
@@ -238,22 +258,24 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
     }
 
     private static boolean isWindowsDriveRoot(Path path) {
-        return System.getProperty("os.name", "").toLowerCase(Locale.ROOT).startsWith("windows")
-                && path.getParent() == null
-                && path.toString().matches("(?i)^[A-Za-z]:\\\\?$");
+        return System.getProperty("os.name", "").toLowerCase(Locale.ROOT).startsWith("windows") && path.getParent() == null && path
+                .toString()
+                .matches("(?i)^[A-Za-z]:\\\\?$");
     }
+
     private void goBack() {
         tabs.back();
     }
+
     private void goForward() {
         tabs.forward();
     }
+
     /** The vertical tab strip on the left: pinned folders, not a directory tree. */
     private JPanel tabPane() {
-        ARXSectionListPanel panel = new ARXSectionListPanel("フォルダ", tabList.scrolled(),
-                new ARXSectionHeader.Action(Icons.plus(14, Theme.MUTED), "フォルダをタブに追加", this::addTab));
+        ARXSectionListPanel panel = new ARXSectionListPanel("フォルダ", tabList
+                .scrolled(), new ARXSectionHeader.Action(Icons.plus(14, Theme.MUTED), "フォルダをタブに追加", this::addTab)).padding(16, 16, 8, 16);
         tabPaneRoot = panel;
-        panel.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 16, 8, 16));
         panel.scroll().setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
         panel.setBackground(Theme.SIDEBAR);
         panel.setPreferredSize(new Dimension(WindowSettings.sidebarDivider(), 0));
@@ -266,6 +288,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         tabList.setMenu(row -> tabMenu(row.key()));
         return panel;
     }
+
     private JPopupMenu tabMenu(String key) {
         JPopupMenu menu = new JPopupMenu();
         JMenuItem add = new JMenuItem("フォルダをタブに追加");
@@ -278,8 +301,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         menu.addSeparator();
         Path folder = tabs.tabs().get(index).current().path();
         if (folder != null) {
-            JMenuItem favorite = new JMenuItem(FavoriteFolders.contains(folder)
-                    ? "お気に入りから削除" : "お気に入りに追加");
+            JMenuItem favorite = new JMenuItem(FavoriteFolders.contains(folder) ? "お気に入りから削除" : "お気に入りに追加");
             favorite.addActionListener(e -> {
                 FavoriteFolders.toggle(folder);
                 buildHome();
@@ -319,10 +341,12 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         }
         return -1;
     }
+
     /** Adds a pinned folder as a tab; also used by drag-and-drop in a later phase. */
     public void addTab(Path folder) {
         tabs.add(folder);
     }
+
     private void addTab() {
         JFileChooser chooser = new JFileChooser();
         chooser.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);
@@ -331,6 +355,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
             tabs.add(chooser.getSelectedFile().toPath());
         }
     }
+
     /** The right side: navigation bar and the detailed file table. */
     private JPanel filePane() {
         JPanel panel = new ARXPanel(new BorderLayout());
@@ -434,6 +459,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         panel.add(status, BorderLayout.SOUTH);
         return panel;
     }
+
     /** Keeps the folder list in step with the library sidebar width. */
     public void setTabWidth(int width) {
         if (tabPaneRoot != null && width > 0) {
@@ -480,9 +506,9 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         FileTab active = tabs.active();
         boolean home = active != null && active.current() instanceof FileLocation.Home;
         listScroll.setViewportView(home ? homePanel : switch (view) {
-            case DETAILS -> table;
-            case CONTENT -> contentList;
-            case TILES -> tileList;
+        case DETAILS -> table;
+        case CONTENT -> contentList;
+        case TILES -> tileList;
         });
     }
 
@@ -518,9 +544,9 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
 
     private static int compare(FileBrowser.Entry left, FileBrowser.Entry right, int column) {
         return switch (column) {
-            case 2 -> Long.compare(left.directory() ? 0 : left.size(), right.directory() ? 0 : right.size());
-            case 3 -> Long.compare(left.modified(), right.modified());
-            default -> left.name().compareToIgnoreCase(right.name());
+        case 2 -> Long.compare(left.directory() ? 0 : left.size(), right.directory() ? 0 : right.size());
+        case 3 -> Long.compare(left.modified(), right.modified());
+        default -> left.name().compareToIgnoreCase(right.name());
         };
     }
 
@@ -562,8 +588,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
             return;
         }
         JPopupMenu menu = new JPopupMenu();
-        JMenuItem favorite = new JMenuItem(FavoriteFolders.contains(entry.path())
-                ? "お気に入りから削除" : "お気に入りに追加");
+        JMenuItem favorite = new JMenuItem(FavoriteFolders.contains(entry.path()) ? "お気に入りから削除" : "お気に入りに追加");
         favorite.addActionListener(e -> {
             FavoriteFolders.toggle(entry.path());
             buildHome();
@@ -624,13 +649,14 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
             JOptionPane.showMessageDialog(this, "ファイルを開けませんでした: " + e.getMessage(), "ファイル", JOptionPane.ERROR_MESSAGE);
         }
     }
+
     private void tabsChanged() {
         tabList.clear();
         for (FileTab tab : tabs.tabs()) {
             Path path = tab.current().path();
             String full = path == null ? "HOME" : path.toString();
-            ARXNavList.Row row = tabList.add(tab.id(), tab.displayName(), tab.isHome()
-                    ? Icons.of("mdi:home", 16, Theme.MUTED) : Icons.folder(16, Theme.MUTED));
+            ARXNavList.Row row = tabList
+                    .add(tab.id(), tab.displayName(), tab.isHome() ? Icons.of("mdi:home", 16, Theme.MUTED) : Icons.folder(16, Theme.MUTED));
             row.setTrailing(full.equals(tab.displayName()) ? "" : truncate(full, 28));
             row.setToolTipText(full);
             String id = tab.id();
@@ -653,13 +679,14 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         boolean home = active != null && active.current() instanceof FileLocation.Home;
         back.setEnabled(active != null && active.canBack());
         forward.setEnabled(active != null && active.canForward());
-        up.setEnabled(active != null && active.current() instanceof FileLocation.Folder folder
-                && (folder.path().getParent() != null || isWindowsDriveRoot(folder.path())));
+        up.setEnabled(active != null && active.current() instanceof FileLocation.Folder folder && (folder.path()
+                .getParent() != null || isWindowsDriveRoot(folder.path())));
         for (JButton button : fileActions) {
             button.setEnabled(!home);
         }
         refresh();
     }
+
     private List<Path> selectedPaths() {
         List<Path> paths = new ArrayList<>();
         FileTab active = tabs.active();
@@ -677,19 +704,21 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         }
         return paths;
     }
+
     private Path chooseTarget() {
         JFileChooser chooser = new JFileChooser();
         chooser.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);
         chooser.setDialogTitle("移動先フォルダを選択");
         return chooser.showOpenDialog(this) == JFileChooser.APPROVE_OPTION ? chooser.getSelectedFile().toPath() : null;
     }
+
     private boolean confirmReplace(Path target) {
         if (!Files.exists(target)) {
             return false;
         }
-        return JOptionPane.showConfirmDialog(this, "同名の項目が既にあります。置換しますか？", "ファイル操作",
-                JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION;
+        return JOptionPane.showConfirmDialog(this, "同名の項目が既にあります。置換しますか？", "ファイル操作", JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION;
     }
+
     private void transfer(boolean move) {
         List<Path> sources = selectedPaths();
         if (sources.isEmpty()) {
@@ -714,6 +743,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
             operations.copy(sources, target, replace, listener);
         }
     }
+
     private void renameSelected() {
         List<Path> paths = selectedPaths();
         if (paths.size() != 1) {
@@ -729,19 +759,21 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         begin("名前を変更");
         operations.rename(source, name, replace, operationListener());
     }
+
     private void deleteSelected() {
         List<Path> paths = selectedPaths();
         if (paths.isEmpty()) {
             return;
         }
-        int confirm = JOptionPane.showConfirmDialog(this, paths.size() + " 件を削除しますか？", "削除",
-                JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+        int confirm = JOptionPane
+                .showConfirmDialog(this, paths.size() + " 件を削除しますか？", "削除", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
         if (confirm != JOptionPane.YES_OPTION) {
             return;
         }
         begin("削除");
         operations.delete(paths, operationListener());
     }
+
     private void packSelected() {
         List<Path> sources = selectedPaths();
         if (sources.isEmpty()) {
@@ -760,6 +792,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         begin("圧縮");
         operations.pack(sources, archive, operationListener());
     }
+
     private void extractSelected() {
         List<Path> paths = selectedPaths();
         if (paths.size() != 1 || !PathUtil.isArchive(paths.get(0))) {
@@ -773,6 +806,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         begin("解凍");
         operations.extract(paths.get(0), target, operationListener());
     }
+
     private void begin(String title) {
         progressDialog = new JDialog(SwingUtilities.getWindowAncestor(this), title, java.awt.Dialog.ModalityType.MODELESS);
         progressLabel = new ARXLabel("準備中...");
@@ -786,6 +820,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         progressDialog.setLocationRelativeTo(this);
         progressDialog.setVisible(true);
     }
+
     private FileOperations.Listener operationListener() {
         return new FileOperations.Listener() {
             @Override
@@ -800,13 +835,13 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
                 }
                 progressBar.setIndeterminate(false);
                 long size = progress.totalSize;
-                int percent = size > 0
-                        ? (int) (progress.completedSize() * 100 / size)
+                int percent = size > 0 ? (int) (progress.completedSize() * 100 / size)
                         : (progress.totalFiles > 0 ? progress.completedFiles() * 100 / progress.totalFiles : 0);
                 progressBar.setValue(Math.max(0, Math.min(100, percent)));
-                progressLabel.setText(String.format(Locale.ROOT, "%1$d / %2$d  ·  %3$s / %4$s",
-                        progress.completedFiles(), progress.totalFiles, humanSize(progress.completedSize()), humanSize(size)));
+                progressLabel.setText(String.format(Locale.ROOT, "%1$d / %2$d  ·  %3$s / %4$s", progress
+                        .completedFiles(), progress.totalFiles, humanSize(progress.completedSize()), humanSize(size)));
             }
+
             @Override
             public void done(Exception error) {
                 if (progressDialog != null) {
@@ -816,14 +851,15 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
                 progressBar = null;
                 progressLabel = null;
                 if (error != null) {
-                    JOptionPane.showMessageDialog(FileManagerPanel.this, "操作に失敗しました: " + error.getMessage(),
-                            "ファイル", JOptionPane.ERROR_MESSAGE);
+                    JOptionPane.showMessageDialog(FileManagerPanel.this, "操作に失敗しました: " + error
+                            .getMessage(), "ファイル", JOptionPane.ERROR_MESSAGE);
                 }
                 refresh();
                 listener.filesChanged();
             }
         };
     }
+
     public void refresh() {
         FileTab active = tabs.active();
         if (active == null) {
@@ -856,8 +892,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
                 tableModel.fireTableDataChanged();
                 updateViews();
                 buildHome();
-                status.setText(entries.size() + " 箇所" + elapsed(started)
-                        + (error == null ? "" : "  ·  読み込みに失敗しました"));
+                status.setText(entries.size() + " 箇所" + elapsed(started) + (error == null ? "" : "  ·  読み込みに失敗しました"));
             });
             return;
         }
@@ -877,10 +912,11 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
             for (FileBrowser.Entry entry : entries) {
                 bytes += entry.size();
             }
-            status.setText(String.format(Locale.ROOT, "%1$d 項目  ·  %2$s", entries.size(), humanSize(bytes))
-                    + elapsed(started) + (error == null ? "" : "  ·  読み込みに失敗しました"));
+            status.setText(String.format(Locale.ROOT, "%1$d 項目  ·  %2$s", entries
+                    .size(), humanSize(bytes)) + elapsed(started) + (error == null ? "" : "  ·  読み込みに失敗しました"));
         });
     }
+
     /** The virtual home: collapsible drive and network sections, styled like Files. */
     private JPanel homePane() {
         homeContent = new HomeContent();
@@ -941,10 +977,8 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         for (Path folder : favorites) {
             String name = folder.getFileName() == null ? folder.toString() : folder.getFileName().toString();
             int shortcut = FavoriteFolders.shortcut(folder);
-            FileBrowser.Entry probe = new FileBrowser.Entry(folder, name, Files.isDirectory(folder),
-                    PathUtil.isArchive(folder), 0, 0, "");
-            JPanel card = linkTile(name, iconFor(probe, 20), () -> openPath(folder),
-                    shortcut >= 0 ? String.valueOf(shortcut) : null);
+            FileBrowser.Entry probe = new FileBrowser.Entry(folder, name, Files.isDirectory(folder), PathUtil.isArchive(folder), 0, 0, "");
+            JPanel card = linkTile(name, iconFor(probe, 20), () -> openPath(folder), shortcut >= 0 ? String.valueOf(shortcut) : null);
             Path target = folder;
             card.addMouseListener(new MouseAdapter() {
                 @Override
@@ -1017,8 +1051,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         items.add(pinnedTile("ピクチャ", "Pictures", "ピクチャ", "mdi:image"));
         items.add(pinnedTile("ミュージック", "Music", "ミュージック", "mdi:music"));
         items.add(pinnedTile("ビデオ", "Videos", "ビデオ", "mdi:video"));
-        items.add(linkTile("ゴミ箱", Icons.trash(20, Theme.MUTED),
-                () -> launch(new String[] {"explorer.exe", "shell:RecycleBinFolder"})));
+        items.add(linkTile("ゴミ箱", Icons.trash(20, Theme.MUTED), () -> launch(new String[] {"explorer.exe", "shell:RecycleBinFolder"})));
         homeContent.add(items);
     }
 
@@ -1053,14 +1086,18 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         JPanel items = new WrapPanel();
         items.setBackground(Theme.BACKGROUND);
         items.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 18, 6, 0));
-        List<SystemLink> links = List.of(
-                new SystemLink("エクスプローラー", new String[] {"explorer.exe"}, Icons.folder(20, Theme.MUTED)),
-                new SystemLink("設定", new String[] {"ms-settings:"}, Icons.settings(20, Theme.MUTED)),
-                new SystemLink("Windows ツール", new String[] {"explorer.exe", "shell:Common Administrative Tools"}, Icons.settings(20, Theme.MUTED)),
-                new SystemLink("タスク スケジューラ", new String[] {"taskschd.msc"}, Icons.clock(20, Theme.MUTED)),
-                new SystemLink("Windows セキュリティ", new String[] {"windowsdefender:"}, Icons.check(20, Theme.MUTED)),
-                new SystemLink("リモート デスクトップ接続", new String[] {"mstsc.exe"}, Icons.of("mdi:export", 20, Theme.MUTED)),
-                new SystemLink("Windows Update", new String[] {"ms-settings:windowsupdate"}, Icons.refresh(20, Theme.MUTED)));
+        List<SystemLink> links = List.of(new SystemLink("エクスプローラー", new String[] {"explorer.exe"}, Icons
+                .folder(20, Theme.MUTED)), new SystemLink("設定", new String[] {"ms-settings:"}, Icons
+                        .settings(20, Theme.MUTED)), new SystemLink("Windows ツール", new String[] {"explorer.exe",
+                                "shell:Common Administrative Tools"}, Icons
+                                        .settings(20, Theme.MUTED)), new SystemLink("タスク スケジューラ", new String[] {"taskschd.msc"}, Icons
+                                                .clock(20, Theme.MUTED)), new SystemLink("Windows セキュリティ", new String[] {
+                                                        "windowsdefender:"}, Icons
+                                                                .check(20, Theme.MUTED)), new SystemLink("リモート デスクトップ接続", new String[] {
+                                                                        "mstsc.exe"}, Icons
+                                                                                .of("mdi:export", 20, Theme.MUTED)), new SystemLink("Windows Update", new String[] {
+                                                                                        "ms-settings:windowsupdate"}, Icons
+                                                                                                .refresh(20, Theme.MUTED)));
         for (SystemLink link : links) {
             items.add(linkTile(link.name(), link.icon(), () -> launch(link.command())));
         }
@@ -1134,8 +1171,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         items.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 18, 6, 0));
         List<FileBrowser.Entry> found = entries.stream().filter(entry -> section.equals(entry.section())).toList();
         if (found.isEmpty()) {
-            JLabel empty = new ARXLabel(section.equals("ネットワーク")
-                    ? "ネットワークの場所はありませんでした" : "ドライブはありませんでした");
+            JLabel empty = new ARXLabel(section.equals("ネットワーク") ? "ネットワークの場所はありませんでした" : "ドライブはありませんでした");
             empty.setFont(Theme.fileListFont());
             empty.setForeground(Theme.MUTED);
             items.add(empty);
@@ -1363,39 +1399,46 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         }
         return String.format(Locale.ROOT, "%.1f GB", bytes / (1024.0 * 1024 * 1024));
     }
+
     private static String date(long millis) {
         if (millis <= 0) {
             return "";
         }
         return DATE.format(Instant.ofEpochMilli(millis).atZone(ZoneId.systemDefault()));
     }
+
     private final class FileTableModel extends AbstractTableModel {
         private final String[] columns = {"", "ファイル名", "サイズ", "最終更新日"};
+
         @Override
         public int getRowCount() {
             return entries.size();
         }
+
         @Override
         public int getColumnCount() {
             return columns.length;
         }
+
         @Override
         public String getColumnName(int column) {
             return columns[column];
         }
+
         @Override
         public Class<?> getColumnClass(int column) {
             return column == 0 ? javax.swing.Icon.class : String.class;
         }
+
         @Override
         public Object getValueAt(int row, int column) {
             FileBrowser.Entry entry = entries.get(row);
             return switch (column) {
-                case 0 -> iconFor(entry, 16);
-                case 1 -> entry.name();
-                case 2 -> entry.directory() ? "" : humanSize(entry.size());
-                case 3 -> date(entry.modified());
-                default -> null;
+            case 0 -> iconFor(entry, 16);
+            case 1 -> entry.name();
+            case 2 -> entry.directory() ? "" : humanSize(entry.size());
+            case 3 -> date(entry.modified());
+            default -> null;
             };
         }
     }
@@ -1431,7 +1474,9 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
     private static final class ContentRenderer extends JPanel implements ListCellRenderer<FileBrowser.Entry> {
 
         private final JLabel icon = new ARXLabel();
+
         private final JLabel name = new ARXLabel();
+
         private final JLabel info = new ARXLabel();
 
         ContentRenderer() {
@@ -1446,8 +1491,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         }
 
         @Override
-        public Component getListCellRendererComponent(JList<? extends FileBrowser.Entry> list, FileBrowser.Entry value,
-                int index, boolean selected, boolean focused) {
+        public Component getListCellRendererComponent(JList<? extends FileBrowser.Entry> list, FileBrowser.Entry value, int index, boolean selected, boolean focused) {
             icon.setIcon(iconFor(value, 32));
             name.setText(value.name());
             info.setText(kindLabel(value) + "  ·  " + sizeLabel(value) + "  ·  " + date(value.modified()));
@@ -1464,7 +1508,9 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
     private static final class TileRenderer extends JPanel implements ListCellRenderer<FileBrowser.Entry> {
 
         private final JLabel icon = new ARXLabel();
+
         private final JLabel name = new ARXLabel();
+
         private final JLabel info = new ARXLabel();
 
         TileRenderer() {
@@ -1482,8 +1528,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         }
 
         @Override
-        public Component getListCellRendererComponent(JList<? extends FileBrowser.Entry> list, FileBrowser.Entry value,
-                int index, boolean selected, boolean focused) {
+        public Component getListCellRendererComponent(JList<? extends FileBrowser.Entry> list, FileBrowser.Entry value, int index, boolean selected, boolean focused) {
             icon.setIcon(iconFor(value, 40));
             name.setText(value.name());
             info.setText(kindLabel(value) + "  ·  " + sizeLabel(value));
@@ -1495,6 +1540,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
             return this;
         }
     }
+
     private static final class IconRenderer extends DefaultTableCellRenderer {
         @Override
         protected void setValue(Object value) {

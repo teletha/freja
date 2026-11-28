@@ -63,6 +63,7 @@ import freja.media.Photo;
 import freja.media.PhotoFilter.SortOrder;
 
 import laevatain.api.ComponentHelper;
+import laevatain.util.InspectorSupport;
 
 /**
  * A virtualized, Picasa-like thumbnail grid.
@@ -274,6 +275,7 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
         });
         addMouseWheelListener(this::handleMouseWheel);
         installKeys();
+        InspectorSupport.register(this);
     }
     /**
      * A resize changes the column count, which moves every section header. Keep the same folder at

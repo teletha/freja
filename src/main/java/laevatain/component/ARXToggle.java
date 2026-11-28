@@ -21,6 +21,7 @@ import javax.swing.UIManager;
 
 import laevatain.api.ButtonHelper;
 import laevatain.api.ComponentHelper;
+import laevatain.util.InspectorSupport;
 
 /**
  * A Windows-style on/off switch. The state is delegated to Swing's toggle button model, so
@@ -63,6 +64,7 @@ public final class ARXToggle extends JToggleButton
             }
         });
         flatten();
+        InspectorSupport.register(this);
     }
 
     @Override

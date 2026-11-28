@@ -47,6 +47,7 @@ import laevatain.component.ARXLabel;
 import laevatain.component.ARXList;
 import laevatain.component.ARXPanel;
 import laevatain.component.ARXScrollPane;
+import laevatain.util.InspectorSupport;
 /** Dialog for managing the folders the library watches and scans. */
 public final class ScanFoldersDialog extends JDialog {
     private static final String LOCATION_KEY = "scanFolders";
@@ -65,7 +66,7 @@ public final class ScanFoldersDialog extends JDialog {
     private final DefaultListModel<Folder> registeredModel = new DefaultListModel<>();
     private final ARXList<Folder> registeredList = new ARXList<>(registeredModel);
     private final ARXLabel emptyHint = new ARXLabel("登録されているフォルダはありません")
-            .font(Theme.font(Font.PLAIN, 11)).foreground(Theme.MUTED);
+            .font(Theme.font(Font.PLAIN, 11)).color(Theme.MUTED);
     private final Map<String, Folder> registered = new HashMap<>();
     private Listener listener = new Listener() {
         @Override
@@ -198,6 +199,7 @@ public final class ScanFoldersDialog extends JDialog {
         add(south, BorderLayout.SOUTH);
         setSize(new Dimension(560, 520));
         setLocationRelativeTo(owner);
+        InspectorSupport.register(this);
     }
     public void setListener(Listener listener) {
         if (listener != null) {

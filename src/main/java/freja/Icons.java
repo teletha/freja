@@ -8,6 +8,7 @@
  *          https://opensource.org/licenses/MIT
  */
 package freja;
+import static laevatain.util.ARXTheme.NAV_ICON_SIZE;
 
 import java.awt.Color;
 import java.awt.Component;
@@ -232,7 +233,7 @@ public final class Icons {
     }
 
     private static int navSize() {
-        Object value = UIManager.get("ARX.navIconSize");
+        Object value = UIManager.get(NAV_ICON_SIZE);
         return value instanceof Integer size ? size : UIScale.scale(15);
     }
 

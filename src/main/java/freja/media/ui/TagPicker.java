@@ -51,6 +51,7 @@ import laevatain.component.ARXLabel;
 import laevatain.component.ARXPanel;
 import laevatain.component.ARXScrollPane;
 import laevatain.component.ARXTextField;
+import laevatain.util.InspectorSupport;
 
 /**
  * A GitHub-issue-style label picker shown as a popover instead of a modal dialog: a new-label field,
@@ -163,6 +164,7 @@ public final class TagPicker extends JPanel implements ComponentHelper<TagPicker
             }
         });
         reload();
+        InspectorSupport.register(this);
     }
     /** Shows the picker anchored at the given point in the invoker's coordinate space. */
     public static void show(java.awt.Component invoker, int x, int y, LibraryTasks tasks, long folderId, Runnable onChange) {

@@ -10,9 +10,11 @@
 package laevatain.component;
 
 import java.awt.LayoutManager;
+
 import javax.swing.JPanel;
 
 import laevatain.api.ComponentHelper;
+import laevatain.util.InspectorSupport;
 
 /**
  * A {@link JPanel} with the fluent ARX helper API. It is a drop-in replacement: no look or layout
@@ -22,17 +24,21 @@ import laevatain.api.ComponentHelper;
 public class ARXPanel extends JPanel implements ComponentHelper<ARXPanel> {
     public ARXPanel() {
         super();
+        InspectorSupport.register(this);
     }
 
     public ARXPanel(LayoutManager layout) {
         super(layout);
+        InspectorSupport.register(this);
     }
 
     public ARXPanel(boolean isDoubleBuffered) {
         super(isDoubleBuffered);
+        InspectorSupport.register(this);
     }
 
     public ARXPanel(LayoutManager layout, boolean isDoubleBuffered) {
         super(layout, isDoubleBuffered);
+        InspectorSupport.register(this);
     }
 }

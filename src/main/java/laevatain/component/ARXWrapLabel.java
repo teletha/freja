@@ -24,6 +24,7 @@ import javax.swing.text.DefaultCaret;
 
 import laevatain.api.ComponentHelper;
 import laevatain.api.TextHelper;
+import laevatain.util.InspectorSupport;
 
 /**
  * A label which breaks its text into lines instead of asking for as much width as the longest line
@@ -82,6 +83,7 @@ public final class ARXWrapLabel extends JTextArea
                 repaint();
             }
         });
+        InspectorSupport.register(this);
     }
 
     /** Replaces the wording. */

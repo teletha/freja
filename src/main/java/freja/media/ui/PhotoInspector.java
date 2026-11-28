@@ -42,6 +42,7 @@ import laevatain.api.ComponentHelper;
 import laevatain.component.ARXLabel;
 import laevatain.component.ARXPanel;
 import laevatain.component.ARXScrollPane;
+import laevatain.util.InspectorSupport;
 
 /**
  * The details panel shown next to the thumbnail grid.
@@ -56,9 +57,9 @@ public final class PhotoInspector extends JPanel implements ComponentHelper<Phot
         void onCaption(Photo photo, String caption);
     }
     private final JLabel fileName = new ARXLabel()
-            .font(Theme.font(Font.BOLD, 16)).foreground(Theme.TEXT).alignmentX(LEFT_ALIGNMENT);
+            .font(Theme.font(Font.BOLD, 16)).color(Theme.TEXT).alignmentX(LEFT_ALIGNMENT);
     private final JLabel folderName = new ARXLabel()
-            .font(Theme.font(Font.PLAIN, 11)).foreground(Theme.MUTED).alignmentX(LEFT_ALIGNMENT);
+            .font(Theme.font(Font.PLAIN, 11)).color(Theme.MUTED).alignmentX(LEFT_ALIGNMENT);
     private final JLabel dateValue = infoValue();
     private final JLabel dimensionsValue = infoValue();
     private final JLabel sizeValue = infoValue();
@@ -224,6 +225,7 @@ public final class PhotoInspector extends JPanel implements ComponentHelper<Phot
         };
         caption.getDocument().addDocumentListener(changed);
         show(null);
+        InspectorSupport.register(this);
     }
     public void setListener(Listener listener) {
         this.listener = listener == null ? this.listener : listener;
@@ -376,7 +378,7 @@ public final class PhotoInspector extends JPanel implements ComponentHelper<Phot
         panel.add(value, right);
     }
     private static JLabel infoValue() {
-        return new ARXLabel("—").font(Theme.font(Font.PLAIN, 12)).foreground(Theme.TEXT);
+        return new ARXLabel("—").font(Theme.font(Font.PLAIN, 12)).color(Theme.TEXT);
     }
     private static String html(String text, int width) {
         return "<html><body style='width:" + width + "px'>" + escape(text) + "</body></html>";

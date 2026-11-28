@@ -9,8 +9,9 @@
  */
 package laevatain.composite;
 
+import static laevatain.util.ARXTheme.*;
+
 import java.awt.BorderLayout;
-import java.awt.Color;
 import java.awt.Component;
 import java.awt.FlowLayout;
 import java.awt.Font;
@@ -23,10 +24,13 @@ import java.awt.event.MouseEvent;
 import javax.swing.BorderFactory;
 import javax.swing.Icon;
 import javax.swing.JButton;
-import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.UIManager;
+
 import laevatain.api.ComponentHelper;
+import laevatain.component.ARXLabel;
+import laevatain.util.Colors;
+import laevatain.util.InspectorSupport;
 
 /**
  * The section heading shared by the library sidebar and the file manager: a label on the left and
@@ -48,12 +52,9 @@ public final class ARXSectionHeader extends JPanel implements ComponentHelper<AR
 
     public ARXSectionHeader(String title, Component detail, Action... actions) {
         opaque(false).layout(new BorderLayout());
-        JPanel heading = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
+        JPanel heading = new JPanel();
         heading.setOpaque(false);
-        JLabel label = new JLabel(title);
-        label.setFont(font("ARX.font.section", Font.BOLD, 11));
-        label.setForeground(color("ARX.textMuted", new Color(0x7B818B)));
-        label.setBorder(BorderFactory.createEmptyBorder(6, 0, 6, 0));
+        ARXLabel label = new ARXLabel(title).font(tuiFont(FONT_SECTION, Font.BOLD, 11)).color(TEXT_MUTED);
         heading.add(label);
         if (detail != null) {
             heading.add(detail);
@@ -66,6 +67,7 @@ public final class ARXSectionHeader extends JPanel implements ComponentHelper<AR
             buttons.add(headerButton(action));
         }
         add(buttons, BorderLayout.EAST);
+        InspectorSupport.register(this);
     }
 
     private static JButton headerButton(Action action) {
@@ -76,7 +78,7 @@ public final class ARXSectionHeader extends JPanel implements ComponentHelper<AR
                 try {
                     g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
                     if (getModel().isRollover()) {
-                        g.setColor(color("ARX.hover", new Color(0xE7EAEF)));
+                        g.setColor(Colors.parse(HOVER));
                         g.fillRoundRect(0, 0, getWidth(), getHeight(), 4, 4);
                     }
                 } finally {
@@ -85,8 +87,8 @@ public final class ARXSectionHeader extends JPanel implements ComponentHelper<AR
                 super.paintComponent(graphics);
             }
         };
-        button.setFont(font("ARX.font.label", Font.PLAIN, 13));
-        button.setForeground(color("ARX.textMuted", new Color(0x7B818B)));
+        button.setFont(tuiFont(FONT_LABEL, Font.PLAIN, 13));
+        button.setForeground(Colors.parse(TEXT_MUTED));
         button.setToolTipText(action.tooltip());
         button.setBorder(BorderFactory.createEmptyBorder(5, 8, 5, 8));
         button.setContentAreaFilled(false);
@@ -106,12 +108,7 @@ public final class ARXSectionHeader extends JPanel implements ComponentHelper<AR
         return button;
     }
 
-    private static Color color(String key, Color fallback) {
-        Object value = UIManager.get(key);
-        return value instanceof Color chosen ? chosen : fallback;
-    }
-
-    private static Font font(String key, int style, int size) {
+    private static Font tuiFont(String key, int style, int size) {
         Object value = UIManager.get(key);
         return value instanceof Font chosen ? chosen : new Font(Font.DIALOG, style, size);
     }

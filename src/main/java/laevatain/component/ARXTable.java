@@ -13,6 +13,7 @@ import javax.swing.JTable;
 import javax.swing.table.TableModel;
 
 import laevatain.api.ComponentHelper;
+import laevatain.util.InspectorSupport;
 
 /**
  * A {@link JTable} with the fluent ARX helper API. Behaviour and painting are untouched, so a host
@@ -21,9 +22,11 @@ import laevatain.api.ComponentHelper;
 public class ARXTable extends JTable implements ComponentHelper<ARXTable> {
     public ARXTable() {
         super();
+        InspectorSupport.register(this);
     }
 
     public ARXTable(TableModel model) {
         super(model);
+        InspectorSupport.register(this);
     }
 }

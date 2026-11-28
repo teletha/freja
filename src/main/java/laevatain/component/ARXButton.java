@@ -9,6 +9,8 @@
  */
 package laevatain.component;
 
+import static laevatain.util.ARXTheme.*;
+
 import java.awt.Color;
 import java.awt.Container;
 import java.awt.Insets;
@@ -21,16 +23,16 @@ import com.formdev.flatlaf.ui.FlatLineBorder;
 
 import kiss.Disposable;
 import kiss.Variable;
-
 import laevatain.api.ButtonHelper;
 import laevatain.api.ComponentHelper;
+import laevatain.util.InspectorSupport;
 
 /**
  * A reusable FlatLaf button with a flat look, rounded corners and a hover style. All colours and
  * the
  * corner radius come from the active FlatLaf theme, so the button follows runtime theme changes.
  */
-public final class ARXButton extends JButton implements ComponentHelper<ARXButton>, ButtonHelper<ARXButton> {
+public class ARXButton extends JButton implements ComponentHelper<ARXButton>, ButtonHelper<ARXButton> {
 
     /** Predefined button roles, each mapped to FlatLaf UI defaults. */
     public enum Variant {
@@ -61,6 +63,7 @@ public final class ARXButton extends JButton implements ComponentHelper<ARXButto
         // Secondary buttons have no resting fill of their own: they merge into the surrounding
         // panel and only paint FlatLaf's hover colour while the pointer is over them.
         this(text, icon, variant, action, variant == Variant.SECONDARY);
+        InspectorSupport.register(this);
     }
 
     /**
@@ -73,6 +76,7 @@ public final class ARXButton extends JButton implements ComponentHelper<ARXButto
         // Secondary buttons have no resting fill of their own: they merge into the surrounding
         // panel and only paint FlatLaf's hover colour while the pointer is over them.
         this(text, icon, variant, action, variant == Variant.SECONDARY);
+        InspectorSupport.register(this);
     }
 
     /**
@@ -81,6 +85,7 @@ public final class ARXButton extends JButton implements ComponentHelper<ARXButto
      */
     public ARXButton(String text, Icon icon, Variant variant, Runnable action, boolean blendWithParent) {
         this(text == null ? null : Variable.of(text), icon, variant, action, blendWithParent);
+        InspectorSupport.register(this);
     }
 
     /**
@@ -93,24 +98,25 @@ public final class ARXButton extends JButton implements ComponentHelper<ARXButto
         this.variant = variant;
         this.blendWithParent = blendWithParent;
         focusable(false).opaque(true).contentAreaFilled(true).borderPainted(true);
-        onAction(action)
-                .onEntered(event -> {
-                    hovering = true;
-                    applyStyle();
-                })
-                .onExited(event -> {
-                    hovering = false;
-                    applyStyle();
-                });
+        onAction(action).onEntered(event -> {
+            hovering = true;
+            applyStyle();
+        }).onExited(event -> {
+            hovering = false;
+            applyStyle();
+        });
         applyStyle();
+        InspectorSupport.register(this);
     }
 
     /** Whether this button is in its active state, painted with the soft accent fill. */
+    @Override
     public boolean isSelected() {
         return selected;
     }
 
     /** Changes the active state and repaints with the corresponding style. */
+    @Override
     public void setSelected(boolean selected) {
         if (this.selected == selected) {
             return;
@@ -160,7 +166,7 @@ public final class ARXButton extends JButton implements ComponentHelper<ARXButto
     private void applyStyle() {
         Color background = background();
         Color foreground = foreground();
-        background(background).foreground(foreground);
+        background(background).color(foreground);
         // A zero-width flat line border supplies the arc FlatLaf paints the background with.
         border(new FlatLineBorder(PADDING, background, 0, UIManager.getInt("Button.arc")));
     }
@@ -175,8 +181,7 @@ public final class ARXButton extends JButton implements ComponentHelper<ARXButto
 
     private Color background() {
         if (selected) {
-            return color(hovering ? "ARXButton.selectedHoverBackground" : "ARXButton.selectedBackground",
-                    "ARXButton.tintedBackground");
+            return color(hovering ? BUTTON_SELECTED_HOVER_BACKGROUND : BUTTON_SELECTED_BACKGROUND, BUTTON_TINTED_BACKGROUND);
         }
         if (blendWithParent && !hovering) {
             return enclosingBackground();
@@ -186,16 +191,16 @@ public final class ARXButton extends JButton implements ComponentHelper<ARXButto
         }
         if (variant == Variant.TINTED) {
             // A soft accent fill: visible as an action, but far lighter than a solid primary.
-            return color(hovering ? "ARXButton.tintedHoverBackground" : "ARXButton.tintedBackground", "Button.background");
+            return color(hovering ? BUTTON_TINTED_HOVER_BACKGROUND : BUTTON_TINTED_BACKGROUND, "Button.background");
         }
         if (variant == Variant.TINTED) {
             // A soft accent fill: prominent without the weight of a solid primary button.
-            return color(hovering ? "ARXButton.tintedHoverBackground" : "ARXButton.tintedBackground", "Button.background");
+            return color(hovering ? BUTTON_TINTED_HOVER_BACKGROUND : BUTTON_TINTED_BACKGROUND, "Button.background");
         }
         if (hovering && blendWithParent) {
             // Use the shared hover shade supplied by the active theme; fall back to deriving one
             // from the enclosing panel when the key is absent.
-            Color themed = UIManager.getColor("ARXButton.hoverBackground");
+            Color themed = UIManager.getColor(BUTTON_HOVER_BACKGROUND);
             return themed != null ? themed : derivedHover(enclosingBackground());
         }
         if (hovering) {
@@ -206,7 +211,7 @@ public final class ARXButton extends JButton implements ComponentHelper<ARXButto
 
     private Color foreground() {
         if (selected) {
-            return color("ARXButton.selectedForeground", "ARXButton.tintedForeground");
+            return color(BUTTON_SELECTED_FOREGROUND, BUTTON_TINTED_FOREGROUND);
         }
         if (variant == Variant.DANGER) {
             return color("Component.error.borderColor", "Button.foreground");
@@ -215,7 +220,7 @@ public final class ARXButton extends JButton implements ComponentHelper<ARXButto
             return color(hovering ? "Button.defaultHoverForeground" : "Button.defaultForeground", "Button.foreground");
         }
         if (variant == Variant.TINTED) {
-            return color(hovering ? "ARXButton.tintedHoverForeground" : "ARXButton.tintedForeground", "Button.foreground");
+            return color(hovering ? BUTTON_TINTED_HOVER_FOREGROUND : BUTTON_TINTED_FOREGROUND, "Button.foreground");
         }
         return color(hovering ? "Button.hoverForeground" : "Button.foreground", "Button.foreground");
     }

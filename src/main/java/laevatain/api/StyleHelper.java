@@ -13,17 +13,22 @@ import java.awt.Color;
 import java.awt.Font;
 import java.awt.font.TextAttribute;
 import java.util.Map;
+
 import javax.swing.JComponent;
 import javax.swing.UIManager;
 
+import laevatain.util.Colors;
+
 /**
  * Fluent style helpers for the ARX components. A component implements this alongside
- * {@link LayoutHelper} so its colours, text and visibility can be set in the same chained expression
+ * {@link LayoutHelper} so its colours, text and visibility can be set in the same chained
+ * expression
  * which builds it.
  * <p>
  * Each helper changes only the property it names: setting the family keeps the current style and
  * size, and setting the size keeps the current family and style. The size is used as given; a host
- * which supports a user-selected scale should scale the value before calling {@link #fontSize(int)}.
+ * which supports a user-selected scale should scale the value before calling
+ * {@link #fontSize(int)}.
  * Visibility is a style concern here, while the enabled state lives in {@link DisableHelper}.
  * </p>
  *
@@ -42,28 +47,39 @@ public interface StyleHelper<C extends JComponent> {
     }
 
     /**
-     * Sets the foreground colour, which is the colour Swing labels use for their text.
+     * Sets the background colour from a Swing UI-default key or a CSS colour literal.
      *
-     * @param color the font colour
+     * @param code the UI-default key or CSS colour
      * @return this component
      */
-    default C foreground(Color color) {
+    default C background(String code) {
+        return background(Colors.parse(code));
+    }
+
+    /**
+     * Sets the text colour from a Swing UI-default key or a CSS colour literal.
+     *
+     * @param code the UI-default key or CSS colour
+     * @return this component
+     */
+    default C color(String code) {
+        return color(Colors.parse(code));
+    }
+
+    /**
+     * Sets the text colour, which is the colour Swing labels use for their text.
+     *
+     * @param color the text colour
+     * @return this component
+     */
+    default C color(Color color) {
         ((JComponent) this).setForeground(color);
         return self();
     }
 
     /**
-     * An alias for {@link #foreground(Color)} for callers which think in terms of text colour.
-     *
-     * @param color the font colour
-     * @return this component
-     */
-    default C fontColor(Color color) {
-        return foreground(color);
-    }
-
-    /**
-     * Sets an exact font, e.g. one built by the host's theme with its own scale and family. Use this
+     * Sets an exact font, e.g. one built by the host's theme with its own scale and family. Use
+     * this
      * when {@link #fontFamily(String)} and {@link #fontSize(int)} cannot express the whole font.
      *
      * @param font the font to install
@@ -75,11 +91,76 @@ public interface StyleHelper<C extends JComponent> {
     }
 
     /**
+     * Sets the family and size in one step while keeping the current style and other font
+     * attributes. A blank or null family leaves the family alone and only changes the size.
+     *
+     * @param family the font family name
+     * @param size the font size in points
+     * @return this component
+     */
+    default C font(String family, int size) {
+        JComponent component = (JComponent) this;
+        Font derived = font(component).deriveFont((float) Math.max(1, size));
+        if (family != null && !family.isBlank()) {
+            derived = derived.deriveFont(Map.of(TextAttribute.FAMILY, (Object) family));
+        }
+        component.setFont(derived);
+        return self();
+    }
+
+    /**
+     * Sets family, size and weight together. The weight follows the CSS numeric scale (100 to 900)
+     * and is mapped to the closest {@link TextAttribute#WEIGHT}; values outside the scale are
+     * clamped. A blank family keeps the current one.
+     *
+     * @param family the font family name
+     * @param size the font size in points
+     * @param weight the CSS font weight (100 to 900)
+     * @return this component
+     */
+    default C font(String family, int size, int weight) {
+        JComponent component = (JComponent) this;
+        Font base = font(component);
+        String resolvedFamily = family == null || family.isBlank() ? base.getFamily() : family;
+        component.setFont(base.deriveFont(Map.of(
+                TextAttribute.FAMILY, (Object) resolvedFamily,
+                TextAttribute.SIZE, (float) Math.max(1, size),
+                TextAttribute.WEIGHT, weight(weight))));
+        return self();
+    }
+
+    /** Maps a CSS numeric weight onto AWT's {@link TextAttribute#WEIGHT} scale. */
+    private static Float weight(int css) {
+        if (css <= 100) {
+            return TextAttribute.WEIGHT_EXTRA_LIGHT;
+        }
+        if (css <= 300) {
+            return TextAttribute.WEIGHT_LIGHT;
+        }
+        if (css <= 400) {
+            return TextAttribute.WEIGHT_REGULAR;
+        }
+        if (css <= 500) {
+            return TextAttribute.WEIGHT_MEDIUM;
+        }
+        if (css <= 600) {
+            return TextAttribute.WEIGHT_DEMIBOLD;
+        }
+        if (css <= 700) {
+            return TextAttribute.WEIGHT_BOLD;
+        }
+        if (css <= 800) {
+            return TextAttribute.WEIGHT_EXTRABOLD;
+        }
+        return TextAttribute.WEIGHT_ULTRABOLD;
+    }
+
+    /**
      * Changes the font family while keeping the current style and size. Blank or null values leave
      * the font alone rather than installing an unusable family.
      *
      * @param family the font family name, e.g. one from
-     *        {@link java.awt.GraphicsEnvironment#getAvailableFontFamilyNames()}
+     *            {@link java.awt.GraphicsEnvironment#getAvailableFontFamilyNames()}
      * @return this component
      */
     default C fontFamily(String family) {

@@ -57,6 +57,7 @@ import laevatain.component.ARXPanel;
 import laevatain.component.ARXScrollPane;
 import laevatain.component.ARXTable;
 import laevatain.component.ARXTextField;
+import laevatain.util.InspectorSupport;
 /**
  * A dialog for creating, renaming and removing tags. Tags are colour-coded and searchable, names
  * can be edited in place, and selected rows can be renamed with a preview or removed together.
@@ -75,7 +76,7 @@ public final class TagManager extends JDialog {
             .clientProperty(FlatClientProperties.PLACEHOLDER_TEXT, "新しいタグ名")
             .font(Theme.font(Font.PLAIN, 13));
     private final JLabel status = new ARXLabel()
-            .font(Theme.font(Font.PLAIN, 11)).foreground(Theme.MUTED);
+            .font(Theme.font(Font.PLAIN, 11)).color(Theme.MUTED);
     public TagManager(Frame owner, LibraryTasks tasks, Runnable onChange) {
         super(owner, "タグを管理", true);
         this.tasks = tasks;
@@ -178,6 +179,7 @@ public final class TagManager extends JDialog {
         setSize(new Dimension(680, 500));
         setMinimumSize(new Dimension(520, 380));
         setLocationRelativeTo(owner);
+        InspectorSupport.register(this);
     }
     private void updateStatus() {
         int shown = model.getRowCount();

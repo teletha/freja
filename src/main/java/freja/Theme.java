@@ -409,7 +409,7 @@ public final class Theme {
         Color hover = hoverShade(palette.sidebar);
         UIManager.put("Button.toolbar.hoverBackground", hover);
         UIManager.put("Button.toolbar.hoverForeground", TEXT);
-        UIManager.put("ARXButton.hoverBackground", dynamic(p -> hoverShade(p.sidebar)));
+        UIManager.put(laevatain.util.ARXTheme.BUTTON_HOVER_BACKGROUND, dynamic(p -> hoverShade(p.sidebar)));
         UIManager.put("SplitPane.dividerSize", 1);
         UIManager.put("Table.showHorizontalLines", false);
         UIManager.put("Component.focusColor", ACCENT);
@@ -418,15 +418,15 @@ public final class Theme {
         UIManager.put("Button.defaultHoverBackground", ACCENT_DARK);
         UIManager.put("Button.defaultHoverForeground", Color.WHITE);
         // A softer accent role for emphasized-but-not-primary actions (see ARXButton.TINTED).
-        UIManager.put("ARXButton.tintedBackground", ACCENT_SOFT);
-        UIManager.put("ARXButton.tintedHoverBackground", TINT_HOVER);
-        UIManager.put("ARXButton.tintedForeground", ACCENT_DARK);
-        UIManager.put("ARXButton.tintedHoverForeground", ACCENT);
+        UIManager.put(laevatain.util.ARXTheme.BUTTON_TINTED_BACKGROUND, ACCENT_SOFT);
+        UIManager.put(laevatain.util.ARXTheme.BUTTON_TINTED_HOVER_BACKGROUND, TINT_HOVER);
+        UIManager.put(laevatain.util.ARXTheme.BUTTON_TINTED_FOREGROUND, ACCENT_DARK);
+        UIManager.put(laevatain.util.ARXTheme.BUTTON_TINTED_HOVER_FOREGROUND, ACCENT);
         // Toggle buttons reuse the navigation list's selection wash: enough colour to read as
         // active, but light enough that the normal text colour keeps strong contrast.
-        UIManager.put("ARXButton.selectedBackground", SELECTION);
-        UIManager.put("ARXButton.selectedHoverBackground", SELECTION);
-        UIManager.put("ARXButton.selectedForeground", TEXT);
+        UIManager.put(laevatain.util.ARXTheme.BUTTON_SELECTED_BACKGROUND, SELECTION);
+        UIManager.put(laevatain.util.ARXTheme.BUTTON_SELECTED_HOVER_BACKGROUND, SELECTION);
+        UIManager.put(laevatain.util.ARXTheme.BUTTON_SELECTED_FOREGROUND, TEXT);
         UIManager.put("Component.selectionBackground", ACCENT_SOFT);
         UIManager.put("Component.selectionForeground", TEXT);
         UIManager.put("defaultFont", font(Font.PLAIN, 13));
@@ -452,26 +452,26 @@ public final class Theme {
         // The ARX components read their palette and type scale from these keys instead of
         // importing this class, so laevatain stays reusable outside Freja while still following
         // every light/dark switch and font change.
-        UIManager.put("ARX.background", BACKGROUND);
-        UIManager.put("ARX.surface", SURFACE);
-        UIManager.put("ARX.navBackground", SIDEBAR);
-        UIManager.put("ARX.hairline", BORDER);
-        UIManager.put("ARX.text", TEXT);
-        UIManager.put("ARX.textMuted", MUTED);
-        UIManager.put("ARX.selection", SELECTION);
-        UIManager.put("ARX.hover", HOVER);
-        UIManager.put("ARX.font.title", font(Font.BOLD, 19));
-        UIManager.put("ARX.font.group", font(Font.BOLD, 13));
-        UIManager.put("ARX.font.subtitle", font(Font.PLAIN, 12));
-        UIManager.put("ARX.font.label", font(Font.PLAIN, 13));
-        UIManager.put("ARX.font.hint", font(Font.PLAIN, 11));
-        UIManager.put("ARX.font.value", font(Font.PLAIN, 12));
-        UIManager.put("ARX.font.row", font(Font.PLAIN, 13));
-        UIManager.put("ARX.font.annotation", font(Font.PLAIN, 11));
+        UIManager.put(laevatain.util.ARXTheme.BACKGROUND, BACKGROUND);
+        UIManager.put(laevatain.util.ARXTheme.SURFACE, SURFACE);
+        UIManager.put(laevatain.util.ARXTheme.NAV_BACKGROUND, SIDEBAR);
+        UIManager.put(laevatain.util.ARXTheme.HAIRLINE, BORDER);
+        UIManager.put(laevatain.util.ARXTheme.TEXT, TEXT);
+        UIManager.put(laevatain.util.ARXTheme.TEXT_MUTED, MUTED);
+        UIManager.put(laevatain.util.ARXTheme.SELECTION, SELECTION);
+        UIManager.put(laevatain.util.ARXTheme.HOVER, HOVER);
+        UIManager.put(laevatain.util.ARXTheme.FONT_TITLE, font(Font.BOLD, 19));
+        UIManager.put(laevatain.util.ARXTheme.FONT_GROUP, font(Font.BOLD, 13));
+        UIManager.put(laevatain.util.ARXTheme.FONT_SUBTITLE, font(Font.PLAIN, 12));
+        UIManager.put(laevatain.util.ARXTheme.FONT_LABEL, font(Font.PLAIN, 13));
+        UIManager.put(laevatain.util.ARXTheme.FONT_HINT, font(Font.PLAIN, 11));
+        UIManager.put(laevatain.util.ARXTheme.FONT_VALUE, font(Font.PLAIN, 12));
+        UIManager.put(laevatain.util.ARXTheme.FONT_ROW, font(Font.PLAIN, 13));
+        UIManager.put(laevatain.util.ARXTheme.FONT_ANNOTATION, font(Font.PLAIN, 11));
         // One logical size for every navigation row icon, shared by ARXNavList and the folder list.
         // Icons apply the display scale themselves, so the value here stays unscaled.
-        UIManager.put("ARX.navIconSize", 15);
-        UIManager.put("ARX.font.section", font(Font.BOLD, 11));
+        UIManager.put(laevatain.util.ARXTheme.NAV_ICON_SIZE, 15);
+        UIManager.put(laevatain.util.ARXTheme.FONT_SECTION, font(Font.BOLD, 11));
         FlatLaf.updateUI();
     }
 

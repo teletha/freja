@@ -36,6 +36,7 @@ import com.formdev.flatlaf.FlatClientProperties;
 import kiss.Variable;
 import laevatain.ARXTextBinding;
 import laevatain.api.ComponentHelper;
+import laevatain.util.InspectorSupport;
 
 /**
  * A reusable search field with a leading icon, placeholder, clear button and a debounced text
@@ -66,17 +67,20 @@ public final class ARXSearchField extends JTextField implements ComponentHelper<
      */
     public ARXSearchField(String placeholder, Icon icon) {
         this(placeholder, icon, DEFAULT_DEBOUNCE_MS);
+        InspectorSupport.register(this);
     }
 
     /** @param placeholder a live hint which follows the interface language */
     public ARXSearchField(Variable<String> placeholder, Icon icon) {
         this(placeholder, icon, DEFAULT_DEBOUNCE_MS);
+        InspectorSupport.register(this);
     }
 
     /** @param placeholder a live hint which follows the interface language */
     public ARXSearchField(Variable<String> placeholder, Icon icon, int debounceMillis) {
         this(ARXTextBinding.get(placeholder), icon, debounceMillis);
         setPlaceholder(placeholder);
+        InspectorSupport.register(this);
     }
 
     public ARXSearchField(String placeholder, Icon icon, int debounceMillis) {
@@ -126,6 +130,7 @@ public final class ARXSearchField extends JTextField implements ComponentHelper<
                 }
             }
         });
+        InspectorSupport.register(this);
     }
 
     /** A small magnifier tinted with the theme's muted text colour, used when no icon is supplied. */

@@ -15,6 +15,7 @@ import java.io.File;
 import com.formdev.flatlaf.util.SystemFileChooser;
 
 import laevatain.ChooserLocations;
+import laevatain.util.InspectorSupport;
 
 /**
  * A FlatLaf system chooser which opens where its owner last left it and stores the new location when
@@ -26,6 +27,7 @@ public final class ARXFileChooser extends SystemFileChooser {
 
     public ARXFileChooser(String key) {
         this(key, null);
+        InspectorSupport.register(this);
     }
 
     /**
@@ -42,6 +44,7 @@ public final class ARXFileChooser extends SystemFileChooser {
         if (location != null && location.isDirectory()) {
             setCurrentDirectory(location);
         }
+        InspectorSupport.register(this);
     }
 
     @Override

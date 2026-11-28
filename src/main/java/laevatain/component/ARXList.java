@@ -13,6 +13,7 @@ import javax.swing.JList;
 import javax.swing.ListModel;
 
 import laevatain.api.ComponentHelper;
+import laevatain.util.InspectorSupport;
 
 /**
  * A {@link JList} with the fluent ARX helper API. It keeps every Swing default, so hosts which paint
@@ -23,13 +24,16 @@ import laevatain.api.ComponentHelper;
 public class ARXList<E> extends JList<E> implements ComponentHelper<ARXList<E>> {
     public ARXList() {
         super();
+        InspectorSupport.register(this);
     }
 
     public ARXList(ListModel<E> model) {
         super(model);
+        InspectorSupport.register(this);
     }
 
     public ARXList(E[] elements) {
         super(elements);
+        InspectorSupport.register(this);
     }
 }

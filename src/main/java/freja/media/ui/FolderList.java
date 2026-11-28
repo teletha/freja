@@ -51,6 +51,7 @@ import kiss.I;
 import laevatain.api.ComponentHelper;
 import laevatain.component.ARXLabel;
 import laevatain.component.ARXScrollPane;
+import laevatain.util.InspectorSupport;
 
 /**
  * The folder rail of the library, built on {@link JList} so only the rows inside the viewport are
@@ -94,7 +95,7 @@ public final class FolderList extends JList<Folder> implements ComponentHelper<F
         setSelectionMode(ListSelectionModel.MULTIPLE_INTERVAL_SELECTION);
         setFixedCellHeight(ROW_HEIGHT);
         setFixedCellWidth(ROW_WIDTH);
-        background(Theme.SIDEBAR).foreground(Theme.TEXT).opaque(true).focusable(true)
+        background(Theme.SIDEBAR).color(Theme.TEXT).opaque(true).focusable(true)
                 .border(BorderFactory.createEmptyBorder());
         installInteraction();
         installed = true;
@@ -133,6 +134,7 @@ public final class FolderList extends JList<Folder> implements ComponentHelper<F
                 }
             }
         });
+        InspectorSupport.register(this);
     }
     /**
      * Reinstalls the look and the pointer handling after a look and feel change. {@link JList}
@@ -149,7 +151,7 @@ public final class FolderList extends JList<Folder> implements ComponentHelper<F
         setFixedCellHeight(ROW_HEIGHT);
         setFixedCellWidth(ROW_WIDTH);
         setSelectionMode(ListSelectionModel.MULTIPLE_INTERVAL_SELECTION);
-        background(Theme.SIDEBAR).foreground(Theme.TEXT);
+        background(Theme.SIDEBAR).color(Theme.TEXT);
         installInteraction();
     }
     /** Replaces Swing's mouse handler with one which reports every press exactly once. */

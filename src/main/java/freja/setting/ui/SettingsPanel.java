@@ -66,6 +66,7 @@ import laevatain.component.ARXLabel;
 import laevatain.component.ARXPanel;
 import laevatain.component.ARXToggle;
 import laevatain.composite.ARXSettingsPane;
+import laevatain.util.InspectorSupport;
 
 /**
  * Freja's settings page: the reusable {@link ARXSettingsPane} scaffold - searchable rail, anchored
@@ -169,6 +170,7 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
         dataScanSection();
         systemSection();
         pane.show(APPEARANCE);
+        InspectorSupport.register(this);
     }
 
     /** Two compact buttons beside the search field: write the whole profile out, or restore one. */

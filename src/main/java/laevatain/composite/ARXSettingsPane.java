@@ -9,6 +9,8 @@
  */
 package laevatain.composite;
 
+import static laevatain.util.ARXTheme.*;
+
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
@@ -49,6 +51,7 @@ import laevatain.api.ComponentHelper;
 import laevatain.component.ARXScrollPane;
 import laevatain.component.ARXSearchField;
 import laevatain.component.ARXWrapLabel;
+import laevatain.util.InspectorSupport;
 
 /**
  * A Windows 11-style settings surface: an {@link ARXNavList} rail on the left and one continuous,
@@ -93,15 +96,16 @@ public final class ARXSettingsPane extends JPanel implements ComponentHelper<ARX
 
         private Row(Variable<String> title, Variable<String> hint, Component control) {
             opaque(false).border(BorderFactory.createEmptyBorder(13, 16, 13, 16))
-                    .layout(new BorderLayout(16, 0)).alignmentX(Component.LEFT_ALIGNMENT);
+                    .layout(new BorderLayout(16, 0))
+                    .alignmentX(Component.LEFT_ALIGNMENT);
 
             JPanel text = new JPanel();
             text.setOpaque(false);
             text.setLayout(new BoxLayout(text, BoxLayout.Y_AXIS));
             caption.setFont(labelFont());
-            caption.foreground(textColor());
+            caption.color(textColor());
             description.setFont(hintFont());
-            description.foreground(mutedColor());
+            description.color(mutedColor());
             text.add(caption);
             text.add(description);
 
@@ -538,7 +542,8 @@ public final class ARXSettingsPane extends JPanel implements ComponentHelper<ARX
         railTitle.observing().to(rail::setSection);
         rail.setOnSelect(this::show);
         ARXSectionListPanel railPane = new ARXSectionListPanel(rail.scrolled());
-        railPane.opaque(true).background(navColor())
+        railPane.opaque(true)
+                .background(navColor())
                 .border(BorderFactory.createCompoundBorder(BorderFactory.createMatteBorder(0, 0, 0, 1, hairlineColor()), BorderFactory
                         .createEmptyBorder(20, 16, 16, 16)))
                 .minimumSize(new Dimension(railWidth, 0))
@@ -589,6 +594,7 @@ public final class ARXSettingsPane extends JPanel implements ComponentHelper<ARX
         right.add(searchPane, BorderLayout.NORTH);
         right.add(content, BorderLayout.CENTER);
         add(right, BorderLayout.CENTER);
+        InspectorSupport.register(this);
     }
 
     /**
@@ -842,27 +848,27 @@ public final class ARXSettingsPane extends JPanel implements ComponentHelper<ARX
     }
 
     private static Color pageColor() {
-        return color("ARX.background", new Color(0xF7F8FA));
+        return color(BACKGROUND, new Color(0xF7F8FA));
     }
 
     private static Color navColor() {
-        return color("ARX.navBackground", new Color(0xF1F3F6));
+        return color(NAV_BACKGROUND, new Color(0xF1F3F6));
     }
 
     private static Color surfaceColor() {
-        return color("ARX.surface", Color.WHITE);
+        return color(SURFACE, Color.WHITE);
     }
 
     private static Color hairlineColor() {
-        return color("ARX.hairline", new Color(0xE2E5EA));
+        return color(HAIRLINE, new Color(0xE2E5EA));
     }
 
     private static Color textColor() {
-        return color("ARX.text", new Color(0x25282D));
+        return color(TEXT, new Color(0x25282D));
     }
 
     private static Color mutedColor() {
-        return color("ARX.textMuted", new Color(0x7B818B));
+        return color(TEXT_MUTED, new Color(0x7B818B));
     }
 
     private static Color color(String key, Color fallback) {
@@ -871,26 +877,26 @@ public final class ARXSettingsPane extends JPanel implements ComponentHelper<ARX
     }
 
     private static Font titleFont() {
-        return font("ARX.font.title", Font.BOLD, 19);
+        return uiFont(FONT_TITLE, Font.BOLD, 19);
     }
 
     private static Font subtitleFont() {
-        return font("ARX.font.subtitle", Font.PLAIN, 12);
+        return uiFont(FONT_SUBTITLE, Font.PLAIN, 12);
     }
 
     private static Font labelFont() {
-        return font("ARX.font.label", Font.PLAIN, 13);
+        return uiFont(FONT_LABEL, Font.PLAIN, 13);
     }
 
     private static Font hintFont() {
-        return font("ARX.font.hint", Font.PLAIN, 11);
+        return uiFont(FONT_HINT, Font.PLAIN, 11);
     }
 
     private static Font valueFont() {
-        return font("ARX.font.value", Font.PLAIN, 12);
+        return uiFont(FONT_VALUE, Font.PLAIN, 12);
     }
 
-    private static Font font(String key, int style, int size) {
+    private static Font uiFont(String key, int style, int size) {
         Font value = UIManager.getFont(key);
         if (value != null) {
             return value;

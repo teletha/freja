@@ -14,6 +14,7 @@ import javax.swing.JTextField;
 import kiss.Variable;
 import laevatain.ARXTextBinding;
 import laevatain.api.ComponentHelper;
+import laevatain.util.InspectorSupport;
 
 /**
  * A text field whose contents can follow a {@link Variable}. Useful for values which are edited in
@@ -25,28 +26,34 @@ public final class ARXTextField extends JTextField implements ComponentHelper<AR
 
     public ARXTextField() {
         super();
+        InspectorSupport.register(this);
     }
 
     public ARXTextField(String text) {
         super(text);
+        InspectorSupport.register(this);
     }
 
     public ARXTextField(Variable<String> text) {
         super(ARXTextBinding.get(text));
         setText(text);
+        InspectorSupport.register(this);
     }
 
     public ARXTextField(int columns) {
         super(columns);
+        InspectorSupport.register(this);
     }
 
     public ARXTextField(String text, int columns) {
         super(text, columns);
+        InspectorSupport.register(this);
     }
 
     public ARXTextField(Variable<String> text, int columns) {
         super(ARXTextBinding.get(text), columns);
         setText(text);
+        InspectorSupport.register(this);
     }
 
     /** Binds the field contents to a live value; passing null clears the field. */

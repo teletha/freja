@@ -13,6 +13,7 @@ import java.awt.Component;
 import javax.swing.JSplitPane;
 
 import laevatain.api.ComponentHelper;
+import laevatain.util.InspectorSupport;
 
 /**
  * A {@link JSplitPane} with the fluent ARX helper API. Drop-in like the other ARX wrappers: callers
@@ -21,9 +22,11 @@ import laevatain.api.ComponentHelper;
 public class ARXSplitPane extends JSplitPane implements ComponentHelper<ARXSplitPane> {
     public ARXSplitPane(int orientation) {
         super(orientation);
+        InspectorSupport.register(this);
     }
 
     public ARXSplitPane(int orientation, Component left, Component right) {
         super(orientation, left, right);
+        InspectorSupport.register(this);
     }
 }

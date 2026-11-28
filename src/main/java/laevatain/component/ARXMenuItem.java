@@ -15,6 +15,7 @@ import javax.swing.JMenuItem;
 import kiss.Variable;
 import laevatain.ARXTextBinding;
 import laevatain.api.ComponentHelper;
+import laevatain.util.InspectorSupport;
 
 /**
  * A menu item whose caption can follow a {@link Variable}. Menus are built on demand, so a late
@@ -26,28 +27,34 @@ public final class ARXMenuItem extends JMenuItem implements ComponentHelper<ARXM
 
     public ARXMenuItem() {
         this((String) null);
+        InspectorSupport.register(this);
     }
 
     public ARXMenuItem(String text) {
         super(text);
+        InspectorSupport.register(this);
     }
 
     public ARXMenuItem(Variable<String> text) {
         super(ARXTextBinding.get(text));
         setText(text);
+        InspectorSupport.register(this);
     }
 
     public ARXMenuItem(Icon icon) {
         super(icon);
+        InspectorSupport.register(this);
     }
 
     public ARXMenuItem(String text, Icon icon) {
         super(text, icon);
+        InspectorSupport.register(this);
     }
 
     public ARXMenuItem(Variable<String> text, Icon icon) {
         super(ARXTextBinding.get(text), icon);
         setText(text);
+        InspectorSupport.register(this);
     }
 
     /** Binds the caption to a live value; passing null clears it. */

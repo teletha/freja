@@ -20,6 +20,7 @@ import kiss.Disposable;
 import kiss.I;
 import kiss.Variable;
 import laevatain.api.ComponentHelper;
+import laevatain.util.InspectorSupport;
 
 /**
  * A combo box whose items can follow live translations. Each source string passed to
@@ -38,14 +39,17 @@ public final class ARXComboBox<E> extends JComboBox<E> implements ComponentHelpe
 
     public ARXComboBox() {
         super();
+        InspectorSupport.register(this);
     }
 
     public ARXComboBox(E[] items) {
         super(items);
+        InspectorSupport.register(this);
     }
 
     public ARXComboBox(ComboBoxModel<E> model) {
         super(model);
+        InspectorSupport.register(this);
     }
 
     /**

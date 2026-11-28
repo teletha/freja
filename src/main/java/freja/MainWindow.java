@@ -97,6 +97,7 @@ import laevatain.component.ARXLabel;
 import laevatain.component.ARXPanel;
 import laevatain.component.ARXScrollPane;
 import laevatain.component.ARXSearchField;
+import laevatain.util.InspectorSupport;
 
 /**
  * The main application window.
@@ -149,13 +150,13 @@ public final class MainWindow extends JFrame {
     private final JSlider zoom = new JSlider(120, 220, 170);
 
     private final JLabel statusMessage = new ARXLabel("準備完了")
-            .font(Theme.font(Font.PLAIN, 11)).foreground(Theme.MUTED);
+            .font(Theme.font(Font.PLAIN, 11)).color(Theme.MUTED);
 
     private final JLabel statusCount = new ARXLabel()
-            .font(Theme.font(Font.PLAIN, 11)).foreground(Theme.MUTED);
+            .font(Theme.font(Font.PLAIN, 11)).color(Theme.MUTED);
 
     private final JLabel selectionInfo = new ARXLabel()
-            .font(Theme.font(Font.PLAIN, 11)).foreground(Theme.MUTED)
+            .font(Theme.font(Font.PLAIN, 11)).color(Theme.MUTED)
             .horizontalAlignment(javax.swing.SwingConstants.CENTER);
 
     private final JProgressBar progress = new JProgressBar();
@@ -165,7 +166,7 @@ public final class MainWindow extends JFrame {
     private final JPanel center = new ARXPanel(centerCards);
 
     private final JLabel welcomePath = new ARXLabel()
-            .font(Theme.font(Font.PLAIN, 10)).foreground(Theme.FAINT).alignmentX(CENTER_ALIGNMENT);
+            .font(Theme.font(Font.PLAIN, 10)).color(Theme.FAINT).alignmentX(CENTER_ALIGNMENT);
 
     private final JCheckBoxMenuItem darkModeItem = new JCheckBoxMenuItem("ダークモード", Theme.isDark());
 
@@ -302,6 +303,7 @@ public final class MainWindow extends JFrame {
         // The first refresh is started by restoreViewSelection() once the saved mode and folder
         // are known, so the grid never shows the first folder before jumping to the last one.
         restoreViewSelection();
+        InspectorSupport.register(this);
     }
 
     private void buildUi() {

@@ -45,6 +45,7 @@ import laevatain.component.ARXScrollPane;
 import laevatain.composite.ARXNavList;
 import laevatain.composite.ARXSectionHeader;
 import laevatain.composite.ARXSectionListPanel;
+import laevatain.util.InspectorSupport;
 
 /**
  * The navigation sidebar: a library list built from the reusable {@link ARXNavList} and the
@@ -75,7 +76,7 @@ public final class Sidebar extends JPanel implements ComponentHelper<Sidebar> {
     private final FolderList folders = new FolderList();
     private final JPanel folderCard = new ARXPanel(new CardLayout());
     private final JLabel folderCount = new ARXLabel()
-            .font(Theme.font(Font.PLAIN, 11)).foreground(Theme.MUTED);
+            .font(Theme.font(Font.PLAIN, 11)).color(Theme.MUTED);
     private Listener listener = new Listener() {
         @Override
         public void onSelect(Mode mode, long folderId) {
@@ -161,6 +162,7 @@ public final class Sidebar extends JPanel implements ComponentHelper<Sidebar> {
         folderCard.add(listPanel, "list");
         folderCard.add(emptyPanel, "empty");
         add(folderCard, BorderLayout.CENTER);
+        InspectorSupport.register(this);
     }
     public void setListener(Listener listener) {
         this.listener = listener == null ? this.listener : listener;

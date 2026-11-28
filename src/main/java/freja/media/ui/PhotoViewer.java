@@ -73,6 +73,7 @@ import imagify.Imagify;
 import laevatain.component.ARXLabel;
 import laevatain.component.ARXPanel;
 import laevatain.component.ARXScrollPane;
+import laevatain.util.InspectorSupport;
 /**
  * A full-screen viewer with a video-site style overlay. The controls live in a separate translucent
  * window, so fading them in or out never changes the size of the photo or video underneath.
@@ -288,6 +289,7 @@ public final class PhotoViewer extends JDialog {
         installCanvasInput();
         showPhoto(index);
         chromeTimer.restart();
+        InspectorSupport.register(this);
     }
     /** Builds the single translucent window which carries every control. */
     private void buildOverlay() {

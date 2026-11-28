@@ -16,6 +16,7 @@ import javax.swing.border.Border;
 
 import laevatain.api.ComponentHelper;
 import laevatain.composite.ARXNavList;
+import laevatain.util.InspectorSupport;
 
 /**
  * The ARX scroll container: a borderless {@link JScrollPane} whose viewport follows the pane's own
@@ -37,6 +38,7 @@ public final class ARXScrollPane extends JScrollPane implements ComponentHelper<
 
     public ARXScrollPane() {
         this(null);
+        InspectorSupport.register(this);
     }
 
     public ARXScrollPane(Component view) {
@@ -46,6 +48,7 @@ public final class ARXScrollPane extends JScrollPane implements ComponentHelper<
         getVerticalScrollBar().setUnitIncrement(UNIT_INCREMENT);
         // The viewport exists by now; the overrides below keep it in step with later style changes.
         getViewport().setBackground(getBackground());
+        InspectorSupport.register(this);
     }
 
     @Override

@@ -14,6 +14,7 @@ import javax.swing.JMenu;
 import kiss.Variable;
 import laevatain.ARXTextBinding;
 import laevatain.api.ComponentHelper;
+import laevatain.util.InspectorSupport;
 
 /**
  * A menu whose caption can follow a {@link Variable}, mirroring {@link ARXMenuItem}.
@@ -24,24 +25,29 @@ public final class ARXMenu extends JMenu implements ComponentHelper<ARXMenu> {
 
     public ARXMenu() {
         this((String) null);
+        InspectorSupport.register(this);
     }
 
     public ARXMenu(String text) {
         super(text);
+        InspectorSupport.register(this);
     }
 
     public ARXMenu(Variable<String> text) {
         super(ARXTextBinding.get(text));
         setText(text);
+        InspectorSupport.register(this);
     }
 
     public ARXMenu(String text, boolean tearOff) {
         super(text, tearOff);
+        InspectorSupport.register(this);
     }
 
     public ARXMenu(Variable<String> text, boolean tearOff) {
         super(ARXTextBinding.get(text), tearOff);
         setText(text);
+        InspectorSupport.register(this);
     }
 
     /** Binds the caption to a live value; passing null clears it. */
