@@ -43,6 +43,11 @@ public final class ARXWrapLabel extends JTextArea
     /** The width asked for before the label knows how much room it will actually get. */
     private static final int CAPPED_WIDTH = 460;
 
+    /** The last measured preferred size and the width it was measured at. */
+    private Dimension cachedPreferredSize;
+
+    private int cachedForWidth = Integer.MIN_VALUE;
+
     /**
      * A caret which never asks the enclosing scroll pane to follow it. {@code DefaultCaret} calls
      * {@code scrollRectToVisible} every time it is repainted, and {@code BasicTextUI} switches the
@@ -76,11 +81,19 @@ public final class ARXWrapLabel extends JTextArea
         caret.setSelectionVisible(false);
         caret(caret);
         addComponentListener(new ComponentAdapter() {
+            private int measuredWidth = -1;
+
             @Override
             public void componentResized(ComponentEvent event) {
-                // Wrapping happens at the width on hand, so a resize changes the height it needs.
-                revalidate();
-                repaint();
+                // A change of width changes how many lines the text wraps into, so the row must
+                // re-measure. A height-only resize is the layout's own doing and needs no pass.
+                int width = getWidth();
+                if (width != measuredWidth) {
+                    measuredWidth = width;
+                    forgetPreferredSize();
+                    revalidate();
+                    repaint();
+                }
             }
         });
         InspectorSupport.register(this);
@@ -98,14 +111,50 @@ public final class ARXWrapLabel extends JTextArea
         return getText();
     }
 
+    /**
+     * Measures the wrapped text at the current width. MigLayout asks for preferred sizes many
+     * times while laying out a window, and measuring a wrapped text area is expensive, so the
+     * result is reused until the width, the text or the font changes.
+     */
     @Override
     public Dimension getPreferredSize() {
+        int width = getWidth();
+        if (cachedPreferredSize != null && cachedForWidth == width) {
+            return new Dimension(cachedPreferredSize);
+        }
         Dimension size = super.getPreferredSize();
-        if (getWidth() <= 0 && size.width > CAPPED_WIDTH) {
+        if (width <= 0 && size.width > CAPPED_WIDTH) {
             // Not measured yet: do not ask for more width than a settings column will ever give.
             size.width = CAPPED_WIDTH;
         }
+        cachedPreferredSize = new Dimension(size);
+        cachedForWidth = width;
         return size;
+    }
+
+    /** Drops the cached measurement after anything which changes the wrapped size. */
+    private void forgetPreferredSize() {
+        cachedPreferredSize = null;
+        cachedForWidth = Integer.MIN_VALUE;
+    }
+
+    @Override
+    public void setText(String text) {
+        super.setText(text);
+        forgetPreferredSize();
+    }
+
+    @Override
+    public void setBorder(javax.swing.border.Border border) {
+        super.setBorder(border);
+        forgetPreferredSize();
+    }
+
+    @Override
+    public void updateUI() {
+        super.updateUI();
+        // A look-and-feel switch can change the font, margin and insets without a setFont call.
+        forgetPreferredSize();
     }
 
     @Override
@@ -116,12 +165,23 @@ public final class ARXWrapLabel extends JTextArea
     }
 
     /**
+     * A wrapped label can always become narrower; its height follows the preferred wrapped height.
+     * Without this the text area reports the width it currently happens to have as its minimum,
+     * which makes a font change quietly grow the enclosing card and never shrink back.
+     */
+    @Override
+    public Dimension getMinimumSize() {
+        return new Dimension(0, getPreferredSize().height);
+    }
+
+    /**
      * Re-measures after a font change. {@code JTextArea} caches its size, and the settings rows set
      * the font after construction.
      */
     @Override
     public void setFont(java.awt.Font font) {
         super.setFont(font);
+        forgetPreferredSize();
         if (SwingUtilities.isEventDispatchThread()) {
             revalidate();
             repaint();

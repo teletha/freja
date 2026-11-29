@@ -172,7 +172,9 @@ public final class Theme {
         dark = isDarkTheme(themeId);
         palette = dark ? DARK : LIGHT;
         fontFamily = PREFERENCES.get(FONT_FAMILY_KEY, detectJapaneseFont());
-        fontSize = Math.max(8, Math.min(28, PREFERENCES.getInt(FONT_SIZE_KEY, BASE_FONT_SIZE)));
+        // Read via getFloat so a fractional value written by the 0.5-step build still loads; the
+        // setting itself is stored as an integer.
+        fontSize = Math.max(8, Math.min(28, Math.round(PREFERENCES.getFloat(FONT_SIZE_KEY, BASE_FONT_SIZE))));
         fileListFontSize = Math.max(8, Math.min(28, PREFERENCES.getInt(FILE_LIST_FONT_SIZE_KEY, BASE_FILE_LIST_FONT_SIZE)));
         fileListRowHeight = Math.max(20, Math.min(80, PREFERENCES.getInt(FILE_LIST_ROW_HEIGHT_KEY, BASE_FILE_LIST_ROW_HEIGHT)));
         applyLookAndFeel();

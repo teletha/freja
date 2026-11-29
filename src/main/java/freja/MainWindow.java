@@ -349,14 +349,10 @@ public final class MainWindow extends JFrame {
         });
         panes = new ARXPanel(new java.awt.CardLayout());
         panes.add(sidebarSplit, "viewer");
-        SettingsPanel[] holder = new SettingsPanel[1];
         settingsPanel = new SettingsPanel(new SettingsPanel.Listener() {
             @Override
             public void onFontChanged(float ratio) {
                 Theme.scaleFonts(MainWindow.this, ratio);
-                if (holder[0] != null) {
-                    Theme.scaleFonts(holder[0], ratio);
-                }
                 if (fileManager != null) {
                     fileManager.applyListSettings();
                 }
@@ -407,7 +403,6 @@ public final class MainWindow extends JFrame {
                 openScanFolders();
             }
         });
-        holder[0] = settingsPanel;
         panes.add(settingsPanel, "settings");
         fileManager = new FileManagerPanel(new FileManagerPanel.Listener() {
             @Override
@@ -492,11 +487,16 @@ public final class MainWindow extends JFrame {
         ActivityButton(String id, javax.swing.Icon icon, String tooltip, Runnable action) {
             this.id = id;
             setOpaque(true);
-            setLayout(new MigLayout("insets 11 14 11 14, hideMode 3"));
-            setMaximumSize(new Dimension(48, 48));
+            // A fixed square target keeps the icon centred whatever the font size is. MigLayout
+            // scales unit-less insets with the base font, so padding here moved the icon instead.
+            setLayout(new MigLayout("insets 0, hideMode 3"));
+            Dimension size = new Dimension(48, 48);
+            setPreferredSize(size);
+            setMinimumSize(size);
+            setMaximumSize(size);
             setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
             setToolTipText(tooltip);
-            add(new ARXLabel(icon), "grow, push");
+            add(new ARXLabel(icon), "push, align center");
             addMouseListener(new java.awt.event.MouseAdapter() {
                 @Override
                 public void mouseClicked(java.awt.event.MouseEvent event) {

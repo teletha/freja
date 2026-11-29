@@ -472,9 +472,12 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
             int value = (Integer) size.getValue();
             float ratio = (float) value / Theme.fontSize();
             Object chosen = family.getSelectedItem();
+            // Scale the explicit component fonts from the old base first. Theme.setFont() then
+            // re-installs the look and feel, which updates the UI-resource fonts to the new base;
+            // doing it the other way round scaled those fonts twice and grew the UI on every change.
+            listener.onFontChanged(ratio);
             Theme.setFont(chosen instanceof String string ? string : null, value);
             refreshPreview();
-            listener.onFontChanged(ratio);
         });
         fileListSize.addChangeListener(event -> {
             Theme.setFileListFontSize((Integer) fileListSize.getValue());
