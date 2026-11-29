@@ -10,7 +10,6 @@
 package laevatain.composite;
 import static laevatain.util.ARXTheme.NAV_BACKGROUND;
 
-import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
 
@@ -22,6 +21,7 @@ import javax.swing.UIManager;
 import laevatain.api.ComponentHelper;
 import laevatain.command.Command;
 import laevatain.util.InspectorSupport;
+import net.miginfocom.swing.MigLayout;
 
 /**
  * The shell around a sidebar list: a shared section heading above a caller-supplied scroll pane.
@@ -31,16 +31,35 @@ public final class ARXSectionListPanel extends JPanel implements ComponentHelper
 
     private final JScrollPane scroll;
 
+    private final MigLayout layout = new MigLayout("insets 0, gap 0, flowy, fillx, hideMode 3");
+
     /** A panel without a separate heading, for lists whose ARXNavList carries its own section. */
     public ARXSectionListPanel(JScrollPane scroll) {
-        layout(new BorderLayout()).opaque(false);
+        layout(layout).opaque(false);
         this.scroll = scroll;
         this.scroll.setBorder(BorderFactory.createEmptyBorder());
         Object background = UIManager.get(NAV_BACKGROUND);
         this.scroll.getViewport().setBackground(background instanceof Color chosen
                 ? chosen : new Color(0xF1F3F6));
-        add(this.scroll, BorderLayout.CENTER);
+        add(this.scroll, "grow, push");
         InspectorSupport.register(this);
+    }
+
+    /**
+     * Pads the list with MigLayout insets. A Swing border would shift the children's coordinates and
+     * make MigLayout clamp text controls against the reduced bounds.
+     */
+    @Override
+    public ARXSectionListPanel padding(int padding) {
+        return padding(padding, padding, padding, padding);
+    }
+
+    @Override
+    public ARXSectionListPanel padding(int top, int right, int bottom, int left) {
+        layout.setLayoutConstraints(
+                "insets " + top + " " + left + " " + bottom + " " + right + ", gap 0, flowy, fillx, hideMode 3");
+        revalidate();
+        return this;
     }
 
     public ARXSectionListPanel(String title, JScrollPane scroll, Command... actions) {
@@ -49,7 +68,9 @@ public final class ARXSectionListPanel extends JPanel implements ComponentHelper
 
     public ARXSectionListPanel(String title, Component detail, JScrollPane scroll, Command... actions) {
         this(scroll);
-        add(new ARXSectionHeader(title, detail, actions), BorderLayout.NORTH);
+        // A docked heading ignores the panel's insets in MigLayout, so keep the heading in the flow
+        // and insert it above the scroll list; the padding then applies to the heading as well.
+        add(new ARXSectionHeader(title, detail, actions), "growx", 0);
     }
 
     public JScrollPane scroll() {

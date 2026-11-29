@@ -11,7 +11,6 @@ package laevatain.composite;
 
 import static laevatain.util.ARXTheme.*;
 
-import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
 import java.awt.Cursor;
@@ -37,7 +36,6 @@ import java.util.function.Function;
 
 import javax.swing.BorderFactory;
 import javax.swing.Box;
-import javax.swing.BoxLayout;
 import javax.swing.Icon;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
@@ -53,9 +51,11 @@ import kiss.Variable;
 import laevatain.ARXTextBinding;
 import laevatain.api.ComponentHelper;
 import laevatain.api.LabelHelper;
+import laevatain.component.ARXFlexPanel;
 import laevatain.component.ARXLabel;
 import laevatain.component.ARXScrollPane;
 import laevatain.util.InspectorSupport;
+import net.miginfocom.swing.MigLayout;
 
 /**
  * A Windows 11-style navigation list: icon rows with a rounded selection wash, an optional
@@ -134,8 +134,8 @@ public final class ARXNavList extends JPanel implements ComponentHelper<ARXNavLi
     }
 
     /**
-     * A fixed width for the leading icon. Without it BorderLayout gives the icon whatever width it
-     * reports, so a scaled SVG and a plain glyph start the text at different x positions.
+     * A fixed width for the leading icon. Without it the row layout gives the icon whatever width
+     * it reports, so a scaled SVG and a plain glyph start the text at different x positions.
      */
     private static int iconSlot() {
         Object configured = UIManager.get(NAV_ICON_SIZE);
@@ -166,8 +166,7 @@ public final class ARXNavList extends JPanel implements ComponentHelper<ARXNavLi
             // Opaque so a deselected row erases its own highlight; transparent rows left stale
             // accent paint behind when the selection moved quickly between rows.
             opaque(true).background(navBackground())
-                    .layout(new BorderLayout(9, 0))
-                    .border(BorderFactory.createEmptyBorder(9, 11, 9, 11))
+                    .layout(new MigLayout("insets 9 11 9 11, gap 9, hideMode 3"))
                     .alignmentX(Component.LEFT_ALIGNMENT)
                     .cursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR))
                     .focusable(true);
@@ -178,21 +177,21 @@ public final class ARXNavList extends JPanel implements ComponentHelper<ARXNavLi
                 Dimension slot = new Dimension(iconSlot(), iconSlot());
                 iconLabel.setPreferredSize(slot);
                 iconLabel.setMinimumSize(new Dimension(slot.width, 0));
-                add(iconLabel, BorderLayout.WEST);
+                add(iconLabel);
             }
             label = new TruncatedLabel(text);
             label.setFont(rowFont());
             label.setForeground(textColor());
-            add(label, BorderLayout.CENTER);
+            add(label, "growx, pushx");
             trailing.setFont(annotationFont());
             trailing.setForeground(mutedColor());
             trailing.setHorizontalAlignment(SwingConstants.RIGHT);
-            add(trailing, BorderLayout.EAST);
+            add(trailing);
         }
 
         /**
-         * Rows keep their preferred height (with a 38px floor for the touch target) so BoxLayout
-         * never stretches them apart, whatever annotations arrive later.
+         * Rows keep their preferred height (with a 38px floor for the touch target) so a parent
+         * which stretches its children never pulls them apart, whatever annotations arrive later.
          */
         @Override
         public Dimension getMaximumSize() {
@@ -298,15 +297,13 @@ public final class ARXNavList extends JPanel implements ComponentHelper<ARXNavLi
     private JPanel headerHolder;
 
     public ARXNavList() {
-        opaque(false).layout(new BoxLayout(this, BoxLayout.Y_AXIS)).alignmentX(Component.LEFT_ALIGNMENT);
+        opaque(false).layout(new MigLayout("insets 0, gap 0, flowy, fillx, hideMode 3")).alignmentX(Component.LEFT_ALIGNMENT);
         InspectorSupport.register(this);
     }
 
     /**
-     * BoxLayout derives a component's maximum from its own layout manager, which caps this list at
-     * its preferred width and lets the parent centre it - the header and every row then drift to
-     * the right. Ask for the full column width while keeping the height rigid, so the list is
-     * stretched by its parent and never stretched apart by it.
+     * Keeps the list's height rigid for a parent which stretches its children, while asking for the
+     * full column width so the rows can paint their selection across it.
      */
     @Override
     public Dimension getMaximumSize() {
@@ -439,10 +436,10 @@ public final class ARXNavList extends JPanel implements ComponentHelper<ARXNavLi
             Row row = want.get(index);
             int current = indexOf(row);
             if (current < 0) {
-                add(row, base + index);
+                add(row, "growx", base + index);
             } else if (current != base + index) {
                 remove(row);
-                add(row, base + index);
+                add(row, "growx", base + index);
             }
         }
         revalidate();
@@ -566,24 +563,18 @@ public final class ARXNavList extends JPanel implements ComponentHelper<ARXNavLi
      */
     public void setSection(String text) {
         if (section == null) {
-            sectionHolder = new JPanel(new BorderLayout());
+            sectionHolder = new ARXFlexPanel().gap(0);
             sectionHolder.setOpaque(false);
             sectionHolder.setAlignmentX(Component.LEFT_ALIGNMENT);
             section = new JLabel();
             section.setFont(sectionFont());
             section.setForeground(mutedColor());
             section.setHorizontalAlignment(SwingConstants.LEFT);
-            sectionHolder.add(section, BorderLayout.CENTER);
-            add(sectionHolder, 0);
+            sectionHolder.add(section, "growx");
+            add(sectionHolder, "growx", 0);
         }
         section.setText(text == null ? "" : text);
         sectionHolder.setVisible(text != null);
-        // Pin the height only now that the text is known, and never leave it unpinned: an
-        // unlimited maximum lets BoxLayout hand the header a share of the leftover rail height,
-        // which stretches the rows far away from the label.
-        Dimension box = sectionHolder.getPreferredSize();
-        sectionHolder.setMinimumSize(box);
-        sectionHolder.setMaximumSize(new Dimension(Integer.MAX_VALUE, box.height));
         revalidate();
     }
 
@@ -598,7 +589,7 @@ public final class ARXNavList extends JPanel implements ComponentHelper<ARXNavLi
      * long row label cannot push the trailing annotation out of sight.
      */
     public JScrollPane scrolled() {
-        JPanel holder = new JPanel(new BorderLayout()) {
+        JPanel holder = new JPanel(new MigLayout("insets 0, gap 0, fillx, hideMode 3")) {
             @Override
             public Dimension getPreferredSize() {
                 Dimension size = super.getPreferredSize();
@@ -608,7 +599,7 @@ public final class ARXNavList extends JPanel implements ComponentHelper<ARXNavLi
         };
         holder.setOpaque(true);
         holder.setBackground(navBackground());
-        holder.add(this, BorderLayout.NORTH);
+        holder.add(this, "dock north, growx");
         return new ARXScrollPane(holder).background(navBackground());
     }
 
@@ -652,7 +643,7 @@ public final class ARXNavList extends JPanel implements ComponentHelper<ARXNavLi
 
     /**
      * Inserts a control between the section label and the rows - a search field, say - in a holder
-     * which BoxLayout stretches to the full width of the list. Pass null to take it out again.
+     * which the list stretches to the full width. Pass null to take it out again.
      */
     public void setHeader(JComponent header) {
         if (header == null) {
@@ -664,15 +655,11 @@ public final class ARXNavList extends JPanel implements ComponentHelper<ARXNavLi
             return;
         }
         if (headerHolder == null) {
-            headerHolder = new JPanel(new BorderLayout());
-            headerHolder.setOpaque(false);
+            headerHolder = new ARXFlexPanel().gap(0);
             headerHolder.setAlignmentX(Component.LEFT_ALIGNMENT);
         }
         headerHolder.removeAll();
-        headerHolder.add(header, BorderLayout.CENTER);
-        Dimension box = headerHolder.getPreferredSize();
-        headerHolder.setMinimumSize(box);
-        headerHolder.setMaximumSize(new Dimension(Integer.MAX_VALUE, box.height));
+        headerHolder.add(header, "growx");
         headerHolder.setVisible(true);
         refreshOrder();
     }
@@ -681,18 +668,18 @@ public final class ARXNavList extends JPanel implements ComponentHelper<ARXNavLi
     private void refreshOrder() {
         removeAll();
         if (sectionHolder != null) {
-            add(sectionHolder);
+            add(sectionHolder, "growx");
             add(Box.createVerticalStrut(6));
         }
         if (headerHolder != null && headerHolder.isVisible()) {
-            add(headerHolder);
+            add(headerHolder, "growx");
             add(Box.createVerticalStrut(10));
         }
         for (Row row : rows.values()) {
-            // Hidden rows are left out entirely rather than made invisible: BoxLayout would still
-            // reserve their space and the list would show gaps.
+            // A hidden row is left out entirely rather than made invisible, so the flow does not
+            // reserve an empty slot for it.
             if (!hidden.contains(row)) {
-                add(row);
+                add(row, "growx");
             }
         }
         revalidate();

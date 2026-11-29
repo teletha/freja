@@ -9,7 +9,6 @@
  */
 package freja.media.ui;
 
-import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Font;
@@ -21,7 +20,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import javax.swing.BorderFactory;
-import javax.swing.BoxLayout;
 import javax.swing.DefaultListCellRenderer;
 import javax.swing.DefaultListModel;
 import javax.swing.JButton;
@@ -43,11 +41,12 @@ import freja.media.Folder;
 import freja.util.PathUtil;
 import laevatain.component.ARXCheckBox;
 import laevatain.component.ARXFileChooser;
+import laevatain.component.ARXFlexPanel;
 import laevatain.component.ARXLabel;
 import laevatain.component.ARXList;
-import laevatain.component.ARXPanel;
 import laevatain.component.ARXScrollPane;
 import laevatain.util.InspectorSupport;
+import net.miginfocom.swing.MigLayout;
 /** Dialog for managing the folders the library watches and scans. */
 public final class ScanFoldersDialog extends JDialog {
     private static final String LOCATION_KEY = "scanFolders";
@@ -94,9 +93,9 @@ public final class ScanFoldersDialog extends JDialog {
     public ScanFoldersDialog(JFrame owner) {
         super(owner, "監視フォルダの管理", ModalityType.DOCUMENT_MODAL);
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
-        setLayout(new BorderLayout(12, 12));
+        // The folder list takes the room which the scan options and the buttons leave over.
+        setLayout(new MigLayout("insets 12, gap 12, fillx, wrap 1, hideMode 3"));
         getContentPane().setBackground(Theme.SURFACE);
-        ((JPanel) getContentPane()).setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
         registeredList.setSelectionMode(ListSelectionModel.MULTIPLE_INTERVAL_SELECTION);
         registeredList.setFont(Theme.font(Font.PLAIN, 13));
         registeredList.setBackground(Theme.SURFACE);
@@ -152,31 +151,27 @@ public final class ScanFoldersDialog extends JDialog {
         });
         JScrollPane registeredScroll = new ARXScrollPane(registeredList);
         registeredScroll.setBorder(BorderFactory.createLineBorder(Theme.BORDER));
-        JPanel registeredPanel = new ARXPanel(new BorderLayout(0, 6));
-        registeredPanel.setOpaque(false);
+        ARXFlexPanel registeredPanel = new ARXFlexPanel().vertical().gap(6);
         JLabel registeredTitle = new ARXLabel("監視フォルダ");
         registeredTitle.setToolTipText("✓ は監視中、× は監視から除外されたフォルダです");
         registeredTitle.setFont(Theme.font(Font.BOLD, 13));
         registeredTitle.setForeground(Theme.TEXT);
         emptyHint.visible(false);
-        JPanel registeredHeader = new ARXPanel(new BorderLayout(0, 4));
-        registeredHeader.setOpaque(false);
-        registeredHeader.add(registeredTitle, BorderLayout.NORTH);
-        registeredHeader.add(emptyHint, BorderLayout.SOUTH);
-        registeredPanel.add(registeredHeader, BorderLayout.NORTH);
-        registeredPanel.add(registeredScroll, BorderLayout.CENTER);
-        add(registeredPanel, BorderLayout.CENTER);
-        JPanel south = new ARXPanel(new BorderLayout(0, 8));
-        south.setOpaque(false);
+        ARXFlexPanel registeredHeader = new ARXFlexPanel().vertical().gap(4);
+        registeredHeader.add(registeredTitle);
+        registeredHeader.add(emptyHint, "hidemode 3");
+        registeredPanel.stretch(registeredHeader);
+        registeredPanel.fill(registeredScroll);
+        add(registeredPanel, "grow, push");
+        ARXFlexPanel south = new ARXFlexPanel().vertical().gap(8);
         startupScan.onAction(event -> listener.onStartupScanChanged(startupScan.isSelected()));
         sweepScan.onAction(event -> listener.onSweepChanged(sweepScan.isSelected()));
-        JPanel scanChecks = new ARXPanel();
-        scanChecks.setOpaque(false);
-        scanChecks.setLayout(new BoxLayout(scanChecks, BoxLayout.Y_AXIS));
+        ARXFlexPanel scanChecks = new ARXFlexPanel().vertical().gap(0);
         scanChecks.add(startupScan);
         scanChecks.add(sweepScan);
-        JPanel buttons = new ARXPanel(new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT, 6, 0));
-        buttons.setOpaque(false);
+        ARXFlexPanel buttons = new ARXFlexPanel().gap(6);
+        // The footer row spans the dialog, so the buttons claim the trailing edge.
+        buttons.spacer();
         JButton add = new JButton("フォルダを追加…", Icons.plus(14, Theme.MUTED));
         add.setFont(Theme.font(Font.PLAIN, 12));
         add.setToolTipText("システムのダイアログで複数のフォルダを選んで監視対象に追加します");
@@ -194,9 +189,9 @@ public final class ScanFoldersDialog extends JDialog {
         buttons.add(clear);
         buttons.add(add);
         buttons.add(close);
-        south.add(scanChecks, BorderLayout.NORTH);
-        south.add(buttons, BorderLayout.SOUTH);
-        add(south, BorderLayout.SOUTH);
+        south.stretch(scanChecks);
+        south.stretch(buttons);
+        add(south, "growx");
         setSize(new Dimension(560, 520));
         setLocationRelativeTo(owner);
         InspectorSupport.register(this);

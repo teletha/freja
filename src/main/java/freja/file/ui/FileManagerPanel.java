@@ -9,7 +9,6 @@
  */
 package freja.file.ui;
 
-import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.Cursor;
 import java.awt.Desktop;
@@ -41,7 +40,6 @@ import java.util.function.Function;
 
 import javax.swing.AbstractAction;
 import javax.swing.Box;
-import javax.swing.BoxLayout;
 import javax.swing.DefaultListModel;
 import javax.swing.Icon;
 import javax.swing.InputMap;
@@ -88,15 +86,16 @@ import freja.util.PathUtil;
 import laevatain.api.ComponentHelper;
 import laevatain.command.Command;
 import laevatain.component.ARXComboBox;
+import laevatain.component.ARXFlexPanel;
 import laevatain.component.ARXLabel;
 import laevatain.component.ARXList;
-import laevatain.component.ARXPanel;
 import laevatain.component.ARXScrollPane;
 import laevatain.component.ARXSplitPane;
 import laevatain.component.ARXTable;
 import laevatain.composite.ARXNavList;
 import laevatain.composite.ARXSectionListPanel;
 import laevatain.util.InspectorSupport;
+import net.miginfocom.swing.MigLayout;
 import psychopath.Progress;
 
 /** A file manager with pinned folder tabs and a detailed file list, without a directory tree. */
@@ -191,13 +190,13 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
     public FileManagerPanel(Listener listener) {
         this.listener = listener;
         this.tabs = new FileTabs(this::tabsChanged);
-        layout(new BorderLayout()).background(Theme.BACKGROUND);
+        layout(new MigLayout("insets 0, hideMode 3")).background(Theme.BACKGROUND);
         listScroll.background(Theme.BACKGROUND);
         ARXSplitPane split = new ARXSplitPane(JSplitPane.HORIZONTAL_SPLIT, tabPane(), filePane());
         split.setDividerSize(5);
         split.setResizeWeight(0.0);
         split.border(null);
-        add(split, BorderLayout.CENTER);
+        add(split, "grow, push");
         tabsChanged();
         installKeys();
         InspectorSupport.register(this);
@@ -358,10 +357,10 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
 
     /** The right side: navigation bar and the detailed file table. */
     private JPanel filePane() {
-        JPanel panel = new ARXPanel(new BorderLayout());
-        panel.setBackground(Theme.BACKGROUND);
-        JPanel bar = new ARXPanel(new FlowLayout(FlowLayout.LEFT, 6, 6));
-        bar.setBackground(Theme.SURFACE);
+        ARXFlexPanel panel = new ARXFlexPanel().vertical().gap(0).background(Theme.BACKGROUND);
+        panel.setOpaque(true);
+        JPanel bar = new ARXFlexPanel().gap(6).padding(6).background(Theme.SURFACE);
+        bar.setOpaque(true);
         back.setToolTipText("戻る (B)");
         forward.setToolTipText("進む (N)");
         up.setToolTipText("上に移動 (A)");
@@ -454,9 +453,9 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
             int index = tileList.locationToIndex(event.getPoint());
             return index < 0 ? null : entryListModel.get(index);
         });
-        panel.add(bar, BorderLayout.NORTH);
-        panel.add(listScroll, BorderLayout.CENTER);
-        panel.add(status, BorderLayout.SOUTH);
+        panel.stretch(bar);
+        panel.fill(listScroll);
+        panel.stretch(status);
         return panel;
     }
 
@@ -811,10 +810,10 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         progressDialog = new JDialog(SwingUtilities.getWindowAncestor(this), title, java.awt.Dialog.ModalityType.MODELESS);
         progressLabel = new ARXLabel("準備中...");
         progressBar = new JProgressBar(0, 100);
-        JPanel body = new ARXPanel(new BorderLayout(8, 8));
-        body.setBorder(javax.swing.BorderFactory.createEmptyBorder(12, 12, 12, 12));
-        body.add(progressLabel, BorderLayout.NORTH);
-        body.add(progressBar, BorderLayout.CENTER);
+        ARXFlexPanel body = new ARXFlexPanel().vertical().gap(8).padding(12);
+        body.setOpaque(true);
+        body.stretch(progressLabel);
+        body.fill(progressBar);
         progressDialog.add(body);
         progressDialog.pack();
         progressDialog.setLocationRelativeTo(this);
@@ -920,14 +919,14 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
     /** The virtual home: collapsible drive and network sections, styled like Files. */
     private JPanel homePane() {
         homeContent = new HomeContent();
-        JPanel panel = new ARXPanel(new BorderLayout());
-        panel.setBackground(Theme.BACKGROUND);
+        ARXFlexPanel panel = new ARXFlexPanel().background(Theme.BACKGROUND);
+        panel.setOpaque(true);
         JScrollPane scroll = new ARXScrollPane(homeContent);
         scroll.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
         scroll.setBorder(javax.swing.BorderFactory.createEmptyBorder());
         scroll.setBackground(Theme.BACKGROUND);
         scroll.getViewport().setBackground(Theme.BACKGROUND);
-        panel.add(scroll, BorderLayout.CENTER);
+        panel.fill(scroll);
         return panel;
     }
 
@@ -947,14 +946,14 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
             gap();
             addSystemSection();
         }
-        homeContent.add(Box.createVerticalGlue());
+        homeContent.add(Box.createVerticalGlue(), "pushy, growy");
         homeContent.revalidate();
         homeContent.repaint();
     }
 
     /** Folders the user added from a tab's context menu. */
     private void addFavoriteSection() {
-        JPanel header = new ARXPanel(new FlowLayout(FlowLayout.LEFT, 6, 4));
+        JPanel header = new ARXFlexPanel().gap(6).padding(4, 0, 4, 6);
         header.setOpaque(false);
         header.setMaximumSize(new Dimension(Integer.MAX_VALUE, 30));
         JLabel label = new ARXLabel("お気に入り");
@@ -1032,7 +1031,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
 
     /** Standard shell folders, with the localized Japanese name as a fallback. */
     private void addPinnedSection() {
-        JPanel header = new ARXPanel(new FlowLayout(FlowLayout.LEFT, 6, 4));
+        JPanel header = new ARXFlexPanel().gap(6).padding(4, 0, 4, 6);
         header.setOpaque(false);
         header.setMaximumSize(new Dimension(Integer.MAX_VALUE, 30));
         JLabel label = new ARXLabel("システムフォルダ");
@@ -1073,7 +1072,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
     }
 
     private void addSystemSection() {
-        JPanel header = new ARXPanel(new FlowLayout(FlowLayout.LEFT, 6, 4));
+        JPanel header = new ARXFlexPanel().gap(6).padding(4, 0, 4, 6);
         header.setOpaque(false);
         header.setMaximumSize(new Dimension(Integer.MAX_VALUE, 30));
         JLabel label = new ARXLabel("システムツール");
@@ -1109,22 +1108,21 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
     }
 
     private JPanel linkTile(String name, Icon icon, Runnable action, String hint) {
-        JPanel tile = new CardPanel(new BorderLayout(6, 0));
+        JPanel tile = new CardPanel(new MigLayout("insets 5 8 5 8, gap 6, hideMode 3"));
         Dimension size = new Dimension(220, 42);
         tile.setPreferredSize(size);
         tile.setMinimumSize(size);
         tile.setMaximumSize(size);
-        tile.setBorder(javax.swing.BorderFactory.createEmptyBorder(5, 8, 5, 8));
         JLabel label = new ARXLabel(truncate(name, 24));
         label.setFont(Theme.font(Font.PLAIN, 12));
         label.setForeground(Theme.TEXT);
-        tile.add(new ARXLabel(icon), BorderLayout.WEST);
-        tile.add(label, BorderLayout.CENTER);
+        tile.add(new ARXLabel(icon));
+        tile.add(label, "growx, pushx, wmin 0");
         if (hint != null) {
             JLabel key = new ARXLabel(hint);
             key.setFont(Theme.font(Font.BOLD, 11));
             key.setForeground(Theme.MUTED);
-            tile.add(key, BorderLayout.EAST);
+            tile.add(key);
         }
         tile.addMouseListener(new MouseAdapter() {
             @Override
@@ -1156,7 +1154,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
     }
 
     private void addHomeSection(String title, String section, Icon icon) {
-        JPanel header = new ARXPanel(new FlowLayout(FlowLayout.LEFT, 6, 4));
+        JPanel header = new ARXFlexPanel().gap(6).padding(4, 0, 4, 6);
         header.setOpaque(false);
         header.setMaximumSize(new Dimension(Integer.MAX_VALUE, 30));
         JLabel label = new ARXLabel(title);
@@ -1183,19 +1181,16 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
     }
 
     private JPanel homeTile(FileBrowser.Entry entry) {
-        JPanel tile = new CardPanel(new BorderLayout(6, 3));
+        JPanel tile = new CardPanel(new MigLayout("insets 5 8 5 8, gap 6, hideMode 3"));
         Dimension size = new Dimension(220, 42);
         tile.setPreferredSize(size);
         tile.setMinimumSize(size);
         tile.setMaximumSize(size);
-        tile.setBorder(javax.swing.BorderFactory.createEmptyBorder(5, 8, 5, 8));
         boolean network = "ネットワーク".equals(entry.section());
         Icon cardIcon = network ? nativeIcon(entry) : Icons.of("iconoir:hard-drive", 20, Theme.MUTED);
         JLabel icon = new ARXLabel(cardIcon != null ? cardIcon : glyphIcon(network, 20));
-        tile.add(icon, BorderLayout.WEST);
-        JPanel text = new ARXPanel();
-        text.setLayout(new BoxLayout(text, BoxLayout.Y_AXIS));
-        text.setOpaque(false);
+        tile.add(icon);
+        JPanel text = new ARXFlexPanel().vertical().gap(0);
         JLabel name = new ARXLabel(truncate(entry.name(), 24));
         name.setFont(Theme.font(Font.PLAIN, 12));
         name.setForeground(Theme.TEXT);
@@ -1208,8 +1203,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
             int percent = (int) Math.round(entry.free() * 100.0 / entry.total());
             int used = 100 - percent;
             Font detailFont = Theme.fileListFont();
-            JPanel detail = new ARXPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
-            detail.setOpaque(false);
+            JPanel detail = new ARXFlexPanel().gap(0);
             detail.setAlignmentX(Component.LEFT_ALIGNMENT);
             JLabel sizes = new ARXLabel("残り " + humanSize(entry.free()) + " / " + humanSize(entry.total()) + " ");
             sizes.setFont(detailFont);
@@ -1221,7 +1215,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
             detail.add(ratio);
             text.add(detail);
         }
-        tile.add(text, BorderLayout.CENTER);
+        tile.add(text, "growx, pushx, wmin 0");
         tile.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent event) {
@@ -1327,9 +1321,8 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
     private static final class HomeContent extends JPanel implements Scrollable {
 
         HomeContent() {
-            setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
+            setLayout(new MigLayout("insets 12 18 16 18, flowy, fillx, gap 0, hideMode 3", "[fill, grow]"));
             setBackground(Theme.BACKGROUND);
-            setBorder(javax.swing.BorderFactory.createEmptyBorder(12, 18, 16, 18));
         }
 
         @Override
@@ -1480,14 +1473,12 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         private final JLabel info = new ARXLabel();
 
         ContentRenderer() {
-            setLayout(new BorderLayout(12, 0));
-            JPanel text = new ARXPanel(new java.awt.GridLayout(2, 1));
-            text.setOpaque(false);
+            setLayout(new MigLayout("insets 4 12 4 8, gap 12, hideMode 3"));
+            JPanel text = new ARXFlexPanel().vertical().gap(0);
             text.add(name);
             text.add(info);
-            add(icon, BorderLayout.WEST);
-            add(text, BorderLayout.CENTER);
-            setBorder(javax.swing.BorderFactory.createEmptyBorder(4, 12, 4, 8));
+            add(icon);
+            add(text, "growx, pushx");
         }
 
         @Override
@@ -1514,17 +1505,15 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         private final JLabel info = new ARXLabel();
 
         TileRenderer() {
-            setLayout(new BorderLayout(4, 4));
+            setLayout(new MigLayout("insets 8 6 8 6, gap 4, flowy, fill, hideMode 3"));
             icon.setHorizontalAlignment(SwingConstants.CENTER);
             name.setHorizontalAlignment(SwingConstants.CENTER);
             info.setHorizontalAlignment(SwingConstants.CENTER);
-            JPanel caption = new ARXPanel(new java.awt.GridLayout(2, 1));
-            caption.setOpaque(false);
-            caption.add(name);
-            caption.add(info);
-            add(icon, BorderLayout.CENTER);
-            add(caption, BorderLayout.SOUTH);
-            setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 6, 8, 6));
+            ARXFlexPanel caption = new ARXFlexPanel().vertical().gap(0);
+            caption.add(name, "growx");
+            caption.add(info, "growx");
+            add(icon, "grow, push");
+            add(caption);
         }
 
         @Override

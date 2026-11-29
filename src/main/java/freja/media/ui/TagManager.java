@@ -9,14 +9,11 @@
  */
 package freja.media.ui;
 
-import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
 import java.awt.Dimension;
-import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.Frame;
-import java.awt.GridLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.KeyEvent;
 import java.util.ArrayList;
@@ -28,7 +25,6 @@ import java.util.concurrent.atomic.AtomicInteger;
 import javax.swing.AbstractAction;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
-import javax.swing.BoxLayout;
 import javax.swing.JButton;
 import javax.swing.JComponent;
 import javax.swing.JDialog;
@@ -52,12 +48,14 @@ import freja.Icons;
 import freja.Theme;
 import freja.media.Tag;
 import freja.media.store.LibraryTasks;
+import laevatain.component.ARXFlexPanel;
 import laevatain.component.ARXLabel;
 import laevatain.component.ARXPanel;
 import laevatain.component.ARXScrollPane;
 import laevatain.component.ARXTable;
 import laevatain.component.ARXTextField;
 import laevatain.util.InspectorSupport;
+import net.miginfocom.swing.MigLayout;
 /**
  * A dialog for creating, renaming and removing tags. Tags are colour-coded and searchable, names
  * can be edited in place, and selected rows can be renamed with a preview or removed together.
@@ -83,10 +81,9 @@ public final class TagManager extends JDialog {
         this.onChange = onChange;
         setBackground(Theme.SURFACE);
         ((JPanel) getContentPane()).setBackground(Theme.SURFACE);
-        ((JPanel) getContentPane()).setBorder(BorderFactory.createEmptyBorder(20, 20, 16, 20));
-        JPanel header = new ARXPanel();
-        header.setOpaque(false);
-        header.setLayout(new BoxLayout(header, BoxLayout.Y_AXIS));
+        // A dialog stacks the heading, the table and the footer; the outer padding is the inset.
+        setLayout(new MigLayout("insets 20 20 16 20, gap 0, hideMode 3"));
+        ARXFlexPanel header = new ARXFlexPanel().vertical().gap(0);
         JLabel title = new ARXLabel("タグ");
         title.setFont(Theme.font(Font.BOLD, 20));
         title.setForeground(Theme.TEXT);
@@ -96,9 +93,8 @@ public final class TagManager extends JDialog {
         subtitle.setBorder(BorderFactory.createEmptyBorder(3, 0, 0, 0));
         header.add(title);
         header.add(subtitle);
-        add(header, BorderLayout.NORTH);
-        JPanel body = new ARXPanel(new BorderLayout(0, 12));
-        body.setOpaque(false);
+        add(header, "dock north, growx");
+        ARXFlexPanel body = new ARXFlexPanel().vertical().gap(12);
         search.getDocument().addDocumentListener(new DocumentListener() {
             @Override
             public void insertUpdate(DocumentEvent event) {
@@ -116,20 +112,18 @@ public final class TagManager extends JDialog {
                 updateStatus();
             }
         });
-        JPanel create = new ARXPanel(new BorderLayout(8, 0));
-        create.setOpaque(false);
+        ARXFlexPanel create = new ARXFlexPanel().gap(8);
         newTag.addActionListener(event -> createTag());
         JButton add = primary("追加", Icons.plus(14, Color.WHITE), this::createTag);
-        create.add(newTag, BorderLayout.CENTER);
-        create.add(add, BorderLayout.EAST);
-        JPanel tools = new ARXPanel(new BorderLayout(12, 0));
-        tools.setOpaque(false);
-        tools.add(search, BorderLayout.CENTER);
-        tools.add(create, BorderLayout.EAST);
+        create.grow(newTag);
+        create.add(add);
+        ARXFlexPanel tools = new ARXFlexPanel().gap(12);
+        tools.grow(search);
+        tools.add(create);
         tools.setPreferredSize(new Dimension(0, 36));
         // Both fields share the same row, so give the creation field a modest fixed width.
         create.setPreferredSize(new Dimension(230, 34));
-        body.add(tools, BorderLayout.NORTH);
+        body.stretch(tools);
         table.setRowHeight(32);
         table.setShowGrid(false);
         table.setIntercellSpacing(new Dimension(0, 0));
@@ -153,12 +147,10 @@ public final class TagManager extends JDialog {
         JScrollPane scroll = new ARXScrollPane(table);
         scroll.setBorder(BorderFactory.createLineBorder(Theme.BORDER));
         scroll.getViewport().setBackground(Theme.SURFACE);
-        body.add(scroll, BorderLayout.CENTER);
-        add(body, BorderLayout.CENTER);
-        JPanel footer = new ARXPanel(new BorderLayout());
-        footer.setOpaque(false);
-        JPanel buttons = new ARXPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
-        buttons.setOpaque(false);
+        body.fill(scroll);
+        add(body, "grow, push");
+        ARXFlexPanel footer = new ARXFlexPanel().gap(0).padding(12, 0, 0, 0);
+        ARXFlexPanel buttons = new ARXFlexPanel().gap(8);
         JButton links = secondary("タグの結びつけ", Icons.tag(14, Theme.MUTED),
                 () -> new TagLinkEditor(this, tasks, this::changed).setVisible(true));
         JButton smart = secondary("スマートタグを適用", Icons.refresh(14, Theme.MUTED), this::applySmartTags);
@@ -171,10 +163,11 @@ public final class TagManager extends JDialog {
         buttons.add(delete);
         buttons.add(Box.createHorizontalStrut(8));
         buttons.add(close);
-        footer.add(status, BorderLayout.WEST);
-        footer.add(buttons, BorderLayout.EAST);
+        footer.add(status);
+        footer.spacer();
+        footer.add(buttons);
         footer.setBorder(BorderFactory.createEmptyBorder(12, 0, 0, 0));
-        add(footer, BorderLayout.SOUTH);
+        add(footer, "dock south, growx");
         reload();
         setSize(new Dimension(680, 500));
         setMinimumSize(new Dimension(520, 380));
@@ -263,15 +256,15 @@ public final class TagManager extends JDialog {
         from.getDocument().addDocumentListener(update);
         to.getDocument().addDocumentListener(update);
         preview.setText(buildPreview(selected, "", ""));
-        JPanel panel = new ARXPanel(new GridLayout(3, 2, 10, 8));
+        JPanel panel = new ARXPanel(new MigLayout("insets 0, gap 10 8, wrap 2, hideMode 3", "[grow,fill][grow,fill]"));
         panel.add(label("置換する文字列"));
-        panel.add(from);
+        panel.add(from, "growx");
         panel.add(label("置換後の文字列"));
-        panel.add(to);
+        panel.add(to, "growx");
         panel.add(label("変更後の名前"));
         JScrollPane previewScroll = new ARXScrollPane(preview);
         previewScroll.setBorder(BorderFactory.createLineBorder(Theme.BORDER));
-        panel.add(previewScroll);
+        panel.add(previewScroll, "growx");
         int answer = JOptionPane.showConfirmDialog(this, panel,
                 "選択した " + selected.size() + " 件を一括改名", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
         if (answer != JOptionPane.OK_OPTION) {

@@ -9,18 +9,13 @@
  */
 package freja.media.ui;
 
-import java.awt.BorderLayout;
 import java.awt.CardLayout;
-import java.awt.Dimension;
-import java.awt.FlowLayout;
 import java.awt.Font;
 import java.util.List;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
-import javax.swing.BoxLayout;
 import javax.swing.ButtonGroup;
 import javax.swing.Icon;
-import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JMenu;
 import javax.swing.JPanel;
@@ -36,6 +31,7 @@ import kiss.I;
 import laevatain.ARXTextBinding;
 import laevatain.api.ComponentHelper;
 import laevatain.command.Command;
+import laevatain.component.ARXFlexPanel;
 import laevatain.component.ARXLabel;
 import laevatain.component.ARXMenu;
 import laevatain.component.ARXMenuItem;
@@ -45,6 +41,7 @@ import laevatain.component.ARXScrollPane;
 import laevatain.composite.ARXNavList;
 import laevatain.composite.ARXSectionListPanel;
 import laevatain.util.InspectorSupport;
+import net.miginfocom.swing.MigLayout;
 
 /**
  * The navigation sidebar: a library list built from the reusable {@link ARXNavList} and the
@@ -114,13 +111,11 @@ public final class Sidebar extends JPanel implements ComponentHelper<Sidebar> {
     private Mode mode = Mode.ALL;
     private long folderId = -1;
     public Sidebar() {
-        layout(new BorderLayout()).background(Theme.SIDEBAR)
+        layout(new MigLayout("insets 0, gap 0, fill, flowy, hideMode 3")).background(Theme.SIDEBAR)
                 .preferredSize(246, 600)
                 .border(BorderFactory.createMatteBorder(0, 0, 0, 1, Theme.BORDER));
-        JPanel top = new ARXPanel();
+        ARXFlexPanel top = new ARXFlexPanel().vertical().gap(0).padding(18, 16, 8, 16);
         top.setOpaque(false);
-        top.setLayout(new BoxLayout(top, BoxLayout.Y_AXIS));
-        top.setBorder(BorderFactory.createEmptyBorder(18, 16, 8, 16));
         // The captions are written in English; each row binds its own live translation, so a
         // language change reaches them without a restart and without ARXLang callbacks here.
         library.setSection(I.translate("Library"));
@@ -128,15 +123,13 @@ public final class Sidebar extends JPanel implements ComponentHelper<Sidebar> {
         library.add("FAVORITES", I.translate("Favorites"), Icons.nav("star", Theme.MUTED));
         library.add("RECENT", I.translate("Recent photos"), Icons.nav("clock", Theme.MUTED));
         library.setOnSelect(key -> select(Mode.valueOf(key), -1));
-        // A BoxLayout column hands a child only what it asked for and centres the sliver, so the
+        // A vertical flex column hands a child only what it asked for and centres the sliver, so the
         // list goes into a stretching holder: the rows then span the sidebar instead of parking on
         // the right.
-        JPanel libraryHolder = new ARXPanel(new BorderLayout());
-        libraryHolder.setOpaque(false);
-        libraryHolder.add(library, BorderLayout.CENTER);
-        top.add(libraryHolder);
+        ARXFlexPanel libraryHolder = new ARXFlexPanel().grow(library);
+        top.stretch(libraryHolder);
         top.add(Box.createVerticalStrut(18));
-        add(top, BorderLayout.NORTH);
+        add(top, "growx");
         folders.setMenu(this::folderMenu);
         folders.setOnSelect(folder -> select(Mode.FOLDER, folder.id()));
         folders.setOnRemove(this::removeSelectedFolders);
@@ -145,7 +138,7 @@ public final class Sidebar extends JPanel implements ComponentHelper<Sidebar> {
                 new Command(I.translate("Tags").get(), Icons.tag(13, Theme.MUTED),
                         I.translate("Manage tags").get(), () -> listener.onManageTags()),
                 new Command(Icons.plus(14, Theme.MUTED),
-                        I.translate("Manage watched folders").get(), listener::onAddFolder)
+                        I.translate("Manage watched folders").get(), () -> listener.onAddFolder())
         };
         ARXLabel empty = new ARXLabel(I.translate("No folders are registered"));
         empty.setForeground(Theme.FAINT);
@@ -156,11 +149,11 @@ public final class Sidebar extends JPanel implements ComponentHelper<Sidebar> {
         ARXSectionListPanel listPanel = new ARXSectionListPanel(title, folderCount, folders.scrolled(), actions);
         ARXSectionListPanel emptyPanel = new ARXSectionListPanel(title, folderCount, new ARXScrollPane(empty), actions);
         for (ARXSectionListPanel pane : new ARXSectionListPanel[] {listPanel, emptyPanel}) {
-            pane.setBorder(BorderFactory.createEmptyBorder(0, 16, 8, 16));
+            pane.padding(0, 16, 8, 16);
         }
         folderCard.add(listPanel, "list");
         folderCard.add(emptyPanel, "empty");
-        add(folderCard, BorderLayout.CENTER);
+        add(folderCard, "grow, push");
         InspectorSupport.register(this);
     }
     public void setListener(Listener listener) {

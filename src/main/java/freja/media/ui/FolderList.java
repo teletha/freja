@@ -9,7 +9,6 @@
  */
 package freja.media.ui;
 
-import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.Font;
@@ -52,6 +51,7 @@ import laevatain.api.ComponentHelper;
 import laevatain.component.ARXLabel;
 import laevatain.component.ARXScrollPane;
 import laevatain.util.InspectorSupport;
+import net.miginfocom.swing.MigLayout;
 
 /**
  * The folder rail of the library, built on {@link JList} so only the rows inside the viewport are
@@ -434,19 +434,18 @@ public final class FolderList extends JList<Folder> implements ComponentHelper<F
         private boolean hoverCell;
         Cell() {
             setOpaque(true);
-            setLayout(new BorderLayout(9, 0));
-            setBorder(BorderFactory.createEmptyBorder(9, 11, 9, 11));
+            setLayout(new MigLayout("insets 9 11 9 11, gap 9, fill, hideMode 3", "[][grow,fill][]"));
             iconLabel.setVerticalAlignment(SwingConstants.CENTER);
-            add(iconLabel, BorderLayout.WEST);
+            add(iconLabel);
             title.setFont(Theme.font(Font.PLAIN, 13));
             title.setForeground(Theme.TEXT);
             // Without this a long name's minimum width pushes the count out of the row.
             title.setMinimumSize(new Dimension(0, 0));
-            add(title, BorderLayout.CENTER);
+            add(title, "growx");
             trailing.setFont(Theme.font(Font.PLAIN, 11));
             trailing.setForeground(Theme.MUTED);
             trailing.setHorizontalAlignment(SwingConstants.RIGHT);
-            add(trailing, BorderLayout.EAST);
+            add(trailing);
         }
         @Override
         public Component getListCellRendererComponent(JList<? extends Folder> list, Folder value, int index,

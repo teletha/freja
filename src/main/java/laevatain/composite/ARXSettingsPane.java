@@ -11,13 +11,10 @@ package laevatain.composite;
 
 import static laevatain.util.ARXTheme.*;
 
-import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.Font;
-import java.awt.GridBagConstraints;
-import java.awt.GridBagLayout;
 import java.awt.Insets;
 import java.awt.KeyboardFocusManager;
 import java.util.ArrayList;
@@ -29,8 +26,6 @@ import java.util.Map;
 import java.util.Set;
 
 import javax.swing.BorderFactory;
-import javax.swing.Box;
-import javax.swing.BoxLayout;
 import javax.swing.Icon;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
@@ -48,10 +43,12 @@ import com.formdev.flatlaf.ui.FlatLineBorder;
 import kiss.I;
 import kiss.Variable;
 import laevatain.api.ComponentHelper;
+import laevatain.component.ARXFlexPanel;
 import laevatain.component.ARXScrollPane;
 import laevatain.component.ARXSearchField;
 import laevatain.component.ARXWrapLabel;
 import laevatain.util.InspectorSupport;
+import net.miginfocom.swing.MigLayout;
 
 /**
  * A Windows 11-style settings surface: an {@link ARXNavList} rail on the left and one continuous,
@@ -95,19 +92,16 @@ public final class ARXSettingsPane extends JPanel implements ComponentHelper<ARX
         private final Set<String> terms = new LinkedHashSet<>();
 
         private Row(Variable<String> title, Variable<String> hint, Component control) {
-            opaque(false).border(BorderFactory.createEmptyBorder(13, 16, 13, 16))
-                    .layout(new BorderLayout(16, 0))
-                    .alignmentX(Component.LEFT_ALIGNMENT);
+            // Padding lives in MigLayout's insets: a Swing border offset would make MigLayout clamp
+            // the row's controls, shrinking input fields and buttons by the border's top inset.
+            opaque(false).layout(new MigLayout("insets 13 16 13 16, gap 16, hideMode 3")).alignmentX(Component.LEFT_ALIGNMENT);
 
-            JPanel text = new JPanel();
-            text.setOpaque(false);
-            text.setLayout(new BoxLayout(text, BoxLayout.Y_AXIS));
+            ARXFlexPanel text = new ARXFlexPanel().vertical().gap(0);
             caption.setFont(labelFont());
             caption.color(textColor());
             description.setFont(hintFont());
             description.color(mutedColor());
-            text.add(caption);
-            text.add(description);
+            text.stretch(caption, description);
 
             if (title != null) {
                 title.observing().to(value -> {
@@ -125,19 +119,10 @@ public final class ARXSettingsPane extends JPanel implements ComponentHelper<ARX
             } else {
                 description.visible(false);
             }
-            add(text, BorderLayout.CENTER);
-            // Anchoring the control EAST keeps it flush with the right edge while the extra cell
-            // height centres it against the two-line label instead of letting it sit on top.
-            JPanel east = new JPanel(new GridBagLayout());
-            east.setOpaque(false);
-            GridBagConstraints anchor = new GridBagConstraints();
-            anchor.gridx = 0;
-            anchor.gridy = 0;
-            anchor.weightx = 1.0;
-            anchor.weighty = 1.0;
-            anchor.anchor = GridBagConstraints.EAST;
-            east.add(control, anchor);
-            add(east, BorderLayout.EAST);
+            add(text, "growx, pushx");
+            // The control keeps its preferred size at the right edge and is centred against the
+            // two-line caption, the way the previous east anchor did.
+            add(control, "aligny center");
         }
 
         /**
@@ -197,7 +182,7 @@ public final class ARXSettingsPane extends JPanel implements ComponentHelper<ARX
             }
             opaque(true).background(surfaceColor())
                     .border(new FlatLineBorder(new Insets(1, 1, 1, 1), hairlineColor(), 1, 8))
-                    .layout(new BoxLayout(this, BoxLayout.Y_AXIS))
+                    .layout(new MigLayout("insets 0, gap 0, flowy, fillx, hideMode 3"))
                     .alignmentX(Component.LEFT_ALIGNMENT);
             layout(true);
         }
@@ -222,7 +207,10 @@ public final class ARXSettingsPane extends JPanel implements ComponentHelper<ARX
                 visible(shown);
                 return;
             }
-            removeChildren().children(wanted.toArray(Component[]::new));
+            removeAll();
+            for (Component child : wanted) {
+                add(child, "growx");
+            }
             shown = !wanted.isEmpty();
             visible(shown);
             revalidate();
@@ -264,8 +252,8 @@ public final class ARXSettingsPane extends JPanel implements ComponentHelper<ARX
         private final Set<String> terms = new LinkedHashSet<>();
 
         private Block(Component component, List<String> keywords, String origin) {
-            opaque(false).layout(new BorderLayout()).alignmentX(Component.LEFT_ALIGNMENT);
-            add(component, BorderLayout.CENTER);
+            opaque(false).layout(new MigLayout("insets 0, hideMode 3")).alignmentX(Component.LEFT_ALIGNMENT);
+            add(component, "grow, push");
             remember(origin);
             keywords.forEach(this::remember);
         }
@@ -305,8 +293,8 @@ public final class ARXSettingsPane extends JPanel implements ComponentHelper<ARX
 
         @Override
         public Dimension getMinimumSize() {
-            // GridBagLayout shrinks rows below their preferred height when the enclosing document
-            // is short; a block must keep its full height or its contents get crushed.
+            // The document is a flowing column; a short viewport must not crush a block below its
+            // preferred height.
             return new Dimension(0, getPreferredSize().height);
         }
     }
@@ -327,12 +315,10 @@ public final class ARXSettingsPane extends JPanel implements ComponentHelper<ARX
 
         private String pendingGroup;
 
-        private int slot;
-
         private Section(String id, Text title, Text subtitle) {
             this.id = id;
             name(id);
-            opaque(false).layout(new GridBagLayout()).alignmentX(Component.LEFT_ALIGNMENT);
+            opaque(false).layout(new MigLayout("insets 0, gap 0, flowy, fillx, hideMode 3")).alignmentX(Component.LEFT_ALIGNMENT);
             heading.setFont(titleFont());
             heading.setForeground(textColor());
             hint.setFont(subtitleFont());
@@ -351,7 +337,7 @@ public final class ARXSettingsPane extends JPanel implements ComponentHelper<ARX
                 });
                 remember(subtitle.source());
             }
-            add(header(heading, hint), cell(0, false));
+            add(header(heading, hint), "growx");
         }
 
         /** Appends a card built from the given rows. */
@@ -446,23 +432,9 @@ public final class ARXSettingsPane extends JPanel implements ComponentHelper<ARX
                 // A group heading belongs to the block below it, so both share the block's terms.
                 remember(pendingGroup);
             }
-            slot++;
-            add(part, cell(slot, true));
+            add(part, "growx, gaptop 18");
             revalidate();
             repaint();
-        }
-
-        private GridBagConstraints cell(int row, boolean gap) {
-            GridBagConstraints cell = new GridBagConstraints();
-            cell.gridx = 0;
-            cell.gridy = row;
-            cell.weightx = 1.0;
-            cell.fill = GridBagConstraints.HORIZONTAL;
-            cell.anchor = GridBagConstraints.WEST;
-            if (gap) {
-                cell.insets = new Insets(18, 0, 0, 0);
-            }
-            return cell;
         }
 
         @Override
@@ -470,19 +442,11 @@ public final class ARXSettingsPane extends JPanel implements ComponentHelper<ARX
             return new Dimension(Integer.MAX_VALUE, getPreferredSize().height);
         }
 
-        /** Packs the two heading labels into the grid block the section puts on top. */
+        /** Packs the two heading labels into the block the section puts on top. */
         private static JComponent header(JLabel heading, JLabel hint) {
-            JPanel block = new JPanel(new GridBagLayout());
-            block.setOpaque(false);
-            GridBagConstraints west = new GridBagConstraints();
-            west.gridx = 0;
-            west.gridy = 0;
-            west.weightx = 1.0;
-            west.anchor = GridBagConstraints.WEST;
-            block.add(heading, west);
-            west.gridy = 1;
-            west.insets = new Insets(4, 0, 0, 0);
-            block.add(hint, west);
+            ARXFlexPanel block = new ARXFlexPanel().vertical().gap(0);
+            block.add(heading);
+            block.add(hint, "gaptop 4");
             return block;
         }
     }
@@ -497,18 +461,27 @@ public final class ARXSettingsPane extends JPanel implements ComponentHelper<ARX
 
     private final Map<String, Section> sections = new LinkedHashMap<>();
 
-    private final JPanel document = new JPanel(new GridBagLayout());
+    private final JPanel document = new JPanel(new MigLayout("insets 0, gap 0, flowy, fillx, hideMode 3")) {
+
+        /** Keeps the reading column within the same width bounds as before. */
+        @Override
+        public Dimension getPreferredSize() {
+            Dimension size = super.getPreferredSize();
+            size.width = Math.min(MAXIMUM_COLUMN, Math.max(MINIMUM_COLUMN, size.width));
+            return size;
+        }
+    };
 
     private final JPanel column;
 
     private final JLabel none = new JLabel();
 
-    /** The next row index in the single-column document grid. */
+    /** The next row index in the document column. */
     private int documentRow;
 
     private final JScrollPane scroll;
 
-    private final JPanel searchPane = new JPanel(new BorderLayout());
+    private final JPanel searchPane = new JPanel(new MigLayout("insets 20 30 0 30, gap 0, hideMode 3"));
 
     private ARXSearchField search;
 
@@ -536,7 +509,7 @@ public final class ARXSettingsPane extends JPanel implements ComponentHelper<ARX
     }
 
     private ARXSettingsPane(Variable<String> railTitle, int railWidth) {
-        layout(new BorderLayout()).opaque(true).background(pageColor());
+        layout(new MigLayout("insets 0, gap 0, hideMode 3")).opaque(true).background(pageColor());
 
         rail.setSection(railTitle.get());
         railTitle.observing().to(rail::setSection);
@@ -544,12 +517,12 @@ public final class ARXSettingsPane extends JPanel implements ComponentHelper<ARX
         ARXSectionListPanel railPane = new ARXSectionListPanel(rail.scrolled());
         railPane.opaque(true)
                 .background(navColor())
-                .border(BorderFactory.createCompoundBorder(BorderFactory.createMatteBorder(0, 0, 0, 1, hairlineColor()), BorderFactory
-                        .createEmptyBorder(20, 16, 16, 16)))
+                .border(BorderFactory.createMatteBorder(0, 0, 0, 1, hairlineColor()))
+                .padding(20, 16, 16, 16)
                 .minimumSize(new Dimension(railWidth, 0))
                 .preferredSize(new Dimension(railWidth, 0))
                 .maximumSize(new Dimension(railWidth, Integer.MAX_VALUE));
-        add(railPane, BorderLayout.WEST);
+        add(railPane, "dock west, growy");
 
         document.setOpaque(false);
         document.setAlignmentX(Component.LEFT_ALIGNMENT);
@@ -560,17 +533,15 @@ public final class ARXSettingsPane extends JPanel implements ComponentHelper<ARX
         none.setHorizontalAlignment(SwingConstants.LEFT);
         none.setBorder(BorderFactory.createEmptyBorder(6, 2, 6, 2));
         none.setVisible(false);
-        // The hint lives in the document itself: GridBagLayout ignores invisible components, so it
-        // only takes space when a query truly leaves nothing on screen.
+        // The hint lives in the document itself: the flow skips invisible components, so it only
+        // takes space when a query truly leaves nothing on screen.
         attach(none, 0);
         // The hint already holds row 0, so the pages start below it.
         documentRow = 1;
 
-        column = new JPanel();
+        column = new JPanel(new MigLayout("insets 0, gap 0, fillx, hideMode 3"));
         column.setOpaque(false);
-        column.setLayout(new BoxLayout(column, BoxLayout.X_AXIS));
-        column.add(document);
-        column.add(Box.createHorizontalGlue());
+        column.add(document, "growx, pushx");
 
         scroll = new ARXScrollPane(column).opaque(false).background(pageColor());
         scroll.getVerticalScrollBar().setUnitIncrement(32);
@@ -582,18 +553,16 @@ public final class ARXSettingsPane extends JPanel implements ComponentHelper<ARX
         glide = new Timer(16, event -> glideScrollBar());
 
         searchPane.setOpaque(false);
-        searchPane.setBorder(BorderFactory.createEmptyBorder(20, 30, 0, 30));
         searchPane.setVisible(false);
 
-        JPanel content = new JPanel(new BorderLayout());
+        JPanel content = new JPanel(new MigLayout("insets 16 30 20 30, hideMode 3"));
         content.setOpaque(false);
-        content.setBorder(BorderFactory.createEmptyBorder(16, 30, 20, 30));
-        content.add(scroll, BorderLayout.CENTER);
-        JPanel right = new JPanel(new BorderLayout());
+        content.add(scroll, "grow, push");
+        JPanel right = new JPanel(new MigLayout("insets 0, gap 0, hideMode 3"));
         right.setOpaque(false);
-        right.add(searchPane, BorderLayout.NORTH);
-        right.add(content, BorderLayout.CENTER);
-        add(right, BorderLayout.CENTER);
+        right.add(searchPane, "dock north, growx");
+        right.add(content, "grow, push");
+        add(right, "grow, push");
         InspectorSupport.register(this);
     }
 
@@ -611,8 +580,9 @@ public final class ARXSettingsPane extends JPanel implements ComponentHelper<ARX
         placeholder.value().observing().to(search::setPlaceholder);
         noneMessage.value().observing().to(none::setText);
         search.setPreferredSize(new Dimension(340, 30));
-        searchPane.add(search, BorderLayout.WEST);
+        searchPane.add(search, "aligny center");
         searchPane.setVisible(true);
+        pinSearchPaneHeight();
         searchPane.revalidate();
         searchPane.repaint();
         search.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW).put(KeyStroke.getKeyStroke("control F"), "focusSettingsSearch");
@@ -631,9 +601,19 @@ public final class ARXSettingsPane extends JPanel implements ComponentHelper<ARX
      * @param component the accessory, e.g. a small toolbar of icon buttons
      */
     public final void searchAccessory(Component component) {
-        searchPane.add(component, BorderLayout.EAST);
+        searchPane.add(component, "pushx, alignx right, aligny center");
+        pinSearchPaneHeight();
         searchPane.revalidate();
         searchPane.repaint();
+    }
+
+    /**
+     * A MigLayout dock gives up height when the scrolling document below asks for more than the
+     * viewport can show; without a minimum the search field is crushed to a few pixels. The pane's
+     * content is a single fixed-height row, so its preferred height is its floor.
+     */
+    private void pinSearchPaneHeight() {
+        searchPane.setMinimumSize(new Dimension(0, searchPane.getPreferredSize().height));
     }
 
     /** Applies a query to the document; an empty query shows everything again. */
@@ -688,8 +668,8 @@ public final class ARXSettingsPane extends JPanel implements ComponentHelper<ARX
     public Section addSection(String id, Text title, Text subtitle, Icon icon) {
         Section section = new Section(id, title, subtitle);
         sections.put(id, section);
-        // The gap between pages comes from the cell insets: a strut added without a GridBag
-        // constraint would simply never be laid out.
+        // The gap between pages comes from the cell constraint below: an unconstrained strut would
+        // simply become another flow cell and fight the spacing.
         attach(section, documentRow++);
         ARXNavList.Row entry = rail.add(id, title.display(), icon);
         title.value().observing().to(text -> {
@@ -740,15 +720,9 @@ public final class ARXSettingsPane extends JPanel implements ComponentHelper<ARX
 
     /** Stacks rows with hairlines between them, the usual body of a card. */
     public static JPanel rows(Component... entries) {
-        JPanel panel = new JPanel(new GridBagLayout());
-        panel.setOpaque(false);
-        GridBagConstraints cell = new GridBagConstraints();
-        cell.gridx = 0;
-        cell.weightx = 1.0;
-        cell.fill = GridBagConstraints.HORIZONTAL;
-        for (int index = 0; index < entries.length; index++) {
-            cell.gridy = index;
-            panel.add(entries[index], cell);
+        ARXFlexPanel panel = new ARXFlexPanel().vertical().gap(0);
+        for (Component entry : entries) {
+            panel.add(entry, "growx");
         }
         return panel;
     }
@@ -782,21 +756,11 @@ public final class ARXSettingsPane extends JPanel implements ComponentHelper<ARX
     }
 
     /**
-     * Puts a component in the next row of the document column. Everything in the column needs a
-     * constraint - GridBagLayout silently leaves an unconstrained component unlaid-out - and the
-     * gap between pages is carried by the insets rather than a strut.
+     * Puts a component in the next row of the document column. The gap between pages is carried by
+     * the cell rather than a strut.
      */
     private void attach(JComponent component, int row) {
-        GridBagConstraints cell = new GridBagConstraints();
-        cell.gridx = 0;
-        cell.gridy = row;
-        cell.weightx = 1.0;
-        cell.fill = GridBagConstraints.HORIZONTAL;
-        cell.anchor = GridBagConstraints.NORTHWEST;
-        if (row > 0 && component != none) {
-            cell.insets = new Insets(36, 0, 0, 0);
-        }
-        document.add(component, cell);
+        document.add(component, row > 0 && component != none ? "growx, gaptop 36" : "growx");
         document.revalidate();
         document.repaint();
     }

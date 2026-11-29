@@ -9,20 +9,14 @@
  */
 package freja.media.ui;
 
-import java.awt.BorderLayout;
 import java.awt.Dimension;
-import java.awt.FlowLayout;
 import java.awt.Font;
-import java.awt.GridBagConstraints;
-import java.awt.GridBagLayout;
-import java.awt.Insets;
 import java.awt.event.ActionEvent;
 import java.awt.event.FocusAdapter;
 import java.awt.event.FocusEvent;
 import javax.swing.AbstractAction;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
-import javax.swing.BoxLayout;
 import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
@@ -39,10 +33,12 @@ import freja.Theme;
 import freja.media.Photo;
 
 import laevatain.api.ComponentHelper;
+import laevatain.component.ARXFlexPanel;
 import laevatain.component.ARXLabel;
 import laevatain.component.ARXPanel;
 import laevatain.component.ARXScrollPane;
 import laevatain.util.InspectorSupport;
+import net.miginfocom.swing.MigLayout;
 
 /**
  * The details panel shown next to the thumbnail grid.
@@ -91,17 +87,16 @@ public final class PhotoInspector extends JPanel implements ComponentHelper<Phot
     };
     private boolean updating;
     public PhotoInspector() {
-        layout(new BorderLayout()).background(Theme.SURFACE).preferredSize(308, 600)
+        layout(new MigLayout("insets 0, hideMode 3")).background(Theme.SURFACE).preferredSize(308, 600)
                 .border(BorderFactory.createMatteBorder(0, 1, 0, 0, Theme.BORDER));
-        JPanel body = new ARXPanel();
-        body.setLayout(new BoxLayout(body, BoxLayout.Y_AXIS));
+        ARXFlexPanel body = new ARXFlexPanel().vertical().gap(0).padding(14, 16, 18, 16);
         body.setBackground(Theme.SURFACE);
-        body.setBorder(BorderFactory.createEmptyBorder(14, 16, 18, 16));
+        body.setOpaque(true);
         body.add(fileName);
         body.add(Box.createVerticalStrut(4));
         body.add(folderName);
         body.add(Box.createVerticalStrut(12));
-        JPanel actions = new ARXPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
+        ARXFlexPanel actions = new ARXFlexPanel().gap(6);
         actions.setOpaque(false);
         actions.setAlignmentX(LEFT_ALIGNMENT);
         open.putClientProperty(FlatClientProperties.STYLE, "background:#2E6BE6; foreground:#FFFFFF; borderWidth:0; hoverBackground:#1F52B8; pressedBackground:#1A459B");
@@ -115,9 +110,9 @@ public final class PhotoInspector extends JPanel implements ComponentHelper<Phot
         favorite.setFont(Theme.font(Font.PLAIN, 12));
         favorite.addActionListener(event -> toggleFavorite());
         actions.add(favorite);
-        body.add(actions);
+        body.stretch(actions);
         body.add(Box.createVerticalStrut(10));
-        JPanel rating = new ARXPanel(new FlowLayout(FlowLayout.LEFT, 1, 0));
+        ARXFlexPanel rating = new ARXFlexPanel().gap(1);
         rating.setOpaque(false);
         rating.setAlignmentX(LEFT_ALIGNMENT);
         JLabel ratingLabel = new ARXLabel("評価");
@@ -136,9 +131,9 @@ public final class PhotoInspector extends JPanel implements ComponentHelper<Phot
             stars[i] = star;
             rating.add(star);
         }
-        body.add(rating);
+        body.stretch(rating);
         body.add(Box.createVerticalStrut(10));
-        JPanel info = new ARXPanel(new GridBagLayout());
+        JPanel info = new ARXPanel(new MigLayout("insets 0 0 6 0, gap 8 6, fillx, hideMode 3"));
         info.setOpaque(false);
         info.setAlignmentX(LEFT_ALIGNMENT);
         addInfo(info, "撮影日", dateValue);
@@ -147,7 +142,7 @@ public final class PhotoInspector extends JPanel implements ComponentHelper<Phot
         addInfo(info, "カメラ", cameraValue);
         addInfo(info, "レンズ", lensValue);
         addInfo(info, "露出", exposureValue);
-        body.add(info);
+        body.stretch(info);
         body.add(Box.createVerticalStrut(12));
         JLabel captionLabel = new ARXLabel("キャプション");
         captionLabel.setFont(Theme.font(Font.BOLD, 11));
@@ -179,7 +174,7 @@ public final class PhotoInspector extends JPanel implements ComponentHelper<Phot
                 saveCaption.doClick();
             }
         });
-        body.add(caption);
+        body.stretch(caption);
         body.add(Box.createVerticalStrut(6));
         saveCaption.setFont(Theme.font(Font.PLAIN, 11));
         saveCaption.setEnabled(false);
@@ -187,7 +182,7 @@ public final class PhotoInspector extends JPanel implements ComponentHelper<Phot
         saveCaption.addActionListener(event -> commitCaption());
         body.add(saveCaption);
         body.add(Box.createVerticalStrut(12));
-        JPanel footer = new ARXPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
+        ARXFlexPanel footer = new ARXFlexPanel().gap(0);
         footer.setOpaque(false);
         footer.setAlignmentX(LEFT_ALIGNMENT);
         JButton reveal = new JButton("エクスプローラーで表示");
@@ -201,14 +196,14 @@ public final class PhotoInspector extends JPanel implements ComponentHelper<Phot
             }
         });
         footer.add(reveal);
-        body.add(footer);
-        body.add(Box.createVerticalGlue());
+        body.stretch(footer);
+        body.spacer();
         JScrollPane scroll = new ARXScrollPane(body);
         scroll.setBorder(BorderFactory.createEmptyBorder());
         scroll.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
         scroll.getVerticalScrollBar().setUnitIncrement(28);
         scroll.setBackground(Theme.SURFACE);
-        add(scroll, BorderLayout.CENTER);
+        add(scroll, "grow, push");
         DocumentListener changed = new DocumentListener() {
             @Override
             public void insertUpdate(DocumentEvent event) {
@@ -358,24 +353,12 @@ public final class PhotoInspector extends JPanel implements ComponentHelper<Phot
         return value == Math.rint(value) ? String.valueOf((long) value) : String.valueOf(value);
     }
     private static void addInfo(JPanel panel, String label, JLabel value) {
-        GridBagConstraints left = new GridBagConstraints();
-        left.gridx = 0;
-        left.gridy = panel.getComponentCount() / 2;
-        left.anchor = GridBagConstraints.NORTHWEST;
-        left.insets = new Insets(0, 0, 6, 8);
         JLabel name = new ARXLabel(label);
         name.setFont(Theme.font(Font.PLAIN, 11));
         name.setForeground(Theme.MUTED);
         name.setPreferredSize(new Dimension(52, 17));
-        panel.add(name, left);
-        GridBagConstraints right = new GridBagConstraints();
-        right.gridx = 1;
-        right.gridy = left.gridy;
-        right.weightx = 1;
-        right.fill = GridBagConstraints.HORIZONTAL;
-        right.anchor = GridBagConstraints.NORTHWEST;
-        right.insets = new Insets(0, 0, 6, 0);
-        panel.add(value, right);
+        panel.add(name, "aligny top");
+        panel.add(value, "growx, aligny top, wrap");
     }
     private static JLabel infoValue() {
         return new ARXLabel("—").font(Theme.font(Font.PLAIN, 12)).color(Theme.TEXT);

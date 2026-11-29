@@ -39,7 +39,7 @@ public class ARXButton extends JButton implements ComponentHelper<ARXButton>, Bu
         PRIMARY, SECONDARY, TINTED, DANGER
     }
 
-    private static final Insets PADDING = new Insets(3, 6, 3, 6);
+    private static final Insets PADDING = new Insets(6, 6, 6, 6);
 
     private final Variant variant;
 

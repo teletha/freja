@@ -24,13 +24,13 @@ import net.miginfocom.swing.MigLayout;
  * fluent chain which builds the panel.
  * <p>
  * The defaults are tuned for nesting inside other layouts: the panel is transparent, reserves no
- * insets of its own, does not fill its bounds, and spaces the children with MigLayout's
- * font-relative gap, so the rhythm follows the UI scale without a hard-coded number. {@link
- * #padding(int)} feeds MigLayout's insets, keeping all spacing inside the layout; a Swing border is
- * still free for {@link #border(javax.swing.border.Border)} and {@link #margin(int)}. A panel is a
- * row by default; {@link #vertical()} turns it into a column whose children are aligned to the left
- * edge, while a row centres children of different heights, which is how a run of labels and buttons
- * reads naturally.
+ * insets of its own, does not fill its bounds, spaces the children with MigLayout's font-relative
+ * gap, and skips invisible children the way the Swing layouts do, so a hidden row leaves no hole.
+ * {@link #padding(int)} feeds MigLayout's insets, keeping all spacing inside the layout; a Swing
+ * border is still free for {@link #border(javax.swing.border.Border)} and {@link #margin(int)}. A
+ * panel is a row by default; {@link #vertical()} turns it into a column whose children are aligned
+ * to the left edge, while a row centres children of different heights, which is how a run of labels
+ * and buttons reads naturally.
  * </p>
  * <p>
  * A plain {@link #add(Component)} is all a row of naturally sized children needs. When a child has
@@ -302,6 +302,9 @@ public class ARXFlexPanel extends JPanel implements ComponentHelper<ARXFlexPanel
         if (fillY) {
             constraints.append(", filly");
         }
+        // Swing layouts ignore invisible components; MigLayout keeps their cells unless told
+        // otherwise. A hidden row must not leave a gap, so follow the Swing behaviour by default.
+        constraints.append(", hideMode 3");
         layout.setLayoutConstraints(constraints.toString());
         // The constraints can change after the panel is on screen, e.g. gap() in a resize handler.
         revalidate();

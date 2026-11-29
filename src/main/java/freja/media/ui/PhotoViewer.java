@@ -10,10 +10,9 @@
 package freja.media.ui;
 
 import java.awt.AlphaComposite;
-import java.awt.BorderLayout;
-import java.awt.Color;import java.awt.Component;
+import java.awt.Color;
+import java.awt.Component;
 import java.awt.Dimension;
-import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.Frame;
 import java.awt.Graphics;
@@ -70,10 +69,12 @@ import freja.media.Photo;
 import freja.media.store.Archives;
 import freja.util.ImageTransforms;
 import imagify.Imagify;
+import laevatain.component.ARXFlexPanel;
 import laevatain.component.ARXLabel;
 import laevatain.component.ARXPanel;
 import laevatain.component.ARXScrollPane;
 import laevatain.util.InspectorSupport;
+import net.miginfocom.swing.MigLayout;
 /**
  * A full-screen viewer with a video-site style overlay. The controls live in a separate translucent
  * window, so fading them in or out never changes the size of the photo or video underneath.
@@ -127,17 +128,17 @@ public final class PhotoViewer extends JDialog {
     private final JButton slideshowPlay = button(Icons.play(15, Color.WHITE), "スライドショー再生");
     private final JButton slideshowStop = button(null, "スライドショー停止");
     private final JLabel metadata = new ARXLabel();
-    private final JPanel imageBottom = new ARXPanel(new BorderLayout(16, 0));
+    private final ARXFlexPanel imageBottom = new ARXFlexPanel().gap(16).padding(8, 16, 8, 16);
     /** A full-width transport strip under the video. */
-    private final JPanel videoControls = new ARXPanel(new BorderLayout(0, 6));
+    private final ARXFlexPanel videoControls = new ARXFlexPanel();
     private JWindow controlsWindow;
-    private final JPanel controlsRoot = new ARXPanel(new BorderLayout());
+    private final JPanel controlsRoot = new ARXPanel(new MigLayout("insets 0, gap 0, hideMode 3"));
     /**
      * A glass pane which only claims hits inside the seek bar. The bar itself stays transparent so
      * the video shows through; this catches clicks in its full height and lets every other click
      * reach the picture underneath.
      */
-    private final JPanel seekCatcher = new ARXPanel() {
+    private final JPanel seekCatcher = new ARXFlexPanel() {
         @Override
         public boolean contains(int x, int y) {
             if (!controlsWindow.isVisible() || !videoControls.isVisible()) {
@@ -168,10 +169,10 @@ public final class PhotoViewer extends JDialog {
         }
     };
     private final Timer toastTimer = new Timer(1200, event -> toast.setVisible(false));
-    private final JPanel helpPanel = new ARXPanel(new BorderLayout());
+    private final ARXFlexPanel helpPanel = new ARXFlexPanel().vertical().gap(0).padding(24, 24, 12, 24);
     private JPanel topPanel;
-    private JPanel bottomPanel;
-    private final JPanel toastHost = new ARXPanel(new FlowLayout(FlowLayout.CENTER, 0, 0)) {
+    private ARXFlexPanel bottomPanel;
+    private final ARXFlexPanel toastHost = new ARXFlexPanel() {
         @Override
         public boolean contains(int x, int y) {
             return false;
@@ -252,7 +253,7 @@ public final class PhotoViewer extends JDialog {
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
         setUndecorated(true);
         setBackground(Theme.VIEWER);
-        setLayout(new BorderLayout());
+        setLayout(new MigLayout("insets 0, hideMode 3"));
         getContentPane().setBackground(Theme.VIEWER);
         JLayeredPane stage = new JLayeredPane();
         stage.add(canvas, JLayeredPane.DEFAULT_LAYER);
@@ -266,7 +267,7 @@ public final class PhotoViewer extends JDialog {
                 positionControls();
             }
         });
-        add(stage, BorderLayout.CENTER);
+        add(stage, "grow, push");
         slideshowTimer = new Timer(3600, event -> move(1));
         slideshowTimer.setInitialDelay(3600);
         revealTimer = new Timer(REVEAL_DELAY_MS, event -> reveal());
@@ -297,10 +298,9 @@ public final class PhotoViewer extends JDialog {
         controlsRoot.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 0));
         JButton close = circular(Icons.close(17, Color.WHITE), "閉じる");
         close.addActionListener(event -> dispose());
-        topPanel = new ARXPanel(new FlowLayout(FlowLayout.RIGHT, 0, 0));
+        topPanel = new ARXFlexPanel().gap(0).spacer().add(close);
         topPanel.setOpaque(false);
-        topPanel.add(close);
-        controlsRoot.add(topPanel, BorderLayout.NORTH);
+        controlsRoot.add(topPanel, "dock north, growx");
         // Images: slideshow controls on the left, name / size / date centred at the bottom.
         slideshowStop.setIcon(filledSquare(11));
         slideshowStop.setToolTipText("スライドショー停止");
@@ -309,7 +309,7 @@ public final class PhotoViewer extends JDialog {
             slideshowTimer.stop();
             updateSlideshowButtons(false);
         });
-        JPanel slideshow = new ARXPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
+        ARXFlexPanel slideshow = new ARXFlexPanel().gap(6);
         slideshow.setOpaque(false);
         slideshow.add(slideshowPlay);
         slideshow.add(slideshowStop);
@@ -318,9 +318,8 @@ public final class PhotoViewer extends JDialog {
         metadata.setHorizontalAlignment(JLabel.CENTER);
         imageBottom.setOpaque(true);
         imageBottom.setBackground(new Color(0, 0, 0, 120));
-        imageBottom.setBorder(BorderFactory.createEmptyBorder(8, 16, 8, 16));
-        imageBottom.add(slideshow, BorderLayout.WEST);
-        imageBottom.add(metadata, BorderLayout.CENTER);
+        imageBottom.add(slideshow);
+        imageBottom.grow(metadata);
         // Videos: a full-width seek bar, then one row with the times beside the volume, the
         // transport buttons in the middle and the file name at the bottom right.
         videoControls.setOpaque(false);
@@ -338,14 +337,15 @@ public final class PhotoViewer extends JDialog {
         volume.setRange(0, 100);
         volume.value(100);
         volume.setPreferredSize(new Dimension(110, 18));
-        JPanel rowLeft = new ARXPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
+        ARXFlexPanel rowLeft = new ARXFlexPanel().gap(6);
         rowLeft.setOpaque(false);
         rowLeft.add(subtitle);
         rowLeft.add(mute);
         rowLeft.add(volume);
         rowLeft.add(time);
-        JPanel rowCentre = new ARXPanel(new FlowLayout(FlowLayout.CENTER, 12, 0));
+        ARXFlexPanel rowCentre = new ARXFlexPanel().gap(12);
         rowCentre.setOpaque(false);
+        rowCentre.spacer();
         rowCentre.add(prevSection);
         rowCentre.add(prevChapter);
         rowCentre.add(rewind10);
@@ -354,21 +354,21 @@ public final class PhotoViewer extends JDialog {
         rowCentre.add(forward10);
         rowCentre.add(nextChapter);
         rowCentre.add(nextSection);
-        JPanel rowRight = new ARXPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
+        rowCentre.spacer();
+        ARXFlexPanel rowRight = new ARXFlexPanel().gap(8);
         rowRight.setOpaque(false);
+        rowRight.spacer();
         rowRight.add(videoTitle);
-        JPanel buttons = new ARXPanel(new BorderLayout());
+        ARXFlexPanel buttons = new ARXFlexPanel().gap(0).padding(0, 18, 0, 18);
         buttons.setOpaque(false);
-        buttons.setBorder(BorderFactory.createEmptyBorder(0, 18, 0, 18));
-        buttons.add(rowLeft, BorderLayout.WEST);
-        buttons.add(rowCentre, BorderLayout.CENTER);
-        buttons.add(rowRight, BorderLayout.EAST);
-        JPanel stack = new ARXPanel(new BorderLayout(0, 0));
+        buttons.add(rowLeft);
+        buttons.grow(rowCentre);
+        buttons.add(rowRight);
+        JPanel stack = new ARXPanel(new MigLayout("insets 1 0 0 0, gap 0, fillx, hideMode 3"));
         stack.setOpaque(false);
-        stack.setBorder(BorderFactory.createEmptyBorder(1, 0, 0, 0));
-        stack.add(seek, BorderLayout.NORTH);
-        stack.add(buttons, BorderLayout.SOUTH);
-        videoControls.add(stack, BorderLayout.CENTER);
+        stack.add(seek, "dock north, growx");
+        stack.add(buttons, "dock south, growx");
+        videoControls.fill(stack);
         play.addActionListener(event -> togglePause());
         mute.addActionListener(event -> toggleMute());
         subtitle.addActionListener(event -> toggleSubtitle());
@@ -385,11 +385,11 @@ public final class PhotoViewer extends JDialog {
         forward10.addActionListener(event -> jump(10));
         prevChapter.addActionListener(event -> jumpChapter(-1));
         nextChapter.addActionListener(event -> jumpChapter(1));
-        bottomPanel = new ARXPanel(new BorderLayout());
+        bottomPanel = new ARXFlexPanel().vertical().gap(0);
         bottomPanel.setOpaque(false);
-        bottomPanel.add(imageBottom, BorderLayout.CENTER);
-        bottomPanel.add(videoControls, BorderLayout.SOUTH);
-        controlsRoot.add(bottomPanel, BorderLayout.SOUTH);
+        bottomPanel.stretch(imageBottom);
+        bottomPanel.stretch(videoControls);
+        controlsRoot.add(bottomPanel, "dock south, growx");
         toast.setForeground(Color.WHITE);
         toast.setFont(Theme.font(Font.BOLD, 22));
         toast.setOpaque(false);
@@ -397,10 +397,12 @@ public final class PhotoViewer extends JDialog {
         toast.setVisible(false);
         toast.setBorder(BorderFactory.createEmptyBorder(10, 22, 10, 22));
         toastHost.setOpaque(false);
+        toastHost.gap(0);
+        toastHost.spacer();
         toastHost.add(toast);
+        toastHost.spacer();
         helpPanel.setOpaque(true);
         helpPanel.setBackground(new Color(32, 32, 32));
-        helpPanel.setBorder(BorderFactory.createEmptyBorder(24, 24, 12, 24));
         JEditorPane helpText = new JEditorPane("text/html", helpHtml());
         helpText.setEditable(false);
         helpText.setOpaque(true);
@@ -409,7 +411,7 @@ public final class PhotoViewer extends JDialog {
         JScrollPane helpScroll = new ARXScrollPane(helpText);
         helpScroll.setBorder(BorderFactory.createEmptyBorder());
         helpScroll.getViewport().setOpaque(false);
-        helpPanel.add(helpScroll, BorderLayout.CENTER);
+        helpPanel.fill(helpScroll);
         JButton closeHelp = new JButton("閉じる");
         closeHelp.setForeground(Color.WHITE);
         closeHelp.setFocusPainted(false);
@@ -417,17 +419,18 @@ public final class PhotoViewer extends JDialog {
         closeHelp.setBorderPainted(false);
         closeHelp.setFont(Theme.font(Font.PLAIN, 12));
         closeHelp.addActionListener(event -> toggleHelp());
-        JPanel helpFooter = new ARXPanel(new FlowLayout(FlowLayout.RIGHT, 0, 0));
+        ARXFlexPanel helpFooter = new ARXFlexPanel().gap(0);
         helpFooter.setOpaque(false);
+        helpFooter.spacer();
         helpFooter.add(closeHelp);
-        helpPanel.add(helpFooter, BorderLayout.SOUTH);
+        helpPanel.stretch(helpFooter);
         helpPanel.setVisible(false);
         JPanel centre = new ARXPanel();
         centre.setLayout(null);
         centre.setOpaque(false);
         centre.add(helpPanel);
         centre.add(toastHost);
-        controlsRoot.add(centre, BorderLayout.CENTER);
+        controlsRoot.add(centre, "grow, push");
         videoControls.setVisible(false);
         controlsWindow = new JWindow(this);
         controlsWindow.setFocusableWindowState(false);

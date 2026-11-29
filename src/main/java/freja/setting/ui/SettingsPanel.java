@@ -9,16 +9,13 @@
  */
 package freja.setting.ui;
 
-import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
 import java.awt.Cursor;
 import java.awt.Dimension;
-import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
-import java.awt.GridLayout;
 import java.awt.RenderingHints;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
@@ -62,11 +59,13 @@ import laevatain.util.Language;
 import laevatain.api.ComponentHelper;
 import laevatain.component.ARXButton;
 import laevatain.component.ARXComboBox;
+import laevatain.component.ARXFlexPanel;
 import laevatain.component.ARXLabel;
 import laevatain.component.ARXPanel;
 import laevatain.component.ARXToggle;
 import laevatain.composite.ARXSettingsPane;
 import laevatain.util.InspectorSupport;
+import net.miginfocom.swing.MigLayout;
 
 /**
  * Freja's settings page: the reusable {@link ARXSettingsPane} scaffold - searchable rail, anchored
@@ -158,8 +157,8 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
 
     public SettingsPanel(Listener listener) {
         this.listener = listener;
-        layout(new BorderLayout()).opaque(true).background(Theme.BACKGROUND);
-        add(pane, BorderLayout.CENTER);
+        layout(new MigLayout("insets 0, hideMode 3")).opaque(true).background(Theme.BACKGROUND);
+        add(pane, "grow, push");
         // The search box narrows the page to the rows which answer to it, in any language.
         pane.search(ARXSettingsPane.Text.of("Search settings"), ARXSettingsPane.Text.of("No settings match your search"));
         backupActions();
@@ -175,8 +174,7 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
 
     /** Two compact buttons beside the search field: write the whole profile out, or restore one. */
     private void backupActions() {
-        JPanel actions = new ARXPanel(new FlowLayout(FlowLayout.RIGHT, 4, 0));
-        actions.setOpaque(false);
+        JPanel actions = new ARXFlexPanel().gap(4).spacer();
         actions.add(iconButton(Icons.exportSettings(15, Theme.MUTED), "Export settings", this::exportSettings));
         actions.add(iconButton(Icons.importSettings(15, Theme.MUTED), "Import settings", this::importSettings));
         pane.searchAccessory(actions);
@@ -268,8 +266,7 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
         });
         moreButton.setFont(Theme.font(Font.PLAIN, 12));
         themeCount = ARXSettingsPane.value("");
-        JPanel morePanel = new ARXPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
-        morePanel.setOpaque(false);
+        JPanel morePanel = new ARXFlexPanel().gap(8).spacer();
         morePanel.add(themeCount);
         morePanel.add(moreButton);
         section.addCard(ARXSettingsPane
@@ -283,7 +280,7 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
         section.addCard(ARXSettingsPane
                 .row(ARXSettingsPane.Text.of("Filter"), ARXSettingsPane.Text.of("Narrow the candidates by brightness"), themeScope)
                 .keywords("filter", "brightness", "light", "dark"));
-        themeGrid = new ARXPanel(new GridLayout(1, THEME_COLUMNS, 12, 12)) {
+        themeGrid = new ARXPanel(themeGridLayout()) {
             @Override
             public Dimension getPreferredSize() {
                 Dimension size = super.getPreferredSize();
@@ -329,8 +326,7 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
                 listener.onAppIconChanged();
             }
         });
-        JPanel iconPanel = new ARXPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
-        iconPanel.setOpaque(false);
+        JPanel iconPanel = new ARXFlexPanel().gap(8).spacer();
         iconPanel.add(iconPreview);
         iconPanel.add(appIcons);
         section.addCard(ARXSettingsPane
@@ -357,7 +353,7 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
         }
         int rows = Math.max(1, (visible.size() + THEME_COLUMNS - 1) / THEME_COLUMNS);
         themeRows = rows;
-        themeGrid.setLayout(new GridLayout(rows, THEME_COLUMNS, 12, 12));
+        themeGrid.setLayout(themeGridLayout());
         themeGrid.removeAll();
         for (ThemeTile tile : visible) {
             themeGrid.add(tile);
@@ -379,6 +375,18 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
     /** Height the tile grid insists on, independent of whatever size the parent hands it. */
     private int gridHeight() {
         return themeRows * 112 + Math.max(0, themeRows - 1) * 12;
+    }
+
+    /**
+     * The layout of the tile grid: equal columns which share the width, twelve pixels apart in both
+     * directions, wrapping after {@link #THEME_COLUMNS} tiles so the row count follows the content.
+     */
+    private static MigLayout themeGridLayout() {
+        StringBuilder columns = new StringBuilder();
+        for (int column = 0; column < THEME_COLUMNS; column++) {
+            columns.append("[grow, fill]");
+        }
+        return new MigLayout("insets 0, gap 12 12, fillx, wrap " + THEME_COLUMNS + ", hideMode 3", columns.toString());
     }
 
     private void selectTheme(Theme.ThemeInfo theme) {
@@ -478,10 +486,7 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
         preview = new ARXLabel("Aa Bb あいうえお カタカナ 0123456789 — Freja");
         preview.setForeground(Theme.TEXT);
         preview.setHorizontalAlignment(SwingConstants.LEFT);
-        JPanel sample = new ARXPanel(new BorderLayout());
-        sample.setOpaque(false);
-        sample.setBorder(BorderFactory.createEmptyBorder(10, 16, 18, 16));
-        sample.add(preview, BorderLayout.CENTER);
+        JPanel sample = new ARXFlexPanel().grow(preview).padding(10, 16, 18, 16);
         // The specimen is part of the preview row, so it comes and goes with it.
         ARXSettingsPane.Row previewRow = ARXSettingsPane
                 .row(ARXSettingsPane.Text.of("Preview"), ARXSettingsPane.Text.of("How the current settings look"), sample)
@@ -577,8 +582,7 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
             state.setText(I.translate(startup.isSelected() ? "On" : "Off"));
             state.repaint();
         });
-        JPanel togglePanel = new ARXPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
-        togglePanel.setOpaque(false);
+        JPanel togglePanel = new ARXFlexPanel().gap(8).spacer();
         togglePanel.add(state);
         togglePanel.add(startup);
         ARXButton check = new ARXButton(I.translate("Check now"), Icons

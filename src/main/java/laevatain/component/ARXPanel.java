@@ -19,7 +19,7 @@ import laevatain.util.InspectorSupport;
 /**
  * A {@link JPanel} with the fluent ARX helper API. It is a drop-in replacement: no look or layout
  * default is changed, so callers keep full control and can describe the panel in one constructor
- * chain, e.g. {@code new ARXPanel(new BorderLayout()).opaque(false).background(color)}.
+ * chain, e.g. {@code new ARXPanel(new MigLayout("insets 0")).opaque(false).background(color)}.
  */
 public class ARXPanel extends JPanel implements ComponentHelper<ARXPanel> {
     public ARXPanel() {

@@ -9,7 +9,6 @@
  */
 package freja.media.ui;
 
-import java.awt.BorderLayout;
 import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.Window;
@@ -27,7 +26,6 @@ import java.text.AttributedCharacterIterator;
 import java.util.Locale;
 import java.util.Set;
 import javax.swing.BorderFactory;
-import javax.swing.BoxLayout;
 import javax.swing.JButton;
 import javax.swing.JDialog;
 import javax.swing.JLabel;
@@ -47,11 +45,12 @@ import freja.media.Tag;
 import freja.media.store.LibraryTasks;
 
 import laevatain.api.ComponentHelper;
+import laevatain.component.ARXFlexPanel;
 import laevatain.component.ARXLabel;
-import laevatain.component.ARXPanel;
 import laevatain.component.ARXScrollPane;
 import laevatain.component.ARXTextField;
 import laevatain.util.InspectorSupport;
+import net.miginfocom.swing.MigLayout;
 
 /**
  * A GitHub-issue-style label picker shown as a popover instead of a modal dialog: a new-label field,
@@ -73,8 +72,8 @@ public final class TagPicker extends JPanel implements ComponentHelper<TagPicker
             .font(Theme.font(Font.PLAIN, 13))
             .preferredSize(0, 38).maximumSize(Integer.MAX_VALUE, 38)
             .padding(5, 0, 5, 0);
-    private final JPanel list = new ARXPanel();
-    private final JPanel createRow = new ARXPanel(new BorderLayout(8, 0));
+    private final ARXFlexPanel list = new ARXFlexPanel().vertical().gap(0);
+    private final ARXFlexPanel createRow = new ARXFlexPanel().gap(8);
     /** True while an input method is composing text, so its confirmation Enter is ignored. */
     private boolean composing;
     private final Runnable onChange;
@@ -86,22 +85,16 @@ public final class TagPicker extends JPanel implements ComponentHelper<TagPicker
         this.onChange = onChange;
         this.onClose = onClose;
         background(Theme.SURFACE)
-                .border(BorderFactory.createCompoundBorder(BorderFactory.createLineBorder(Theme.BORDER),
-                        BorderFactory.createEmptyBorder(12, 12, 10, 12)))
+                .border(BorderFactory.createLineBorder(Theme.BORDER))
                 .preferredSize(280, 120 + ROW_HEIGHT * VISIBLE_ROWS);
-        JPanel header = new ARXPanel();
-        header.setOpaque(false);
-        header.setLayout(new BoxLayout(header, BoxLayout.Y_AXIS));
+        setLayout(new MigLayout("insets 12 12 10 12, gap 0, hideMode 3"));
+        ARXFlexPanel header = new ARXFlexPanel().vertical().gap(0).padding(0, 0, 8, 0);
         JLabel title = new ARXLabel("タグを選択");
         title.setFont(Theme.font(Font.BOLD, 14));
         title.setForeground(Theme.TEXT);
         header.add(title);
-        header.setBorder(BorderFactory.createEmptyBorder(0, 0, 8, 0));
-        add(header, BorderLayout.NORTH);
-        JPanel body = new ARXPanel(new BorderLayout(0, 8));
-        body.setOpaque(false);
-        list.setOpaque(false);
-        list.setLayout(new BoxLayout(list, BoxLayout.Y_AXIS));
+        add(header, "dock north, growx");
+        ARXFlexPanel body = new ARXFlexPanel().vertical().gap(8);
         JScrollPane scroll = new ARXScrollPane(list);
         scroll.setBorder(BorderFactory.createLineBorder(Theme.BORDER));
         scroll.getViewport().setBackground(Theme.SURFACE);
@@ -109,15 +102,12 @@ public final class TagPicker extends JPanel implements ComponentHelper<TagPicker
         scroll.setVerticalScrollBarPolicy(javax.swing.ScrollPaneConstants.VERTICAL_SCROLLBAR_ALWAYS);
         scroll.setHorizontalScrollBarPolicy(javax.swing.ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
         scroll.getVerticalScrollBar().setUnitIncrement(ROW_HEIGHT);
-        JPanel top = new ARXPanel(new BorderLayout());
-        top.setOpaque(false);
-        top.setBorder(BorderFactory.createEmptyBorder(4, 0, 4, 0));
-        top.add(search, BorderLayout.CENTER);
-        body.add(top, BorderLayout.NORTH);
-        body.add(scroll, BorderLayout.CENTER);
-        add(body, BorderLayout.CENTER);
+        ARXFlexPanel top = new ARXFlexPanel().grow(search).padding(4, 0, 4, 0);
+        body.stretch(top);
+        body.fill(scroll);
+        add(body, "grow, push");
         createRow.setOpaque(false);
-        createRow.setBorder(BorderFactory.createEmptyBorder(6, 4, 6, 4));
+        createRow.padding(6, 4, 6, 4);
         createRow.setMaximumSize(new Dimension(Integer.MAX_VALUE, 38));
         createRow.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         createRow.addMouseListener(new MouseAdapter() {
@@ -194,29 +184,33 @@ public final class TagPicker extends JPanel implements ComponentHelper<TagPicker
             list.removeAll();
             for (TagView view : data.views()) {
                 Tag tag = view.tag();
-                JPanel row = new ARXPanel(new BorderLayout(6, 0));
+                ARXFlexPanel row = new ARXFlexPanel().gap(6);
                 row.setOpaque(true);
                 row.setBackground(Theme.SURFACE);
                 row.setMaximumSize(new Dimension(Integer.MAX_VALUE, ROW_HEIGHT));
-                row.setBorder(BorderFactory.createEmptyBorder(4, 6, 4, 6));
+                row.padding(4, 6, 4, 6);
                 row.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-                JPanel main = new ARXPanel(new BorderLayout(6, 0));
-                main.setOpaque(false);
+                ARXFlexPanel main = new ARXFlexPanel().gap(6);
                 JLabel label = new ARXLabel(tag.name());
                 label.setIcon(Icons.tag(12, TagColors.of(tag.name())));
                 label.setFont(Theme.font(Font.PLAIN, 12));
                 label.setForeground(Theme.TEXT);
-                main.add(label, BorderLayout.WEST);
+                main.add(label);
                 List<String> linked = view.linked();
                 if (!linked.isEmpty()) {
                     JLabel linkHint = new ARXLabel("→ " + String.join(", ", linked));
                     linkHint.setFont(Theme.font(Font.PLAIN, 10));
                     linkHint.setForeground(Theme.MUTED);
-                    main.add(linkHint, BorderLayout.CENTER);
+                    main.grow(linkHint);
                 }
                 JLabel check = new ARXLabel();
                 check.setBorder(BorderFactory.createEmptyBorder(0, 6, 0, 2));
-                main.add(check, BorderLayout.EAST);
+                if (linked.isEmpty()) {
+                    // No hint sits in the middle, so the check mark claims the trailing edge itself.
+                    main.add(check, "pushx, alignx right");
+                } else {
+                    main.add(check);
+                }
                 main.addMouseListener(new MouseAdapter() {
                     @Override
                     public void mouseClicked(MouseEvent event) {
@@ -229,7 +223,7 @@ public final class TagPicker extends JPanel implements ComponentHelper<TagPicker
                         applyNow();
                     }
                 });
-                row.add(main, BorderLayout.CENTER);
+                row.grow(main);
                 JButton delete = new JButton("×");
                 delete.setFont(Theme.font(Font.BOLD, 13));
                 delete.setForeground(Theme.MUTED);
@@ -240,7 +234,7 @@ public final class TagPicker extends JPanel implements ComponentHelper<TagPicker
                 delete.setToolTipText("このタグを削除");
                 delete.setBorder(BorderFactory.createEmptyBorder(2, 6, 2, 2));
                 delete.addActionListener(event -> deleteTag(tag));
-                row.add(delete, BorderLayout.EAST);
+                row.add(delete);
                 Entry entry = new Entry(tag, row, check);
                 row.addMouseListener(new MouseAdapter() {
                     @Override
@@ -253,9 +247,9 @@ public final class TagPicker extends JPanel implements ComponentHelper<TagPicker
                     }
                 });
                 entries.add(entry);
-                list.add(row);
+                list.add(row, "growx, hidemode 3");
             }
-            list.add(createRow);
+            list.add(createRow, "growx, hidemode 3");
             filter();
             updateChecks();
             list.revalidate();
@@ -274,12 +268,12 @@ public final class TagPicker extends JPanel implements ComponentHelper<TagPicker
             JLabel name = new ARXLabel(query);
             name.setFont(Theme.font(Font.PLAIN, 12));
             name.setForeground(Theme.TEXT);
-            createRow.add(name, BorderLayout.WEST);
+            createRow.add(name);
             JLabel hint = new ARXLabel("  新しいラベルを作成");
             hint.setFont(Theme.font(Font.PLAIN, 12));
             hint.setForeground(Theme.TEXT);
-            createRow.add(hint, BorderLayout.CENTER);
-            createRow.add(new ARXLabel(Icons.plus(14, Theme.ACCENT)), BorderLayout.EAST);
+            createRow.grow(hint);
+            createRow.add(new ARXLabel(Icons.plus(14, Theme.ACCENT)));
             createRow.setVisible(true);
         } else {
             createRow.setVisible(false);

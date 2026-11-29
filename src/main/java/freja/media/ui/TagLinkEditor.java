@@ -9,16 +9,13 @@
  */
 package freja.media.ui;
 
-import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Dimension;
-import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.Window;
 import java.util.ArrayList;
 import java.util.List;
 import javax.swing.BorderFactory;
-import javax.swing.BoxLayout;
 import javax.swing.DefaultListCellRenderer;
 import javax.swing.DefaultListModel;
 import javax.swing.JButton;
@@ -34,10 +31,12 @@ import freja.Theme;
 import freja.media.Tag;
 import freja.media.store.LibraryTasks;
 import laevatain.component.ARXCheckBox;
+import laevatain.component.ARXFlexPanel;
 import laevatain.component.ARXLabel;
 import laevatain.component.ARXList;
 import laevatain.component.ARXPanel;
 import laevatain.component.ARXScrollPane;
+import net.miginfocom.swing.MigLayout;
 /**
  * Edits one-way links between tags. Linking {@code 井上和彦 → 漫画} makes folders tagged with the
  * former show up in a search for the latter; the reverse is not implied.
@@ -47,17 +46,16 @@ final class TagLinkEditor extends JDialog {
     private final Runnable onChange;
     private final DefaultListModel<Tag> sourceModel = new DefaultListModel<>();
     private final ARXList<Tag> sources = new ARXList<>(sourceModel);
-    private final JPanel targetList = new ARXPanel();
+    private final ARXFlexPanel targetList = new ARXFlexPanel().vertical().gap(0);
     private final List<Entry> targets = new ArrayList<>();
     private final JLabel reverse = new ARXLabel();
     TagLinkEditor(Window owner, LibraryTasks tasks, Runnable onChange) {
         super(owner, "タグの結びつけ", java.awt.Dialog.ModalityType.APPLICATION_MODAL);
         this.tasks = tasks;
         this.onChange = onChange;
-        ((JPanel) getContentPane()).setBorder(BorderFactory.createEmptyBorder(18, 18, 14, 18));
-        JPanel header = new ARXPanel();
-        header.setOpaque(false);
-        header.setLayout(new BoxLayout(header, BoxLayout.Y_AXIS));
+        // The heading, the two lists and the footer stack vertically; the insets hold the padding.
+        setLayout(new MigLayout("insets 18 18 14 18, gap 0, hideMode 3"));
+        ARXFlexPanel header = new ARXFlexPanel().vertical().gap(0);
         JLabel title = new ARXLabel("タグの結びつけ");
         title.setFont(Theme.font(Font.BOLD, 18));
         title.setForeground(Theme.TEXT);
@@ -68,7 +66,7 @@ final class TagLinkEditor extends JDialog {
         hint.setBorder(BorderFactory.createEmptyBorder(4, 0, 12, 0));
         header.add(title);
         header.add(hint);
-        add(header, BorderLayout.NORTH);
+        add(header, "dock north, growx");
         sources.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         sources.setFont(Theme.font(Font.PLAIN, 13));
         sources.setBackground(Theme.SURFACE);
@@ -93,22 +91,19 @@ final class TagLinkEditor extends JDialog {
         ARXScrollPane sourceScroll = new ARXScrollPane(sources)
                 .border(BorderFactory.createLineBorder(Theme.BORDER)).preferredSize(190, 320);
         targetList.setOpaque(false);
-        targetList.setLayout(new BoxLayout(targetList, BoxLayout.Y_AXIS));
         ARXScrollPane targetScroll = new ARXScrollPane(targetList)
                 .border(BorderFactory.createLineBorder(Theme.BORDER)).preferredSize(260, 320);
-        JPanel center = new ARXPanel(new java.awt.GridLayout(1, 2, 14, 0));
+        JPanel center = new ARXPanel(new MigLayout("insets 0, gap 14 0, filly, hideMode 3", "[grow,fill][grow,fill]"));
         center.setOpaque(false);
-        JPanel left = new ARXPanel(new BorderLayout(0, 6));
-        left.setOpaque(false);
-        left.add(new ARXLabel("元になるタグ"), BorderLayout.NORTH);
-        left.add(sourceScroll, BorderLayout.CENTER);
-        JPanel right = new ARXPanel(new BorderLayout(0, 6));
-        right.setOpaque(false);
-        right.add(new ARXLabel("結びつける先"), BorderLayout.NORTH);
-        right.add(targetScroll, BorderLayout.CENTER);
-        center.add(left);
-        center.add(right);
-        add(center, BorderLayout.CENTER);
+        ARXFlexPanel left = new ARXFlexPanel().vertical().gap(6);
+        left.add(new ARXLabel("元になるタグ"));
+        left.fill(sourceScroll);
+        ARXFlexPanel right = new ARXFlexPanel().vertical().gap(6);
+        right.add(new ARXLabel("結びつける先"));
+        right.fill(targetScroll);
+        center.add(left, "grow");
+        center.add(right, "grow");
+        add(center, "grow, push");
         reverse.setFont(Theme.font(Font.PLAIN, 11));
         reverse.setForeground(Theme.MUTED);
         JButton save = new JButton("保存", Icons.check(14, Color.WHITE));
@@ -126,16 +121,15 @@ final class TagLinkEditor extends JDialog {
         close.setContentAreaFilled(false);
         close.setFocusPainted(false);
         close.addActionListener(event -> dispose());
-        JPanel footer = new ARXPanel(new BorderLayout());
-        footer.setOpaque(false);
-        footer.add(reverse, BorderLayout.WEST);
-        JPanel actions = new ARXPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
-        actions.setOpaque(false);
+        ARXFlexPanel footer = new ARXFlexPanel().gap(0).padding(12, 0, 0, 0);
+        footer.add(reverse);
+        ARXFlexPanel actions = new ARXFlexPanel().gap(8);
         actions.add(close);
         actions.add(save);
-        footer.add(actions, BorderLayout.EAST);
+        footer.spacer();
+        footer.add(actions);
         footer.setBorder(BorderFactory.createEmptyBorder(12, 0, 0, 0));
-        add(footer, BorderLayout.SOUTH);
+        add(footer, "dock south, growx");
         loadSources();
         setSize(new Dimension(520, 500));
         setLocationRelativeTo(owner);

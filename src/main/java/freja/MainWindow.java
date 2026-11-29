@@ -9,18 +9,14 @@
  */
 package freja;
 
-import java.awt.BorderLayout;
 import java.awt.CardLayout;
 import java.awt.Cursor;
 import java.awt.Desktop;
 import java.awt.Dimension;
-import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.GraphicsConfiguration;
 import java.awt.GraphicsDevice;
 import java.awt.GraphicsEnvironment;
-import java.awt.GridBagConstraints;
-import java.awt.GridBagLayout;
 import java.awt.Insets;
 import java.awt.Rectangle;
 import java.awt.Toolkit;
@@ -49,7 +45,6 @@ import java.util.prefs.Preferences;
 import javax.swing.AbstractAction;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
-import javax.swing.BoxLayout;
 import javax.swing.JCheckBox;
 import javax.swing.JCheckBoxMenuItem;
 import javax.swing.JComponent;
@@ -64,7 +59,6 @@ import javax.swing.JPopupMenu;
 import javax.swing.JProgressBar;
 import javax.swing.JScrollPane;
 import javax.swing.JSlider;
-import javax.swing.JToolBar;
 import javax.swing.KeyStroke;
 import javax.swing.ScrollPaneConstants;
 import javax.swing.SwingUtilities;
@@ -96,11 +90,13 @@ import freja.util.PathUtil;
 import imagify.Imagify;
 import laevatain.component.ARXButton;
 import laevatain.component.ARXCheckBox;
+import laevatain.component.ARXFlexPanel;
 import laevatain.component.ARXLabel;
 import laevatain.component.ARXPanel;
 import laevatain.component.ARXScrollPane;
 import laevatain.component.ARXSearchField;
 import laevatain.util.InspectorSupport;
+import net.miginfocom.swing.MigLayout;
 
 /**
  * The main application window.
@@ -310,9 +306,9 @@ public final class MainWindow extends JFrame {
     }
 
     private void buildUi() {
-        setLayout(new BorderLayout());
-        JPanel main = new ARXPanel(new BorderLayout());
-        main.add(toolbar(), BorderLayout.NORTH);
+        setLayout(new MigLayout("insets 0, gap 0, hideMode 3"));
+        JPanel main = new ARXPanel(new MigLayout("insets 0, gap 0, hideMode 3"));
+        main.add(toolbar(), "dock north, growx");
         JScrollPane scroll = new ARXScrollPane(grid);
         scroll.setBorder(BorderFactory.createEmptyBorder());
         scroll.setBackground(Theme.BACKGROUND);
@@ -320,8 +316,8 @@ public final class MainWindow extends JFrame {
         scroll.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
         scroll.setVerticalScrollBarPolicy(ScrollPaneConstants.VERTICAL_SCROLLBAR_NEVER);
         scroll.getVerticalScrollBar().setUnitIncrement(42);
-        JPanel content = new ARXPanel(new BorderLayout());
-        content.add(scroll, BorderLayout.CENTER);
+        JPanel content = new ARXPanel(new MigLayout("insets 0, hideMode 3"));
+        content.add(scroll, "grow, push");
         center.add(content, "grid");
         center.add(welcome(), "welcome");
         inspector.setMinimumSize(new Dimension(280, 320));
@@ -330,8 +326,8 @@ public final class MainWindow extends JFrame {
         split.setDividerSize(1);
         split.setResizeWeight(1.0);
         split.setContinuousLayout(true);
-        main.add(split, BorderLayout.CENTER);
-        main.add(statusBar(), BorderLayout.SOUTH);
+        main.add(split, "grow, push");
+        main.add(statusBar(), "dock south, growx");
         sidebar.setMinimumSize(new Dimension(180, 0));
         main.setMinimumSize(new Dimension(420, 0));
         sidebarSplit = new javax.swing.JSplitPane(javax.swing.JSplitPane.HORIZONTAL_SPLIT, sidebar, main);
@@ -425,8 +421,8 @@ public final class MainWindow extends JFrame {
             }
         });
         panes.add(fileManager, "files");
-        add(panes, BorderLayout.CENTER);
-        add(activityBar(), BorderLayout.WEST);
+        add(panes, "grow, push");
+        add(activityBar(), "dock west, growy");
         switchPane(WindowSettings.activity());
         setJMenuBar(menuBar());
         // Apply the saved visibility before the window is shown. Doing it in start() let a hidden
@@ -460,10 +456,10 @@ public final class MainWindow extends JFrame {
 
     /** The VS Code-style strip on the far left which switches between the main panes. */
     private JComponent activityBar() {
-        JPanel bar = new ARXPanel();
+        ARXFlexPanel bar = new ARXFlexPanel().vertical().gap(0);
         bar.setBackground(Theme.SIDEBAR);
+        bar.setOpaque(true);
         bar.setBorder(BorderFactory.createMatteBorder(0, 0, 0, 1, Theme.BORDER));
-        bar.setLayout(new BoxLayout(bar, BoxLayout.Y_AXIS));
         bar.setPreferredSize(new Dimension(48, 0));
         bar.add(Box.createVerticalStrut(8));
         activityButtons.add(new ActivityButton("viewer", Icons.grid(20, Theme.MUTED), "写真ライブラリ", () -> switchPane("viewer")));
@@ -472,7 +468,7 @@ public final class MainWindow extends JFrame {
         for (ActivityButton button : activityButtons) {
             bar.add(button);
         }
-        bar.add(Box.createVerticalGlue());
+        bar.spacer();
         return bar;
     }
 
@@ -496,12 +492,11 @@ public final class MainWindow extends JFrame {
         ActivityButton(String id, javax.swing.Icon icon, String tooltip, Runnable action) {
             this.id = id;
             setOpaque(true);
-            setLayout(new BorderLayout());
-            setBorder(BorderFactory.createEmptyBorder(11, 14, 11, 14));
+            setLayout(new MigLayout("insets 11 14 11 14, hideMode 3"));
             setMaximumSize(new Dimension(48, 48));
             setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
             setToolTipText(tooltip);
-            add(new ARXLabel(icon), BorderLayout.CENTER);
+            add(new ARXLabel(icon), "grow, push");
             addMouseListener(new java.awt.event.MouseAdapter() {
                 @Override
                 public void mouseClicked(java.awt.event.MouseEvent event) {
@@ -543,10 +538,8 @@ public final class MainWindow extends JFrame {
     }
 
     private JComponent toolbar() {
-        JToolBar bar = new JToolBar();
-        bar.setFloatable(false);
-        bar.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Theme.BORDER), BorderFactory
-                .createEmptyBorder(7, 12, 7, 14)));
+        JPanel bar = new ARXPanel(new MigLayout("insets 7 12 7 14, gap 0, hideMode 3"));
+        bar.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Theme.BORDER));
         bar.setBackground(Theme.SIDEBAR);
         ARXButton add = new ARXButton("フォルダを追加", Icons.folder(16, Theme.MUTED), ARXButton.Variant.SECONDARY, this::openScanFolders);
         add.setFont(Theme.font(Font.PLAIN, 12));
@@ -572,7 +565,7 @@ public final class MainWindow extends JFrame {
         videoFilterButton.setToolTipText("動画だけを表示する");
         updateVideoFilterButton();
         bar.add(videoFilterButton);
-        bar.add(Box.createHorizontalGlue());
+        bar.add(Box.createHorizontalGlue(), "pushx, growx");
         bar.add(Box.createHorizontalStrut(14));
         zoom.setOpaque(false);
         zoom.setPreferredSize(new Dimension(118, 31));
@@ -591,33 +584,28 @@ public final class MainWindow extends JFrame {
     }
 
     private JComponent statusBar() {
-        JPanel bar = new ARXPanel(new BorderLayout(12, 0));
+        JPanel bar = new ARXPanel(new MigLayout("insets 6 14 6 14, gap 12, hideMode 3"));
         bar.setBackground(Theme.SURFACE);
-        bar.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createMatteBorder(1, 0, 0, 0, Theme.BORDER), BorderFactory
-                .createEmptyBorder(6, 14, 6, 14)));
-        JPanel left = new ARXPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
-        left.setOpaque(false);
+        bar.setBorder(BorderFactory.createMatteBorder(1, 0, 0, 0, Theme.BORDER));
+        JPanel left = new ARXFlexPanel().gap(0);
         left.add(statusMessage);
-        bar.add(left, BorderLayout.WEST);
-        bar.add(selectionInfo, BorderLayout.CENTER);
-        JPanel right = new ARXPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
-        right.setOpaque(false);
+        bar.add(left);
+        bar.add(selectionInfo, "growx, pushx");
+        JPanel right = new ARXFlexPanel().gap(10);
         progress.setPreferredSize(new Dimension(140, 10));
         progress.setVisible(false);
         progress.setBorderPainted(false);
         right.add(progress);
         right.add(statusCount);
-        bar.add(right, BorderLayout.EAST);
+        bar.add(right);
         return bar;
     }
 
     private JComponent welcome() {
-        JPanel outer = new ARXPanel(new GridBagLayout());
+        JPanel outer = new ARXPanel(new MigLayout("insets 0, fill, hideMode 3"));
         outer.setBackground(Theme.BACKGROUND);
-        JPanel card = new ARXPanel();
+        JPanel card = new ARXPanel(new MigLayout("insets 20, gap 0, flowy, alignx center, hideMode 3"));
         card.setOpaque(false);
-        card.setLayout(new BoxLayout(card, BoxLayout.Y_AXIS));
-        card.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
         JLabel icon = new ARXLabel(Icons.image(72, Theme.ACCENT));
         icon.setAlignmentX(CENTER_ALIGNMENT);
         card.add(icon);
@@ -652,10 +640,7 @@ public final class MainWindow extends JFrame {
         local.setForeground(Theme.FAINT);
         local.setAlignmentX(CENTER_ALIGNMENT);
         card.add(local);
-        GridBagConstraints constraints = new GridBagConstraints();
-        constraints.gridx = 0;
-        constraints.gridy = 0;
-        outer.add(card, constraints);
+        outer.add(card, "align center");
         return outer;
     }
 
@@ -1640,15 +1625,13 @@ public final class MainWindow extends JFrame {
 
     private void showTagFilterPopup(List<freja.media.Tag> tags) {
         JPopupMenu popup = new JPopupMenu();
-        JPanel panel = new ARXPanel(new BorderLayout(10, 10));
+        JPanel panel = new ARXPanel(new MigLayout("insets 12 12 10 12, gap 0, hideMode 3"));
         panel.setBackground(Theme.SURFACE);
-        panel.setBorder(BorderFactory.createEmptyBorder(12, 12, 10, 12));
         panel.setPreferredSize(new Dimension(300, 360));
         ARXSearchField filter = new ARXSearchField("タグを検索", Icons.search(14, Theme.MUTED));
-        panel.add(filter, BorderLayout.NORTH);
-        JPanel list = new ARXPanel();
+        panel.add(filter, "dock north, growx, gapbottom 10");
+        JPanel list = new ARXPanel(new MigLayout("insets 0, gap 0, flowy, fillx, hideMode 3"));
         list.setOpaque(false);
-        list.setLayout(new BoxLayout(list, BoxLayout.Y_AXIS));
         List<JPanel> rows = new ArrayList<>();
         List<freja.media.Tag> rowTags = new ArrayList<>();
         for (freja.media.Tag tag : tags) {
@@ -1665,17 +1648,16 @@ public final class MainWindow extends JFrame {
                 updateTagFilterButton();
                 refreshAll();
             });
-            JPanel row = new ARXPanel(new BorderLayout(8, 0));
-            row.setOpaque(false);
+            JPanel row = new ARXFlexPanel().gap(8);
             row.setMaximumSize(new Dimension(Integer.MAX_VALUE, 32));
-            row.add(box, BorderLayout.CENTER);
+            row.add(box, "growx, pushx");
             JLabel count = new ARXLabel(tag.folderCount() + " フォルダ");
             count.setFont(Theme.font(Font.PLAIN, 11));
             count.setForeground(Theme.MUTED);
-            row.add(count, BorderLayout.EAST);
+            row.add(count);
             rows.add(row);
             rowTags.add(tag);
-            list.add(row);
+            list.add(row, "growx");
         }
         if (tags.isEmpty()) {
             JLabel empty = new ARXLabel("タグはまだありません");
@@ -1697,7 +1679,7 @@ public final class MainWindow extends JFrame {
         scroll.setBorder(BorderFactory.createEmptyBorder());
         scroll.setOpaque(false);
         scroll.getViewport().setOpaque(false);
-        panel.add(scroll, BorderLayout.CENTER);
+        panel.add(scroll, "grow, push");
         ARXButton clear = new ARXButton("選択を解除", null, ARXButton.Variant.DANGER, () -> {
             selectedTagIds.clear();
             updateTagFilterButton();
@@ -1706,10 +1688,10 @@ public final class MainWindow extends JFrame {
         });
         clear.setFont(Theme.font(Font.PLAIN, 12));
         clear.setEnabled(!selectedTagIds.isEmpty());
-        JPanel footer = new ARXPanel(new FlowLayout(FlowLayout.RIGHT));
-        footer.setOpaque(false);
+        ARXFlexPanel footer = new ARXFlexPanel().gap(0);
+        footer.spacer();
         footer.add(clear);
-        panel.add(footer, BorderLayout.SOUTH);
+        panel.add(footer, "dock south, growx, gaptop 10");
         popup.add(panel);
         popup.show(tagFilterButton, 0, tagFilterButton.getHeight());
         SwingUtilities.invokeLater(filter::requestFocusInWindow);
