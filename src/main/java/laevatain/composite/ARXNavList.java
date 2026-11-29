@@ -91,8 +91,12 @@ public final class ARXNavList extends JPanel implements ComponentHelper<ARXNavLi
     /** A title that shrinks with an ellipsis so the trailing annotation always stays in view. */
     private static final class TruncatedLabel extends JLabel implements ComponentHelper<TruncatedLabel>, LabelHelper<TruncatedLabel> {
 
+        /** The unshortened wording, kept while {@link #getText()} supplies the painted form. */
+        private String fullText;
+
         TruncatedLabel(String text) {
             super(text);
+            fullText = text;
             horizontalAlignment(SwingConstants.LEFT);
             // Without this, a long label's minimum width pushes the annotation out of the row.
             minimumSize(0, 0);
@@ -104,32 +108,33 @@ public final class ARXNavList extends JPanel implements ComponentHelper<ARXNavLi
             return false;
         }
 
+        /**
+         * Supplies the text shortened to the width currently available. Rendering itself is left to
+         * the normal label UI: drawing the string with forced text-antialiasing hints made CJK
+         * captions appreciably lighter than the other labels with Noto Sans JP.
+         */
         @Override
-        protected void paintComponent(Graphics graphics) {
-            String text = getText();
-            if (text == null || text.isEmpty()) {
-                return;
+        public String getText() {
+            if (fullText == null || fullText.isEmpty() || getWidth() <= 0) {
+                return fullText;
             }
-            // A plain Graphics has no text hints; BasicLabelUI normally supplies them. Without
-            // these, the truncated title renders noticeably thinner than the other labels.
-            Graphics2D g = (Graphics2D) graphics.create();
-            try {
-                g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
-                g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                FontMetrics metrics = g.getFontMetrics();
-                String shown = text;
-                if (metrics.stringWidth(shown) > getWidth()) {
-                    while (shown.length() > 1 && metrics.stringWidth(shown + "…") > getWidth()) {
-                        shown = shown.substring(0, shown.length() - 1);
-                    }
-                    shown += "…";
-                }
-                g.setColor(getForeground());
-                int baseline = (getHeight() - metrics.getHeight()) / 2 + metrics.getAscent();
-                g.drawString(shown, 0, baseline);
-            } finally {
-                g.dispose();
+            FontMetrics metrics = getFontMetrics(getFont());
+            if (metrics.stringWidth(fullText) <= getWidth()) {
+                return fullText;
             }
+            String shown = fullText;
+            while (shown.length() > 1 && metrics.stringWidth(shown + "…") > getWidth()) {
+                shown = shown.substring(0, shown.length() - 1);
+            }
+            return shown + "…";
+        }
+
+        @Override
+        public void setText(String text) {
+            fullText = text;
+            super.setText(text);
+            revalidate();
+            repaint();
         }
     }
 
