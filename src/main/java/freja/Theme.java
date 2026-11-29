@@ -156,6 +156,14 @@ public final class Theme {
 
     private static int fontSize = BASE_FONT_SIZE;
 
+    /** Family selected from the user's language when no explicit font has been saved. */
+    private static volatile String autoFontFamily;
+
+    /** Supplies the family an automatic font selection installed, before {@link #install()}. */
+    public static void autoFontFamily(String family) {
+        autoFontFamily = family;
+    }
+
     private static int fileListFontSize = BASE_FILE_LIST_FONT_SIZE;
 
     private static int fileListRowHeight = BASE_FILE_LIST_ROW_HEIGHT;
@@ -164,14 +172,16 @@ public final class Theme {
     }
 
     /**
-     * Installs the persisted look and feel.
+     * Installs the persisted look and feel. An automatically selected font family is used only when
+     * the user has not saved one of their own.
      */
     public static void install() {
         dark = PREFERENCES.getBoolean(DARK_KEY, false);
         themeId = PREFERENCES.get(THEME_KEY, dark ? THEME_DARK : THEME_LIGHT);
         dark = isDarkTheme(themeId);
         palette = dark ? DARK : LIGHT;
-        fontFamily = PREFERENCES.get(FONT_FAMILY_KEY, detectJapaneseFont());
+        String saved = PREFERENCES.get(FONT_FAMILY_KEY, null);
+        fontFamily = saved != null ? saved : autoFontFamily != null ? autoFontFamily : detectJapaneseFont();
         // Read via getFloat so a fractional value written by the 0.5-step build still loads; the
         // setting itself is stored as an integer.
         fontSize = Math.max(8, Math.min(28, Math.round(PREFERENCES.getFloat(FONT_SIZE_KEY, BASE_FONT_SIZE))));

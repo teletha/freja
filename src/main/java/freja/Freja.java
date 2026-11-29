@@ -28,6 +28,7 @@ import javax.swing.SwingUtilities;
 
 import freja.media.scan.LibraryScanner;
 import freja.media.store.Library;
+import freja.util.AutoFont;
 import laevatain.util.CheckThreadViolationRepaintManager;
 import laevatain.util.Language;
 
@@ -186,12 +187,14 @@ public final class Freja {
 
         Path location = database == null ? defaultDatabase() : database;
         Language.install();
-        Theme.install();
 
         // Opening SQLite and creating the scanner must never happen on the event dispatch thread:
-        // the library now fails fast when SQL is attempted there. Build them on a daemon bootstrap
-        // thread and hand only the (SQL-free) UI construction to Swing.
+        // the library now fails fast when SQL is attempted there. Selecting a Noto Sans face can
+        // need a one-off download, so it and the theme which consumes it run here too, before any
+        // window is built.
         Thread bootstrap = new Thread(() -> {
+            Theme.autoFontFamily(AutoFont.install(Language.language()));
+            Theme.install();
             Library library = null;
             LibraryScanner scanner = null;
             try {
@@ -239,7 +242,9 @@ public final class Freja {
                         .getMessage() + "\n\nライブラリ: " + location, "Freja", JOptionPane.ERROR_MESSAGE));
             }
         }, "freja-startup");
-        bootstrap.setDaemon(true);
+        // This thread must not be a daemon: main() returns immediately, and while the window does
+        // not exist yet AWTAutoShutdown would see no non-daemon client and terminate the JVM.
+        bootstrap.setDaemon(false);
         bootstrap.start();
     }
 

@@ -640,6 +640,11 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
 
         private final ARXTextBinding tipBinding = new ARXTextBinding();
 
+        /** Paints the caption with the standard label UI, so it matches every other label. */
+        private final JLabel caption = new JLabel();
+
+        private String fullText;
+
         private boolean hovered;
 
         ThemeTile(Theme.ThemeInfo theme) {
@@ -659,6 +664,10 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
             setHorizontalAlignment(SwingConstants.CENTER);
             setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
             setPreferredSize(new Dimension(160, 112));
+            caption.setHorizontalAlignment(SwingConstants.CENTER);
+            caption.setFocusable(false);
+            caption.setOpaque(false);
+            setText(theme.name());
             addMouseListener(new MouseAdapter() {
                 @Override
                 public void mouseEntered(MouseEvent event) {
@@ -679,6 +688,41 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
             return theme;
         }
 
+        /** Keeps the button's own text for the tooltip and mirrors it into the caption label. */
+        @Override
+        public void setText(String text) {
+            super.setText(text);
+            fullText = text;
+            updateCaption();
+        }
+
+        /**
+         * Matches the caption to the tile's current width and selection. Drawing the string with
+         * {@code drawString} used to inherit the shape antialiasing of the miniature window, which
+         * rendered CJK names noticeably lighter than labels elsewhere in the settings.
+         */
+        private void updateCaption() {
+            // JButton's constructor calls setText before this class' fields are assigned.
+            if (theme == null || fullText == null) {
+                return;
+            }
+            int available = Math.max(0, getWidth() - 24);
+            boolean selected = theme.id().equals(Theme.themeId());
+            Font font = Theme.font(selected ? Font.BOLD : Font.PLAIN, 12);
+            caption.setFont(font);
+            caption.setForeground(Theme.TEXT);
+            FontMetrics metrics = caption.getFontMetrics(font);
+            String shown = fullText;
+            if (metrics.stringWidth(shown) > available) {
+                while (shown.length() > 1 && metrics.stringWidth(shown + "…") > available) {
+                    shown = shown.substring(0, shown.length() - 1);
+                }
+                shown += "…";
+            }
+            caption.setText(shown);
+            caption.setBounds(0, 0, available, 20);
+        }
+
         /** The tooltip repeats the caption with the brightness, both in the current language. */
         private void refreshTip(String brightness) {
             super.setToolTipText(getText() + "（" + brightness + "）");
@@ -688,8 +732,8 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
         protected void paintComponent(Graphics graphics) {
             Graphics2D g = (Graphics2D) graphics.create();
             try {
+                Object shapeHint = g.getRenderingHint(RenderingHints.KEY_ANTIALIASING);
                 g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
                 boolean selected = theme.id().equals(Theme.themeId());
                 int w = getWidth();
                 int h = getHeight();
@@ -698,9 +742,17 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
                 g.setColor(Theme.SURFACE);
                 g.fill(new RoundRectangle2D.Float(1, 1, w - 2, h - 2, 12, 12));
                 paintMockWindow(g, w, h);
-                g.setFont(Theme.font(selected ? Font.BOLD : Font.PLAIN, 12));
-                g.setColor(Theme.TEXT);
-                g.drawString(shrink(g, getText(), w - 24), 12, h - 12);
+                updateCaption();
+                Graphics2D text = (Graphics2D) g.create(12, h - 24, w - 24, 20);
+                try {
+                    // Shape antialiasing changes how Java 2D rasterises text as well. Restore what
+                    // the component received so the caption matches every other label in the UI.
+                    text.setRenderingHint(RenderingHints.KEY_ANTIALIASING,
+                            shapeHint == null ? RenderingHints.VALUE_ANTIALIAS_OFF : shapeHint);
+                    caption.paint(text);
+                } finally {
+                    text.dispose();
+                }
                 if (selected) {
                     g.setColor(Theme.ACCENT);
                     g.setStroke(new java.awt.BasicStroke(2f));
@@ -739,19 +791,6 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
             g.setColor(colors.text());
             g.fillRoundRect(cx + 20, y + bar / 2 - 2, Math.max(10, cw / 3), 4, 2, 2);
             g.fillRoundRect(cx + 8, y + bar + 16, Math.max(10, cw / 4), 4, 2, 2);
-        }
-
-        /** Shortens the theme name with an ellipsis when the tile is too narrow for it. */
-        private String shrink(Graphics2D g, String text, int available) {
-            java.awt.FontMetrics metrics = g.getFontMetrics();
-            if (text == null || metrics.stringWidth(text) <= available) {
-                return text;
-            }
-            String shown = text;
-            while (shown.length() > 1 && metrics.stringWidth(shown + "…") > available) {
-                shown = shown.substring(0, shown.length() - 1);
-            }
-            return shown + "…";
         }
     }
 }
