@@ -18,7 +18,9 @@ import javax.swing.BorderFactory;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.UIManager;
+
 import laevatain.api.ComponentHelper;
+import laevatain.command.Command;
 import laevatain.util.InspectorSupport;
 
 /**
@@ -41,11 +43,11 @@ public final class ARXSectionListPanel extends JPanel implements ComponentHelper
         InspectorSupport.register(this);
     }
 
-    public ARXSectionListPanel(String title, JScrollPane scroll, ARXSectionHeader.Action... actions) {
+    public ARXSectionListPanel(String title, JScrollPane scroll, Command... actions) {
         this(title, null, scroll, actions);
     }
 
-    public ARXSectionListPanel(String title, Component detail, JScrollPane scroll, ARXSectionHeader.Action... actions) {
+    public ARXSectionListPanel(String title, Component detail, JScrollPane scroll, Command... actions) {
         this(scroll);
         add(new ARXSectionHeader(title, detail, actions), BorderLayout.NORTH);
     }

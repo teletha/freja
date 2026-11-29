@@ -34,8 +34,8 @@ import freja.media.LibraryStats;
 import freja.media.PhotoFilter.SortOrder;
 import kiss.I;
 import laevatain.ARXTextBinding;
-
 import laevatain.api.ComponentHelper;
+import laevatain.command.Command;
 import laevatain.component.ARXLabel;
 import laevatain.component.ARXMenu;
 import laevatain.component.ARXMenuItem;
@@ -43,7 +43,6 @@ import laevatain.component.ARXPanel;
 import laevatain.component.ARXRadioButtonMenuItem;
 import laevatain.component.ARXScrollPane;
 import laevatain.composite.ARXNavList;
-import laevatain.composite.ARXSectionHeader;
 import laevatain.composite.ARXSectionListPanel;
 import laevatain.util.InspectorSupport;
 
@@ -142,10 +141,10 @@ public final class Sidebar extends JPanel implements ComponentHelper<Sidebar> {
         folders.setOnSelect(folder -> select(Mode.FOLDER, folder.id()));
         folders.setOnRemove(this::removeSelectedFolders);
         String title = I.translate("Folders").get();
-        ARXSectionHeader.Action[] actions = {
-                new ARXSectionHeader.Action(I.translate("Tags").get(), Icons.tag(13, Theme.MUTED),
+        Command[] actions = {
+                new Command(I.translate("Tags").get(), Icons.tag(13, Theme.MUTED),
                         I.translate("Manage tags").get(), () -> listener.onManageTags()),
-                new ARXSectionHeader.Action(Icons.plus(14, Theme.MUTED),
+                new Command(Icons.plus(14, Theme.MUTED),
                         I.translate("Manage watched folders").get(), listener::onAddFolder)
         };
         ARXLabel empty = new ARXLabel(I.translate("No folders are registered"));

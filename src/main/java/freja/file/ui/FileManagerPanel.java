@@ -86,6 +86,7 @@ import freja.setting.WindowSettings;
 import freja.util.FileIcons;
 import freja.util.PathUtil;
 import laevatain.api.ComponentHelper;
+import laevatain.command.Command;
 import laevatain.component.ARXComboBox;
 import laevatain.component.ARXLabel;
 import laevatain.component.ARXList;
@@ -94,7 +95,6 @@ import laevatain.component.ARXScrollPane;
 import laevatain.component.ARXSplitPane;
 import laevatain.component.ARXTable;
 import laevatain.composite.ARXNavList;
-import laevatain.composite.ARXSectionHeader;
 import laevatain.composite.ARXSectionListPanel;
 import laevatain.util.InspectorSupport;
 import psychopath.Progress;
@@ -274,7 +274,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
     /** The vertical tab strip on the left: pinned folders, not a directory tree. */
     private JPanel tabPane() {
         ARXSectionListPanel panel = new ARXSectionListPanel("フォルダ", tabList
-                .scrolled(), new ARXSectionHeader.Action(Icons.plus(14, Theme.MUTED), "フォルダをタブに追加", this::addTab)).padding(16, 16, 8, 16);
+                .scrolled(), new Command(Icons.plus(14, Theme.MUTED), "フォルダをタブに追加", this::addTab)).padding(16, 16, 8, 16);
         tabPaneRoot = panel;
         panel.scroll().setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
         panel.setBackground(Theme.SIDEBAR);
