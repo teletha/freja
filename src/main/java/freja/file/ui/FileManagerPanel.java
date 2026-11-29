@@ -10,6 +10,7 @@
 package freja.file.ui;
 
 import java.awt.Component;
+import java.awt.Container;
 import java.awt.Cursor;
 import java.awt.Desktop;
 import java.awt.Dimension;
@@ -22,6 +23,8 @@ import java.awt.LayoutManager;
 import java.awt.Rectangle;
 import java.awt.RenderingHints;
 import java.awt.event.ActionEvent;
+import java.awt.event.ComponentAdapter;
+import java.awt.event.ComponentEvent;
 import java.awt.event.KeyEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
@@ -57,6 +60,7 @@ import javax.swing.JPopupMenu;
 import javax.swing.JProgressBar;
 import javax.swing.JScrollPane;
 import javax.swing.JSplitPane;
+import javax.swing.JViewport;
 import javax.swing.KeyStroke;
 import javax.swing.ListCellRenderer;
 import javax.swing.ListSelectionModel;
@@ -110,6 +114,18 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
     }
 
     private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("yyyy/MM/dd HH:mm");
+
+    /** Home cards are fixed size; the wrap panel only decides how many fit per row. */
+    private static final int CARD_WIDTH = 220;
+
+    private static final int CARD_HEIGHT = 42;
+
+    private static final int CARD_GAP_X = 6;
+
+    private static final int CARD_GAP_Y = 4;
+
+    /** Horizontal insets of the single MigLayout column in {@link HomeContent}. */
+    private static final int HOME_INSET_X = 18 + 18;
 
     private final Listener listener;
 
@@ -996,7 +1012,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
             });
             items.add(card);
         }
-        homeContent.add(items);
+        homeContent.add(items, "growx, wmin 0");
     }
 
     private void showFavoriteMenu(MouseEvent event, Path folder) {
@@ -1051,7 +1067,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         items.add(pinnedTile("ミュージック", "Music", "ミュージック", "mdi:music"));
         items.add(pinnedTile("ビデオ", "Videos", "ビデオ", "mdi:video"));
         items.add(linkTile("ゴミ箱", Icons.trash(20, Theme.MUTED), () -> launch(new String[] {"explorer.exe", "shell:RecycleBinFolder"})));
-        homeContent.add(items);
+        homeContent.add(items, "growx, wmin 0");
     }
 
     private JPanel pinnedTile(String name, String english, String japanese, String icon) {
@@ -1100,7 +1116,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         for (SystemLink link : links) {
             items.add(linkTile(link.name(), link.icon(), () -> launch(link.command())));
         }
-        homeContent.add(items);
+        homeContent.add(items, "growx, wmin 0");
     }
 
     private JPanel linkTile(String name, Icon icon, Runnable action) {
@@ -1108,8 +1124,8 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
     }
 
     private JPanel linkTile(String name, Icon icon, Runnable action, String hint) {
-        JPanel tile = new CardPanel(new MigLayout("insets 5 8 5 8, gap 6, hideMode 3"));
-        Dimension size = new Dimension(220, 42);
+        JPanel tile = new CardPanel(new MigLayout("insets 5 8 5 8, gap 6, aligny center, hideMode 3"));
+        Dimension size = new Dimension(CARD_WIDTH, CARD_HEIGHT);
         tile.setPreferredSize(size);
         tile.setMinimumSize(size);
         tile.setMaximumSize(size);
@@ -1177,12 +1193,12 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         for (FileBrowser.Entry entry : found) {
             items.add(homeTile(entry));
         }
-        homeContent.add(items);
+        homeContent.add(items, "growx, wmin 0");
     }
 
     private JPanel homeTile(FileBrowser.Entry entry) {
-        JPanel tile = new CardPanel(new MigLayout("insets 5 8 5 8, gap 6, hideMode 3"));
-        Dimension size = new Dimension(220, 42);
+        JPanel tile = new CardPanel(new MigLayout("insets 5 8 5 8, gap 6, aligny center, hideMode 3"));
+        Dimension size = new Dimension(CARD_WIDTH, CARD_HEIGHT);
         tile.setPreferredSize(size);
         tile.setMinimumSize(size);
         tile.setMaximumSize(size);
@@ -1357,22 +1373,55 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         }
     }
 
-    /** Wraps fixed-size tiles into as many rows as the current width allows. */
+    /**
+     * Wraps fixed-size home cards into as many rows as the current viewport width allows. MigLayout
+     * gives this panel the full column width only when it is added with {@code growx}, otherwise
+     * FlowLayout sees a panel as wide as all cards combined and never wraps them.
+     */
     private static final class WrapPanel extends JPanel {
 
+        private int lastWidth = -1;
+
         WrapPanel() {
-            super(new FlowLayout(FlowLayout.LEFT, 6, 4));
+            super(new FlowLayout(FlowLayout.LEFT, CARD_GAP_X, CARD_GAP_Y));
+            // FlowLayout wraps immediately, but the panel's height is derived from the width it got
+            // in the previous pass. Ask the parent to lay out again once a resize changes that width.
+            addComponentListener(new ComponentAdapter() {
+                @Override
+                public void componentResized(ComponentEvent event) {
+                    if (getWidth() != lastWidth) {
+                        lastWidth = getWidth();
+                        Container parent = getParent();
+                        if (parent != null) {
+                            parent.revalidate();
+                        }
+                    }
+                }
+            });
         }
 
         @Override
         public Dimension getPreferredSize() {
-            // Before the first layout the viewport width is still zero; assume four columns so the
-            // initial home page does not reserve one row per tile.
-            int width = getWidth() > 0 ? getWidth() : 4 * (220 + 6);
-            int columns = Math.max(1, width / (220 + 6));
+            int width = availableWidth();
+            int left = getInsets().left;
+            int right = getInsets().right;
+            // FlowLayout starts each row at the left inset and measures against a maximum that has
+            // already had both insets removed, so the left inset counts twice.
+            int columns = Math.max(1, (width + CARD_GAP_X - 2 * left - right) / (CARD_WIDTH + CARD_GAP_X));
             int rows = (getComponentCount() + columns - 1) / columns;
-            int height = rows * (42 + 4) + getInsets().top + getInsets().bottom;
+            int height = rows * (CARD_HEIGHT + CARD_GAP_Y) + getInsets().top + getInsets().bottom;
             return new Dimension(0, Math.max(height, 24));
+        }
+
+        private int availableWidth() {
+            Container parent = getParent();
+            if (parent != null && parent.getParent() instanceof JViewport viewport && viewport.getWidth() > 0) {
+                return viewport.getWidth() - HOME_INSET_X;
+            }
+            if (getWidth() > 0) {
+                return getWidth();
+            }
+            return parent != null && parent.getWidth() > 0 ? parent.getWidth() - HOME_INSET_X : 4 * (CARD_WIDTH + CARD_GAP_X);
         }
     }
 

@@ -24,6 +24,8 @@ public class Project extends bee.api.Project {
         require("com.formdev", "flatlaf-extras");
         require("com.formdev", "flatlaf-intellij-themes");
         require("com.miglayout", "miglayout-swing");
+        require("io.github.dj-raven", "modal-dialog");
+        require("raven.popup", "swing-glasspane-popup");
         require("org.xerial", "sqlite-jdbc");
         require("org.apache.commons", "commons-compress");
         require("org.tukaani", "xz");
