@@ -12,6 +12,7 @@ package freja.media.ui;
 import java.awt.AlphaComposite;
 import java.awt.Color;
 import java.awt.Component;
+import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.Frame;
@@ -20,8 +21,11 @@ import java.awt.Graphics2D;
 import java.awt.GraphicsConfiguration;
 import java.awt.GraphicsDevice;
 import java.awt.GraphicsEnvironment;
+import java.awt.MouseInfo;
 import java.awt.Point;
+import java.awt.Rectangle;
 import java.awt.RenderingHints;
+import java.awt.Toolkit;
 import java.awt.Window;
 import java.awt.event.ActionEvent;
 import java.awt.event.ComponentAdapter;
@@ -62,7 +66,7 @@ import net.miginfocom.swing.MigLayout;
 /**
  * A full-screen viewer with a video-site style overlay.
  * <p>
- * The window owns navigation, the close button, the help sheet, transient messages and the fade
+ * The window owns navigation, the help sheet, transient messages and the fade
  * timer. The media itself is delegated to {@link ImageViewer} or {@link VideoViewer}, and both
  * surfaces are lightweight, so the overlay is an ordinary Swing panel painted above them instead
  * of a separate window.
@@ -90,8 +94,6 @@ public final class ViewerWindow extends JDialog implements ViewerHost {
     private final JLayeredPane stage = new JLayeredPane();
 
     private final Overlay overlay = new Overlay();
-
-    private JPanel topPanel;
 
     private ARXFlexPanel bottomPanel;
 
@@ -146,6 +148,12 @@ public final class ViewerWindow extends JDialog implements ViewerHost {
 
     /** Last pointer position that revealed the overlay; event floods must not extend the idle timer. */
     private Point lastPointer;
+
+    /** An invisible cursor for idle playback; a fully transparent 1x1 image hides the pointer. */
+    private static final Cursor HIDDEN_CURSOR = Toolkit.getDefaultToolkit().createCustomCursor(
+            new BufferedImage(1, 1, BufferedImage.TYPE_INT_ARGB), new Point(0, 0), "freja-hidden");
+
+    private boolean cursorHidden;
 
     /** Fades the overlay out four seconds after the pointer stops moving. */
     private final Timer chromeTimer = new Timer(4000, event -> hideOverlayIfIdle());
@@ -253,11 +261,6 @@ public final class ViewerWindow extends JDialog implements ViewerHost {
 
     /** Builds the single lightweight overlay which carries every control. */
     private void buildOverlay() {
-        JButton close = circular(Icons.close(17, Color.WHITE), "閉じる");
-        close.addActionListener(event -> dispose());
-        topPanel = new ARXFlexPanel().gap(0).spacer().add(close);
-        topPanel.setOpaque(false);
-
         slideshowStop.setIcon(filledSquare(11));
         slideshowStop.setToolTipText("スライドショー停止");
         slideshowPlay.addActionListener(event -> startSlideshow());
@@ -274,7 +277,18 @@ public final class ViewerWindow extends JDialog implements ViewerHost {
         imageBottom.add(slideshow);
         imageBottom.grow(metadata);
 
-        bottomPanel = new ARXFlexPanel().vertical().gap(0);
+        bottomPanel = new ARXFlexPanel() {
+            @Override
+            public boolean contains(int x, int y) {
+                for (Component child : getComponents()) {
+                    if (child.isVisible() && child.contains(x - child.getX(), y - child.getY())) {
+                        return true;
+                    }
+                }
+                return false;
+            }
+        };
+        bottomPanel.vertical().gap(0);
         bottomPanel.setOpaque(false);
         bottomPanel.stretch(imageBottom);
         bottomPanel.stretch(videos.controls());
@@ -316,7 +330,6 @@ public final class ViewerWindow extends JDialog implements ViewerHost {
         helpPanel.stretch(helpFooter);
         helpPanel.setVisible(false);
 
-        overlay.add(topPanel);
         overlay.add(bottomPanel);
         overlay.add(helpPanel);
         overlay.add(toastHost);
@@ -339,8 +352,6 @@ public final class ViewerWindow extends JDialog implements ViewerHost {
                 showOverlay();
             }
         };
-        topPanel.addMouseListener(hover);
-        topPanel.addMouseMotionListener(hover);
         bottomPanel.addMouseListener(hover);
         bottomPanel.addMouseMotionListener(hover);
     }
@@ -506,11 +517,42 @@ public final class ViewerWindow extends JDialog implements ViewerHost {
     }
 
     @Override
+    public void hoveringControls(boolean hovering) {
+        hoveringControls = hovering;
+        if (hovering) {
+            showOverlay();
+        } else {
+            chromeTimer.restart();
+        }
+    }
+
+    @Override
     public void showOverlay() {
+        showCursor();
         if (!chromeVisible) {
             setOverlayVisible(true);
         } else {
             fade(true);
+        }
+    }
+
+    /** Restores the normal pointer as soon as the controls come back. */
+    private void showCursor() {
+        if (cursorHidden) {
+            setCursor(null);
+            cursorHidden = false;
+        }
+    }
+
+    /** Hides the pointer for idle playback, but only while it is over the player. */
+    private void hideCursorIfOverPlayer() {
+        if (cursorHidden || !isDisplayable() || MouseInfo.getPointerInfo() == null) {
+            return;
+        }
+        Rectangle screen = getBounds();
+        if (screen.contains(MouseInfo.getPointerInfo().getLocation())) {
+            setCursor(HIDDEN_CURSOR);
+            cursorHidden = true;
         }
     }
 
@@ -538,6 +580,10 @@ public final class ViewerWindow extends JDialog implements ViewerHost {
             fadeTimer.stop();
             if (!fadingIn) {
                 overlay.setVisible(false);
+                if (content != null) {
+                    content.clearPreview();
+                }
+                hideCursorIfOverPlayer();
             }
         }
     }
@@ -605,7 +651,6 @@ public final class ViewerWindow extends JDialog implements ViewerHost {
     private void toggleHelp() {
         helpVisible = !helpVisible;
         helpPanel.setVisible(helpVisible);
-        topPanel.setVisible(!helpVisible);
         bottomPanel.setVisible(!helpVisible);
         if (helpVisible) {
             toast.setVisible(false);
@@ -690,6 +735,7 @@ public final class ViewerWindow extends JDialog implements ViewerHost {
             return;
         }
         closed = true;
+        showCursor();
         images.close();
         videos.close();
         chromeTimer.stop();
@@ -713,7 +759,35 @@ public final class ViewerWindow extends JDialog implements ViewerHost {
     }
 
     private static JButton button(Icon icon, String tooltip) {
-        JButton button = new JButton(icon);
+        JButton button = new JButton(icon) {
+            @Override
+            protected void paintComponent(Graphics graphics) {
+                if (getModel().isRollover()) {
+                    Graphics2D g = (Graphics2D) graphics.create();
+                    try {
+                        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                        g.setColor(new Color(255, 255, 255, getModel().isPressed() ? 70 : 40));
+                        g.fillRoundRect(0, 0, getWidth(), getHeight(), 8, 8);
+                    } finally {
+                        g.dispose();
+                    }
+                }
+                super.paintComponent(graphics);
+            }
+        };
+        button.setRolloverEnabled(true);
+        button.setCursor(java.awt.Cursor.getPredefinedCursor(java.awt.Cursor.HAND_CURSOR));
+        button.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseEntered(MouseEvent event) {
+                button.repaint();
+            }
+
+            @Override
+            public void mouseExited(MouseEvent event) {
+                button.repaint();
+            }
+        });
         button.setToolTipText(tooltip);
         button.setForeground(new Color(0xD7DADF));
         button.setBackground(Theme.VIEWER_PANEL);
@@ -721,31 +795,6 @@ public final class ViewerWindow extends JDialog implements ViewerHost {
         button.setContentAreaFilled(false);
         button.setBorder(BorderFactory.createEmptyBorder(5, 8, 5, 8));
         button.setFont(Theme.font(Font.PLAIN, 11));
-        return button;
-    }
-
-    private static JButton circular(Icon icon, String tooltip) {
-        JButton button = new JButton(icon) {
-            @Override
-            protected void paintComponent(Graphics graphics) {
-                Graphics2D g = (Graphics2D) graphics.create();
-                try {
-                    g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                    g.setColor(new Color(0, 0, 0, 150));
-                    g.fillOval(0, 0, getWidth(), getHeight());
-                } finally {
-                    g.dispose();
-                }
-                super.paintComponent(graphics);
-            }
-        };
-        button.setToolTipText(tooltip);
-        button.setForeground(new Color(0xD7DADF));
-        button.setFocusPainted(false);
-        button.setContentAreaFilled(false);
-        button.setBorderPainted(false);
-        button.setOpaque(false);
-        button.setPreferredSize(new Dimension(42, 42));
         return button;
     }
 
@@ -805,10 +854,6 @@ public final class ViewerWindow extends JDialog implements ViewerHost {
         public void doLayout() {
             int width = getWidth();
             int height = getHeight();
-            if (topPanel != null) {
-                Dimension top = topPanel.getPreferredSize();
-                topPanel.setBounds(0, 0, width, top.height);
-            }
             if (bottomPanel != null) {
                 Dimension bottom = bottomPanel.getPreferredSize();
                 bottomPanel.setBounds(0, height - bottom.height, width, bottom.height);

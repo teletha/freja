@@ -105,4 +105,8 @@ interface ViewerContent {
 
     default void seekToPercent(int percent) {
     }
+
+    /** Drops transient hover state when the overlay hides. */
+    default void clearPreview() {
+    }
 }

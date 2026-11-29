@@ -9,11 +9,19 @@
  */
 package freja.media.ui;
 
+import java.awt.image.BufferedImage;
+import java.awt.image.DataBufferInt;
+import java.lang.foreign.Arena;
+import java.lang.foreign.MemorySegment;
+import java.lang.foreign.ValueLayout;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicLong;
 
 import javax.swing.JComponent;
 import javax.swing.SwingUtilities;
@@ -51,6 +59,22 @@ final class VideoViewer implements ViewerContent {
         thread.setDaemon(true);
         return thread;
     });
+
+    /** Thumbnails are generated once on a low-priority player so playback is never disturbed. */
+    private final ExecutorService prefetcher = Executors.newSingleThreadExecutor(runnable -> {
+        Thread thread = new Thread(runnable, "freja-video-prefetch");
+        thread.setPriority(Thread.MIN_PRIORITY);
+        thread.setDaemon(true);
+        return thread;
+    });
+
+    private final Map<Long, BufferedImage> previewCache = new ConcurrentHashMap<>();
+
+    private final AtomicLong prefetchRequest = new AtomicLong();
+
+    private Mpv prefetchPlayer;
+
+    private Path previewSource;
 
     private final Timer progress = new Timer(16, event -> updateProgress());
 
@@ -118,10 +142,17 @@ final class VideoViewer implements ViewerContent {
     }
 
     @Override
+    public void clearPreview() {
+        controls.clearPreview();
+    }
+
+    @Override
     public void show(Photo target, long token) {
         stop();
         generation = token;
         ready = false;
+        previewSource = target.path();
+        previewCache.clear();
         controls.reset();
         controls.title(withoutExtension(target.fileName()));
         surface.error(null);
@@ -130,6 +161,7 @@ final class VideoViewer implements ViewerContent {
         Photo requested = target;
         loader.execute(() -> {
             Mpv created = null;
+            Mpv prefetchCreated = null;
             String failure = null;
             try {
                 if (!MpvNative.isAvailable()) {
@@ -148,29 +180,53 @@ final class VideoViewer implements ViewerContent {
                     }
                 }
                 created.set("pause", "no");
+                try {
+                    prefetchCreated = Mpv.openRender(Map.of("audio", "no", "config", "no", "pause", "yes",
+                            "osc", "no", "hr-seek", "no"));
+                    prefetchCreated.load(requested.path());
+                    prefetchPlayer = prefetchCreated;
+                    prefetchAll(length);
+                } catch (Throwable ignored) {
+                    if (prefetchCreated != null) {
+                        prefetchCreated.close();
+                    }
+                    prefetchCreated = null;
+                }
             } catch (Throwable e) {
                 if (created != null) {
                     created.close();
                 }
+                if (prefetchCreated != null) {
+                    prefetchCreated.close();
+                }
                 created = null;
+                prefetchCreated = null;
                 failure = e.getMessage() == null ? "動画を再生できません" : e.getMessage();
             }
             Mpv result = created;
+            Mpv prefetchResult = prefetchCreated;
             String message = failure;
             SwingUtilities.invokeLater(() -> {
                 if (token != generation || closed) {
                     if (result != null) {
                         result.close();
                     }
+                    if (prefetchResult != null) {
+                        prefetchResult.close();
+                    }
                     return;
                 }
                 if (result == null) {
+                    if (prefetchResult != null) {
+                        prefetchResult.close();
+                    }
                     surface.error(message);
                     controls.reset();
                     host.ready();
                     return;
                 }
                 player = result;
+                prefetchPlayer = prefetchResult;
                 playingPhotoId = requested.id();
                 ready = true;
                 surface.play(result);
@@ -209,6 +265,13 @@ final class VideoViewer implements ViewerContent {
                 saves.execute(() -> host.listener().onPlaybackPosition(id, millis));
             }
         }
+        Mpv oldPrefetch = prefetchPlayer;
+        prefetchPlayer = null;
+        previewSource = null;
+        prefetchRequest.incrementAndGet();
+        if (oldPrefetch != null) {
+            prefetcher.execute(oldPrefetch::close);
+        }
         controls.reset();
     }
 
@@ -218,6 +281,7 @@ final class VideoViewer implements ViewerContent {
         stop();
         // Graceful shutdown lets the last position write finish before the viewer goes away.
         saves.shutdown();
+        prefetcher.shutdown();
         loader.shutdownNow();
         surface.close();
     }
@@ -387,6 +451,122 @@ final class VideoViewer implements ViewerContent {
         }
     }
 
+    /** Waits for the keyframe seek to finish, so the cached frame belongs to this hover. */
+    private static boolean awaitPreviewSeek(Mpv mpv) {
+        long deadline = System.nanoTime() + 600_000_000L;
+        while (System.nanoTime() < deadline) {
+            try {
+                if (!"yes".equals(mpv.property("seeking"))) {
+                    Thread.sleep(10);
+                    return true;
+                }
+                Thread.sleep(5);
+            } catch (RuntimeException e) {
+                return false;
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                return false;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Serves a thumbnail from the generated set. Missing ones show a placeholder; no image is
+     * captured on demand, so hovering cannot compete with the background generation.
+     */
+    private void requestPreview(long seconds) {
+        if (seconds < 0) {
+            return;
+        }
+        BufferedImage cached = previewCache.get(seconds);
+        if (cached != null) {
+            controls.previewImage(seconds, cached);
+        } else {
+            controls.previewPending(seconds, true);
+        }
+    }
+
+    /** Seeks and renders one bucket; returns null when the seek did not finish. */
+    private static BufferedImage captureAt(Mpv player, long seconds) {
+        // A keyframe seek is enough, but wait for it to finish so no stale frame is cached.
+        player.command("seek", Double.toString(seconds), "absolute");
+        if (!awaitPreviewSeek(player)) {
+            return null;
+        }
+        // A distant keyframe would make two neighbouring buckets show the same still.
+        if (Math.abs(parseSeconds(player.property("time-pos")) - seconds) > 5) {
+            player.command("seek", Double.toString(seconds), "absolute+exact");
+            if (!awaitPreviewSeek(player)) {
+                return null;
+            }
+        }
+        return capture(player);
+    }
+
+    /**
+     * Generates all fifteen-second thumbnails once, in order, on a separate player. Seeking
+     * forwards through the video is far cheaper than jumping to each hovered position on demand.
+     */
+    private void prefetchAll(double duration) {
+        long request = prefetchRequest.incrementAndGet();
+        prefetcher.execute(() -> {
+            try {
+                if (closed || previewSource == null) {
+                    return;
+                }
+                Mpv player = prefetchPlayer;
+                if (player == null) {
+                    if (!MpvNative.isAvailable()) {
+                        return;
+                    }
+                    player = Mpv.openRender(Map.of("audio", "no", "config", "no", "pause", "yes",
+                            "osc", "no", "hr-seek", "no"));
+                    player.load(previewSource);
+                    prefetchPlayer = player;
+                }
+                for (long time = 0; time <= (long) duration; time += 15) {
+                    if (closed || request != prefetchRequest.get()) {
+                        return;
+                    }
+                    if (previewCache.containsKey(time)) {
+                        continue;
+                    }
+                    BufferedImage image = captureAt(player, time);
+                    long bucket = time;
+                    if (image != null && request == prefetchRequest.get()) {
+                        previewCache.put(bucket, image);
+                        SwingUtilities.invokeLater(() -> controls.previewImage(bucket, image));
+                    }
+                }
+                if (request == prefetchRequest.get()) {
+                    SwingUtilities.invokeLater(controls::previewComplete);
+                }
+            } catch (Throwable ignored) {
+                // Prefetching is best effort; hover captures use the other player.
+            }
+        });
+    }
+
+    /** Renders one small frame straight into a Swing image, without a PNG round trip. */
+    private static BufferedImage capture(Mpv player) {
+        int width = 320;
+        int height = 180;
+        int stride = ((width * 4 + 63) / 64) * 64;
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment buffer = arena.allocate((long) stride * height, 64);
+            player.renderFrame(width, height, stride, buffer);
+            BufferedImage image = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
+            int[] pixels = ((DataBufferInt) image.getRaster().getDataBuffer()).getData();
+            MemorySegment heap = MemorySegment.ofArray(pixels);
+            long rowBytes = (long) width * 4;
+            for (int y = 0; y < height; y++) {
+                MemorySegment.copy(buffer, (long) y * stride, heap, y * rowBytes, rowBytes);
+            }
+            return image;
+        }
+    }
+
     private static double parseSeconds(String value) {
         try {
             return value == null ? 0 : Double.parseDouble(value.trim());
@@ -461,6 +641,16 @@ final class VideoViewer implements ViewerContent {
             lastScrubNanos = 0;
             double duration = parseSeconds(current.property("duration"));
             current.command("seek", Double.toString(duration * fraction), "absolute+exact");
+        }
+
+        @Override
+        public void seekPreviewImage(long seconds) {
+            requestPreview(seconds);
+        }
+
+        @Override
+        public void controlsHover(boolean hovering) {
+            host.hoveringControls(hovering);
         }
 
         @Override

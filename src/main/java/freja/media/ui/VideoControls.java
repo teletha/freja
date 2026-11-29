@@ -18,15 +18,18 @@ import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.awt.image.BufferedImage;
+import java.awt.GridLayout;
 import java.util.List;
 import java.util.Locale;
+import java.util.function.DoubleConsumer;
+import java.util.function.DoubleFunction;
 
 import javax.swing.BorderFactory;
 import javax.swing.Icon;
 import javax.swing.JButton;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
-import javax.swing.JMenuItem;
 import javax.swing.JPanel;
 import javax.swing.JPopupMenu;
 import javax.swing.SwingConstants;
@@ -65,6 +68,12 @@ final class VideoControls extends JPanel {
         /** Called when the seek bar is released; the fraction is between 0 and 1. */
         void seekCommit(double fraction);
 
+        /** Requests a still frame of the video at a whole second for the hover preview. */
+        void seekPreviewImage(long seconds);
+
+        /** Keeps the overlay on screen while the pointer is over the seek bar. */
+        void controlsHover(boolean hovering);
+
         void volumeChanged(int level);
 
         void toggleMute();
@@ -74,39 +83,53 @@ final class VideoControls extends JPanel {
         void speedChanged(double value);
     }
 
+    private static final Icon PLAY = Icons.of("material-symbols-light:play-arrow-rounded", 22, Color.WHITE);
+
+    private static final Icon PAUSE = Icons.of("material-symbols-light:pause-rounded", 22, Color.WHITE);
+
+    private static final Color SPEED_ACTIVE = new Color(0x3EA6FF);
+
     private final Actions actions;
 
     private final Slider seek;
 
     private final Slider volume;
 
-    private final JButton play = control(Icons.play(15, Color.WHITE), "再生");
+    private final JButton play = control(PLAY, "再生");
 
-    private final JButton prevSection = control(Icons.chevron(15, Color.WHITE, true), "前の項目");
+    private final JButton prevSection = control(Icons.of("material-symbols-light:arrow-left-alt-rounded", 22, Color.WHITE), "前の項目");
 
-    private final JButton nextSection = control(Icons.chevron(15, Color.WHITE, false), "次の項目");
+    private final JButton nextSection = control(Icons.of("material-symbols-light:arrow-right-alt-rounded", 22, Color.WHITE), "次の項目");
 
-    private final JButton rewind10 = control(textIcon("-10", Color.WHITE), "10秒戻る");
+    private final JButton rewind10 = control(Icons.of("andrsrxn:seek-backward-ten", 22, Color.WHITE), "10秒戻る");
 
-    private final JButton forward10 = control(textIcon("+10", Color.WHITE), "10秒進む");
+    private final JButton forward10 = control(Icons.of("andrsrxn:seek-forward-ten", 22, Color.WHITE), "10秒進む");
 
-    private final JButton prevChapter = control(textIcon("|<", Color.WHITE), "前のチャプター");
+    private final JButton prevChapter = control(Icons
+            .of("material-symbols-light:skip-previous-outline-rounded", 34, Color.WHITE), "前のチャプター");
 
-    private final JButton nextChapter = control(textIcon(">|", Color.WHITE), "次のチャプター");
+    private final JButton nextChapter = control(Icons.of("material-symbols-light:skip-next-outline-rounded", 34, Color.WHITE), "次のチャプター");
 
     private final JButton mute = control(speaker(false), "ミュート");
 
-    private final JButton subtitle = control(textIcon("CC", Color.WHITE), "字幕の表示");
+    private final JButton subtitle = control(subtitleIcon(false), "字幕の表示");
 
-    private final JButton speed = control(textIcon("1.0x", Color.WHITE), "再生速度");
+    private final JButton speed = control(speedIcon(1), "再生速度");
 
     private final JPopupMenu speedMenu = new JPopupMenu();
+
+    private final JPanel speedPanel = new JPanel(new GridLayout(0, 1, 0, 2));
 
     private final JLabel videoTitle = new ARXLabel();
 
     private final JLabel time = new ARXLabel("00:00 / 00:00");
 
     private double duration;
+
+    /** Whole second currently shown in the seek preview, or -1 when the pointer is away. */
+    private long previewSecond = -1;
+
+    private boolean seekHovering;
 
     private boolean paused = true;
 
@@ -121,14 +144,16 @@ final class VideoControls extends JPanel {
         this.actions = actions;
         setOpaque(false);
         setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 0));
-        setPreferredSize(new Dimension(0, 86));
+        setPreferredSize(new Dimension(0, 208));
 
-        seek = new Slider(this::previewSeek, this::commitSeek);
+        seek = new Slider(this::previewSeek, this::commitSeek, fraction -> clock(duration * fraction), this::hoverSeek);
         seek.setRange(0, 1000);
-        // Taller than the painted bar so the pointer does not have to land on a 4px line.
-        seek.setPreferredSize(new Dimension(600, 48));
+        seek.trackOffset(11);
+        // Only the lower part reacts to the pointer; the rest is room for the YouTube-style
+        // preview.
+        seek.setPreferredSize(new Dimension(600, 170));
         volume = new Slider(this::applyVolume, () -> {
-        });
+        }, null, null);
         volume.setRange(0, 100);
         volume.value(100);
         volume.setPreferredSize(new Dimension(110, 18));
@@ -164,13 +189,14 @@ final class VideoControls extends JPanel {
         ARXFlexPanel rowRight = new ARXFlexPanel().gap(8);
         rowRight.setOpaque(false);
         rowRight.spacer();
-        rowRight.add(videoTitle);
+        rowRight.add(videoTitle, "wmin 0, wmax 100%, alignx right");
 
         ARXFlexPanel buttons = new ARXFlexPanel().gap(0).padding(0, 18, 0, 18);
         buttons.setOpaque(false);
-        buttons.add(rowLeft);
-        buttons.grow(rowCentre);
-        buttons.add(rowRight);
+        // Fixed columns keep the transport group centred no matter how long the file name is.
+        buttons.add(rowLeft, "w 30%, wmin 0, wmax 30%, alignx left");
+        buttons.add(rowCentre, "w 40%, wmin 0, wmax 40%");
+        buttons.add(rowRight, "w 30%, wmin 0, wmax 30%, alignx right");
 
         add(seek, BorderLayout.NORTH);
         add(buttons, BorderLayout.SOUTH);
@@ -178,13 +204,17 @@ final class VideoControls extends JPanel {
         play.addActionListener(event -> actions.togglePlayback());
         mute.addActionListener(event -> actions.toggleMute());
         subtitle.addActionListener(event -> actions.toggleSubtitle());
-        speed.addActionListener(event -> speedMenu.show(speed, 0, -speedMenu.getPreferredSize().height));
+        speed.addActionListener(event -> {
+            Dimension size = speedMenu.getPreferredSize();
+            speedMenu.show(speed, (speed.getWidth() - size.width) / 2, -size.height - 10);
+        });
+        speedPanel.setBackground(new Color(24, 24, 24));
+        speedMenu.setBackground(new Color(24, 24, 24));
+        speedMenu.setBorder(BorderFactory.createEmptyBorder(6, 6, 6, 6));
         for (int step = 1; step <= 8; step++) {
-            double value = step * 0.25;
-            JMenuItem item = new JMenuItem(speedLabel(value) + "x");
-            item.addActionListener(event -> actions.speedChanged(value));
-            speedMenu.add(item);
+            speedPanel.add(speedItem(step * 0.25));
         }
+        speedMenu.add(speedPanel);
         prevSection.addActionListener(event -> actions.moveSection(-1));
         nextSection.addActionListener(event -> actions.moveSection(1));
         rewind10.addActionListener(event -> actions.jump(-10));
@@ -201,7 +231,10 @@ final class VideoControls extends JPanel {
      * @param paused whether playback is paused
      */
     void progress(double position, double duration, boolean paused) {
-        this.duration = duration;
+        // mpv reports no duration once a short clip has ended; keep the loaded length.
+        if (duration > 0) {
+            this.duration = duration;
+        }
         if (!seek.dragging()) {
             String text = clock(position) + " / " + clock(duration);
             if (!text.equals(time.getText())) {
@@ -211,7 +244,7 @@ final class VideoControls extends JPanel {
         }
         if (paused != this.paused) {
             this.paused = paused;
-            play.setIcon(paused ? Icons.play(15, Color.WHITE) : Icons.pause(15, Color.WHITE));
+            play.setIcon(paused ? PLAY : PAUSE);
             play.setToolTipText(paused ? "再生" : "一時停止");
         }
     }
@@ -254,7 +287,7 @@ final class VideoControls extends JPanel {
     void subtitleVisible(boolean visible) {
         if (visible != subtitleVisible) {
             subtitleVisible = visible;
-            subtitle.setIcon(textIcon("CC", visible ? Color.WHITE : new Color(0x9AA0A8)));
+            subtitle.setIcon(subtitleIcon(visible));
             subtitle.setToolTipText(visible ? "字幕を隠す" : "字幕を表示");
         }
     }
@@ -263,8 +296,9 @@ final class VideoControls extends JPanel {
         if (value != speedValue) {
             speedValue = value;
             String label = speedLabel(value);
-            speed.setIcon(textIcon(label + "x", value == 1 ? Color.WHITE : new Color(0x3EA6FF)));
+            speed.setIcon(speedIcon(value));
             speed.setToolTipText("再生速度 " + label + "x");
+            speedPanel.repaint();
         }
     }
 
@@ -274,14 +308,29 @@ final class VideoControls extends JPanel {
         time.setText("00:00 / 00:00");
         seek.marks(List.of());
         seek.value(0);
+        previewSecond = -1;
+        seekHovering = false;
+        seek.preview(null);
+        seek.previewPending(false);
         paused = true;
-        play.setIcon(Icons.play(15, Color.WHITE));
+        play.setIcon(PLAY);
         play.setToolTipText("再生");
     }
 
     /** Whether the user is holding the seek or volume knob. */
     boolean interacting() {
-        return seek.dragging() || volume.dragging();
+        return seek.dragging() || volume.dragging() || seekHovering;
+    }
+
+    /** The tall strip is transparent; only its real controls may claim pointer events. */
+    @Override
+    public boolean contains(int x, int y) {
+        for (java.awt.Component child : getComponents()) {
+            if (child.isVisible() && child.contains(x - child.getX(), y - child.getY())) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private void previewSeek() {
@@ -294,19 +343,145 @@ final class VideoControls extends JPanel {
         actions.seekCommit(seek.value() / 1000);
     }
 
+    /** Tracks the whole second under the pointer and asks the viewer for its still frame. */
+    private void hoverSeek(double fraction) {
+        if (fraction < 0) {
+            seekHovering = false;
+            previewSecond = -1;
+            seek.preview(null);
+            seek.previewPending(false);
+            actions.controlsHover(false);
+            return;
+        }
+        seekHovering = true;
+        actions.controlsHover(true);
+        // One still per fifteen seconds is enough for a hover preview.
+        long second = (long) Math.floor(duration * fraction / 15) * 15;
+        if (second != previewSecond) {
+            previewSecond = second;
+            seek.preview(null);
+            seek.previewPending(true);
+            actions.seekPreviewImage(second);
+        }
+    }
+
+    /** Installs a fetched preview frame, provided the pointer has not moved on. */
+    void previewImage(long second, BufferedImage image) {
+        if (second == previewSecond) {
+            seek.preview(image);
+        }
+    }
+
+    /** Marks the hovered frame as waiting for the background thumbnail generation. */
+    void previewPending(long second, boolean pending) {
+        if (second == previewSecond) {
+            seek.previewPending(pending);
+        }
+    }
+
+    /** The generated set is complete, so stop waiting for a thumbnail that will not arrive. */
+    void previewComplete() {
+        seek.previewPending(false);
+    }
+
+    /** Drops a hover preview, e.g. when the chrome fades away. */
+    void clearPreview() {
+        previewSecond = -1;
+        seekHovering = false;
+        seek.preview(null);
+        seek.previewPending(false);
+    }
+
     private void applyVolume() {
         actions.volumeChanged(volume());
     }
 
-    private static JButton control(Icon icon, String tooltip) {
-        JButton button = new JButton(icon) {
+    /** A centred dark menu row with a blue marker on the active speed. */
+    private JButton speedItem(double value) {
+        JButton item = new JButton(speedLabel(value) + "x") {
+            @Override
+            public Dimension getPreferredSize() {
+                return new Dimension(120, 30);
+            }
+
             @Override
             protected void paintComponent(Graphics graphics) {
                 Graphics2D g = (Graphics2D) graphics.create();
                 try {
                     g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                    g.setColor(new Color(255, 255, 255, 30));
-                    g.fillOval(1, 1, getWidth() - 2, getHeight() - 2);
+                    boolean selected = Math.abs(value - speedValue) < 0.001;
+                    if (selected || getModel().isRollover()) {
+                        g.setColor(selected ? new Color(0x3EA6FF) : new Color(255, 255, 255, 35));
+                        g.fillRoundRect(0, 0, getWidth(), getHeight(), 8, 8);
+                    }
+                } finally {
+                    g.dispose();
+                }
+                super.paintComponent(graphics);
+            }
+        };
+        item.setHorizontalAlignment(SwingConstants.CENTER);
+        item.setForeground(Color.WHITE);
+        item.setFont(Theme.font(Font.PLAIN, 12));
+        item.setFocusPainted(false);
+        item.setBorderPainted(false);
+        item.setContentAreaFilled(false);
+        item.setOpaque(false);
+        item.setCursor(java.awt.Cursor.getPredefinedCursor(java.awt.Cursor.HAND_CURSOR));
+        item.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseEntered(MouseEvent event) {
+                item.repaint();
+            }
+
+            @Override
+            public void mouseExited(MouseEvent event) {
+                item.repaint();
+            }
+        });
+        item.addActionListener(event -> actions.speedChanged(value));
+        return item;
+    }
+
+    private static JButton control(Icon icon, String tooltip) {
+        // Pin all three sizes: a toolbar row with a spacer otherwise stretches the wider buttons
+        // into ellipses, which also pushed their icons away from the centre of the circle.
+        Dimension size = new Dimension(38, 38);
+        JButton button = new JButton(icon) {
+            @Override
+            public Dimension getPreferredSize() {
+                return new Dimension(size);
+            }
+
+            @Override
+            public Dimension getMinimumSize() {
+                return new Dimension(size);
+            }
+
+            @Override
+            public Dimension getMaximumSize() {
+                return new Dimension(size);
+            }
+
+            @Override
+            protected void paintComponent(Graphics graphics) {
+                Graphics2D g = (Graphics2D) graphics.create();
+                try {
+                    g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                    int diameter = Math.min(getWidth(), getHeight());
+                    int left = (getWidth() - diameter) / 2;
+                    int top = (getHeight() - diameter) / 2;
+                    boolean rollover = getModel().isRollover();
+                    g.setColor(getModel().isPressed() ? new Color(255, 255, 255, 130)
+                            : rollover ? new Color(255, 255, 255, 90) : new Color(255, 255, 255, 30));
+                    g.fillOval(left, top, diameter, diameter);
+                    if (rollover) {
+                        // The stroke is centred on its path, so inset it or the outer half is
+                        // clipped by the component bounds.
+                        g.setColor(new Color(255, 255, 255, 160));
+                        g.setStroke(new java.awt.BasicStroke(1.5f));
+                        g.drawOval(left + 1, top + 1, diameter - 2, diameter - 2);
+                    }
                 } finally {
                     g.dispose();
                 }
@@ -319,23 +494,40 @@ final class VideoControls extends JPanel {
         button.setBorderPainted(false);
         button.setContentAreaFilled(false);
         button.setOpaque(false);
-        button.setPreferredSize(new Dimension(38, 38));
+        button.setRolloverEnabled(true);
+        button.setCursor(java.awt.Cursor.getPredefinedCursor(java.awt.Cursor.HAND_CURSOR));
+        button.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseEntered(MouseEvent event) {
+                button.repaint();
+            }
+
+            @Override
+            public void mouseExited(MouseEvent event) {
+                button.repaint();
+            }
+        });
         return button;
     }
 
-    private static Icon textIcon(String text, Color color) {
+    /** A caption box with a slash when subtitles are hidden. */
+    private static Icon subtitleIcon(boolean visible) {
+        Color color = visible ? Color.WHITE : new Color(0x9AA0A8);
         return new Icon() {
             @Override
             public void paintIcon(java.awt.Component component, Graphics graphics, int x, int y) {
                 Graphics2D g = (Graphics2D) graphics.create();
                 try {
-                    g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
-                    g.setFont(Theme.font(Font.BOLD, 10));
+                    g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
                     g.setColor(color);
-                    java.awt.FontMetrics metrics = g.getFontMetrics();
-                    int width = metrics.stringWidth(text);
-                    g.drawString(text, x + (getIconWidth() - width) / 2,
-                            y + (getIconHeight() + metrics.getAscent()) / 2 - 2);
+                    g.setStroke(new java.awt.BasicStroke(1.4f, java.awt.BasicStroke.CAP_ROUND, java.awt.BasicStroke.JOIN_ROUND));
+                    g.drawRoundRect(x + 1, y + 3, 18, 12, 3, 3);
+                    g.drawLine(x + 4, y + 8, x + 16, y + 8);
+                    g.drawLine(x + 4, y + 11, x + 12, y + 11);
+                    if (!visible) {
+                        g.setStroke(new java.awt.BasicStroke(1.6f, java.awt.BasicStroke.CAP_ROUND, java.awt.BasicStroke.JOIN_ROUND));
+                        g.drawLine(x + 1, y + 2, x + 19, y + 16);
+                    }
                 } finally {
                     g.dispose();
                 }
@@ -343,14 +535,19 @@ final class VideoControls extends JPanel {
 
             @Override
             public int getIconWidth() {
-                return Math.max(26, 10 + text.length() * 7);
+                return 20;
             }
 
             @Override
             public int getIconHeight() {
-                return 16;
+                return 18;
             }
         };
+    }
+
+    /** A running figure for playback speed; blue whenever the speed differs from normal. */
+    private static Icon speedIcon(double value) {
+        return Icons.of("material-symbols-light:sprint-rounded", 22, value == 1 ? Color.WHITE : SPEED_ACTIVE);
     }
 
     private static Icon speaker(boolean muted) {
@@ -395,8 +592,7 @@ final class VideoControls extends JPanel {
     }
 
     private static String speedLabel(double value) {
-        return value == Math.rint(value) ? String.format(Locale.ROOT, "%.1f", value)
-                : String.format(Locale.ROOT, "%.2f", value);
+        return value == Math.rint(value) ? String.format(Locale.ROOT, "%.1f", value) : String.format(Locale.ROOT, "%.2f", value);
     }
 
     private static String clock(double seconds) {
@@ -411,7 +607,9 @@ final class VideoControls extends JPanel {
      */
     private static final class Slider extends JComponent {
 
-        /** Half the knob width; the track is inset by this much so the knob stays inside the bar. */
+        /**
+         * Half the knob width; the track is inset by this much so the knob stays inside the bar.
+         */
         private static final int KNOB = 6;
 
         private double minimum;
@@ -429,19 +627,71 @@ final class VideoControls extends JPanel {
 
         private final Runnable onRelease;
 
-        Slider(Runnable onChange, Runnable onRelease) {
+        /** Formats the value under the pointer; null disables the hover readout. */
+        private final DoubleFunction<String> label;
+
+        /** Notified when the pointer moves along the seek bar. */
+        private final DoubleConsumer onHover;
+
+        private boolean hovering;
+
+        private int pointerX;
+
+        /** Pixels the painted track is raised inside the component; zero for ordinary sliders. */
+        private int trackOffset;
+
+        private BufferedImage preview;
+
+        private boolean previewPending;
+
+        Slider(Runnable onChange, Runnable onRelease, DoubleFunction<String> label, DoubleConsumer onHover) {
             this.onChange = onChange;
             this.onRelease = onRelease;
+            this.label = label;
+            this.onHover = onHover;
             setOpaque(false);
             MouseAdapter pointer = new MouseAdapter() {
                 @Override
+                public void mouseEntered(MouseEvent event) {
+                    if (label != null) {
+                        hovering = true;
+                        pointerX = event.getX();
+                        onHover.accept(hoveredFraction());
+                        repaint();
+                    }
+                }
+
+                @Override
+                public void mouseExited(MouseEvent event) {
+                    hovering = false;
+                    if (onHover != null) {
+                        onHover.accept(-1);
+                    }
+                    repaint();
+                }
+
+                @Override
+                public void mouseMoved(MouseEvent event) {
+                    if (label != null) {
+                        pointerX = event.getX();
+                        onHover.accept(hoveredFraction());
+                        repaint();
+                    }
+                }
+
+                @Override
                 public void mousePressed(MouseEvent event) {
                     dragging = true;
+                    pointerX = event.getX();
                     update(event.getX());
                 }
 
                 @Override
                 public void mouseDragged(MouseEvent event) {
+                    pointerX = event.getX();
+                    if (onHover != null) {
+                        onHover.accept(hoveredFraction());
+                    }
                     update(event.getX());
                 }
 
@@ -482,9 +732,38 @@ final class VideoControls extends JPanel {
             return dragging;
         }
 
+        void trackOffset(int pixels) {
+            trackOffset = pixels;
+        }
+
+        /** Installs the still frame requested for the current hover position. */
+        void preview(BufferedImage image) {
+            preview = image;
+            previewPending = false;
+            repaint();
+        }
+
+        void previewPending(boolean pending) {
+            previewPending = pending;
+            repaint();
+        }
+
+        private double hoveredFraction() {
+            double track = Math.max(1, getWidth() - 2 * KNOB);
+            return Math.max(0, Math.min(1, (pointerX - KNOB) / track));
+        }
+
+        /**
+         * Only the lower strip reacts to the pointer; the rest is reserved for the preview card.
+         */
+        @Override
+        public boolean contains(int x, int y) {
+            return label == null || y >= getHeight() - 48 ? super.contains(x, y) : false;
+        }
+
         private void update(int x) {
             double track = Math.max(1, getWidth() - 2 * KNOB);
-            double fraction = Math.max(0, Math.min(1, (double) (x - KNOB) / track));
+            double fraction = Math.max(0, Math.min(1, (x - KNOB) / track));
             double next = minimum + (maximum - minimum) * fraction;
             if (next != value) {
                 value = next;
@@ -501,8 +780,8 @@ final class VideoControls extends JPanel {
                 g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
                 int width = getWidth();
                 int height = getHeight();
-                // Keep the painted bar at its old position while the hit target grows upward.
-                int trackY = height - 9;
+                // The track sits above the bottom edge so the hover readout has room above it.
+                int trackY = height - 9 - trackOffset;
                 int trackWidth = Math.max(1, width - 2 * KNOB);
                 double fraction = maximum > minimum ? (value - minimum) / (maximum - minimum) : 0;
                 double centre = KNOB + fraction * trackWidth;
@@ -519,6 +798,37 @@ final class VideoControls extends JPanel {
                 }
                 g.setColor(new Color(0x3EA6FF));
                 g.fillOval((int) Math.round(centre) - KNOB, trackY - 6, 2 * KNOB, 2 * KNOB);
+                if (hovering && label != null) {
+                    String text = label.apply(hoveredFraction());
+                    int cardWidth = 170;
+                    int imageHeight = preview == null && !previewPending ? 0 : 96;
+                    int cardHeight = imageHeight + 24;
+                    int cardX = Math.max(0, Math.min(width - cardWidth, pointerX - cardWidth / 2));
+                    int cardY = Math.max(0, trackY - 18 - cardHeight);
+                    g.setColor(new Color(0, 0, 0, 210));
+                    g.fillRoundRect(cardX, cardY, cardWidth, cardHeight, 8, 8);
+                    if (preview != null) {
+                        g.drawImage(preview, cardX + 3, cardY + 3, cardWidth - 6, imageHeight - 3, null);
+                        g.setColor(new Color(255, 255, 255, 150));
+                        g.drawRoundRect(cardX + 2, cardY + 2, cardWidth - 4, imageHeight - 1, 6, 6);
+                    } else if (previewPending) {
+                        g.setColor(new Color(60, 64, 70));
+                        g.fillRoundRect(cardX + 3, cardY + 3, cardWidth - 6, imageHeight - 3, 6, 6);
+                        g.setColor(new Color(150, 155, 162));
+                        int cx = cardX + cardWidth / 2;
+                        int cy = cardY + imageHeight / 2;
+                        g.drawRoundRect(cx - 20, cy - 12, 40, 24, 4, 4);
+                        for (int i = 0; i < 3; i++) {
+                            g.fillRect(cx - 16 + i * 12, cy - 9, 3, 3);
+                            g.fillRect(cx - 16 + i * 12, cy + 6, 3, 3);
+                        }
+                        g.drawLine(cx - 4, cy, cx + 4, cy);
+                    }
+                    g.setFont(Theme.font(Font.PLAIN, 12));
+                    java.awt.FontMetrics metrics = g.getFontMetrics();
+                    g.setColor(Color.WHITE);
+                    g.drawString(text, cardX + (cardWidth - metrics.stringWidth(text)) / 2, cardY + cardHeight - 6);
+                }
             } finally {
                 g.dispose();
             }

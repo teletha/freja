@@ -32,6 +32,9 @@ interface ViewerHost {
     /** Reveals the controls after a pointer gesture or a state change. */
     void showOverlay();
 
+    /** Reports whether the pointer is resting on a control, which keeps the overlay visible. */
+    void hoveringControls(boolean hovering);
+
     /** Tells the window that the first frame is ready and it may reveal itself. */
     void ready();
 
