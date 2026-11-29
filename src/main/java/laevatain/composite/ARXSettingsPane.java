@@ -576,6 +576,16 @@ public final class ARXSettingsPane extends JPanel implements ComponentHelper<ARX
         InspectorSupport.register(this);
     }
 
+    @Override
+    public void removeNotify() {
+        // A glide is short-lived, but a settings pane can be replaced while it runs; do not let the
+        // timer keep the removed panel alive.
+        if (glide != null) {
+            glide.stop();
+        }
+        super.removeNotify();
+    }
+
     /**
      * Installs the search field in its own pane above the document. Typing narrows every page to
      * the rows which answer to the query, hides the pages and rail entries left empty, and glides

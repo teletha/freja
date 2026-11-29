@@ -94,6 +94,13 @@ public final class ARXToggle extends JToggleButton
                 .horizontalAlignment(SwingConstants.CENTER);
     }
 
+    @Override
+    public void removeNotify() {
+        // The glide timer holds the switch until it lands; stop it when the switch is removed.
+        animator.stop();
+        super.removeNotify();
+    }
+
     /** Advances the knob a fraction closer to its target and stops as soon as it lands. */
     private void glide() {
         float target = isSelected() ? 1f : 0f;

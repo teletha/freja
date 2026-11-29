@@ -23,10 +23,12 @@ import java.util.Arrays;
 import java.util.List;
 
 import javax.swing.JOptionPane;
+import javax.swing.RepaintManager;
 import javax.swing.SwingUtilities;
 
 import freja.media.scan.LibraryScanner;
 import freja.media.store.Library;
+import laevatain.util.CheckThreadViolationRepaintManager;
 import laevatain.util.Language;
 
 /**
@@ -158,6 +160,11 @@ public final class Freja {
             System.err.println("Freja はデスクトップ環境が必要です。");
             return;
         }
+
+        // Swing only tolerates off-EDT updates until a repaint race corrupts the view. The manager
+        // logs each distinct offending call site; -Ddev.checkEdt.strict=true turns that into a
+        // fail-fast exception while fixing them.
+        RepaintManager.setCurrentManager(new CheckThreadViolationRepaintManager());
 
         if (!claimInstance()) {
             // A newer launch takes over: ask the old process to close, then take its port.

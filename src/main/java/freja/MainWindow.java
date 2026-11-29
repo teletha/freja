@@ -193,6 +193,9 @@ public final class MainWindow extends JFrame {
 
     private final Timer refreshTimer;
 
+    /** Keeps {@link #uiHeartbeat} fresh for the watchdog; stopped on shutdown. */
+    private final Timer heartbeat;
+
     /**
      * Loads and sorts the catalog off the event dispatch thread. Two threads let a search refresh
      * start while an unrelated full refresh (a finished scan, a sort change) is still running; the
@@ -261,7 +264,7 @@ public final class MainWindow extends JFrame {
             refreshAll();
         });
         refreshTimer.setRepeats(false);
-        Timer heartbeat = new Timer(500, event -> uiHeartbeat = System.nanoTime());
+        heartbeat = new Timer(500, event -> uiHeartbeat = System.nanoTime());
         heartbeat.start();
         Thread watchdog = new Thread(this::watchUiResponsiveness, "freja-ui-watchdog");
         watchdog.setDaemon(true);
@@ -2141,6 +2144,8 @@ public final class MainWindow extends JFrame {
         }
         shuttingDown = true;
         uiWatchdogRunning = false;
+        heartbeat.stop();
+        refreshTimer.stop();
         savePreferences();
         refresher.shutdownNow();
         if (viewer != null) {

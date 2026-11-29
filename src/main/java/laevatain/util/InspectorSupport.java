@@ -27,7 +27,6 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 import java.nio.file.Files;
 import java.util.Collections;
-import java.util.IdentityHashMap;
 import java.util.Map;
 import java.util.regex.Pattern;
 import javax.swing.AbstractButton;
@@ -60,10 +59,10 @@ public final class InspectorSupport {
     private static final int KEY_MODIFIERS_MASK = InputEvent.CTRL_DOWN_MASK | InputEvent.SHIFT_DOWN_MASK
             | InputEvent.ALT_DOWN_MASK | InputEvent.META_DOWN_MASK;
 
-    private static final Map<Component, Definition> DEFINITIONS = Collections.synchronizedMap(new IdentityHashMap<>());
+    private static final Map<Component, Definition> DEFINITIONS = Collections.synchronizedMap(new java.util.WeakHashMap<>());
     private static final Map<String, String> SOURCE_CACHE = Collections.synchronizedMap(new java.util.HashMap<>());
     private static volatile InfoProvider provider;
-    private static volatile Component hovered;
+    private static volatile java.lang.ref.WeakReference<Component> hovered = new java.lang.ref.WeakReference<>(null);
 
     private InspectorSupport() {
     }
@@ -135,7 +134,7 @@ public final class InspectorSupport {
     }
 
     private static void addRow(Component component, InfoRows rows) {
-        hovered = component;
+        hovered = new java.lang.ref.WeakReference<>(component);
         String definition = definitionOf(component);
         if (definition != null) {
             rows.add("Defined at", definition);
@@ -153,7 +152,8 @@ public final class InspectorSupport {
             if (KeyboardFocusManager.getCurrentKeyboardFocusManager().getFocusOwner() instanceof JTextComponent) {
                 return;
             }
-            Component target = DEFINITIONS.containsKey(hovered) ? hovered
+            Component last = hovered.get();
+            Component target = last != null && DEFINITIONS.containsKey(last) ? last
                     : KeyboardFocusManager.getCurrentKeyboardFocusManager().getFocusOwner();
             Definition definition = DEFINITIONS.get(target);
             if (definition != null) {

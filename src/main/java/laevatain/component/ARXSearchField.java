@@ -228,6 +228,14 @@ public final class ARXSearchField extends JTextField implements ComponentHelper<
         selectAll();
     }
 
+    @Override
+    public void removeNotify() {
+        // The debounce timer holds this field until it fires; stop it when the field leaves the
+        // hierarchy so a disposed pane is not kept alive for the reminder of the delay.
+        debounce.stop();
+        super.removeNotify();
+    }
+
     /**
      * Whether a composing run is still just keystrokes: kana mixed with romaji ("ば$r") or a single
      * romaji character. Kana alone is a usable term and a latin word such as "MID" is a term in its
