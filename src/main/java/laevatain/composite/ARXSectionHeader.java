@@ -31,6 +31,7 @@ import laevatain.api.ComponentHelper;
 import laevatain.component.ARXLabel;
 import laevatain.util.Colors;
 import laevatain.util.InspectorSupport;
+import net.miginfocom.swing.MigLayout;
 
 /**
  * The section heading shared by the library sidebar and the file manager: a label on the left and
@@ -51,10 +52,10 @@ public final class ARXSectionHeader extends JPanel implements ComponentHelper<AR
     }
 
     public ARXSectionHeader(String title, Component detail, Action... actions) {
-        opaque(false).layout(new BorderLayout());
-        JPanel heading = new JPanel();
-        heading.setOpaque(false);
-        ARXLabel label = new ARXLabel(title).font(tuiFont(FONT_SECTION, Font.BOLD, 11)).color(TEXT_MUTED);
+        setLayout(new MigLayout("align center"));
+
+        JPanel heading = new JPanel(new MigLayout());
+        ARXLabel label = new ARXLabel(title).font(uiFont(FONT_SECTION, Font.BOLD, 11)).color(TEXT_MUTED);
         heading.add(label);
         if (detail != null) {
             heading.add(detail);
@@ -87,7 +88,7 @@ public final class ARXSectionHeader extends JPanel implements ComponentHelper<AR
                 super.paintComponent(graphics);
             }
         };
-        button.setFont(tuiFont(FONT_LABEL, Font.PLAIN, 13));
+        button.setFont(uiFont(FONT_LABEL, Font.PLAIN, 13));
         button.setForeground(Colors.parse(TEXT_MUTED));
         button.setToolTipText(action.tooltip());
         button.setBorder(BorderFactory.createEmptyBorder(5, 8, 5, 8));
@@ -108,7 +109,7 @@ public final class ARXSectionHeader extends JPanel implements ComponentHelper<AR
         return button;
     }
 
-    private static Font tuiFont(String key, int style, int size) {
+    private static Font uiFont(String key, int style, int size) {
         Object value = UIManager.get(key);
         return value instanceof Font chosen ? chosen : new Font(Font.DIALOG, style, size);
     }

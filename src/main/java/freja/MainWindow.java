@@ -16,9 +16,12 @@ import java.awt.Desktop;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
+import java.awt.GraphicsConfiguration;
+import java.awt.GraphicsDevice;
 import java.awt.GraphicsEnvironment;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
+import java.awt.Insets;
 import java.awt.Rectangle;
 import java.awt.Toolkit;
 import java.awt.datatransfer.StringSelection;
@@ -2010,17 +2013,23 @@ public final class MainWindow extends JFrame {
     }
 
     private void restorePreferences() {
-        Rectangle screen = GraphicsEnvironment.getLocalGraphicsEnvironment().getMaximumWindowBounds();
-        int width = Math.min(PREFERENCES.getInt("window.width", 1420), Math.max(980, screen.width - 40));
-        int height = Math.min(PREFERENCES.getInt("window.height", 880), Math.max(640, screen.height - 60));
+        int savedWidth = PREFERENCES.getInt("window.width", 1420);
+        int savedHeight = PREFERENCES.getInt("window.height", 880);
         int x = PREFERENCES.getInt("window.x", Integer.MIN_VALUE);
         int y = PREFERENCES.getInt("window.y", Integer.MIN_VALUE);
-        Rectangle bounds = new Rectangle(x, y, width, height);
-        if (x == Integer.MIN_VALUE || !screen.intersects(bounds)) {
+        // The saved position may live on any display, not just the primary one: pick the screen
+        // that holds most of the former window instead of comparing against the primary's bounds.
+        GraphicsDevice device = x == Integer.MIN_VALUE || y == Integer.MIN_VALUE
+                ? null
+                : screenShowing(new Rectangle(x, y, savedWidth, savedHeight));
+        Rectangle screen = usableBounds(device);
+        int width = Math.min(savedWidth, Math.max(980, screen.width - 40));
+        int height = Math.min(savedHeight, Math.max(640, screen.height - 60));
+        if (device == null) {
             setSize(width, height);
             setLocationRelativeTo(null);
         } else {
-            setBounds(bounds);
+            setBounds(new Rectangle(x, y, width, height));
         }
         if (PREFERENCES.getBoolean("window.maximized", false)) {
             setExtendedState(MAXIMIZED_BOTH);
@@ -2028,6 +2037,38 @@ public final class MainWindow extends JFrame {
         zoom.setValue(PREFERENCES.getInt("view.thumbSize", 170));
         grid.setThumbSize(zoom.getValue());
         viewSort = preferredSort();
+    }
+
+    /** Screen holding most of the given rectangle, or {@code null} when it is off every display. */
+    private static GraphicsDevice screenShowing(Rectangle bounds) {
+        GraphicsDevice best = null;
+        int bestArea = 0;
+        for (GraphicsDevice device : GraphicsEnvironment.getLocalGraphicsEnvironment().getScreenDevices()) {
+            Rectangle overlap = device.getDefaultConfiguration().getBounds().intersection(bounds);
+            int area = overlap.width * overlap.height;
+            if (area > bestArea) {
+                bestArea = area;
+                best = device;
+            }
+        }
+        return best;
+    }
+
+    /**
+     * Usable area of a screen, excluding task bars and docks. A {@code null} device means the
+     * primary display.
+     */
+    private static Rectangle usableBounds(GraphicsDevice device) {
+        if (device == null) {
+            device = GraphicsEnvironment.getLocalGraphicsEnvironment().getDefaultScreenDevice();
+        }
+        Rectangle bounds = device.getDefaultConfiguration().getBounds();
+        Insets insets = Toolkit.getDefaultToolkit().getScreenInsets(device.getDefaultConfiguration());
+        bounds.x += insets.left;
+        bounds.y += insets.top;
+        bounds.width -= insets.left + insets.right;
+        bounds.height -= insets.top + insets.bottom;
+        return bounds;
     }
 
     private void savePreferences() {
@@ -2055,12 +2096,22 @@ public final class MainWindow extends JFrame {
         if (sidebarSplit != null && sidebarSplit.getWidth() > 0 && sidebarSplit.getDividerLocation() > 0) {
             WindowSettings.sidebarDivider(sidebarSplit.getDividerLocation());
         }
-        PREFERENCES.putBoolean("window.maximized", (getExtendedState() & MAXIMIZED_BOTH) != 0);
-        if ((getExtendedState() & MAXIMIZED_BOTH) == 0) {
+        boolean maximized = (getExtendedState() & MAXIMIZED_BOTH) != 0;
+        PREFERENCES.putBoolean("window.maximized", maximized);
+        if (!maximized) {
             PREFERENCES.putInt("window.x", getX());
             PREFERENCES.putInt("window.y", getY());
             PREFERENCES.putInt("window.width", getWidth());
             PREFERENCES.putInt("window.height", getHeight());
+        } else {
+            // A maximized frame spans its whole screen, so remember the display's origin instead:
+            // the next launch uses it to reopen on the same screen before maximizing again.
+            GraphicsConfiguration configuration = getGraphicsConfiguration();
+            if (configuration != null) {
+                Rectangle display = configuration.getBounds();
+                PREFERENCES.putInt("window.x", display.x);
+                PREFERENCES.putInt("window.y", display.y);
+            }
         }
         try {
             PREFERENCES.flush();
