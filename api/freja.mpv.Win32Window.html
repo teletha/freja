@@ -19,10 +19,10 @@
 		<link href="https://cdn.jsdelivr.net/npm/ress@4.0.0/dist/ress.min.css" rel="stylesheet"/>
 		<link href="main.css" rel="stylesheet"/>
 	</head>
-	<body class="L">
-		<header class="M" date="2026-11-29">
-			<h1 class="l"><a href="index.html"><code>Freja</code></a></h1>
-			<nav class="g"><a href="api/main.html" id="API"><svg class="package">
+	<body class="k">
+		<header class="l" date="2026-11-29">
+			<h1 class="v"><a href="index.html"><code>Freja</code></a></h1>
+			<nav class="c"><a href="api/main.html" id="API"><svg class="package">
 						<use href="main.svg#package"/>
 					</svg>
 				</a><a href="doc/changelog.html" id="Activity"><svg class="activity">
@@ -35,61 +35,61 @@
 						<use href="main.svg#github"/>
 					</svg>
 				</a></nav>
-			<div class="m"><a aria-label="Change color scheme" id="theme"><svg class="sun">
+			<div class="y"><a aria-label="Change color scheme" id="theme"><svg class="sun">
 						<use href="main.svg#sun"/>
 					</svg><svg class="moon">
 						<use href="main.svg#moon"/>
 					</svg>
 				</a></div>
 		</header>
-		<nav class="P"></nav>
-		<article class="N" id="Article">
-			<section class="s"><code class="EB">freja.mpv</code>
-				<h2 class="Class JB"><code class="IB">Win32Window</code></h2>
-				<div class="i"></div><span class="A"><p>Locates the native window behind a Swing component so libmpv can render into it.</p><p>
+		<nav class="M"></nav>
+		<article class="m" id="Article">
+			<section class="R"><code class="Z">freja.mpv</code>
+				<h2 class="Class JB"><code class="i">Win32Window</code></h2>
+				<div class="Q"></div><span class="A"><p>Locates the native window behind a Swing component so libmpv can render into it.</p><p>
 Only the two <code>FindWindow</code> variants are needed: the viewer has a unique title, and its
 heavyweight canvas has the well-known <code>SunAwtCanvas</code> class name. This avoids reflecting into
 JDK internals and the extra <code>--add-exports</code> flag that would require.
 </p></span></section>
-			<section class="s" id="window(java.lang.String)">
-				<h2 class="v"><i class="PUBLIC STATIC"></i><code class="IB">window</code><code class="j">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">title</code>)</code><i class="V"><code>long</code></i></h2>
+			<section class="R" id="window(java.lang.String)">
+				<h2 class="L"><i class="PUBLIC STATIC"></i><code class="i">window</code><code class="s">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">title</code>)</code><i class="h"><code>long</code></i></h2>
 				<table class="KB">
-					<tr class="p">
+					<tr class="j">
 						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">title</code></td>
 						<td><span><p>the exact window title</p></span></td>
 					</tr>
-					<tr class="x">
+					<tr class="T">
 						<td><code>long</code></td>
 						<td><span><p>the native window handle, or zero when not found</p></span></td>
 					</tr>
 				</table><span class="A"><p>Finds a top-level window by its title.</p></span></section>
-			<section class="s" id="child(long,java.lang.String)">
-				<h2 class="v"><i class="PUBLIC STATIC"></i><code class="IB">child</code><code class="j">(<code>long</code><code class="parameterName">parent</code>, <code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">className</code>)</code><i class="V"><code>long</code></i></h2>
+			<section class="R" id="child(long,java.lang.String)">
+				<h2 class="L"><i class="PUBLIC STATIC"></i><code class="i">child</code><code class="s">(<code>long</code><code class="parameterName">parent</code>, <code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">className</code>)</code><i class="h"><code>long</code></i></h2>
 				<table class="KB">
-					<tr class="p">
+					<tr class="j">
 						<td><code>long</code><code class="parameterName">parent</code></td>
 						<td><span><p>the parent window handle</p></span></td>
 					</tr>
-					<tr class="p">
+					<tr class="j">
 						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">className</code></td>
 						<td><span><p>the window class, e.g. <code>SunAwtCanvas</code></p></span></td>
 					</tr>
-					<tr class="x">
+					<tr class="T">
 						<td><code>long</code></td>
 						<td><span><p>the native window handle, or zero when not found</p></span></td>
 					</tr>
 				</table><span class="A"><p>Finds the first child window with the given class name.</p></span></section>
 		</article>
-		<aside class="Q">
-			<div class="c">
-				<h5 class="k">Static Methods</h5>
+		<aside class="o">
+			<div class="X">
+				<h5 class="J">Static Methods</h5>
 				<ul>
-					<li class="K"><i class="PUBLIC STATIC"></i><code><a href="api/freja.mpv.Win32Window.html#window(java.lang.String)">window</a></code><code class="j">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">title</code>)</code><i class="DB"><code>long</code></i></li>
-					<li class="K"><i class="PUBLIC STATIC"></i><code><a href="api/freja.mpv.Win32Window.html#child(long,java.lang.String)">child</a></code><code class="j">(<code>long</code><code class="parameterName">parent</code>, <code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">className</code>)</code><i class="DB"><code>long</code></i></li>
+					<li class="b"><i class="PUBLIC STATIC"></i><code><a href="api/freja.mpv.Win32Window.html#window(java.lang.String)">window</a></code><code class="s">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">title</code>)</code><i class="g"><code>long</code></i></li>
+					<li class="b"><i class="PUBLIC STATIC"></i><code><a href="api/freja.mpv.Win32Window.html#child(long,java.lang.String)">child</a></code><code class="s">(<code>long</code><code class="parameterName">parent</code>, <code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">className</code>)</code><i class="g"><code>long</code></i></li>
 				</ul>
 			</div>
 		</aside>
-		<footer class="O">
+		<footer class="n">
 			<p>Powered by <a href="https://github.com/teletha/evergarden" target="_">Evergarden</a></p>
 		</footer>
 	</body>

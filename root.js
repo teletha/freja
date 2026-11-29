@@ -3,6 +3,7 @@ const root = {
 	"modules": [],
 	"packages": [
 		"laevatain.util",
+		"laevatain.command",
 		"laevatain",
 		"laevatain.composite",
 		"laevatain.component",
@@ -43,6 +44,11 @@ const root = {
 		{
 			"name": "Language.Supported",
 			"packageName": "laevatain.util",
+			"type": "Record"
+		},
+		{
+			"name": "Command",
+			"packageName": "laevatain.command",
 			"type": "Record"
 		},
 		{
@@ -101,17 +107,17 @@ const root = {
 			"type": "Class"
 		},
 		{
-			"name": "ARXSectionHeader.Action",
-			"packageName": "laevatain.composite",
-			"type": "Record"
-		},
-		{
 			"name": "ChooserLocations",
 			"packageName": "laevatain",
 			"type": "Class"
 		},
 		{
 			"name": "ARXCheckBox",
+			"packageName": "laevatain.component",
+			"type": "Class"
+		},
+		{
+			"name": "ARXFlexPanel",
 			"packageName": "laevatain.component",
 			"type": "Class"
 		},
