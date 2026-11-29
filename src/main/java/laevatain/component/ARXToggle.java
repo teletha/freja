@@ -14,6 +14,7 @@ import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 
+import javax.swing.BorderFactory;
 import javax.swing.JToggleButton;
 import javax.swing.SwingConstants;
 import javax.swing.Timer;
@@ -85,6 +86,10 @@ public final class ARXToggle extends JToggleButton
     }
 
     private void flatten() {
+        // The look and feel's button border has theme-dependent insets, which MigLayout folds into
+        // the fixed 40x20 switch size and changes it by a pixel between themes. This component
+        // paints itself, so it does not need that border at all.
+        border(BorderFactory.createEmptyBorder());
         contentAreaFilled(false).borderPainted(false).focusPainted(false).opaque(false)
                 .horizontalAlignment(SwingConstants.CENTER);
     }

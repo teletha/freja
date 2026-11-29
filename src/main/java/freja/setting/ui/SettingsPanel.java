@@ -14,6 +14,7 @@ import java.awt.Component;
 import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.Font;
+import java.awt.FontMetrics;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
@@ -578,6 +579,14 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
         ARXLabel state = new ARXLabel(I.translate("Off"));
         state.setFont(Theme.font(Font.PLAIN, 12));
         state.setForeground(Theme.MUTED);
+        state.setHorizontalAlignment(SwingConstants.RIGHT);
+        // Reserve the width of the wider caption. Otherwise switching On/Off changes the row's
+        // preferred width, which pushes the whole settings column one pixel at a time.
+        String onText = I.translate("On").get();
+        String offText = I.translate("Off").get();
+        FontMetrics metrics = state.getFontMetrics(state.getFont());
+        state.setPreferredSize(new Dimension(Math.max(metrics.stringWidth(onText), metrics.stringWidth(offText)) + 2,
+                state.getPreferredSize().height));
         startup.addActionListener(event -> {
             state.setText(I.translate(startup.isSelected() ? "On" : "Off"));
             state.repaint();

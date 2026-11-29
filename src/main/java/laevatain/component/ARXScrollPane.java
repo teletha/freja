@@ -33,8 +33,11 @@ public final class ARXScrollPane extends JScrollPane implements ComponentHelper<
     /** The wheel increment shared by the navigation list and the folder rail. */
     private static final int UNIT_INCREMENT = 28;
 
-    /** True once a caller has installed a visible border, which a theme change must not remove. */
-    private boolean customBorder;
+    /** The border the caller installed, which a look-and-feel update must preserve. */
+    private Border customBorder;
+
+    /** True while the look and feel is installing its own border, which is not the caller's. */
+    private boolean updating;
 
     public ARXScrollPane() {
         this(null);
@@ -53,12 +56,15 @@ public final class ARXScrollPane extends JScrollPane implements ComponentHelper<
 
     @Override
     public void updateUI() {
-        super.updateUI();
-        // Changing the theme reinstalls the default border and viewport. Restore the flat chrome,
-        // unless the caller deliberately installed a border of its own.
-        if (!customBorder) {
-            border(null);
+        updating = true;
+        try {
+            super.updateUI();
+        } finally {
+            updating = false;
         }
+        // The new UI installs its default border through setBorder(). Put the caller's border back;
+        // most scroll panes want none at all, and the flat ARX chrome must survive a theme switch.
+        super.setBorder(customBorder);
         setOpaque(isOpaque());
         setBackground(getBackground());
         setHorizontalScrollBarPolicy(HORIZONTAL_SCROLLBAR_NEVER);
@@ -67,8 +73,10 @@ public final class ARXScrollPane extends JScrollPane implements ComponentHelper<
 
     @Override
     public void setBorder(Border border) {
+        if (!updating) {
+            customBorder = border;
+        }
         super.setBorder(border);
-        customBorder = border != null;
     }
 
     @Override

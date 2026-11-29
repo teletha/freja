@@ -187,6 +187,16 @@ public final class ARXSettingsPane extends JPanel implements ComponentHelper<ARX
             layout(true);
         }
 
+        /**
+         * FlatLaf's line border is a UIResource, so a theme update replaces it with the (absent)
+         * panel border. Put the card outline back after every look-and-feel change.
+         */
+        @Override
+        public void updateUI() {
+            super.updateUI();
+            setBorder(new FlatLineBorder(new Insets(1, 1, 1, 1), hairlineColor(), 1, 8));
+        }
+
         /** Rebuilds the card from the rows which are still in the query, hairlines between them. */
         private void layout(boolean all) {
             List<Component> wanted = new ArrayList<>();
@@ -209,7 +219,7 @@ public final class ARXSettingsPane extends JPanel implements ComponentHelper<ARX
             }
             removeAll();
             for (Component child : wanted) {
-                add(child, "growx");
+                add(child, "growx, wmax " + (MAXIMUM_COLUMN - 2));
             }
             shown = !wanted.isEmpty();
             visible(shown);
@@ -337,7 +347,7 @@ public final class ARXSettingsPane extends JPanel implements ComponentHelper<ARX
                 });
                 remember(subtitle.source());
             }
-            add(header(heading, hint), "growx");
+            add(header(heading, hint), "growx, wmax " + MAXIMUM_COLUMN);
         }
 
         /** Appends a card built from the given rows. */
@@ -432,7 +442,7 @@ public final class ARXSettingsPane extends JPanel implements ComponentHelper<ARX
                 // A group heading belongs to the block below it, so both share the block's terms.
                 remember(pendingGroup);
             }
-            add(part, "growx, gaptop 18");
+            add(part, "growx, gaptop 18, wmax " + MAXIMUM_COLUMN);
             revalidate();
             repaint();
         }
@@ -760,7 +770,8 @@ public final class ARXSettingsPane extends JPanel implements ComponentHelper<ARX
      * the cell rather than a strut.
      */
     private void attach(JComponent component, int row) {
-        document.add(component, row > 0 && component != none ? "growx, gaptop 36" : "growx");
+        document.add(component, row > 0 && component != none ? "growx, gaptop 36, wmax " + MAXIMUM_COLUMN
+                : "growx, wmax " + MAXIMUM_COLUMN);
         document.revalidate();
         document.repaint();
     }
