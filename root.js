@@ -32,6 +32,11 @@ const root = {
 			"type": "Class"
 		},
 		{
+			"name": "CheckThreadViolationRepaintManager",
+			"packageName": "laevatain.util",
+			"type": "Class"
+		},
+		{
 			"name": "ARXTheme",
 			"packageName": "laevatain.util",
 			"type": "Class"

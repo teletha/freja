@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8"/>
+		<meta content="width=device-width, initial-scale=1" name="viewport"/>
+		<meta content="Explains how to use Freja and its API. " name="description"/>
+		<link href="https://cdn.jsdelivr.net" rel="preconnect"/>
+		<link href="https://fonts.googleapis.com" rel="preconnect"/>
+		<link crossorigin="null" href="https://fonts.gstatic.com" rel="preconnect"/>
+		<link as="style" fetchpriority="high" href="https://fonts.googleapis.com/css2?display=swap&amp;family=Inter" rel="preload"/>
+		<link href="https://fonts.googleapis.com/css2?display=swap&amp;family=Inter" media="print" onload="this.media=&apos;all&apos;" rel="stylesheet"/>
+		<link as="style" fetchpriority="high" href="https://fonts.googleapis.com/css2?display=swap&amp;family=Material+Icons" rel="preload"/>
+		<link href="https://fonts.googleapis.com/css2?display=swap&amp;family=Material+Icons" media="print" onload="this.media=&apos;all&apos;" rel="stylesheet"/>
+		<link as="style" fetchpriority="high" href="https://fonts.googleapis.com/css2?display=swap&amp;family=Vollkorn" rel="preload"/>
+		<link href="https://fonts.googleapis.com/css2?display=swap&amp;family=Vollkorn" media="print" onload="this.media=&apos;all&apos;" rel="stylesheet"/>
+		<title>Freja API</title>
+		<base href="../"/>
+		<script src="mimic.js" type="module"></script>
+		<link href="https://cdn.jsdelivr.net/npm/ress@4.0.0/dist/ress.min.css" rel="stylesheet"/>
+		<link href="main.css" rel="stylesheet"/>
+	</head>
+	<body class="P">
+		<header class="Q" date="2026-11-29">
+			<h1 class="b"><a href="index.html"><code>Freja</code></a></h1>
+			<nav class="d"><a href="api/main.html" id="API"><svg class="package">
+						<use href="main.svg#package"/>
+					</svg>
+				</a><a href="doc/changelog.html" id="Activity"><svg class="activity">
+						<use href="main.svg#activity"/>
+					</svg>
+				</a><a href="https://github.com/teletha/freja/discussions" id="Community" target="_blank"><svg class="user">
+						<use href="main.svg#user"/>
+					</svg>
+				</a><a href="https://github.com/teletha/freja" id="Repository" target="_blank"><svg class="github">
+						<use href="main.svg#github"/>
+					</svg>
+				</a></nav>
+			<div class="e"><a aria-label="Change color scheme" id="theme"><svg class="sun">
+						<use href="main.svg#sun"/>
+					</svg><svg class="moon">
+						<use href="main.svg#moon"/>
+					</svg>
+				</a></div>
+		</header>
+		<nav class="T"></nav>
+		<article class="R" id="Article">
+			<section class="v"><code class="k">laevatain.util</code>
+				<h2 class="Class l"><code class="BB">CheckThreadViolationRepaintManager</code></h2>
+				<div class="x">
+					<ul class="E G">
+						<li><code><a aria-label="javax.swing.RepaintManager 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/RepaintManager.html">RepaintManager</a></code></li>
+					</ul>
+				</div><span class="A"><p>The <code><a aria-label="javax.swing.RepaintManager 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/RepaintManager.html">RepaintManager</a></code> used by every run: it reports components invalidated or dirtied from a
+thread other than the event dispatch thread. Swing tolerates such calls often enough to hide the
+bug until a repaint race corrupts the view, so the offending stack is printed the first time each
+call site is seen. Logging rather than throwing keeps an existing violation from stopping the
+application.</p><p>
+Start with <code>-Ddev.checkEdt.strict=true</code> to make the first violation fail fast instead, which
+is convenient while fixing them. The check itself is always active and costs only a thread test on
+the event dispatch thread.
+</p></span></section>
+			<section class="v" id="CheckThreadViolationRepaintManager()">
+				<h2 class="O"><i class="PUBLIC"></i><code class="BB">CheckThreadViolationRepaintManager</code><code class="w">()</code></h2>
+			</section>
+			<section class="v" id="addInvalidComponent(javax.swing.JComponent)">
+				<h2 class="O"><i class="SYNCHRONIZED"><i class="OVERRIDE PUBLIC"></i></i><code class="BB">addInvalidComponent</code><code class="w">(<code><a aria-label="javax.swing.JComponent 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/JComponent.html">JComponent</a></code><code class="parameterName">component</code>)</code><i class="s"><code>void</code></i></h2>
+				<table class="X">
+					<tr class="u">
+						<td><code><a aria-label="javax.swing.JComponent 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/JComponent.html">JComponent</a></code><code class="parameterName">component</code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="v" id="addDirtyRegion(javax.swing.JComponent,int,int,int,int)">
+				<h2 class="O"><i class="OVERRIDE PUBLIC"></i><code class="BB">addDirtyRegion</code><code class="w">(<code><a aria-label="javax.swing.JComponent 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/JComponent.html">JComponent</a></code><code class="parameterName">component</code>, <code>int</code><code class="parameterName">x</code>, <code>int</code><code class="parameterName">y</code>, <code>int</code><code class="parameterName">width</code>, <code>int</code><code class="parameterName">height</code>)</code><i class="s"><code>void</code></i></h2>
+				<table class="X">
+					<tr class="u">
+						<td><code><a aria-label="javax.swing.JComponent 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/JComponent.html">JComponent</a></code><code class="parameterName">component</code></td>
+						<td></td>
+					</tr>
+					<tr class="u">
+						<td><code>int</code><code class="parameterName">x</code></td>
+						<td></td>
+					</tr>
+					<tr class="u">
+						<td><code>int</code><code class="parameterName">y</code></td>
+						<td></td>
+					</tr>
+					<tr class="u">
+						<td><code>int</code><code class="parameterName">width</code></td>
+						<td></td>
+					</tr>
+					<tr class="u">
+						<td><code>int</code><code class="parameterName">height</code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+		</article>
+		<aside class="U">
+			<div class="Z">
+				<h5 class="g">Constructors</h5>
+				<ul>
+					<li class="CB"><i class="PUBLIC"></i><code><a href="api/laevatain.util.CheckThreadViolationRepaintManager.html#CheckThreadViolationRepaintManager()">CheckThreadViolationRepaintManager</a></code><code class="w">()</code></li>
+				</ul>
+				<h5 class="g">Methods</h5>
+				<ul>
+					<li class="CB"><i class="SYNCHRONIZED"><i class="OVERRIDE PUBLIC"></i></i><code><a href="api/laevatain.util.CheckThreadViolationRepaintManager.html#addInvalidComponent(javax.swing.JComponent)">addInvalidComponent</a></code><code class="w">(<code><a aria-label="javax.swing.JComponent 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/JComponent.html">JComponent</a></code><code class="parameterName">component</code>)</code><i class="V"><code>void</code></i></li>
+					<li class="CB"><i class="OVERRIDE PUBLIC"></i><code><a href="api/laevatain.util.CheckThreadViolationRepaintManager.html#addDirtyRegion(javax.swing.JComponent,int,int,int,int)">addDirtyRegion</a></code><code class="w">(<code><a aria-label="javax.swing.JComponent 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/JComponent.html">JComponent</a></code><code class="parameterName">component</code>, <code>int</code><code class="parameterName">x</code>, <code>int</code><code class="parameterName">y</code>, <code>int</code><code class="parameterName">width</code>, <code>int</code><code class="parameterName">height</code>)</code><i class="V"><code>void</code></i></li>
+				</ul>
+			</div>
+		</aside>
+		<footer class="S">
+			<p>Powered by <a href="https://github.com/teletha/evergarden" target="_">Evergarden</a></p>
+		</footer>
+	</body>
+	<script src="root.js"></script>
+	<script src="main.js" type="module"></script>
+</html>
