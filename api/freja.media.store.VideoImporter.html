@@ -19,10 +19,10 @@
 		<link href="https://cdn.jsdelivr.net/npm/ress@4.0.0/dist/ress.min.css" rel="stylesheet"/>
 		<link href="main.css" rel="stylesheet"/>
 	</head>
-	<body class="HB">
-		<header class="n" date="2026-11-29">
-			<h1 class="o"><a href="index.html"><code>Freja</code></a></h1>
-			<nav class="K"><a href="api/main.html" id="API"><svg class="package">
+	<body class="l">
+		<header class="c" date="2026-11-29">
+			<h1 class="d"><a href="index.html"><code>Freja</code></a></h1>
+			<nav class="e"><a href="api/main.html" id="API"><svg class="package">
 						<use href="main.svg#package"/>
 					</svg>
 				</a><a href="doc/changelog.html" id="Activity"><svg class="activity">
@@ -35,67 +35,67 @@
 						<use href="main.svg#github"/>
 					</svg>
 				</a></nav>
-			<div class="p"><a aria-label="Change color scheme" id="theme"><svg class="sun">
+			<div class="J"><a aria-label="Change color scheme" id="theme"><svg class="sun">
 						<use href="main.svg#sun"/>
 					</svg><svg class="moon">
 						<use href="main.svg#moon"/>
 					</svg>
 				</a></div>
 		</header>
-		<nav class="X"></nav>
-		<article class="GB" id="Article">
-			<section class="W"><code class="a">freja.media.store</code>
-				<h2 class="Class g"><code class="w">VideoImporter</code></h2>
-				<div class="DB"></div><span class="A"><p>Produces the catalog entry of a video: a still frame for the thumbnail plus the dimensions and
+		<nav class="o"></nav>
+		<article class="m" id="Article">
+			<section class="IB"><code class="y">freja.media.store</code>
+				<h2 class="Class v"><code class="HB">VideoImporter</code></h2>
+				<div class="AB"></div><span class="A"><p>Produces the catalog entry of a video: a still frame for the thumbnail plus the dimensions and
 duration reported by libmpv.</p></span></section>
-			<section class="W" id="analyze(java.nio.file.Path,long)">
-				<h2 class="i"><i class="PUBLIC STATIC"></i><code class="w">analyze</code><code class="c">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">file</code>, <code>long</code><code class="parameterName">modifiedAt</code>)</code><i class="z"><code><a aria-label="freja.media.store.PhotoImporter.AnalyzedPhoto" href="api/freja.media.store.PhotoImporter.AnalyzedPhoto.html">AnalyzedPhoto</a></code></i></h2>
-				<table class="LB">
-					<tr class="d">
+			<section class="IB" id="analyze(java.nio.file.Path,long)">
+				<h2 class="g"><i class="STATIC PUBLIC"></i><code class="HB">analyze</code><code class="JB">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">file</code>, <code>long</code><code class="parameterName">modifiedAt</code>)</code><i class="R"><code><a aria-label="freja.media.store.PhotoImporter.AnalyzedPhoto" href="api/freja.media.store.PhotoImporter.AnalyzedPhoto.html">AnalyzedPhoto</a></code></i></h2>
+				<table class="q">
+					<tr class="DB">
 						<td><code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">file</code></td>
 						<td><span><p>a video file</p></span></td>
 					</tr>
-					<tr class="d">
+					<tr class="DB">
 						<td><code>long</code><code class="parameterName">modifiedAt</code></td>
 						<td><span><p>the file&apos;s modification time, or -1 to read it</p></span></td>
 					</tr>
-					<tr class="Q">
+					<tr class="b">
 						<td><code><a aria-label="freja.media.store.PhotoImporter.AnalyzedPhoto" href="api/freja.media.store.PhotoImporter.AnalyzedPhoto.html">AnalyzedPhoto</a></code></td>
 						<td><span><p>the analysis with the video duration in milliseconds</p></span></td>
 					</tr>
-					<tr class="N">
+					<tr class="r">
 						<td><code><a aria-label="java.io.IOException 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/io/IOException.html">IOException</a></code></td>
 						<td></td>
 					</tr>
 				</table><span class="A"><p>Analyzes a video file with libmpv.</p></span></section>
-			<section class="W" id="failed(java.nio.file.Path,long)">
-				<h2 class="i"><i class="PUBLIC STATIC"></i><code class="w">failed</code><code class="c">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">file</code>, <code>long</code><code class="parameterName">modifiedAt</code>)</code><i class="z"><code><a aria-label="freja.media.store.PhotoImporter.AnalyzedPhoto" href="api/freja.media.store.PhotoImporter.AnalyzedPhoto.html">AnalyzedPhoto</a></code></i></h2>
-				<table class="LB">
-					<tr class="d">
+			<section class="IB" id="failed(java.nio.file.Path,long)">
+				<h2 class="g"><i class="STATIC PUBLIC"></i><code class="HB">failed</code><code class="JB">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">file</code>, <code>long</code><code class="parameterName">modifiedAt</code>)</code><i class="R"><code><a aria-label="freja.media.store.PhotoImporter.AnalyzedPhoto" href="api/freja.media.store.PhotoImporter.AnalyzedPhoto.html">AnalyzedPhoto</a></code></i></h2>
+				<table class="q">
+					<tr class="DB">
 						<td><code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">file</code></td>
 						<td><span><p>the unreadable video</p></span></td>
 					</tr>
-					<tr class="d">
+					<tr class="DB">
 						<td><code>long</code><code class="parameterName">modifiedAt</code></td>
 						<td><span><p>the file&apos;s modification time, or -1 to read it</p></span></td>
 					</tr>
-					<tr class="Q">
+					<tr class="b">
 						<td><code><a aria-label="freja.media.store.PhotoImporter.AnalyzedPhoto" href="api/freja.media.store.PhotoImporter.AnalyzedPhoto.html">AnalyzedPhoto</a></code></td>
 						<td><span><p>the retry analysis</p></span></td>
 					</tr>
 				</table><span class="A"><p>Builds the catalog entry of a video whose analysis failed. A negative duration marks the row
 for re-import on the next scan, so a transient libmpv failure does not become permanent.</p></span></section>
 		</article>
-		<aside class="y">
-			<div class="FB">
-				<h5 class="Z">Static Methods</h5>
+		<aside class="f">
+			<div class="GB">
+				<h5 class="N">Static Methods</h5>
 				<ul>
-					<li class="q"><i class="PUBLIC STATIC"></i><code><a href="api/freja.media.store.VideoImporter.html#analyze(java.nio.file.Path,long)">analyze</a></code><code class="c">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">file</code>, <code>long</code><code class="parameterName">modifiedAt</code>)</code><i class="Y"><code><a aria-label="freja.media.store.PhotoImporter.AnalyzedPhoto" href="api/freja.media.store.PhotoImporter.AnalyzedPhoto.html">AnalyzedPhoto</a></code></i></li>
-					<li class="q"><i class="PUBLIC STATIC"></i><code><a href="api/freja.media.store.VideoImporter.html#failed(java.nio.file.Path,long)">failed</a></code><code class="c">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">file</code>, <code>long</code><code class="parameterName">modifiedAt</code>)</code><i class="Y"><code><a aria-label="freja.media.store.PhotoImporter.AnalyzedPhoto" href="api/freja.media.store.PhotoImporter.AnalyzedPhoto.html">AnalyzedPhoto</a></code></i></li>
+					<li class="FB"><i class="STATIC PUBLIC"></i><code><a href="api/freja.media.store.VideoImporter.html#analyze(java.nio.file.Path,long)">analyze</a></code><code class="JB">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">file</code>, <code>long</code><code class="parameterName">modifiedAt</code>)</code><i class="S"><code><a aria-label="freja.media.store.PhotoImporter.AnalyzedPhoto" href="api/freja.media.store.PhotoImporter.AnalyzedPhoto.html">AnalyzedPhoto</a></code></i></li>
+					<li class="FB"><i class="STATIC PUBLIC"></i><code><a href="api/freja.media.store.VideoImporter.html#failed(java.nio.file.Path,long)">failed</a></code><code class="JB">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">file</code>, <code>long</code><code class="parameterName">modifiedAt</code>)</code><i class="S"><code><a aria-label="freja.media.store.PhotoImporter.AnalyzedPhoto" href="api/freja.media.store.PhotoImporter.AnalyzedPhoto.html">AnalyzedPhoto</a></code></i></li>
 				</ul>
 			</div>
 		</aside>
-		<footer class="U">
+		<footer class="n">
 			<p>Powered by <a href="https://github.com/teletha/evergarden" target="_">Evergarden</a></p>
 		</footer>
 	</body>
