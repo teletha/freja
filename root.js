@@ -267,6 +267,11 @@ const root = {
 			"type": "Interface"
 		},
 		{
+			"name": "AutoFont",
+			"packageName": "freja.util",
+			"type": "Class"
+		},
+		{
 			"name": "PicasaTags",
 			"packageName": "freja.util",
 			"type": "Class"

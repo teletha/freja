@@ -19,10 +19,10 @@
 		<link href="https://cdn.jsdelivr.net/npm/ress@4.0.0/dist/ress.min.css" rel="stylesheet"/>
 		<link href="main.css" rel="stylesheet"/>
 	</head>
-	<body class="P">
-		<header class="Q" date="2026-11-29">
-			<h1 class="b"><a href="index.html"><code>Freja</code></a></h1>
-			<nav class="d"><a href="api/main.html" id="API"><svg class="package">
+	<body class="s">
+		<header class="t" date="2026-11-29">
+			<h1 class="h"><a href="index.html"><code>Freja</code></a></h1>
+			<nav class="W"><a href="api/main.html" id="API"><svg class="package">
 						<use href="main.svg#package"/>
 					</svg>
 				</a><a href="doc/changelog.html" id="Activity"><svg class="activity">
@@ -35,18 +35,18 @@
 						<use href="main.svg#github"/>
 					</svg>
 				</a></nav>
-			<div class="e"><a aria-label="Change color scheme" id="theme"><svg class="sun">
+			<div class="y"><a aria-label="Change color scheme" id="theme"><svg class="sun">
 						<use href="main.svg#sun"/>
 					</svg><svg class="moon">
 						<use href="main.svg#moon"/>
 					</svg>
 				</a></div>
 		</header>
-		<nav class="T"></nav>
-		<article class="R" id="Article">
-			<section class="v"><code class="k">freja.media.ui</code>
-				<h2 class="Class l"><code class="BB">FolderList</code></h2>
-				<div class="x">
+		<nav class="M"></nav>
+		<article class="u" id="Article">
+			<section class="V"><code class="m">freja.media.ui</code>
+				<h2 class="Class R"><code class="CB">FolderList</code></h2>
+				<div class="DB">
 					<ul class="E G">
 						<li><code><a aria-label="javax.swing.JList 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/JList.html">JList</a><code class="parameters"><code><a aria-label="freja.media.Folder" href="api/freja.media.Folder.html">Folder</a></code></code></code></li>
 						<li><code><a aria-label="javax.swing.JComponent 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/JComponent.html">JComponent</a></code></li>
@@ -76,127 +76,127 @@ shared cell.</p><p>
 The visuals mirror <code><a aria-label="laevatain.composite.ARXNavList" href="api/laevatain.composite.ARXNavList.html">laevatain.composite.ARXNavList</a></code>: a rounded selection wash, hover feedback, an
 icon, an ellipsised title and a right-aligned count.
 </p></span></section>
-			<section class="v" id="FolderList()">
-				<h2 class="O"><i class="PUBLIC"></i><code class="BB">FolderList</code><code class="w">()</code></h2>
+			<section class="V" id="FolderList()">
+				<h2 class="P"><i class="PUBLIC"></i><code class="CB">FolderList</code><code class="e">()</code></h2>
 			</section>
-			<section class="v" id="updateUI()">
-				<h2 class="O"><i class="OVERRIDE PUBLIC"></i><code class="BB">updateUI</code><code class="w">()</code><i class="s"><code>void</code></i></h2><span class="A"><p>Reinstalls the look and the pointer handling after a look and feel change. <code><a aria-label="javax.swing.JList 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/JList.html">JList</a></code>
+			<section class="V" id="updateUI()">
+				<h2 class="P"><i class="OVERRIDE PUBLIC"></i><code class="CB">updateUI</code><code class="e">()</code><i class="BB"><code>void</code></i></h2><span class="A"><p>Reinstalls the look and the pointer handling after a look and feel change. <code><a aria-label="javax.swing.JList 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/JList.html">JList</a></code>
 installs its own mouse handler on every <code>updateUI</code>; leaving it in place would select a
 row twice and report the same click to the host twice.</p></span></section>
-			<section class="v" id="setFolders(java.util.List)">
-				<h2 class="O"><i class="PUBLIC"></i><code class="BB">setFolders</code><code class="w">(<code><a aria-label="java.util.List 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/List.html">List</a><code class="parameters"><code><a aria-label="freja.media.Folder" href="api/freja.media.Folder.html">Folder</a></code></code></code><code class="parameterName">folders</code>)</code><i class="s"><code>void</code></i></h2>
+			<section class="V" id="setFolders(java.util.List)">
+				<h2 class="P"><i class="PUBLIC"></i><code class="CB">setFolders</code><code class="e">(<code><a aria-label="java.util.List 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/List.html">List</a><code class="parameters"><code><a aria-label="freja.media.Folder" href="api/freja.media.Folder.html">Folder</a></code></code></code><code class="parameterName">folders</code>)</code><i class="BB"><code>void</code></i></h2>
 				<table class="X">
-					<tr class="u">
+					<tr class="K">
 						<td><code><a aria-label="java.util.List 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/List.html">List</a><code class="parameters"><code><a aria-label="freja.media.Folder" href="api/freja.media.Folder.html">Folder</a></code></code></code><code class="parameterName">folders</code></td>
 						<td></td>
 					</tr>
 				</table><span class="A"><p>Replaces the folder rows. Rows which did not change are left alone. Selection follows folder
 identities: a removed folder cannot fall through to the row which took its place.</p></span></section>
-			<section class="v" id="setOnSelect(java.util.function.Consumer)">
-				<h2 class="O"><i class="PUBLIC"></i><code class="BB">setOnSelect</code><code class="w">(<code><a aria-label="java.util.function.Consumer 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/function/Consumer.html">Consumer</a><code class="parameters"><code><a aria-label="freja.media.Folder" href="api/freja.media.Folder.html">Folder</a></code></code></code><code class="parameterName">handler</code>)</code><i class="s"><code>void</code></i></h2>
+			<section class="V" id="setOnSelect(java.util.function.Consumer)">
+				<h2 class="P"><i class="PUBLIC"></i><code class="CB">setOnSelect</code><code class="e">(<code><a aria-label="java.util.function.Consumer 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/function/Consumer.html">Consumer</a><code class="parameters"><code><a aria-label="freja.media.Folder" href="api/freja.media.Folder.html">Folder</a></code></code></code><code class="parameterName">handler</code>)</code><i class="BB"><code>void</code></i></h2>
 				<table class="X">
-					<tr class="u">
+					<tr class="K">
 						<td><code><a aria-label="java.util.function.Consumer 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/function/Consumer.html">Consumer</a><code class="parameters"><code><a aria-label="freja.media.Folder" href="api/freja.media.Folder.html">Folder</a></code></code></code><code class="parameterName">handler</code></td>
 						<td></td>
 					</tr>
 				</table><span class="A"><p>Receives every folder the user selected with the pointer or the keyboard.</p></span></section>
-			<section class="v" id="setOnRemove(java.util.function.Consumer)">
-				<h2 class="O"><i class="PUBLIC"></i><code class="BB">setOnRemove</code><code class="w">(<code><a aria-label="java.util.function.Consumer 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/function/Consumer.html">Consumer</a><code class="parameters"><code><a aria-label="java.util.List 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/List.html">List</a><code class="parameters"><code><a aria-label="freja.media.Folder" href="api/freja.media.Folder.html">Folder</a></code></code></code></code></code><code class="parameterName">handler</code>)</code><i class="s"><code>void</code></i></h2>
+			<section class="V" id="setOnRemove(java.util.function.Consumer)">
+				<h2 class="P"><i class="PUBLIC"></i><code class="CB">setOnRemove</code><code class="e">(<code><a aria-label="java.util.function.Consumer 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/function/Consumer.html">Consumer</a><code class="parameters"><code><a aria-label="java.util.List 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/List.html">List</a><code class="parameters"><code><a aria-label="freja.media.Folder" href="api/freja.media.Folder.html">Folder</a></code></code></code></code></code><code class="parameterName">handler</code>)</code><i class="BB"><code>void</code></i></h2>
 				<table class="X">
-					<tr class="u">
+					<tr class="K">
 						<td><code><a aria-label="java.util.function.Consumer 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/function/Consumer.html">Consumer</a><code class="parameters"><code><a aria-label="java.util.List 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/List.html">List</a><code class="parameters"><code><a aria-label="freja.media.Folder" href="api/freja.media.Folder.html">Folder</a></code></code></code></code></code><code class="parameterName">handler</code></td>
 						<td></td>
 					</tr>
 				</table><span class="A"><p>Receives all folders selected when Delete is pressed.</p></span></section>
-			<section class="v" id="selectedFolders()">
-				<h2 class="O"><i class="PUBLIC"></i><code class="BB">selectedFolders</code><code class="w">()</code><i class="s"><code><a aria-label="java.util.List 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/List.html">List</a><code class="parameters"><code><a aria-label="freja.media.Folder" href="api/freja.media.Folder.html">Folder</a></code></code></code></i></h2>
+			<section class="V" id="selectedFolders()">
+				<h2 class="P"><i class="PUBLIC"></i><code class="CB">selectedFolders</code><code class="e">()</code><i class="BB"><code><a aria-label="java.util.List 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/List.html">List</a><code class="parameters"><code><a aria-label="freja.media.Folder" href="api/freja.media.Folder.html">Folder</a></code></code></code></i></h2>
 				<table class="X">
-					<tr class="FB">
+					<tr class="x">
 						<td><code><a aria-label="java.util.List 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/List.html">List</a><code class="parameters"><code><a aria-label="freja.media.Folder" href="api/freja.media.Folder.html">Folder</a></code></code></code></td>
 						<td></td>
 					</tr>
 				</table><span class="A"><p>The selected folders, in list order.</p></span></section>
-			<section class="v" id="setMenu(java.util.function.Function)">
-				<h2 class="O"><i class="PUBLIC"></i><code class="BB">setMenu</code><code class="w">(<code><a aria-label="java.util.function.Function 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/function/Function.html">Function</a><code class="parameters"><code><a aria-label="freja.media.Folder" href="api/freja.media.Folder.html">Folder</a></code>, <code><a aria-label="javax.swing.JPopupMenu 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/JPopupMenu.html">JPopupMenu</a></code></code></code><code class="parameterName">provider</code>)</code><i class="s"><code>void</code></i></h2>
+			<section class="V" id="setMenu(java.util.function.Function)">
+				<h2 class="P"><i class="PUBLIC"></i><code class="CB">setMenu</code><code class="e">(<code><a aria-label="java.util.function.Function 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/function/Function.html">Function</a><code class="parameters"><code><a aria-label="freja.media.Folder" href="api/freja.media.Folder.html">Folder</a></code>, <code><a aria-label="javax.swing.JPopupMenu 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/JPopupMenu.html">JPopupMenu</a></code></code></code><code class="parameterName">provider</code>)</code><i class="BB"><code>void</code></i></h2>
 				<table class="X">
-					<tr class="u">
+					<tr class="K">
 						<td><code><a aria-label="java.util.function.Function 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/function/Function.html">Function</a><code class="parameters"><code><a aria-label="freja.media.Folder" href="api/freja.media.Folder.html">Folder</a></code>, <code><a aria-label="javax.swing.JPopupMenu 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/JPopupMenu.html">JPopupMenu</a></code></code></code><code class="parameterName">provider</code></td>
 						<td></td>
 					</tr>
 				</table><span class="A"><p>Installs the context menu. The provider builds the menu for the clicked folder; null disables
 the popup entirely.</p></span></section>
-			<section class="v" id="setSelectedId(long)">
-				<h2 class="O"><i class="PUBLIC"></i><code class="BB">setSelectedId</code><code class="w">(<code>long</code><code class="parameterName">id</code>)</code><i class="s"><code>void</code></i></h2>
+			<section class="V" id="setSelectedId(long)">
+				<h2 class="P"><i class="PUBLIC"></i><code class="CB">setSelectedId</code><code class="e">(<code>long</code><code class="parameterName">id</code>)</code><i class="BB"><code>void</code></i></h2>
 				<table class="X">
-					<tr class="u">
+					<tr class="K">
 						<td><code>long</code><code class="parameterName">id</code></td>
 						<td></td>
 					</tr>
 				</table><span class="A"><p>Marks a folder as selected without notifying the host. A negative id clears the selection.
 A multi-selection is kept when the requested folder is one of its rows: refreshing the view
 while several folders are selected must not silently reduce them to one.</p></span></section>
-			<section class="v" id="reveal(long)">
-				<h2 class="O"><i class="PUBLIC"></i><code class="BB">reveal</code><code class="w">(<code>long</code><code class="parameterName">id</code>)</code><i class="s"><code>void</code></i></h2>
+			<section class="V" id="reveal(long)">
+				<h2 class="P"><i class="PUBLIC"></i><code class="CB">reveal</code><code class="e">(<code>long</code><code class="parameterName">id</code>)</code><i class="BB"><code>void</code></i></h2>
 				<table class="X">
-					<tr class="u">
+					<tr class="K">
 						<td><code>long</code><code class="parameterName">id</code></td>
 						<td></td>
 					</tr>
 				</table><span class="A"><p>Scrolls the list so the folder is visible; does nothing when it is not in the model.</p></span></section>
-			<section class="v" id="scrolled()">
-				<h2 class="O"><i class="PUBLIC"></i><code class="BB">scrolled</code><code class="w">()</code><i class="s"><code><a aria-label="javax.swing.JScrollPane 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/JScrollPane.html">JScrollPane</a></code></i></h2>
+			<section class="V" id="scrolled()">
+				<h2 class="P"><i class="PUBLIC"></i><code class="CB">scrolled</code><code class="e">()</code><i class="BB"><code><a aria-label="javax.swing.JScrollPane 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/JScrollPane.html">JScrollPane</a></code></i></h2>
 				<table class="X">
-					<tr class="FB">
+					<tr class="x">
 						<td><code><a aria-label="javax.swing.JScrollPane 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/JScrollPane.html">JScrollPane</a></code></td>
 						<td></td>
 					</tr>
 				</table><span class="A"><p>Wraps the list in a borderless scroll pane whose rows span the viewport width, so a long
 folder name cannot push the count out of sight.</p></span></section>
-			<section class="v" id="getScrollableTracksViewportWidth()">
-				<h2 class="O"><i class="OVERRIDE PUBLIC"></i><code class="BB">getScrollableTracksViewportWidth</code><code class="w">()</code><i class="s"><code>boolean</code></i></h2>
+			<section class="V" id="getScrollableTracksViewportWidth()">
+				<h2 class="P"><i class="OVERRIDE PUBLIC"></i><code class="CB">getScrollableTracksViewportWidth</code><code class="e">()</code><i class="BB"><code>boolean</code></i></h2>
 				<table class="X">
-					<tr class="FB">
+					<tr class="x">
 						<td><code>boolean</code></td>
 						<td></td>
 					</tr>
 				</table><span class="A"><p>The row runs the full width of the viewport rather than the widest name.</p></span></section>
-			<section class="v" id="getToolTipText(java.awt.event.MouseEvent)">
-				<h2 class="O"><i class="OVERRIDE PUBLIC"></i><code class="BB">getToolTipText</code><code class="w">(<code><a aria-label="java.awt.event.MouseEvent 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/event/MouseEvent.html">MouseEvent</a></code><code class="parameterName">event</code>)</code><i class="s"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></h2>
+			<section class="V" id="getToolTipText(java.awt.event.MouseEvent)">
+				<h2 class="P"><i class="OVERRIDE PUBLIC"></i><code class="CB">getToolTipText</code><code class="e">(<code><a aria-label="java.awt.event.MouseEvent 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/event/MouseEvent.html">MouseEvent</a></code><code class="parameterName">event</code>)</code><i class="BB"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></h2>
 				<table class="X">
-					<tr class="u">
+					<tr class="K">
 						<td><code><a aria-label="java.awt.event.MouseEvent 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/event/MouseEvent.html">MouseEvent</a></code><code class="parameterName">event</code></td>
 						<td></td>
 					</tr>
-					<tr class="FB">
+					<tr class="x">
 						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></td>
 						<td></td>
 					</tr>
 				</table>
 			</section>
 		</article>
-		<aside class="U">
-			<div class="Z">
-				<h5 class="g">Constructors</h5>
+		<aside class="v">
+			<div class="n">
+				<h5 class="O">Constructors</h5>
 				<ul>
-					<li class="CB"><i class="PUBLIC"></i><code><a href="api/freja.media.ui.FolderList.html#FolderList()">FolderList</a></code><code class="w">()</code></li>
+					<li class="EB"><i class="PUBLIC"></i><code><a href="api/freja.media.ui.FolderList.html#FolderList()">FolderList</a></code><code class="e">()</code></li>
 				</ul>
-				<h5 class="g">Methods</h5>
+				<h5 class="O">Methods</h5>
 				<ul>
-					<li class="CB"><i class="OVERRIDE PUBLIC"></i><code><a href="api/freja.media.ui.FolderList.html#updateUI()">updateUI</a></code><code class="w">()</code><i class="V"><code>void</code></i></li>
-					<li class="CB"><i class="PUBLIC"></i><code><a href="api/freja.media.ui.FolderList.html#setFolders(java.util.List)">setFolders</a></code><code class="w">(<code><a aria-label="java.util.List 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/List.html">List</a><code class="parameters"><code><a aria-label="freja.media.Folder" href="api/freja.media.Folder.html">Folder</a></code></code></code><code class="parameterName">folders</code>)</code><i class="V"><code>void</code></i></li>
-					<li class="CB"><i class="PUBLIC"></i><code><a href="api/freja.media.ui.FolderList.html#setOnSelect(java.util.function.Consumer)">setOnSelect</a></code><code class="w">(<code><a aria-label="java.util.function.Consumer 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/function/Consumer.html">Consumer</a><code class="parameters"><code><a aria-label="freja.media.Folder" href="api/freja.media.Folder.html">Folder</a></code></code></code><code class="parameterName">handler</code>)</code><i class="V"><code>void</code></i></li>
-					<li class="CB"><i class="PUBLIC"></i><code><a href="api/freja.media.ui.FolderList.html#setOnRemove(java.util.function.Consumer)">setOnRemove</a></code><code class="w">(<code><a aria-label="java.util.function.Consumer 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/function/Consumer.html">Consumer</a><code class="parameters"><code><a aria-label="java.util.List 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/List.html">List</a><code class="parameters"><code><a aria-label="freja.media.Folder" href="api/freja.media.Folder.html">Folder</a></code></code></code></code></code><code class="parameterName">handler</code>)</code><i class="V"><code>void</code></i></li>
-					<li class="CB"><i class="PUBLIC"></i><code><a href="api/freja.media.ui.FolderList.html#selectedFolders()">selectedFolders</a></code><code class="w">()</code><i class="V"><code><a aria-label="java.util.List 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/List.html">List</a><code class="parameters"><code><a aria-label="freja.media.Folder" href="api/freja.media.Folder.html">Folder</a></code></code></code></i></li>
-					<li class="CB"><i class="PUBLIC"></i><code><a href="api/freja.media.ui.FolderList.html#setMenu(java.util.function.Function)">setMenu</a></code><code class="w">(<code><a aria-label="java.util.function.Function 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/function/Function.html">Function</a><code class="parameters"><code><a aria-label="freja.media.Folder" href="api/freja.media.Folder.html">Folder</a></code>, <code><a aria-label="javax.swing.JPopupMenu 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/JPopupMenu.html">JPopupMenu</a></code></code></code><code class="parameterName">provider</code>)</code><i class="V"><code>void</code></i></li>
-					<li class="CB"><i class="PUBLIC"></i><code><a href="api/freja.media.ui.FolderList.html#setSelectedId(long)">setSelectedId</a></code><code class="w">(<code>long</code><code class="parameterName">id</code>)</code><i class="V"><code>void</code></i></li>
-					<li class="CB"><i class="PUBLIC"></i><code><a href="api/freja.media.ui.FolderList.html#reveal(long)">reveal</a></code><code class="w">(<code>long</code><code class="parameterName">id</code>)</code><i class="V"><code>void</code></i></li>
-					<li class="CB"><i class="PUBLIC"></i><code><a href="api/freja.media.ui.FolderList.html#scrolled()">scrolled</a></code><code class="w">()</code><i class="V"><code><a aria-label="javax.swing.JScrollPane 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/JScrollPane.html">JScrollPane</a></code></i></li>
-					<li class="CB"><i class="OVERRIDE PUBLIC"></i><code><a href="api/freja.media.ui.FolderList.html#getScrollableTracksViewportWidth()">getScrollableTracksViewportWidth</a></code><code class="w">()</code><i class="V"><code>boolean</code></i></li>
-					<li class="CB"><i class="OVERRIDE PUBLIC"></i><code><a href="api/freja.media.ui.FolderList.html#getToolTipText(java.awt.event.MouseEvent)">getToolTipText</a></code><code class="w">(<code><a aria-label="java.awt.event.MouseEvent 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/event/MouseEvent.html">MouseEvent</a></code><code class="parameterName">event</code>)</code><i class="V"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></li>
+					<li class="EB"><i class="OVERRIDE PUBLIC"></i><code><a href="api/freja.media.ui.FolderList.html#updateUI()">updateUI</a></code><code class="e">()</code><i class="L"><code>void</code></i></li>
+					<li class="EB"><i class="PUBLIC"></i><code><a href="api/freja.media.ui.FolderList.html#setFolders(java.util.List)">setFolders</a></code><code class="e">(<code><a aria-label="java.util.List 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/List.html">List</a><code class="parameters"><code><a aria-label="freja.media.Folder" href="api/freja.media.Folder.html">Folder</a></code></code></code><code class="parameterName">folders</code>)</code><i class="L"><code>void</code></i></li>
+					<li class="EB"><i class="PUBLIC"></i><code><a href="api/freja.media.ui.FolderList.html#setOnSelect(java.util.function.Consumer)">setOnSelect</a></code><code class="e">(<code><a aria-label="java.util.function.Consumer 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/function/Consumer.html">Consumer</a><code class="parameters"><code><a aria-label="freja.media.Folder" href="api/freja.media.Folder.html">Folder</a></code></code></code><code class="parameterName">handler</code>)</code><i class="L"><code>void</code></i></li>
+					<li class="EB"><i class="PUBLIC"></i><code><a href="api/freja.media.ui.FolderList.html#setOnRemove(java.util.function.Consumer)">setOnRemove</a></code><code class="e">(<code><a aria-label="java.util.function.Consumer 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/function/Consumer.html">Consumer</a><code class="parameters"><code><a aria-label="java.util.List 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/List.html">List</a><code class="parameters"><code><a aria-label="freja.media.Folder" href="api/freja.media.Folder.html">Folder</a></code></code></code></code></code><code class="parameterName">handler</code>)</code><i class="L"><code>void</code></i></li>
+					<li class="EB"><i class="PUBLIC"></i><code><a href="api/freja.media.ui.FolderList.html#selectedFolders()">selectedFolders</a></code><code class="e">()</code><i class="L"><code><a aria-label="java.util.List 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/List.html">List</a><code class="parameters"><code><a aria-label="freja.media.Folder" href="api/freja.media.Folder.html">Folder</a></code></code></code></i></li>
+					<li class="EB"><i class="PUBLIC"></i><code><a href="api/freja.media.ui.FolderList.html#setMenu(java.util.function.Function)">setMenu</a></code><code class="e">(<code><a aria-label="java.util.function.Function 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/function/Function.html">Function</a><code class="parameters"><code><a aria-label="freja.media.Folder" href="api/freja.media.Folder.html">Folder</a></code>, <code><a aria-label="javax.swing.JPopupMenu 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/JPopupMenu.html">JPopupMenu</a></code></code></code><code class="parameterName">provider</code>)</code><i class="L"><code>void</code></i></li>
+					<li class="EB"><i class="PUBLIC"></i><code><a href="api/freja.media.ui.FolderList.html#setSelectedId(long)">setSelectedId</a></code><code class="e">(<code>long</code><code class="parameterName">id</code>)</code><i class="L"><code>void</code></i></li>
+					<li class="EB"><i class="PUBLIC"></i><code><a href="api/freja.media.ui.FolderList.html#reveal(long)">reveal</a></code><code class="e">(<code>long</code><code class="parameterName">id</code>)</code><i class="L"><code>void</code></i></li>
+					<li class="EB"><i class="PUBLIC"></i><code><a href="api/freja.media.ui.FolderList.html#scrolled()">scrolled</a></code><code class="e">()</code><i class="L"><code><a aria-label="javax.swing.JScrollPane 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/JScrollPane.html">JScrollPane</a></code></i></li>
+					<li class="EB"><i class="OVERRIDE PUBLIC"></i><code><a href="api/freja.media.ui.FolderList.html#getScrollableTracksViewportWidth()">getScrollableTracksViewportWidth</a></code><code class="e">()</code><i class="L"><code>boolean</code></i></li>
+					<li class="EB"><i class="OVERRIDE PUBLIC"></i><code><a href="api/freja.media.ui.FolderList.html#getToolTipText(java.awt.event.MouseEvent)">getToolTipText</a></code><code class="e">(<code><a aria-label="java.awt.event.MouseEvent 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/event/MouseEvent.html">MouseEvent</a></code><code class="parameterName">event</code>)</code><i class="L"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></li>
 				</ul>
 			</div>
 		</aside>
-		<footer class="S">
+		<footer class="b">
 			<p>Powered by <a href="https://github.com/teletha/evergarden" target="_">Evergarden</a></p>
 		</footer>
 	</body>
