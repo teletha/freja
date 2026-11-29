@@ -332,11 +332,6 @@ const root = {
 			"type": "Exception"
 		},
 		{
-			"name": "Win32Window",
-			"packageName": "freja.mpv",
-			"type": "Class"
-		},
-		{
 			"name": "AppIcon",
 			"packageName": "freja",
 			"type": "Enum"
@@ -522,14 +517,9 @@ const root = {
 			"type": "Class"
 		},
 		{
-			"name": "PhotoViewer",
+			"name": "ViewerWindow",
 			"packageName": "freja.media.ui",
 			"type": "Class"
-		},
-		{
-			"name": "PhotoViewer.Listener",
-			"packageName": "freja.media.ui",
-			"type": "Functional"
 		},
 		{
 			"name": "PhotoGrid",
@@ -565,6 +555,11 @@ const root = {
 			"name": "TagManager",
 			"packageName": "freja.media.ui",
 			"type": "Class"
+		},
+		{
+			"name": "ViewerListener",
+			"packageName": "freja.media.ui",
+			"type": "Functional"
 		},
 		{
 			"name": "ThumbnailCache",
