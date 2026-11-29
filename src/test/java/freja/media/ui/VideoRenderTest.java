@@ -70,6 +70,30 @@ class VideoRenderTest {
         }
     }
 
+    @Test
+    void paintsAgainAfterNavigatingToAnotherVideo() throws Exception {
+        Path video = sample();
+        VideoSurface surface = new VideoSurface();
+        Mpv player = Mpv.openRender(Map.of("audio", "no", "pause", "yes"));
+        try {
+            SwingUtilities.invokeAndWait(() -> surface.setSize(WIDTH, HEIGHT));
+            player.load(video);
+            player.command("seek", "1.0", "absolute+exact");
+            surface.play(player);
+            assertTrue(awaitPainted(surface), "The first video never painted a frame");
+
+            // Navigation clears the previous picture while the component keeps its size.
+            surface.stop();
+            SwingUtilities.invokeAndWait(() -> surface.error(null));
+            surface.play(player);
+            assertTrue(awaitPainted(surface), "The next video was silent but never painted a frame");
+        } finally {
+            surface.stop();
+            player.close();
+            surface.close();
+        }
+    }
+
     /** Pumps frames until one is not black, which means libmpv really decoded the video. */
     private static boolean awaitFrame(Mpv player, MemorySegment buffer) throws InterruptedException {
         long deadline = System.nanoTime() + 5_000_000_000L;

@@ -276,7 +276,9 @@ final class VideoSurface extends JComponent {
     }
 
     private void allocate(int targetWidth, int targetHeight) {
-        if (targetWidth == width && targetHeight == height && buffer != null) {
+        // Clearing a frame (error(null) before the next video) leaves the geometry unchanged but
+        // the images gone. Reallocate in that case too, or the renderer stops at the front check.
+        if (targetWidth == width && targetHeight == height && buffer != null && front != null && back != null) {
             return;
         }
         if (buffers != null) {
