@@ -42,6 +42,34 @@ final class MpvBindings {
 
     static final long EVENT_ERROR = 4;
 
+    /** {@code typedef struct mpv_render_param { int type; void *data; } mpv_render_param;} */
+    static final MemoryLayout RENDER_PARAM_LAYOUT = MemoryLayout.structLayout(JAVA_INT.withName("type"),
+            MemoryLayout.paddingLayout(4), ADDRESS.withName("data"));
+
+    static final long RENDER_PARAM_SIZE = RENDER_PARAM_LAYOUT.byteSize();
+
+    static final long RENDER_PARAM_TYPE = RENDER_PARAM_LAYOUT.byteOffset(MemoryLayout.PathElement.groupElement("type"));
+
+    static final long RENDER_PARAM_DATA = RENDER_PARAM_LAYOUT.byteOffset(MemoryLayout.PathElement.groupElement("data"));
+
+    /** {@code MPV_RENDER_PARAM_API_TYPE}, a NUL-terminated backend name. */
+    static final int RENDER_PARAM_API_TYPE = 1;
+
+    /** {@code MPV_RENDER_PARAM_SW_SIZE}, an {@code int[2]} of width and height. */
+    static final int RENDER_PARAM_SW_SIZE = 17;
+
+    /** {@code MPV_RENDER_PARAM_SW_FORMAT}, a NUL-terminated pixel format such as {@code bgr0}. */
+    static final int RENDER_PARAM_SW_FORMAT = 18;
+
+    /** {@code MPV_RENDER_PARAM_SW_STRIDE}, a {@code size_t} row length in bytes. */
+    static final int RENDER_PARAM_SW_STRIDE = 19;
+
+    /** {@code MPV_RENDER_PARAM_SW_POINTER}, the first pixel of the target surface. */
+    static final int RENDER_PARAM_SW_POINTER = 20;
+
+    /** {@code MPV_RENDER_API_TYPE_SW}, the CPU renderer which needs no graphics context. */
+    static final String RENDER_API_SW = "sw";
+
     private final Linker linker = Linker.nativeLinker();
 
     private final MethodHandle version;
@@ -56,6 +84,10 @@ final class MpvBindings {
     private final MethodHandle waitEvent;
     private final MethodHandle terminate;
     private final MethodHandle errorString;
+    private final MethodHandle renderCreate;
+    private final MethodHandle renderRender;
+    private final MethodHandle renderSetUpdateCallback;
+    private final MethodHandle renderFree;
 
     MpvBindings(Path dll) {
         SymbolLookup lookup = SymbolLookup.libraryLookup(dll, Arena.global());
@@ -73,6 +105,12 @@ final class MpvBindings {
         waitEvent = link(lookup, "mpv_wait_event", FunctionDescriptor.of(ADDRESS, ADDRESS, JAVA_DOUBLE));
         terminate = link(lookup, "mpv_terminate_destroy", FunctionDescriptor.ofVoid(ADDRESS));
         errorString = link(lookup, "mpv_error_string", FunctionDescriptor.of(ADDRESS, JAVA_INT));
+        renderCreate = link(lookup, "mpv_render_context_create",
+                FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS));
+        renderRender = link(lookup, "mpv_render_context_render", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS));
+        renderSetUpdateCallback = link(lookup, "mpv_render_context_set_update_callback",
+                FunctionDescriptor.ofVoid(ADDRESS, ADDRESS, ADDRESS));
+        renderFree = link(lookup, "mpv_render_context_free", FunctionDescriptor.ofVoid(ADDRESS));
     }
 
     private MethodHandle link(SymbolLookup lookup, String name, FunctionDescriptor descriptor) {
@@ -130,6 +168,22 @@ final class MpvBindings {
 
     void terminate(MemorySegment handle) throws Throwable {
         terminate.invokeExact(handle);
+    }
+
+    int renderCreate(MemorySegment result, MemorySegment handle, MemorySegment params) throws Throwable {
+        return (int) renderCreate.invokeExact(result, handle, params);
+    }
+
+    int render(MemorySegment context, MemorySegment params) throws Throwable {
+        return (int) renderRender.invokeExact(context, params);
+    }
+
+    void renderSetUpdateCallback(MemorySegment context, MemorySegment callback, MemorySegment data) throws Throwable {
+        renderSetUpdateCallback.invokeExact(context, callback, data);
+    }
+
+    void renderFree(MemorySegment context) throws Throwable {
+        renderFree.invokeExact(context);
     }
 
     String error(int code) throws Throwable {

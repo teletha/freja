@@ -78,12 +78,13 @@ import freja.media.store.Library;
 import freja.media.store.LibraryTasks;
 import freja.media.ui.PhotoGrid;
 import freja.media.ui.PhotoInspector;
-import freja.media.ui.PhotoViewer;
 import freja.media.ui.ScanFoldersDialog;
 import freja.media.ui.Sidebar;
 import freja.media.ui.TagManager;
 import freja.media.ui.TagPicker;
 import freja.media.ui.ThumbnailCache;
+import freja.media.ui.ViewerListener;
+import freja.media.ui.ViewerWindow;
 import freja.setting.WindowSettings;
 import freja.setting.ui.SettingsPanel;
 import freja.util.PathUtil;
@@ -219,7 +220,7 @@ public final class MainWindow extends JFrame {
 
     private Photo inspectorPhoto;
 
-    private PhotoViewer viewer;
+    private ViewerWindow viewer;
 
     private boolean refreshScheduled;
 
@@ -1471,7 +1472,7 @@ public final class MainWindow extends JFrame {
         if (photos.isEmpty()) {
             photos = List.of(photo);
         }
-        viewer = PhotoViewer.open(this, photos, photo, new PhotoViewer.Listener() {
+        viewer = ViewerWindow.open(this, photos, photo, new ViewerListener() {
             @Override
             public void onFavorite(Photo updated, boolean favorite) {
                 tasks.setFavorites(List.of(updated.id()), favorite, MainWindow.this::refreshAll);

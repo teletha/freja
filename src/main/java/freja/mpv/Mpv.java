@@ -18,6 +18,7 @@ import java.lang.foreign.MemorySegment;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -45,6 +46,9 @@ public final class Mpv implements AutoCloseable {
 
     private final MpvBindings bindings;
     private final MemorySegment handle;
+
+    /** Present only for instances opened with {@link #openRender}; draws into caller memory. */
+    private MpvRenderContext render;
 
     private volatile boolean closed;
 
@@ -85,6 +89,55 @@ public final class Mpv implements AutoCloseable {
         } catch (Throwable e) {
             throw failure("Cannot initialize libmpv", e);
         }
+    }
+
+    /**
+     * Creates an instance whose video is drawn by the software render API instead of a native
+     * window. The caller paints the frames itself, which keeps the whole viewer lightweight.
+     *
+     * @param options option name to value pairs; {@code vo} is forced to {@code libmpv}
+     * @return the ready instance with a render context
+     */
+    public static Mpv openRender(Map<String, String> options) {
+        Map<String, String> settings = new HashMap<>(options);
+        settings.put("vo", "libmpv");
+        settings.putIfAbsent("config", "no");
+        Mpv mpv = open(settings);
+        try {
+            mpv.render = MpvRenderContext.create(mpv.bindings, mpv.handle);
+            return mpv;
+        } catch (Throwable e) {
+            mpv.close();
+            throw failure("Cannot create the mpv render context", e);
+        }
+    }
+
+    /**
+     * Registers a callback which is invoked when a new video frame should be drawn. The callback
+     * runs on an mpv thread and must only wake the render thread.
+     *
+     * @param listener the wake-up action
+     */
+    public void onFrame(Runnable listener) {
+        if (render == null) {
+            throw new IllegalStateException("This mpv instance was not opened for rendering");
+        }
+        render.onUpdate(listener);
+    }
+
+    /**
+     * Draws the current video frame into a native buffer using the software renderer.
+     *
+     * @param width the target width in pixels
+     * @param height the target height in pixels
+     * @param strideBytes the number of bytes between two rows; must be 64-byte aligned
+     * @param buffer the first pixel of a buffer with {@code strideBytes * height} bytes
+     */
+    public void renderFrame(int width, int height, int strideBytes, MemorySegment buffer) {
+        if (render == null) {
+            throw new IllegalStateException("This mpv instance was not opened for rendering");
+        }
+        render.render(width, height, strideBytes, buffer);
     }
 
     /**
@@ -285,6 +338,11 @@ public final class Mpv implements AutoCloseable {
             return;
         }
         closed = true;
+        MpvRenderContext current = render;
+        render = null;
+        if (current != null) {
+            current.close();
+        }
         try {
             bindings.terminate(handle);
         } catch (Throwable e) {
