@@ -319,6 +319,9 @@ public final class ARXSettingsPane extends JPanel implements ComponentHelper<ARX
 
         private final JLabel hint = new JLabel();
 
+        /** Small actions placed beside the page heading. */
+        private final ARXFlexPanel accessory = new ARXFlexPanel().gap(6);
+
         /** The searchable parts of the page, in document order: cards and blocks. */
         private final List<JComponent> parts = new ArrayList<>();
 
@@ -348,7 +351,18 @@ public final class ARXSettingsPane extends JPanel implements ComponentHelper<ARX
                 });
                 remember(subtitle.source());
             }
-            add(header(heading, hint), "growx, wmax " + MAXIMUM_COLUMN);
+            add(header(heading, hint, accessory), "growx, wmax " + MAXIMUM_COLUMN);
+        }
+
+        /** Places a small action, typically an icon button, beside the section heading. */
+        public Section accessory(Component component) {
+            accessory.removeAll();
+            if (component != null) {
+                accessory.add(component);
+            }
+            accessory.revalidate();
+            accessory.repaint();
+            return this;
         }
 
         /** Appends a card built from the given rows. */
@@ -453,11 +467,14 @@ public final class ARXSettingsPane extends JPanel implements ComponentHelper<ARX
             return new Dimension(Integer.MAX_VALUE, getPreferredSize().height);
         }
 
-        /** Packs the two heading labels into the block the section puts on top. */
-        private static JComponent header(JLabel heading, JLabel hint) {
-            ARXFlexPanel block = new ARXFlexPanel().vertical().gap(0);
-            block.add(heading);
-            block.add(hint, "gaptop 4");
+        /** Packs the two heading labels, and any accessory actions, into the section's top row. */
+        private static JComponent header(JLabel heading, JLabel hint, JComponent accessory) {
+            ARXFlexPanel text = new ARXFlexPanel().vertical().gap(0);
+            text.add(heading);
+            text.add(hint, "gaptop 4");
+            ARXFlexPanel block = new ARXFlexPanel().gap(10);
+            block.add(text, "growx, pushx");
+            block.add(accessory, "aligny top");
             return block;
         }
     }

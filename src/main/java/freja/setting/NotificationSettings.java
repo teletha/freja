@@ -15,16 +15,28 @@ import laevatain.component.ARXToast;
 public class NotificationSettings extends Preferences {
 
     /** The corner new toasts are pinned to. */
-    public final Preference<ARXToast.Corner> corner = initialize(ARXToast.Corner.BOTTOM_RIGHT);
+    public final Preference<ARXToast.Corner> corner = initialize(ARXToast.Corner.BOTTOM_RIGHT)
+            .label("Notification area")
+            .description("The window or screen corner notices are pinned to.")
+            .keywords("toast", "notification", "corner", "position", "area");
 
     /** Seconds before a notice closes itself; zero keeps it open. */
-    public final IntPreference timeoutSeconds = initialize(5).requireBetween(0, 60);
+    public final IntPreference timeoutSeconds = initialize(5).requireBetween(0, 60)
+            .label("Display duration")
+            .description("Seconds before a notice closes itself; 0 keeps it open.")
+            .keywords("toast", "notification", "duration", "seconds", "timeout");
 
     /** Maximum number of simultaneous notices. */
-    public final IntPreference max = initialize(5).requireBetween(1, 10);
+    public final IntPreference max = initialize(5).requireBetween(1, 10)
+            .label("Maximum notices")
+            .description("Oldest notices are dismissed when the limit is reached.")
+            .keywords("toast", "notification", "limit", "max", "count");
 
     /** Which display receives screen-edge notices. */
-    public final Preference<ARXToast.Display> display = initialize(ARXToast.Display.WINDOW);
+    public final Preference<ARXToast.Display> display = initialize(ARXToast.Display.WINDOW)
+            .label("Screen display")
+            .description("Which display receives a screen-edge notice.")
+            .keywords("toast", "notification", "display", "screen", "monitor");
 
     NotificationSettings() {
         applyToToast();

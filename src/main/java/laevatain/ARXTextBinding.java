@@ -42,14 +42,22 @@ public final class ARXTextBinding {
      * touched. A change which already arrives on the EDT is applied immediately.
      */
     public static Disposable onEDT(Variable<String> value, Consumer<String> setter) {
+        return onChange(value, setter);
+    }
+
+    /**
+     * Subscribes any Swing setter to a live variable, applying the current value at once and handing
+     * later changes arriving off the EDT over to it.
+     */
+    public static <V> Disposable onChange(Variable<V> value, Consumer<V> setter) {
         if (value == null) {
             return null;
         }
-        return value.observing().to(text -> {
+        return value.observing().to(item -> {
             if (SwingUtilities.isEventDispatchThread()) {
-                setter.accept(text);
+                setter.accept(item);
             } else {
-                SwingUtilities.invokeLater(() -> setter.accept(text));
+                SwingUtilities.invokeLater(() -> setter.accept(item));
             }
         });
     }

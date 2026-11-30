@@ -43,6 +43,7 @@ import javax.swing.SwingWorker;
 import javax.swing.Timer;
 import javax.swing.UIManager;
 
+import laevatain.Labeled;
 import laevatain.util.ThemedColor;
 import net.miginfocom.swing.MigLayout;
 
@@ -57,18 +58,40 @@ import net.miginfocom.swing.MigLayout;
 public final class ARXToast {
 
     /** The window corner a toast is pinned to. */
-    public enum Corner {
-        TOP_LEFT, TOP_RIGHT, BOTTOM_LEFT, BOTTOM_RIGHT
+    public enum Corner implements Labeled {
+        TOP_LEFT("Top left"), TOP_RIGHT("Top right"), BOTTOM_LEFT("Bottom left"), BOTTOM_RIGHT("Bottom right");
+
+        private final String label;
+
+        Corner(String label) {
+            this.label = label;
+        }
+
+        @Override
+        public String label() {
+            return label;
+        }
     }
 
     /** Which display a screen-edge toast is placed on. */
-    public enum Display {
+    public enum Display implements Labeled {
         /** The primary display. */
-        PRIMARY,
+        PRIMARY("Primary display"),
         /** The display containing the owner window. */
-        WINDOW,
+        WINDOW("Window's display"),
         /** The display containing the mouse pointer. */
-        MOUSE
+        MOUSE("Mouse pointer's display");
+
+        private final String label;
+
+        Display(String label) {
+            this.label = label;
+        }
+
+        @Override
+        public String label() {
+            return label;
+        }
     }
 
     private static int defaultTimeout = 5000;

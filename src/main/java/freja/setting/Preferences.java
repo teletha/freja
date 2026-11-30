@@ -118,22 +118,30 @@ public abstract class Preferences implements Storable<Preferences> {
         auto();
     }
 
-    /** All preference fields declared by this class and its ancestors. */
-    private List<Preference<?>> preferences() {
-        List<Preference<?>> found = new ArrayList<>();
+    /** All preference fields with their declared names, in declaration order. */
+    public List<Map.Entry<String, Preference<?>>> fields() {
+        List<Map.Entry<String, Preference<?>>> found = new ArrayList<>();
         Class<?> type = getClass();
         while (type != null && type != Object.class && type != Preferences.class) {
             for (Field field : type.getDeclaredFields()) {
                 if (Preference.class.isAssignableFrom(field.getType())) {
                     try {
                         field.setAccessible(true);
-                        found.add((Preference<?>) field.get(this));
+                        found.add(Map.entry(field.getName(), (Preference<?>) field.get(this)));
                     } catch (IllegalAccessException e) {
                         throw new IllegalStateException("Cannot read preference: " + field.getName(), e);
                     }
                 }
             }
             type = type.getSuperclass();
+        }
+        return found;
+    }
+
+    private List<Preference<?>> preferences() {
+        List<Preference<?>> found = new ArrayList<>();
+        for (Map.Entry<String, Preference<?>> entry : fields()) {
+            found.add(entry.getValue());
         }
         return found;
     }
@@ -163,6 +171,13 @@ public abstract class Preferences implements Storable<Preferences> {
         /** The validation rules, applied in declaration order. */
         protected final List<Function<V, V>> requirements = new ArrayList<>();
 
+        /** Presentation metadata used to build a settings row automatically. */
+        private String label;
+
+        private String description;
+
+        private final List<String> keywords = new ArrayList<>();
+
         Preference(V defaultValue) {
             super(Objects.requireNonNull(defaultValue, "A preference needs a non-null default value."));
             intercept((old, next) -> {
@@ -181,6 +196,43 @@ public abstract class Preferences implements Storable<Preferences> {
                 requirements.add(requirement);
             }
             return this;
+        }
+
+        /** Sets the caption shown by an automatically generated settings row. */
+        public Preference<V> label(String source) {
+            label = source;
+            return this;
+        }
+
+        /** Sets the explanation shown below the caption. */
+        public Preference<V> description(String source) {
+            description = source;
+            return this;
+        }
+
+        /** Adds search terms for the generated settings row. */
+        public Preference<V> keywords(String... words) {
+            if (words != null) {
+                keywords.addAll(List.of(words));
+            }
+            return this;
+        }
+
+        /** The value used when nothing has been stored. */
+        public V defaultValue() {
+            return defaultValue;
+        }
+
+        public String label() {
+            return label;
+        }
+
+        public String description() {
+            return description;
+        }
+
+        public List<String> keywords() {
+            return List.copyOf(keywords);
         }
 
         /** Writes changes into the given sink after a short debounce, skipping equal values. */
@@ -215,6 +267,10 @@ public abstract class Preferences implements Storable<Preferences> {
     /** A preference holding an {@code int}. */
     public class IntPreference extends Preference<Integer> implements IntSupplier {
 
+        private int min = Integer.MIN_VALUE;
+
+        private int max = Integer.MAX_VALUE;
+
         IntPreference(int defaultValue) {
             super(defaultValue);
         }
@@ -225,11 +281,31 @@ public abstract class Preferences implements Storable<Preferences> {
             return this;
         }
 
+        @Override
+        public IntPreference label(String source) {
+            super.label(source);
+            return this;
+        }
+
+        @Override
+        public IntPreference description(String source) {
+            super.description(source);
+            return this;
+        }
+
+        @Override
+        public IntPreference keywords(String... words) {
+            super.keywords(words);
+            return this;
+        }
+
         public IntPreference requireMax(int max) {
+            this.max = Math.min(this.max, max);
             return require(value -> Math.min(value, max));
         }
 
         public IntPreference requireMin(int min) {
+            this.min = Math.max(this.min, min);
             return require(value -> Math.max(value, min));
         }
 
@@ -237,7 +313,17 @@ public abstract class Preferences implements Storable<Preferences> {
             if (max < min) {
                 throw new IllegalArgumentException("The minimum value must be less than the maximum value.");
             }
+            this.min = min;
+            this.max = max;
             return require(value -> Math.max(Math.min(value, max), min));
+        }
+
+        public int min() {
+            return min;
+        }
+
+        public int max() {
+            return max;
         }
 
         @Override
@@ -249,6 +335,10 @@ public abstract class Preferences implements Storable<Preferences> {
     /** A preference holding a {@code long}. */
     public class LongPreference extends Preference<Long> implements LongSupplier {
 
+        private long min = Long.MIN_VALUE;
+
+        private long max = Long.MAX_VALUE;
+
         LongPreference(long defaultValue) {
             super(defaultValue);
         }
@@ -259,11 +349,31 @@ public abstract class Preferences implements Storable<Preferences> {
             return this;
         }
 
+        @Override
+        public LongPreference label(String source) {
+            super.label(source);
+            return this;
+        }
+
+        @Override
+        public LongPreference description(String source) {
+            super.description(source);
+            return this;
+        }
+
+        @Override
+        public LongPreference keywords(String... words) {
+            super.keywords(words);
+            return this;
+        }
+
         public LongPreference requireMax(long max) {
+            this.max = Math.min(this.max, max);
             return require(value -> Math.min(value, max));
         }
 
         public LongPreference requireMin(long min) {
+            this.min = Math.max(this.min, min);
             return require(value -> Math.max(value, min));
         }
 
@@ -271,7 +381,17 @@ public abstract class Preferences implements Storable<Preferences> {
             if (max < min) {
                 throw new IllegalArgumentException("The minimum value must be less than the maximum value.");
             }
+            this.min = min;
+            this.max = max;
             return require(value -> Math.max(Math.min(value, max), min));
+        }
+
+        public long min() {
+            return min;
+        }
+
+        public long max() {
+            return max;
         }
 
         @Override
@@ -283,6 +403,10 @@ public abstract class Preferences implements Storable<Preferences> {
     /** A preference holding a {@code double}. */
     public class DoublePreference extends Preference<Double> implements DoubleSupplier {
 
+        private double min = Double.NEGATIVE_INFINITY;
+
+        private double max = Double.POSITIVE_INFINITY;
+
         DoublePreference(double defaultValue) {
             super(defaultValue);
         }
@@ -293,11 +417,31 @@ public abstract class Preferences implements Storable<Preferences> {
             return this;
         }
 
+        @Override
+        public DoublePreference label(String source) {
+            super.label(source);
+            return this;
+        }
+
+        @Override
+        public DoublePreference description(String source) {
+            super.description(source);
+            return this;
+        }
+
+        @Override
+        public DoublePreference keywords(String... words) {
+            super.keywords(words);
+            return this;
+        }
+
         public DoublePreference requireMax(double max) {
+            this.max = Math.min(this.max, max);
             return require(value -> Math.min(value, max));
         }
 
         public DoublePreference requireMin(double min) {
+            this.min = Math.max(this.min, min);
             return require(value -> Math.max(value, min));
         }
 
@@ -305,7 +449,17 @@ public abstract class Preferences implements Storable<Preferences> {
             if (max < min) {
                 throw new IllegalArgumentException("The minimum value must be less than the maximum value.");
             }
+            this.min = min;
+            this.max = max;
             return require(value -> Math.max(Math.min(value, max), min));
+        }
+
+        public double min() {
+            return min;
+        }
+
+        public double max() {
+            return max;
         }
 
         @Override
@@ -324,6 +478,24 @@ public abstract class Preferences implements Storable<Preferences> {
         @Override
         public ComparablePreference<V> require(Function<V, V> requirement) {
             super.require(requirement);
+            return this;
+        }
+
+        @Override
+        public ComparablePreference<V> label(String source) {
+            super.label(source);
+            return this;
+        }
+
+        @Override
+        public ComparablePreference<V> description(String source) {
+            super.description(source);
+            return this;
+        }
+
+        @Override
+        public ComparablePreference<V> keywords(String... words) {
+            super.keywords(words);
             return this;
         }
 
