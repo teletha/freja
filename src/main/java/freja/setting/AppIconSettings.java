@@ -7,8 +7,9 @@
  *
  *          https://opensource.org/licenses/MIT
  */
-package laevatain.preference;
+package freja.setting;
 
+import laevatain.preference.Preferences;
 import laevatain.preference.Preferences.Preference;
 
 /** The persisted window and taskbar icon design. */

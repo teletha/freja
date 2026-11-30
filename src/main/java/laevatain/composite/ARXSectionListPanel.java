@@ -8,7 +8,7 @@
  *          https://opensource.org/licenses/MIT
  */
 package laevatain.composite;
-import static laevatain.util.ARXTheme.NAV_BACKGROUND;
+import static laevatain.preference.Theme.Key.*;
 
 import java.awt.Color;
 import java.awt.Component;

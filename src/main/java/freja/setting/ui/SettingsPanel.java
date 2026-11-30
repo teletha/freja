@@ -63,8 +63,8 @@ import laevatain.component.ARXSpinner;
 import laevatain.component.ARXToggle;
 import laevatain.composite.ARXSettingsPane;
 import laevatain.composite.PreferenceControls;
-import laevatain.preference.AppIcon;
-import laevatain.preference.ChooserLocations;
+import freja.AppIcon;
+import laevatain.component.ARXFileChooser;
 import laevatain.preference.Icons;
 import laevatain.preference.Theme;
 import laevatain.util.InspectorSupport;
@@ -197,7 +197,7 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
 
     /** Saves every application preference to a file chosen by the user. */
     private void exportSettings() {
-        JFileChooser chooser = new JFileChooser(ChooserLocations.getOrNull("settingsBackup"));
+        JFileChooser chooser = new JFileChooser(ARXFileChooser.ChooserLocations.getOrNull("settingsBackup"));
         chooser.setDialogTitle(I.translate("Export settings").get());
         chooser.setSelectedFile(new File("freja-settings.zip"));
         chooser.setFileFilter(new FileNameExtensionFilter(I.translate("Settings backup").get(), "zip"));
@@ -205,7 +205,7 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
             return;
         }
         File chosen = chooser.getSelectedFile();
-        ChooserLocations.remember("settingsBackup", chosen.getParentFile());
+        ARXFileChooser.ChooserLocations.remember("settingsBackup", chosen.getParentFile());
         Path file = chosen.toPath();
         if (!file.toString().toLowerCase(java.util.Locale.ROOT).endsWith(".zip")) {
             file = Path.of(file + ".zip");
@@ -223,14 +223,14 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
 
     /** Replaces the current preferences with a previously exported file. */
     private void importSettings() {
-        JFileChooser chooser = new JFileChooser(ChooserLocations.getOrNull("settingsBackup"));
+        JFileChooser chooser = new JFileChooser(ARXFileChooser.ChooserLocations.getOrNull("settingsBackup"));
         chooser.setDialogTitle(I.translate("Import settings").get());
         chooser.setFileFilter(new FileNameExtensionFilter(I.translate("Settings backup").get(), "zip"));
         if (chooser.showOpenDialog(this) != JFileChooser.APPROVE_OPTION) {
             return;
         }
         File chosen = chooser.getSelectedFile();
-        ChooserLocations.remember("settingsBackup", chosen.getParentFile());
+        ARXFileChooser.ChooserLocations.remember("settingsBackup", chosen.getParentFile());
         int confirm = JOptionPane.showConfirmDialog(this, I.translate("Replace all current settings with this backup?")
                 .get(), I.translate("Import settings").get(), JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
         if (confirm != JOptionPane.YES_OPTION) {

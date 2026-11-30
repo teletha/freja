@@ -21,7 +21,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
 
-
 import javax.swing.ToolTipManager;
 import javax.swing.UIDefaults;
 import javax.swing.UIManager;
@@ -400,7 +399,7 @@ public final class Theme {
         Color hover = hoverShade(palette.sidebar);
         UIManager.put("Button.toolbar.hoverBackground", hover);
         UIManager.put("Button.toolbar.hoverForeground", TEXT);
-        UIManager.put(laevatain.util.ARXTheme.BUTTON_HOVER_BACKGROUND, dynamic(p -> hoverShade(p.sidebar)));
+        UIManager.put(Key.BUTTON_HOVER_BACKGROUND, dynamic(p -> hoverShade(p.sidebar)));
         UIManager.put("SplitPane.dividerSize", 1);
         UIManager.put("Table.showHorizontalLines", false);
         UIManager.put("Component.focusColor", ACCENT);
@@ -409,15 +408,15 @@ public final class Theme {
         UIManager.put("Button.defaultHoverBackground", ACCENT_DARK);
         UIManager.put("Button.defaultHoverForeground", Color.WHITE);
         // A softer accent role for emphasized-but-not-primary actions (see ARXButton.TINTED).
-        UIManager.put(laevatain.util.ARXTheme.BUTTON_TINTED_BACKGROUND, ACCENT_SOFT);
-        UIManager.put(laevatain.util.ARXTheme.BUTTON_TINTED_HOVER_BACKGROUND, TINT_HOVER);
-        UIManager.put(laevatain.util.ARXTheme.BUTTON_TINTED_FOREGROUND, ACCENT_DARK);
-        UIManager.put(laevatain.util.ARXTheme.BUTTON_TINTED_HOVER_FOREGROUND, ACCENT);
+        UIManager.put(Key.BUTTON_TINTED_BACKGROUND, ACCENT_SOFT);
+        UIManager.put(Key.BUTTON_TINTED_HOVER_BACKGROUND, TINT_HOVER);
+        UIManager.put(Key.BUTTON_TINTED_FOREGROUND, ACCENT_DARK);
+        UIManager.put(Key.BUTTON_TINTED_HOVER_FOREGROUND, ACCENT);
         // Toggle buttons reuse the navigation list's selection wash: enough colour to read as
         // active, but light enough that the normal text colour keeps strong contrast.
-        UIManager.put(laevatain.util.ARXTheme.BUTTON_SELECTED_BACKGROUND, SELECTION);
-        UIManager.put(laevatain.util.ARXTheme.BUTTON_SELECTED_HOVER_BACKGROUND, SELECTION);
-        UIManager.put(laevatain.util.ARXTheme.BUTTON_SELECTED_FOREGROUND, TEXT);
+        UIManager.put(Key.BUTTON_SELECTED_BACKGROUND, SELECTION);
+        UIManager.put(Key.BUTTON_SELECTED_HOVER_BACKGROUND, SELECTION);
+        UIManager.put(Key.BUTTON_SELECTED_FOREGROUND, TEXT);
         UIManager.put("Component.selectionBackground", ACCENT_SOFT);
         UIManager.put("Component.selectionForeground", TEXT);
         UIManager.put("defaultFont", font(Font.PLAIN, 13));
@@ -443,26 +442,26 @@ public final class Theme {
         // The ARX components read their palette and type scale from these keys instead of
         // importing this class, so laevatain stays reusable outside Freja while still following
         // every light/dark switch and font change.
-        UIManager.put(laevatain.util.ARXTheme.BACKGROUND, BACKGROUND);
-        UIManager.put(laevatain.util.ARXTheme.SURFACE, SURFACE);
-        UIManager.put(laevatain.util.ARXTheme.NAV_BACKGROUND, SIDEBAR);
-        UIManager.put(laevatain.util.ARXTheme.HAIRLINE, BORDER);
-        UIManager.put(laevatain.util.ARXTheme.TEXT, TEXT);
-        UIManager.put(laevatain.util.ARXTheme.TEXT_MUTED, MUTED);
-        UIManager.put(laevatain.util.ARXTheme.SELECTION, SELECTION);
-        UIManager.put(laevatain.util.ARXTheme.HOVER, HOVER);
-        UIManager.put(laevatain.util.ARXTheme.FONT_TITLE, font(Font.BOLD, 19));
-        UIManager.put(laevatain.util.ARXTheme.FONT_GROUP, font(Font.BOLD, 13));
-        UIManager.put(laevatain.util.ARXTheme.FONT_SUBTITLE, font(Font.PLAIN, 12));
-        UIManager.put(laevatain.util.ARXTheme.FONT_LABEL, font(Font.PLAIN, 13));
-        UIManager.put(laevatain.util.ARXTheme.FONT_HINT, font(Font.PLAIN, 11));
-        UIManager.put(laevatain.util.ARXTheme.FONT_VALUE, font(Font.PLAIN, 12));
-        UIManager.put(laevatain.util.ARXTheme.FONT_ROW, font(Font.PLAIN, 13));
-        UIManager.put(laevatain.util.ARXTheme.FONT_ANNOTATION, font(Font.PLAIN, 11));
+        UIManager.put(Key.BACKGROUND, BACKGROUND);
+        UIManager.put(Key.SURFACE, SURFACE);
+        UIManager.put(Key.NAV_BACKGROUND, SIDEBAR);
+        UIManager.put(Key.HAIRLINE, BORDER);
+        UIManager.put(Key.TEXT, TEXT);
+        UIManager.put(Key.TEXT_MUTED, MUTED);
+        UIManager.put(Key.SELECTION, SELECTION);
+        UIManager.put(Key.HOVER, HOVER);
+        UIManager.put(Key.FONT_TITLE, font(Font.BOLD, 19));
+        UIManager.put(Key.FONT_GROUP, font(Font.BOLD, 13));
+        UIManager.put(Key.FONT_SUBTITLE, font(Font.PLAIN, 12));
+        UIManager.put(Key.FONT_LABEL, font(Font.PLAIN, 13));
+        UIManager.put(Key.FONT_HINT, font(Font.PLAIN, 11));
+        UIManager.put(Key.FONT_VALUE, font(Font.PLAIN, 12));
+        UIManager.put(Key.FONT_ROW, font(Font.PLAIN, 13));
+        UIManager.put(Key.FONT_ANNOTATION, font(Font.PLAIN, 11));
         // One logical size for every navigation row icon, shared by ARXNavList and the folder list.
         // Icons apply the display scale themselves, so the value here stays unscaled.
-        UIManager.put(laevatain.util.ARXTheme.NAV_ICON_SIZE, 15);
-        UIManager.put(laevatain.util.ARXTheme.FONT_SECTION, font(Font.BOLD, 11));
+        UIManager.put(Key.NAV_ICON_SIZE, 15);
+        UIManager.put(Key.FONT_SECTION, font(Font.BOLD, 11));
         FlatLaf.updateUI();
     }
 
@@ -647,5 +646,68 @@ public final class Theme {
         public String toString() {
             return resolve().toString();
         }
+    }
+
+    /**
+     * UIManager keys published by the ARX look and feel. The host writes these defaults and ARX
+     * components read them back; keeping the names here avoids
+     * string literals scattered across the UI code.
+     */
+    public static final class Key {
+
+        private Key() {
+        }
+
+        public static final String BACKGROUND = "ARX.background";
+
+        public static final String SURFACE = "ARX.surface";
+
+        public static final String NAV_BACKGROUND = "ARX.navBackground";
+
+        public static final String HAIRLINE = "ARX.hairline";
+
+        public static final String TEXT = "ARX.text";
+
+        public static final String TEXT_MUTED = "ARX.textMuted";
+
+        public static final String SELECTION = "ARX.selection";
+
+        public static final String HOVER = "ARX.hover";
+
+        public static final String FONT_TITLE = "ARX.font.title";
+
+        public static final String FONT_GROUP = "ARX.font.group";
+
+        public static final String FONT_SUBTITLE = "ARX.font.subtitle";
+
+        public static final String FONT_LABEL = "ARX.font.label";
+
+        public static final String FONT_HINT = "ARX.font.hint";
+
+        public static final String FONT_VALUE = "ARX.font.value";
+
+        public static final String FONT_ROW = "ARX.font.row";
+
+        public static final String FONT_ANNOTATION = "ARX.font.annotation";
+
+        public static final String FONT_SECTION = "ARX.font.section";
+
+        public static final String NAV_ICON_SIZE = "ARX.navIconSize";
+
+        public static final String BUTTON_HOVER_BACKGROUND = "ARXButton.hoverBackground";
+
+        public static final String BUTTON_TINTED_BACKGROUND = "ARXButton.tintedBackground";
+
+        public static final String BUTTON_TINTED_HOVER_BACKGROUND = "ARXButton.tintedHoverBackground";
+
+        public static final String BUTTON_TINTED_FOREGROUND = "ARXButton.tintedForeground";
+
+        public static final String BUTTON_TINTED_HOVER_FOREGROUND = "ARXButton.tintedHoverForeground";
+
+        public static final String BUTTON_SELECTED_BACKGROUND = "ARXButton.selectedBackground";
+
+        public static final String BUTTON_SELECTED_HOVER_BACKGROUND = "ARXButton.selectedHoverBackground";
+
+        public static final String BUTTON_SELECTED_FOREGROUND = "ARXButton.selectedForeground";
     }
 }

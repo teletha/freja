@@ -8,7 +8,7 @@
  *          https://opensource.org/licenses/MIT
  */
 package laevatain.preference;
-import static laevatain.util.ARXTheme.NAV_ICON_SIZE;
+import static laevatain.preference.Theme.Key.*;
 
 import java.awt.Color;
 import java.awt.Component;
@@ -16,7 +16,6 @@ import java.awt.Font;
 import java.awt.FontMetrics;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
-import java.awt.Image;
 import java.awt.RenderingHints;
 import java.io.File;
 import java.net.URI;
@@ -33,7 +32,6 @@ import java.nio.file.StandardCopyOption;
 import java.security.CodeSource;
 import java.time.Duration;
 import java.util.Collections;
-import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 import java.util.concurrent.CompletableFuture;
@@ -115,26 +113,6 @@ public final class Icons {
         public int hashCode() {
             return (name.hashCode() * 31 + size) * 31 + System.identityHashCode(color);
         }
-    }
-
-    /**
-     * The application image for the icon selected in the settings page. Windows need an
-     * {@link Image} rather than an {@link Icon}, so {@link AppIcon} paints each design into a bitmap.
-     *
-     * @return the 128x128 image of the currently selected design
-     */
-    public static Image applicationImage() {
-        return AppIcon.current().image();
-    }
-
-    /**
-     * The vector-rendered variants of the selected application icon. Supplying all of them lets the
-     * window manager pick a crisp 16 or 32px image instead of scaling the largest one down.
-     *
-     * @return images from 16 to 128 pixels, smallest first
-     */
-    public static List<Image> applicationImages() {
-        return AppIcon.current().images();
     }
 
     /**

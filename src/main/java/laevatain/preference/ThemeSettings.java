@@ -9,9 +9,6 @@
  */
 package laevatain.preference;
 
-import laevatain.preference.Preferences.IntPreference;
-import laevatain.preference.Preferences.Preference;
-
 /** Persisted appearance values, read by {@link Theme}. */
 public class ThemeSettings extends Preferences {
 

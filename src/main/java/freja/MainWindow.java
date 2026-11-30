@@ -9,6 +9,8 @@
  */
 package freja;
 
+import freja.AppIcon;
+
 import java.awt.CardLayout;
 import java.awt.Cursor;
 import java.awt.Desktop;
@@ -229,7 +231,7 @@ public final class MainWindow extends JFrame {
 
     public MainWindow(Library library, LibraryScanner scanner) {
         super("Freja");
-        setIconImages(Icons.applicationImages());
+        setIconImages(AppIcon.applicationImages());
         this.library = library;
         this.tasks = new LibraryTasks(library, SwingUtilities::invokeLater);
         tasks.setErrorHandler(error -> JOptionPane
@@ -381,9 +383,9 @@ public final class MainWindow extends JFrame {
 
             @Override
             public void onAppIconChanged() {
-                setIconImages(Icons.applicationImages());
+                setIconImages(AppIcon.applicationImages());
                 if (viewer != null) {
-                    viewer.setIconImages(Icons.applicationImages());
+                    viewer.setIconImages(AppIcon.applicationImages());
                 }
             }
 

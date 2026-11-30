@@ -9,7 +9,7 @@
  */
 package laevatain.composite;
 
-import static laevatain.util.ARXTheme.*;
+import static laevatain.preference.Theme.Key.*;
 
 import java.awt.Color;
 import java.awt.Component;

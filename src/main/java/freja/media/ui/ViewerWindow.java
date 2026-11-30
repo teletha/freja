@@ -9,6 +9,8 @@
  */
 package freja.media.ui;
 
+import freja.AppIcon;
+
 import java.awt.AlphaComposite;
 import java.awt.Color;
 import java.awt.Component;
@@ -185,7 +187,7 @@ public final class ViewerWindow extends JDialog implements ViewerHost {
     private ViewerWindow(Window owner, List<Photo> photos, Photo start, ViewerListener listener,
             Function<Photo, BufferedImage> placeholderProvider) {
         super(owner, "Freja Viewer", ModalityType.MODELESS);
-        setIconImages(Icons.applicationImages());
+        setIconImages(AppIcon.applicationImages());
         this.photos = List.copyOf(photos);
         this.index = Math.max(0, this.photos.indexOf(start));
         this.listener = listener == null ? new ViewerListener() {

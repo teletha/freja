@@ -7,9 +7,11 @@
  *
  *          https://opensource.org/licenses/MIT
  */
-package laevatain.preference;
+package freja;
 
 import java.awt.Image;
+
+import freja.setting.AppIconSettings;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -62,6 +64,16 @@ public enum AppIcon {
     AppIcon(String id, String label) {
         this.id = id;
         this.label = label;
+    }
+
+    /** The single application image of the currently selected design. */
+    public static Image applicationImage() {
+        return current().image();
+    }
+
+    /** Native-sized application images, smallest first. */
+    public static List<Image> applicationImages() {
+        return current().images();
     }
 
     /** The design remembered for this and future sessions, defaulting to the flower tile. */
