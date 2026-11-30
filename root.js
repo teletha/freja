@@ -208,6 +208,11 @@ const root = {
 			"type": "Class"
 		},
 		{
+			"name": "ARXLayer.Easing",
+			"packageName": "laevatain.component",
+			"type": "Enum"
+		},
+		{
 			"name": "ARXLayer.Shadow",
 			"packageName": "laevatain.component",
 			"type": "Enum"
@@ -221,6 +226,16 @@ const root = {
 			"name": "ARXPopup",
 			"packageName": "laevatain.component",
 			"type": "Class"
+		},
+		{
+			"name": "ARXPopup.Animation",
+			"packageName": "laevatain.component",
+			"type": "Enum"
+		},
+		{
+			"name": "ARXPopup.Side",
+			"packageName": "laevatain.component",
+			"type": "Enum"
 		},
 		{
 			"name": "ARXScrollPane",
