@@ -181,6 +181,12 @@ public final class ARXLayer {
 
     private boolean closeOnEscape = true;
 
+    /** Whether the overlay grabs pointer input; toasts leave the window interactive. */
+    private boolean blocking = true;
+
+    /** Whether showing the overlay moves focus into its content. */
+    private boolean focusOnShow = true;
+
     // ---- runtime state ----
 
     /** User intent: true from show() until close(). */
@@ -378,6 +384,18 @@ public final class ARXLayer {
         return this;
     }
 
+    /** Sets whether the overlay blocks pointer input; pass false for non-modal notices. */
+    public ARXLayer blocking(boolean value) {
+        blocking = value;
+        return this;
+    }
+
+    /** Sets whether showing the overlay moves focus into its content. */
+    public ARXLayer focusOnShow(boolean value) {
+        focusOnShow = value;
+        return this;
+    }
+
     // ------------------------------------------------------------------
     // lifecycle
     // ------------------------------------------------------------------
@@ -427,6 +445,13 @@ public final class ARXLayer {
     /** @return the content component held by this layer */
     public JComponent content() {
         return content;
+    }
+
+    /** Recomputes the panel bounds from the supplier, e.g. after a stacked neighbour closed. */
+    public void relayout() {
+        if (session != null) {
+            session.layout();
+        }
     }
 
     // ------------------------------------------------------------------
@@ -600,7 +625,9 @@ public final class ARXLayer {
             });
 
             layout();
-            layeredPane.add(shield, Integer.valueOf(layer - 1));
+            if (blocking) {
+                layeredPane.add(shield, Integer.valueOf(layer - 1));
+            }
             layeredPane.add(surface, Integer.valueOf(layer));
             layeredPane.addComponentListener(resizeListener);
 
@@ -621,7 +648,9 @@ public final class ARXLayer {
             });
 
             previousFocus = KeyboardFocusManager.getCurrentKeyboardFocusManager().getFocusOwner();
-            content.requestFocusInWindow();
+            if (focusOnShow) {
+                content.requestFocusInWindow();
+            }
         }
 
         void layout() {
@@ -637,7 +666,9 @@ public final class ARXLayer {
             surface.setBounds(base);
             surface.doLayout();
             place();
-            shield.setBounds(0, 0, layeredPane.getWidth(), layeredPane.getHeight());
+            if (shield != null) {
+                shield.setBounds(0, 0, layeredPane.getWidth(), layeredPane.getHeight());
+            }
         }
 
         /** Moves the surface to its resting bounds plus the offset for the current slide. */

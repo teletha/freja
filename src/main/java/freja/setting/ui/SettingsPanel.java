@@ -48,6 +48,7 @@ import freja.AppIcon;
 import freja.Icons;
 import freja.Theme;
 import freja.setting.FileSettings;
+import freja.setting.NotificationSettings;
 import freja.setting.SettingsBackup;
 import freja.setting.WindowSettings;
 import freja.util.ArchiveSettings;
@@ -63,6 +64,7 @@ import laevatain.component.ARXComboBox;
 import laevatain.component.ARXFlexPanel;
 import laevatain.component.ARXLabel;
 import laevatain.component.ARXPanel;
+import laevatain.component.ARXToast;
 import laevatain.component.ARXToggle;
 import laevatain.composite.ARXSettingsPane;
 import laevatain.util.InspectorSupport;
@@ -117,6 +119,8 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
 
     private static final String SYSTEM = "system";
 
+    private static final String NOTIFICATIONS = "notifications";
+
     /** The number of theme tiles across the appearance picker. */
     private static final int THEME_COLUMNS = 4;
 
@@ -168,6 +172,7 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
         filesSection();
         languageSection();
         dataScanSection();
+        notificationSection();
         systemSection();
         pane.show(APPEARANCE);
         InspectorSupport.register(this);
@@ -443,6 +448,60 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
                                 .row(ARXSettingsPane.Text.of("Video thumbnail position"), ARXSettingsPane.Text
                                         .of("Seconds into a video where its thumbnail is taken; 0 keeps the first frame."), thumbnailSeconds)
                                 .keywords("video", "thumbnail", "seconds", "frame", "position"));
+    }
+
+    /** Toast defaults: where they appear, how long they stay and how many may stack. */
+    private void notificationSection() {
+        ARXComboBox<ARXToast.Corner> corner = new ARXComboBox<>(ARXToast.Corner.values());
+        corner.setSelectedItem(NotificationSettings.corner());
+        corner.setFont(Theme.font(Font.PLAIN, 13));
+        corner.addActionListener(event -> {
+            ARXToast.Corner selected = (ARXToast.Corner) corner.getSelectedItem();
+            NotificationSettings.corner(selected);
+            NotificationSettings.apply();
+        });
+
+        JSpinner seconds = new JSpinner(new SpinnerNumberModel(NotificationSettings.timeoutSeconds(), 0, 60, 1));
+        seconds.setFont(Theme.font(Font.PLAIN, 13));
+        seconds.setPreferredSize(new Dimension(110, 30));
+        seconds.addChangeListener(event -> {
+            NotificationSettings.timeoutSeconds((Integer) seconds.getValue());
+            NotificationSettings.apply();
+        });
+
+        ARXComboBox<ARXToast.Display> display = new ARXComboBox<>(ARXToast.Display.values());
+        display.setSelectedItem(NotificationSettings.display());
+        display.setFont(Theme.font(Font.PLAIN, 13));
+        display.addActionListener(event -> {
+            NotificationSettings.display((ARXToast.Display) display.getSelectedItem());
+            NotificationSettings.apply();
+        });
+
+        JSpinner maximum = new JSpinner(new SpinnerNumberModel(NotificationSettings.max(), 1, 10, 1));
+        maximum.setFont(Theme.font(Font.PLAIN, 13));
+        maximum.setPreferredSize(new Dimension(110, 30));
+        maximum.addChangeListener(event -> {
+            NotificationSettings.max((Integer) maximum.getValue());
+            NotificationSettings.apply();
+        });
+
+        ARXSettingsPane.Section section = pane.addSection(NOTIFICATIONS,
+                ARXSettingsPane.Text.of("Notifications"),
+                ARXSettingsPane.Text.of("Choose where notices appear and how long they stay."),
+                Icons.nav("bell", Theme.MUTED));
+        section.addCard(
+                ARXSettingsPane.row(ARXSettingsPane.Text.of("Notification area"),
+                        ARXSettingsPane.Text.of("The window or screen corner notices are pinned to."), corner)
+                        .keywords("toast", "notification", "corner", "position", "area"),
+                ARXSettingsPane.row(ARXSettingsPane.Text.of("Display duration"),
+                        ARXSettingsPane.Text.of("Seconds before a notice closes itself; 0 keeps it open."), seconds)
+                        .keywords("toast", "notification", "duration", "seconds", "timeout"),
+                ARXSettingsPane.row(ARXSettingsPane.Text.of("Maximum notices"),
+                        ARXSettingsPane.Text.of("Oldest notices are dismissed when the limit is reached."), maximum)
+                        .keywords("toast", "notification", "limit", "max", "count"),
+                ARXSettingsPane.row(ARXSettingsPane.Text.of("Screen display"),
+                        ARXSettingsPane.Text.of("Which display receives a screen-edge notice."), display)
+                        .keywords("toast", "notification", "display", "screen", "monitor"));
     }
 
     /** The font section: family and size controls plus a live preview card. */

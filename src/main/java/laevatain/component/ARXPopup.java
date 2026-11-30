@@ -22,7 +22,6 @@ import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
 
 import laevatain.util.ThemedColor;
-import raven.modal.option.BorderOption;
 
 /**
  * An animated popup built on {@link ARXLayer}.
@@ -57,6 +56,11 @@ public final class ARXPopup {
             case RIGHT -> LEFT;
             };
         }
+    }
+
+    /** Presets for the soft shadow drawn around the popup. */
+    public enum Shadow {
+        NONE, SMALL, MEDIUM, LARGE
     }
 
     /** The motion used when the popup opens and closes; both patterns fade as they slide. */
@@ -237,7 +241,7 @@ public final class ARXPopup {
     }
 
     /** Sets the corner radius and the shadow preset. */
-    public ARXPopup border(int round, BorderOption.Shadow shadow) {
+    public ARXPopup border(int round, Shadow shadow) {
         layer.round(round).shadow(map(shadow));
         return this;
     }
@@ -367,7 +371,7 @@ public final class ARXPopup {
         return arc > 0 ? arc : 4;
     }
 
-    private static ARXLayer.Shadow map(BorderOption.Shadow shadow) {
+    private static ARXLayer.Shadow map(Shadow shadow) {
         if (shadow == null) {
             return ARXLayer.Shadow.NONE;
         }
@@ -376,7 +380,6 @@ public final class ARXPopup {
         case SMALL -> ARXLayer.Shadow.SMALL;
         case MEDIUM -> ARXLayer.Shadow.MEDIUM;
         case LARGE -> ARXLayer.Shadow.LARGE;
-        default -> ARXLayer.Shadow.LARGE;
         };
     }
 }

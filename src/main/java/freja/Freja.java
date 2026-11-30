@@ -28,6 +28,7 @@ import javax.swing.SwingUtilities;
 
 import freja.media.scan.LibraryScanner;
 import freja.media.store.Library;
+import freja.setting.NotificationSettings;
 import freja.util.AutoFont;
 import laevatain.util.CheckThreadViolationRepaintManager;
 import laevatain.util.Language;
@@ -195,6 +196,7 @@ public final class Freja {
         Thread bootstrap = new Thread(() -> {
             Theme.autoFontFamily(AutoFont.install(Language.language()));
             Theme.install();
+            NotificationSettings.apply();
             Library library = null;
             LibraryScanner scanner = null;
             try {

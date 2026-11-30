@@ -1,0 +1,614 @@
+/*
+ * Copyright (C) 2026 The FREJA Development Team
+ *
+ * Licensed under the MIT License (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *          https://opensource.org/licenses/MIT
+ */
+package laevatain.component;
+
+import java.awt.Color;
+import java.awt.Component;
+import java.awt.Dimension;
+import java.awt.Font;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
+import java.awt.GraphicsConfiguration;
+import java.awt.GraphicsEnvironment;
+import java.awt.Insets;
+import java.awt.MouseInfo;
+import java.awt.RenderingHints;
+import java.awt.Rectangle;
+import java.awt.Toolkit;
+import java.awt.Window;
+import java.beans.PropertyChangeEvent;
+import java.beans.PropertyChangeListener;
+import java.util.ArrayList;
+import java.util.List;
+
+import javax.swing.Icon;
+import javax.swing.JButton;
+import javax.swing.JComponent;
+import javax.swing.JLabel;
+import javax.swing.JLayeredPane;
+import javax.swing.JPanel;
+import javax.swing.JProgressBar;
+import javax.swing.JRootPane;
+import javax.swing.JWindow;
+import javax.swing.SwingConstants;
+import javax.swing.SwingUtilities;
+import javax.swing.SwingWorker;
+import javax.swing.Timer;
+import javax.swing.UIManager;
+
+import laevatain.util.ThemedColor;
+import net.miginfocom.swing.MigLayout;
+
+/**
+ * A transient notice or task progress indicator anchored to a corner of the owner's window.
+ * <p>
+ * Toasts never grab focus or block input. A plain notice disappears after its timeout; a toast
+ * bound to a {@link SwingWorker} follows the worker's progress and state and offers a cancel button.
+ * Several toasts in the same corner stack downwards or upwards depending on the anchor.
+ * </p>
+ */
+public final class ARXToast {
+
+    /** The window corner a toast is pinned to. */
+    public enum Corner {
+        TOP_LEFT, TOP_RIGHT, BOTTOM_LEFT, BOTTOM_RIGHT
+    }
+
+    /** Which display a screen-edge toast is placed on. */
+    public enum Display {
+        /** The primary display. */
+        PRIMARY,
+        /** The display containing the owner window. */
+        WINDOW,
+        /** The display containing the mouse pointer. */
+        MOUSE
+    }
+
+    private static int defaultTimeout = 4000;
+
+    private static int maxToasts = 5;
+
+    private static Corner defaultCorner = Corner.BOTTOM_RIGHT;
+
+    private static Display defaultDisplay = Display.WINDOW;
+
+    private static final int DEFAULT_MARGIN = 20;
+
+    private static final int GAP = 10;
+
+    /** Frames of the stack reflow; 16ms per frame, so 24 frames is roughly 380ms. */
+    private static final int REFLOW_FRAMES = 24;
+
+    /** Room inside the transparent screen window for the panel's shadow. */
+    private static final int SCREEN_PAD = 14;
+
+    /** Toasts currently visible, used to stack them per window and corner. */
+    private static final List<ARXToast> VISIBLE = new ArrayList<>();
+
+    private final Component owner;
+
+    private final Corner corner;
+
+    private Display display = defaultDisplay;
+
+    private ARXLayer layer;
+
+    /** The panel itself, reused between notices. */
+    private final JPanel panel;
+
+    /** When true the toast lives in a borderless always-on-top window at the screen edge. */
+    private boolean screen;
+
+    private JWindow screenWindow;
+
+    private int exitDuration = 160;
+
+    private int timeout = defaultTimeout;
+
+    private int margin = DEFAULT_MARGIN;
+
+    /** Animated distance from the window/screen corner, used by the stacking reflow. */
+    private int stackOffset;
+
+    private Timer slideTimer;
+
+    private Timer dismissTimer;
+
+    private PropertyChangeListener workerListener;
+
+    private SwingWorker<?, ?> worker;
+
+    private boolean counted;
+
+    /**
+     * @param owner the component whose window hosts the toast
+     */
+    public ARXToast(Component owner) {
+        this(owner, defaultCorner);
+    }
+
+    /**
+     * @param owner the component whose window hosts the toast
+     * @param corner the corner of that window to pin the toast to
+     */
+    public ARXToast(Component owner, Corner corner) {
+        if (owner == null) {
+            throw new IllegalArgumentException("owner is required");
+        }
+        this.owner = owner;
+        this.corner = corner == null ? defaultCorner : corner;
+
+        panel = new JPanel(new MigLayout("insets 12 14, gap 10, fillx", "[grow,fill]"));
+        panel.setOpaque(false);
+        layer = buildLayer(owner);
+    }
+
+    /** Pins the toast to a screen corner instead of the owner's window corner. */
+    public ARXToast screen() {
+        screen = true;
+        return this;
+    }
+
+    /** Builds a layer for the given host component (either the owner or the screen window's dummy). */
+    private ARXLayer buildLayer(Component host) {
+        ARXLayer created = new ARXLayer(host, panel)
+                .layer(JLayeredPane.DRAG_LAYER)
+                .bounds(this::bounds)
+                .background(ThemedColor.of("ToolTip.background", new Color(40, 44, 52), 0.96f))
+                .round(10)
+                .shadow(ARXLayer.Shadow.SMALL)
+                .backdrop(null)
+                .blocking(false)
+                .focusOnShow(false)
+                .dismissOnOutsideClick(false)
+                .closeOnEscape(false)
+                .duration(220, exitDuration)
+                .easing(ARXLayer.Easing.EASE_OUT_QUART, ARXLayer.Easing.EASE_IN_QUART)
+                .scale(0.96f)
+                .scaleOrigin(cornerScaleX(), cornerScaleY());
+        applySlide(created);
+        return created;
+    }
+
+    /** Default time a plain notice stays visible; 0 disables automatic dismissal. */
+    public static void setDefaultTimeout(int milliseconds) {
+        defaultTimeout = Math.max(0, milliseconds);
+    }
+
+    /** Maximum number of toasts visible at once; the oldest ones are closed first. */
+    public static void setMaxToasts(int count) {
+        maxToasts = Math.max(1, count);
+    }
+
+    /** Default corner for toasts created without an explicit one. */
+    public static void setDefaultCorner(Corner corner) {
+        defaultCorner = corner == null ? Corner.BOTTOM_RIGHT : corner;
+    }
+
+    /** Default display for screen-edge toasts. */
+    public static void setDefaultDisplay(Display value) {
+        defaultDisplay = value == null ? Display.WINDOW : value;
+    }
+
+    /** Chooses which display a screen-edge toast is placed on. */
+    public ARXToast display(Display value) {
+        display = value == null ? Display.WINDOW : value;
+        return this;
+    }
+
+    /** Sets how long this notice stays visible; 0 disables the automatic dismissal. */
+    public ARXToast timeout(int milliseconds) {
+        timeout = Math.max(0, milliseconds);
+        return this;
+    }
+
+    /** Sets the distance between the toast and the window edge. */
+    public ARXToast margin(int pixels) {
+        margin = Math.max(0, pixels);
+        return this;
+    }
+
+    /** Shows a plain notice. */
+    public void show(String message) {
+        show(null, message, null);
+    }
+
+    /** Shows a notice with a title. */
+    public void show(String title, String message) {
+        show(title, message, null);
+    }
+
+    /** Shows a notice with a title and an optional icon. */
+    public void show(String title, String message, Icon icon) {
+        clearContent();
+        JPanel panel = content();
+        if (title != null && !title.isBlank()) {
+            panel.add(caption(title), "wrap");
+        }
+        if (icon != null) {
+            panel.add(new JLabel(icon), "split 2, aligny top");
+        }
+        panel.add(detail(message == null ? "" : message), icon == null ? "wrap" : "growx, wrap");
+        open(timeout);
+    }
+
+    /** Shows progress for a worker, with a cancel button and automatic completion feedback. */
+    public void show(SwingWorker<?, ?> worker, String title) {
+        if (worker == null) {
+            throw new IllegalArgumentException("worker is required");
+        }
+        this.worker = worker;
+        clearContent();
+        JPanel panel = content();
+        JLabel status = detail("準備中…");
+        panel.add(caption(title == null ? "処理中" : title), "split 2, growx");
+
+        JButton cancel = new JButton("×");
+        cancel.setToolTipText("処理をキャンセル");
+        cancel.setBorderPainted(false);
+        cancel.setContentAreaFilled(false);
+        cancel.setFocusPainted(false);
+        cancel.setForeground(ThemedColor.of("Label.foreground", Color.WHITE));
+        cancel.addActionListener(event -> {
+            worker.cancel(true);
+            status.setText("キャンセルしました");
+            closeSoon(700);
+        });
+        panel.add(cancel, "right, wrap");
+
+        JProgressBar bar = new JProgressBar(0, 100);
+        bar.setIndeterminate(true);
+        bar.setStringPainted(true);
+        panel.add(bar, "wrap, growx");
+        panel.add(status, "wrap");
+
+        workerListener = new PropertyChangeListener() {
+            @Override
+            public void propertyChange(PropertyChangeEvent event) {
+                if (!SwingUtilities.isEventDispatchThread()) {
+                    SwingUtilities.invokeLater(() -> update(event));
+                } else {
+                    update(event);
+                }
+            }
+
+            private void update(PropertyChangeEvent event) {
+                if (!isShowing()) {
+                    return;
+                }
+                switch (event.getPropertyName()) {
+                case "progress" -> {
+                    int value = (Integer) event.getNewValue();
+                    bar.setIndeterminate(value < 0);
+                    if (value >= 0) {
+                        bar.setValue(value);
+                        bar.setString(value + "%");
+                    }
+                }
+                case "state" -> {
+                    if (worker.isDone()) {
+                        if (worker.isCancelled()) {
+                            status.setText("キャンセルされました");
+                        } else {
+                            try {
+                                if (worker.get() instanceof Exception error) {
+                                    status.setText("失敗: " + error.getMessage());
+                                    cancel.setEnabled(false);
+                                    closeSoon(2000);
+                                    return;
+                                }
+                            } catch (Exception ignored) {
+                                status.setText("失敗しました");
+                                cancel.setEnabled(false);
+                                closeSoon(2000);
+                                return;
+                            }
+                            bar.setIndeterminate(false);
+                            bar.setValue(100);
+                            bar.setString("100%");
+                            status.setText("完了しました");
+                        }
+                        cancel.setEnabled(false);
+                        closeSoon(1400);
+                    }
+                }
+                default -> {
+                }
+                }
+            }
+        };
+        worker.addPropertyChangeListener(workerListener);
+        open(0);
+    }
+
+    /** Closes the toast with its close animation. */
+    public void close() {
+        if (dismissTimer != null) {
+            dismissTimer.stop();
+            dismissTimer = null;
+        }
+        if (workerListener != null && worker != null) {
+            worker.removePropertyChangeListener(workerListener);
+            workerListener = null;
+        }
+        deregister();
+        layer.close();
+        if (screenWindow != null) {
+            JWindow window = screenWindow;
+            screenWindow = null;
+            Timer disposal = new Timer(exitDuration + 80, event -> {
+                window.dispose();
+            });
+            disposal.setRepeats(false);
+            disposal.start();
+        }
+    }
+
+    /** @return true while the toast is showing */
+    public boolean isShowing() {
+        return layer.isShowing();
+    }
+
+    /** Removes the widgets of a previous notice so the panel can be reused. */
+    private void clearContent() {
+        content().removeAll();
+    }
+
+    private JPanel content() {
+        return (JPanel) layer.content();
+    }
+
+    private JLabel caption(String text) {
+        return sharpLabel(text, UIManager.getFont("Label.font").deriveFont(Font.BOLD));
+    }
+
+    private JLabel detail(String text) {
+        return sharpLabel(text, UIManager.getFont("Label.font"));
+    }
+
+    private static JLabel sharpLabel(String text, Font font) {
+        JLabel label = new JLabel(text) {
+            @Override
+            protected void paintComponent(Graphics graphics) {
+                Graphics2D g = (Graphics2D) graphics.create();
+                try {
+                    g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING,
+                            RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+                    g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                    super.paintComponent(g);
+                } finally {
+                    g.dispose();
+                }
+            }
+        };
+        label.setFont(font);
+        label.setForeground(ThemedColor.of("Label.foreground", Color.WHITE));
+        return label;
+    }
+
+    private void open(int autoClose) {
+        // A toast is rebuilt for each notice so its content always matches the message.
+        if (isShowing()) {
+            close();
+        }
+        if (screen && screenWindow == null) {
+            installScreenWindow();
+        }
+        register();
+        if (screen && screenWindow != null) {
+            // installScreenWindow() ran before register(), so its placement used the default offset.
+            screenWindow.setBounds(screenRectangle());
+        }
+        layer.show();
+        if (screen && screenWindow != null) {
+            screenWindow.setVisible(true);
+        }
+        if (autoClose > 0) {
+            dismissTimer = new Timer(autoClose, event -> close());
+            dismissTimer.setRepeats(false);
+            dismissTimer.start();
+        }
+    }
+
+    private void closeSoon(int millis) {
+        if (dismissTimer != null) {
+            dismissTimer.stop();
+        }
+        dismissTimer = new Timer(millis, event -> close());
+        dismissTimer.setRepeats(false);
+        dismissTimer.start();
+    }
+
+    private void register() {
+        if (counted) {
+            return;
+        }
+        while (VISIBLE.size() >= maxToasts) {
+            VISIBLE.get(0).close();
+        }
+        stackOffset = stackingOffset();
+        VISIBLE.add(this);
+        counted = true;
+    }
+
+    private void deregister() {
+        if (counted) {
+            VISIBLE.remove(this);
+            counted = false;
+            reflow();
+        }
+    }
+
+    /** Slides every remaining toast to its new place after one was removed. */
+    private static void reflow() {
+        for (ARXToast toast : VISIBLE) {
+            toast.slideTo(toast.stackingOffset());
+        }
+    }
+
+    private void slideTo(int target) {
+        if (stackOffset == target) {
+            return;
+        }
+        if (slideTimer != null) {
+            slideTimer.stop();
+        }
+        int from = stackOffset;
+        int delta = target - from;
+        int[] frame = {0};
+        slideTimer = new Timer(16, event -> {
+            frame[0]++;
+            float t = Math.min(1f, frame[0] / (float) REFLOW_FRAMES);
+            float eased = 1f - (1f - t) * (1f - t) * (1f - t);
+            stackOffset = from + Math.round(delta * eased);
+            reposition();
+            if (t >= 1f) {
+                event.getSource();
+                ((Timer) event.getSource()).stop();
+                slideTimer = null;
+            }
+        });
+        slideTimer.start();
+    }
+
+    private void reposition() {
+        if (screen && screenWindow != null) {
+            screenWindow.setBounds(screenRectangle());
+        } else {
+            layer.relayout();
+        }
+    }
+
+    /** Computes the panel rectangle from the chosen corner and the toasts already stacked there. */
+    private Rectangle bounds() {
+        JRootPane root = SwingUtilities.getRootPane(owner);
+        if (!screen && root == null) {
+            return null;
+        }
+        JLayeredPane pane = screenWindow == null ? root.getLayeredPane() : screenWindow.getLayeredPane();
+        Dimension preferred = content().getPreferredSize();
+        int width = preferred.width;
+        int height = preferred.height;
+        if (screen) {
+            // The surrounding JWindow is already at the screen corner; leave room for the shadow.
+            return new Rectangle(SCREEN_PAD, SCREEN_PAD, width, height);
+        }
+        int offset = stackOffset;
+        int x = corner == Corner.TOP_LEFT || corner == Corner.BOTTOM_LEFT
+                ? margin : pane.getWidth() - width - margin;
+        int y = corner == Corner.TOP_LEFT || corner == Corner.TOP_RIGHT
+                ? margin + offset : pane.getHeight() - height - margin - offset;
+        return new Rectangle(x, Math.max(0, y), width, height);
+    }
+
+    /** Sum of the heights of toasts already visible in the same corner. */
+    private int stackingOffset() {
+        Object key = stackKey();
+        int offset = 0;
+        for (ARXToast other : VISIBLE) {
+            if (other == this) {
+                break;
+            }
+            if (other.corner == corner && key.equals(other.stackKey())) {
+                // The screen window carries transparent shadow padding; the visible panel is what
+                // matters, so stack by its height rather than the window's.
+                offset += other.content().getHeight() + GAP;
+            }
+        }
+        return offset;
+    }
+
+    private Object stackKey() {
+        return screen ? graphicsConfiguration() : SwingUtilities.getRootPane(owner);
+    }
+
+    /** Creates the borderless always-on-top window and rebuilds the layer around a dummy host. */
+    private void installScreenWindow() {
+        Window parent = SwingUtilities.getWindowAncestor(owner);
+        screenWindow = new JWindow(parent);
+        screenWindow.setAlwaysOnTop(true);
+        screenWindow.setFocusableWindowState(false);
+        // Like JavaFX's Popup, the window itself is fully transparent; only the layer's rounded
+        // panel paints. SharpLabel forces antialiasing explicitly because Swing disables LCD text
+        // rendering on translucent native windows.
+        screenWindow.setBackground(new Color(0, 0, 0, 0));
+        JRootPane root = screenWindow.getRootPane();
+        root.setOpaque(false);
+        root.getLayeredPane().setOpaque(false);
+        root.getGlassPane().setVisible(false);
+        JPanel host = new JPanel();
+        host.setOpaque(false);
+        screenWindow.setContentPane(host);
+        Rectangle place = screenRectangle();
+        screenWindow.setBounds(place);
+        layer = buildLayer(host);
+    }
+
+    /** Screen-corner rectangle, honouring the taskbar/work-area insets of the owner's display. */
+    private Rectangle screenRectangle() {
+        GraphicsConfiguration configuration = graphicsConfiguration();
+        Rectangle screen = configuration.getBounds();
+        Insets insets = Toolkit.getDefaultToolkit().getScreenInsets(configuration);
+        Dimension preferred = content().getPreferredSize();
+        int width = preferred.width + SCREEN_PAD * 2;
+        int height = preferred.height + SCREEN_PAD * 2;
+        int offset = stackOffset;
+        int x = corner == Corner.TOP_LEFT || corner == Corner.BOTTOM_LEFT
+                ? screen.x + insets.left : screen.x + screen.width - insets.right - width;
+        int y = corner == Corner.TOP_LEFT || corner == Corner.TOP_RIGHT
+                ? screen.y + insets.top + offset
+                : screen.y + screen.height - insets.bottom - height - offset;
+        return new Rectangle(x, Math.max(screen.y, y), width, height);
+    }
+
+    private GraphicsConfiguration graphicsConfiguration() {
+        if (display == Display.MOUSE) {
+            GraphicsConfiguration pointer = configurationAt(MouseInfo.getPointerInfo().getLocation());
+            if (pointer != null) {
+                return pointer;
+            }
+        }
+        if (display == Display.WINDOW) {
+            Window window = SwingUtilities.getWindowAncestor(owner);
+            if (window != null && window.getGraphicsConfiguration() != null) {
+                return window.getGraphicsConfiguration();
+            }
+        }
+        return GraphicsEnvironment.getLocalGraphicsEnvironment()
+                .getDefaultScreenDevice().getDefaultConfiguration();
+    }
+
+    /** @return the configuration whose bounds contain the point, or null when none does */
+    private static GraphicsConfiguration configurationAt(java.awt.Point point) {
+        for (java.awt.GraphicsDevice device : GraphicsEnvironment.getLocalGraphicsEnvironment().getScreenDevices()) {
+            GraphicsConfiguration configuration = device.getDefaultConfiguration();
+            if (configuration.getBounds().contains(point)) {
+                return configuration;
+            }
+        }
+        return null;
+    }
+
+    private float cornerScaleX() {
+        return corner == Corner.TOP_LEFT || corner == Corner.BOTTOM_LEFT ? 0f : 1f;
+    }
+
+    private float cornerScaleY() {
+        return corner == Corner.TOP_LEFT || corner == Corner.TOP_RIGHT ? 0f : 1f;
+    }
+
+    /** Slides in from the nearest window edge. */
+    private void applySlide(ARXLayer target) {
+        int travel = 24;
+        int x = corner == Corner.TOP_LEFT || corner == Corner.BOTTOM_LEFT ? -travel : travel;
+        int y = corner == Corner.TOP_LEFT || corner == Corner.TOP_RIGHT ? -travel : travel;
+        target.enterFrom(x, y).exitTo(x, y);
+    }
+}

@@ -35,6 +35,9 @@ import javax.swing.JPanel;
 import javax.swing.JPopupMenu;
 import javax.swing.Scrollable;
 import javax.swing.SwingConstants;
+import javax.swing.SwingWorker;
+import javax.swing.JSpinner;
+import javax.swing.SpinnerNumberModel;
 import javax.swing.table.DefaultTableModel;
 
 import freja.Icons;
@@ -53,6 +56,7 @@ import laevatain.component.ARXScrollPane;
 import laevatain.component.ARXSearchField;
 import laevatain.component.ARXTable;
 import laevatain.component.ARXTextField;
+import laevatain.component.ARXToast;
 import laevatain.component.ARXToggle;
 import laevatain.component.ARXWrapLabel;
 import laevatain.util.ThemedColor;
@@ -108,9 +112,9 @@ public final class ShowcasePanel extends JPanel {
         body.add(new Card("ポップアップ", "アンカーの上下左右に開きます", popupDemo()), "grow, aligny top");
         body.add(new Card("コンテキストメニュー", "右クリックで項目・サブメニュー・ラジオ選択を確認できます", contextMenu()),
                 "grow, aligny top, wrap");
-        body.add(new Card("ダイアログ", "中央にモーダル風のパネルを表示します", dialogDemo()),
-                "grow, aligny top");
-        body.add(new Card("リスト", "項目を選択すると結果が表示されます", listWidget()), "grow, aligny top");
+        body.add(new Card("ダイアログ", "中央にモーダル風のパネルを表示します", dialogDemo()), "grow, aligny top");
+        body.add(new Card("トースト", "四隅への通知と進捗表示・キャンセル", toastDemo()), "grow, aligny top");
+        body.add(new Card("リスト", "項目を選択すると結果が表示されます", listWidget()), "grow, aligny top, wrap");
         body.add(new Card("テーブル", "ヘッダー付きの表", table()), "grow, aligny top, wrap");
         return body;
     }
@@ -314,6 +318,79 @@ public final class ShowcasePanel extends JPanel {
 
         holder[0] = new ARXDialog(this, content).title(title).size(360, confirm ? 170 : 150);
         holder[0].show();
+    }
+
+    private JComponent toastDemo() {
+        JPanel column = transparent(new MigLayout("insets 0, gap 10", "[grow,fill]"));
+        ARXComboBox<ARXToast.Corner> corner = new ARXComboBox<>(ARXToast.Corner.values());
+        corner.setSelectedItem(ARXToast.Corner.BOTTOM_RIGHT);
+        column.add(corner, "wrap");
+
+        JSpinner seconds = new JSpinner(new SpinnerNumberModel(3, 0, 60, 1));
+        JSpinner maximum = new JSpinner(new SpinnerNumberModel(5, 1, 10, 1));
+        ARXComboBox<ARXToast.Display> display = new ARXComboBox<>(ARXToast.Display.values());
+        display.setSelectedItem(ARXToast.Display.WINDOW);
+        JPanel options = transparent(new MigLayout("insets 0, gap 8, wrap 2", "[grow,fill][]"));
+        options.add(label("表示時間 (秒・0で固定)", Theme.font(Font.PLAIN, 12), Theme.MUTED));
+        options.add(seconds);
+        options.add(label("通知の上限", Theme.font(Font.PLAIN, 12), Theme.MUTED));
+        options.add(maximum);
+        options.add(label("画面端のディスプレイ", Theme.font(Font.PLAIN, 12), Theme.MUTED));
+        options.add(display);
+        column.add(options, "wrap");
+
+        JPanel actions = transparent(new MigLayout("insets 0, gap 8, wrap 2", "[][]"));
+        actions.add(new ARXButton("通知", null, ARXButton.Variant.SECONDARY, () -> {
+            ARXToast.setMaxToasts(((Number) maximum.getValue()).intValue());
+            showNotice((ARXToast.Corner) corner.getSelectedItem(), seconds(seconds));
+        }));
+        actions.add(new ARXButton("進捗タスク", null, ARXButton.Variant.PRIMARY,
+                () -> showProgress((ARXToast.Corner) corner.getSelectedItem())));
+        actions.add(new ARXButton("画面端", null, ARXButton.Variant.TINTED, () -> {
+            ARXToast.setMaxToasts(((Number) maximum.getValue()).intValue());
+            showScreenNotice((ARXToast.Corner) corner.getSelectedItem(), seconds(seconds),
+                    (ARXToast.Display) display.getSelectedItem());
+        }));
+        column.add(actions);
+        return column;
+    }
+
+    private static int seconds(JSpinner spinner) {
+        return ((Number) spinner.getValue()).intValue() * 1000;
+    }
+
+    private void showNotice(ARXToast.Corner corner, int timeout) {
+        new ARXToast(this, corner == null ? ARXToast.Corner.BOTTOM_RIGHT : corner)
+                .timeout(timeout)
+                .show("お知らせ", "これはトースト通知です。", Icons.check(14, Theme.ACCENT));
+    }
+
+    private void showScreenNotice(ARXToast.Corner corner, int timeout, ARXToast.Display display) {
+        new ARXToast(this, corner == null ? ARXToast.Corner.BOTTOM_RIGHT : corner)
+                .screen()
+                .display(display)
+                .timeout(timeout)
+                .show("画面端の通知", "アプリの外、ディスプレイの端に表示します。",
+                        Icons.check(14, Theme.ACCENT));
+    }
+
+    private void showProgress(ARXToast.Corner corner) {
+        SwingWorker<Integer, Void> worker = new SwingWorker<>() {
+            @Override
+            protected Integer doInBackground() throws Exception {
+                for (int i = 0; i <= 100; i++) {
+                    if (isCancelled()) {
+                        return 0;
+                    }
+                    setProgress(i);
+                    Thread.sleep(40);
+                }
+                return 100;
+            }
+        };
+        new ARXToast(this, corner == null ? ARXToast.Corner.BOTTOM_RIGHT : corner)
+                .show(worker, "ファイルを処理中");
+        worker.execute();
     }
 
     // ------------------------------------------------------------------
