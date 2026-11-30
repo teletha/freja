@@ -13,7 +13,6 @@ import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
 import java.awt.Dimension;
-import java.awt.Point;
 import java.awt.Rectangle;
 import java.util.concurrent.atomic.AtomicLong;
 
@@ -30,15 +29,13 @@ import raven.modal.option.Option;
  * An animated popup backed by {@code swing-modal-dialog}.
  * <p>
  * Unlike {@code JPopupMenu}, the popup stays inside the owning window, is drawn on the window's
- * layered pane and animates both open and close. It is positioned relative to the component that
- * owns it (by default centred above it) and is dismissed by an outside click or Escape.
+ * layered pane and animates both open and close. It is centred above the component that owns it
+ * (or below when there is not enough room above) and is dismissed by an outside click or Escape.
  * </p>
  */
 public final class ARXPopup {
 
     private static final AtomicLong IDS = new AtomicLong();
-
-    private static final Color BACKGROUND = new Color(24, 24, 24);
 
     private final Component owner;
 
@@ -55,9 +52,6 @@ public final class ARXPopup {
     private int height = -1;
 
     private float opacity = 0.7f;
-
-    /** Optional point, in the owner's coordinates, where the popup's top-left corner is placed. */
-    private Point anchor;
 
     /**
      * Guards the window between {@code showModal} and the EDT task that actually registers the
@@ -76,7 +70,7 @@ public final class ARXPopup {
             throw new IllegalArgumentException("owner and content are required");
         }
         this.owner = owner;
-        this.modal = new PopupModal(content);
+        this.modal = new PopupModal(content, opacity);
         this.option = createOption();
     }
 
@@ -108,23 +102,11 @@ public final class ARXPopup {
         }
         Dimension size = size();
         option.getLayoutOption().setSize(size.width, size.height);
-        JComponent root = rootPane(owner);
-        Rectangle bounds = SwingUtilities.convertRectangle(owner.getParent(), owner.getBounds(), root);
-        int x;
-        int y;
-        if (anchor != null) {
-            Point at = SwingUtilities.convertPoint(owner, anchor, root);
-            x = at.x;
-            y = at.y + gap;
-            if (y + size.height > root.getHeight()) {
-                y = at.y - gap - size.height;
-            }
-        } else {
-            x = bounds.x + (bounds.width - size.width) / 2;
-            y = bounds.y - gap - size.height;
-            if (y < 0) {
-                y = bounds.y + bounds.height + gap;
-            }
+        Rectangle bounds = SwingUtilities.convertRectangle(owner.getParent(), owner.getBounds(), rootPane(owner));
+        int x = bounds.x + (bounds.width - size.width) / 2;
+        int y = bounds.y - gap - size.height;
+        if (y < 0) {
+            y = bounds.y + bounds.height + gap;
         }
         option.getLayoutOption().setLocation(x, y);
         pendingShow = true;
@@ -140,6 +122,13 @@ public final class ARXPopup {
         }
     }
 
+    /** Closes the popup at once, so it can be reopened immediately with new settings. */
+    public void closeImmediately() {
+        if (ModalDialog.isIdExist(id)) {
+            ModalDialog.closeModalImmediately(id);
+        }
+    }
+
     /**
      * Whether the popup is currently open.
      *
@@ -147,15 +136,6 @@ public final class ARXPopup {
      */
     public boolean isShowing() {
         return ModalDialog.isIdExist(id);
-    }
-
-    /**
-     * Anchors the popup's top-left corner at a point in the owner's coordinates, or centres it above
-     * the owner when null.
-     */
-    public ARXPopup anchor(Point point) {
-        anchor = point == null ? null : new Point(point);
-        return this;
     }
 
     /** Sets the distance between the owner and the popup. */
@@ -207,8 +187,7 @@ public final class ARXPopup {
      */
     public ARXPopup backgroundOpacity(float opacity) {
         float value = Math.max(0f, Math.min(1f, opacity));
-        modal.setBackground(new Color(BACKGROUND.getRed(), BACKGROUND.getGreen(), BACKGROUND.getBlue(),
-                (int) Math.round(value * 255)));
+        modal.setBackground(new Color(24, 24, 24, (int) Math.round(value * 255)));
         return this;
     }
 
@@ -234,13 +213,13 @@ public final class ARXPopup {
     /** The modal wrapper which holds the caller's content. */
     private static final class PopupModal extends Modal {
 
-        PopupModal(JComponent content) {
+        PopupModal(JComponent content, float opacity) {
             setLayout(new BorderLayout());
             // The library's PanelSlider paints its own background from this colour. Keeping this
             // wrapper and the content non-opaque leaves a single translucent layer, so the video
             // underneath stays visible through the panel.
             setOpaque(false);
-            setBackground(new Color(BACKGROUND.getRed(), BACKGROUND.getGreen(), BACKGROUND.getBlue(), 178));
+            setBackground(new Color(24, 24, 24, (int) Math.round(opacity * 255)));
             content.setOpaque(false);
             add(content, BorderLayout.CENTER);
         }

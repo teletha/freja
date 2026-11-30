@@ -87,6 +87,7 @@ import freja.media.ui.ThumbnailCache;
 import freja.media.ui.ViewerListener;
 import freja.media.ui.ViewerWindow;
 import freja.setting.WindowSettings;
+import freja.showcase.ShowcasePanel;
 import freja.setting.ui.SettingsPanel;
 import freja.util.PathUtil;
 import imagify.Imagify;
@@ -421,6 +422,7 @@ public final class MainWindow extends JFrame {
             }
         });
         panes.add(fileManager, "files");
+        panes.add(new ShowcasePanel(), "showcase");
         add(panes, "grow, push");
         add(activityBar(), "dock west, growy");
         switchPane(WindowSettings.activity());
@@ -465,6 +467,7 @@ public final class MainWindow extends JFrame {
         activityButtons.add(new ActivityButton("viewer", Icons.grid(20, Theme.MUTED), "写真ライブラリ", () -> switchPane("viewer")));
         activityButtons.add(new ActivityButton("files", Icons.folder(20, Theme.MUTED), "ファイル", () -> switchPane("files")));
         activityButtons.add(new ActivityButton("settings", Icons.settings(20, Theme.MUTED), "設定", () -> switchPane("settings")));
+        activityButtons.add(new ActivityButton("showcase", Icons.of("mdi:monitor", 20, Theme.MUTED), "UI ショーケース", () -> switchPane("showcase")));
         for (ActivityButton button : activityButtons) {
             bar.add(button);
         }

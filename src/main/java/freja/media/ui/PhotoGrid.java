@@ -18,7 +18,6 @@ import java.awt.FontMetrics;
 import java.awt.GradientPaint;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
-import java.awt.GridLayout;
 import java.awt.Paint;
 import java.awt.Point;
 import java.awt.Rectangle;
@@ -35,21 +34,21 @@ import java.awt.image.BufferedImage;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
-import java.util.EnumMap;
 import java.util.HashSet;
-import java.util.Locale;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
+
 import javax.swing.AbstractAction;
 import javax.swing.BorderFactory;
 import javax.swing.Icon;
-import javax.swing.JButton;
+import javax.swing.JCheckBoxMenuItem;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
-import javax.swing.JPanel;
+import javax.swing.JPopupMenu;
 import javax.swing.JScrollBar;
 import javax.swing.JScrollPane;
 import javax.swing.JViewport;
@@ -64,12 +63,8 @@ import freja.Theme;
 import freja.media.Folder;
 import freja.media.Photo;
 import freja.media.PhotoFilter.SortOrder;
-
 import laevatain.api.ComponentHelper;
-import laevatain.component.ARXPopup;
 import laevatain.util.InspectorSupport;
-
-import raven.modal.option.BorderOption;
 
 /**
  * A virtualized, Picasa-like thumbnail grid.
@@ -84,40 +79,69 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
     public enum GroupMode {
         NONE, DATE, FOLDER
     }
+
     private static final int OUTER = 26;
+
     private static final int CELL_GAP = 2;
+
     private static final int CELL_PADDING = 6;
+
     private static final int HEADER_HEIGHT = 64;
+
     /** Horizontal padding, gap and chevron width of the painted sort-order select control. */
     private static final int SELECT_PADDING = 7;
+
     private static final int SELECT_GAP = 5;
+
     private static final int SELECT_CHEVRON = 6;
+
     private static final int TOP = 8;
+
     private static final DateTimeFormatter RANGE_DATE = DateTimeFormatter.ofPattern("yyyy/M/d");
+
     /** Badge glyphs are shared: painting hundreds of cells must not create SVG icons each frame. */
     private static final Icon FAVORITE_ICON = Icons.star(17, Theme.GOLD, true);
+
     private static final Icon VIDEO_ICON = Icons.play(11, Color.WHITE);
+
     private final ThumbnailCache cache;
+
     /** Reusable renderer for every piece of text painted inside the grid. */
     private final TextRenderer text = new TextRenderer();
+
     private List<Photo> photos = List.of();
+
     /** Photo id to saved playback position, used to mark videos which are only partly watched. */
     private Map<Long, Long> playbackPositions = Map.of();
+
     private final List<LayoutRow> rows = new ArrayList<>();
+
     private GroupMode grouping = GroupMode.DATE;
+
     private List<Folder> sections = List.of();
+
     /** The order applied to the whole view, and whether folders override it with their own sort. */
     private SortOrder viewOrder;
+
     private boolean perFolderOrder;
+
     private Timer scrollAnimator;
+
     private JScrollBar animatedScrollBar;
+
     private int scrollTarget;
+
     private int scrollStartValue;
+
     private long scrollStartTime;
+
     private int scrollDuration;
+
     private String stickyKey;
+
     /** Suppresses folder-change notifications while a resize rebuilds the virtual layout. */
     private boolean suppressStickyNotification;
+
     /**
      * The folder a sidebar selection is bringing into view. Until it reaches the top of the
      * viewport - or the user scrolls by hand - the sticky header must not move the sidebar away
@@ -125,63 +149,84 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
      * following the sticky header there would silently select its neighbour.
      */
     private long pinnedFolder = -1;
+
     private JScrollPane scrollPane;
+
     private int thumbSize = 170;
+
     private int columns = 1;
+
     private int gridLeft = OUTER;
+
     private int totalHeight;
+
     /** The lead selection, used by the inspector and the keyboard. */
     private int selectedIndex = -1;
+
     private final Set<Integer> selectedIndices = new HashSet<>();
+
     /** Where a Shift-click range starts. */
     private int anchorIndex = -1;
+
     private int hoverIndex = -1;
+
     /**
      * A refresh is still loading the view; the empty hint would only flash before it arrives.
      * Starts true because the first view is loaded asynchronously after the window is built.
      */
     private boolean loading = true;
+
     /** Whether any folder is registered, even if it has no photos yet. */
     private boolean hasFolders;
+
     private Consumer<Photo> onSelection = photo -> {
     };
+
     private Consumer<Photo> onOpen = photo -> {
     };
+
     private BiConsumer<Photo, Point> onContextMenu = (photo, point) -> {
     };
+
     private Consumer<Long> onStickyFolder = folderId -> {
     };
+
     /** Receives the folder whose header's tag chip was clicked. */
     private BiConsumer<Long, Point> onTagFolder = (folderId, point) -> {
     };
+
     /**
      * Receives a sort order chosen from a header's sort label. The folder identifier is -1 when the
      * header does not belong to one folder (the "その他" header), meaning the whole view.
      */
     private SortOrderListener onSortOrder = (folderId, order) -> {
     };
+
     /** Receives the folder and order picked from a header's sort label. */
     @FunctionalInterface
     public interface SortOrderListener {
         void onSortOrder(long folderId, SortOrder order);
     }
+
     /** Clickable areas of the tag chips painted in the current frame. */
     private final List<TagHit> tagHits = new ArrayList<>();
+
     private record TagHit(String folderKey, Rectangle bounds) {
     }
+
     /** Clickable areas of the header sort labels painted in the current frame. */
     private final List<SortHit> sortHits = new ArrayList<>();
+
     /** A header's sort label: the folder it belongs to (-1 for the whole view) and its order. */
     private record SortHit(long folderId, SortOrder order, Rectangle bounds) {
     }
-    /** Rows of the ARX sort popup, kept so the active one can be highlighted before showing. */
-    private final Map<SortOrder, JButton> sortItems = new EnumMap<>(SortOrder.class);
-    private ARXPopup sortPopup;
-    private SortHit activeSort;
+
     private Consumer<List<Photo>> onRemove = photos -> {
     };
+
     private Consumer<List<Photo>> onDeleteFromDisk = photos -> {
     };
+
     /** One visual row, either a date header or a row of cells with per-photo heights. */
     private record LayoutRow(int y, int height, int[] indices, String title, int count, String note, String groupKey, int[] cellHeights, List<String> tags, SortOrder order) {
         boolean header() {
@@ -232,8 +277,10 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
 
     public PhotoGrid(ThumbnailCache cache) {
         this.cache = cache;
-        opaque(true).background(Theme.BACKGROUND).focusable(true)
-                .cursor(Cursor.getDefaultCursor()).border(BorderFactory.createEmptyBorder());
+        opaque(true).background(Theme.BACKGROUND)
+                .focusable(true)
+                .cursor(Cursor.getDefaultCursor())
+                .border(BorderFactory.createEmptyBorder());
         addMouseListener(new MouseAdapter() {
             @Override
             public void mousePressed(MouseEvent event) {
@@ -282,6 +329,7 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
                     clearSelection();
                 }
             }
+
             @Override
             public void mouseClicked(MouseEvent event) {
                 if (event.getClickCount() == 2 && SwingUtilities.isLeftMouseButton(event)) {
@@ -316,6 +364,7 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
                     setHover(index);
                 }
             }
+
             @Override
             public void mouseExited(MouseEvent event) {
                 setHover(-1);
@@ -329,63 +378,9 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
         });
         addMouseWheelListener(this::handleMouseWheel);
         installKeys();
-        initSortPopup();
         InspectorSupport.register(this);
     }
 
-    /** Builds the ARX-styled sort chooser once; only the highlighted order changes per header. */
-    private void initSortPopup() {
-        JPanel panel = new JPanel(new GridLayout(0, 1, 0, 2));
-        panel.setBackground(new Color(24, 24, 24));
-        for (SortOrder order : SortOrder.values()) {
-            JButton item = new JButton(sortLabel(order), sortIcon(order)) {
-                @Override
-                public Dimension getPreferredSize() {
-                    return new Dimension(132, 30);
-                }
-
-                @Override
-                protected void paintComponent(Graphics graphics) {
-                    Graphics2D g = (Graphics2D) graphics.create();
-                    try {
-                        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                        boolean selected = activeSort != null && order == activeSort.order();
-                        if (selected || getModel().isRollover()) {
-                            g.setColor(selected ? new Color(0x3EA6FF) : new Color(255, 255, 255, 35));
-                            g.fillRoundRect(0, 0, getWidth(), getHeight(), 8, 8);
-                        }
-                    } finally {
-                        g.dispose();
-                    }
-                    super.paintComponent(graphics);
-                }
-            };
-            item.setHorizontalAlignment(SwingConstants.LEFT);
-            item.setIconTextGap(10);
-            item.setForeground(Color.WHITE);
-            item.setFont(Theme.font(Font.PLAIN, 12));
-            item.setFocusPainted(false);
-            item.setBorderPainted(false);
-            item.setContentAreaFilled(false);
-            item.setOpaque(false);
-            item.setBorder(BorderFactory.createEmptyBorder(0, 8, 0, 8));
-            item.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-            item.addActionListener(event -> {
-                SortHit hit = activeSort;
-                if (hit != null && order != hit.order()) {
-                    onSortOrder.onSortOrder(hit.folderId(), order);
-                }
-                sortPopup.close();
-            });
-            sortItems.put(order, item);
-            panel.add(item);
-        }
-        sortPopup = new ARXPopup(this, panel)
-                .size(150, SortOrder.values().length * 32 + 8)
-                .gap(4)
-                .duration(140)
-                .border(8, BorderOption.Shadow.SMALL);
-    }
     /**
      * A resize changes the column count, which moves every section header. Keep the same folder at
      * the top of the viewport so the sidebar selection does not jump to a different folder.
@@ -416,11 +411,13 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
             stickyKey = key;
         }
     }
+
     @Override
     public void addNotify() {
         super.addNotify();
         installScrollListener();
     }
+
     private void installScrollListener() {
         JScrollPane pane = (JScrollPane) SwingUtilities.getAncestorOfClass(JScrollPane.class, this);
         if (pane == null) {
@@ -441,6 +438,7 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
             }
         });
     }
+
     @Override
     protected void processMouseWheelEvent(MouseWheelEvent event) {
         handleMouseWheel(event);
@@ -448,6 +446,7 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
             super.processMouseWheelEvent(event);
         }
     }
+
     private void handleMouseWheel(MouseWheelEvent event) {
         if (event.isConsumed()) {
             return;
@@ -471,36 +470,44 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
             event.consume();
         }
     }
+
     public void setOnSelection(Consumer<Photo> listener) {
         this.onSelection = listener == null ? photo -> {
         } : listener;
     }
+
     public void setOnOpen(Consumer<Photo> listener) {
         this.onOpen = listener == null ? photo -> {
         } : listener;
     }
+
     public void setOnContextMenu(BiConsumer<Photo, Point> listener) {
         this.onContextMenu = listener == null ? (photo, point) -> {
         } : listener;
     }
+
     public void setOnRemove(Consumer<List<Photo>> listener) {
         this.onRemove = listener == null ? photos -> {
         } : listener;
     }
+
     public void setOnDeleteFromDisk(Consumer<List<Photo>> listener) {
         this.onDeleteFromDisk = listener == null ? photos -> {
         } : listener;
     }
+
     /** Receives the folder whose header is currently sticky at the top of the viewport. */
     public void setOnStickyFolder(Consumer<Long> listener) {
         this.onStickyFolder = listener == null ? folderId -> {
         } : listener;
     }
+
     /** Receives the folder to open in the tag editor when its header chip is clicked. */
     public void setOnTagFolder(BiConsumer<Long, Point> listener) {
         this.onTagFolder = listener == null ? (folderId, point) -> {
         } : listener;
     }
+
     /**
      * Receives the folder and order chosen from a header's sort label; the folder is -1 when the
      * choice applies to the whole view.
@@ -511,6 +518,7 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
         this.onSortOrder = listener == null ? (folderId, order) -> {
         } : listener;
     }
+
     /**
      * Marks the view as loading. While it is, an empty grid stays blank instead of briefly showing
      * the "no photos" hint before the catalog answer arrives.
@@ -523,6 +531,7 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
             repaint();
         }
     }
+
     /**
      * Records whether folders are registered at all. The empty hint is only meaningful before the
      * first folder has been added; a registered but still empty folder should not show it.
@@ -535,11 +544,13 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
             repaint();
         }
     }
+
     /** Supplies the saved playback positions used to mark partly watched videos. */
     public void setPlaybackPositions(Map<Long, Long> positions) {
         this.playbackPositions = positions == null ? Map.of() : Map.copyOf(positions);
         repaint();
     }
+
     /**
      * Replaces the visible photos.
      *
@@ -549,6 +560,7 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
     public void setPhotos(List<Photo> photos, GroupMode grouping) {
         setPhotos(photos, grouping, List.of(), null, false);
     }
+
     /**
      * Replaces the visible photos.
      *
@@ -559,6 +571,7 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
     public void setPhotos(List<Photo> photos, GroupMode grouping, List<Folder> sections) {
         setPhotos(photos, grouping, sections, null, false);
     }
+
     /**
      * Replaces the visible photos and records which sort order is actually applied, so each folder
      * header can show its own order.
@@ -609,6 +622,7 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
         }
         repaint();
     }
+
     /**
      * Sets the size of one thumbnail.
      *
@@ -623,9 +637,11 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
         relayoutKeepingFolder();
         repaint();
     }
+
     public int thumbSize() {
         return thumbSize;
     }
+
     /**
      * Returns the selected photo.
      *
@@ -634,6 +650,7 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
     public Photo selectedPhoto() {
         return selectedIndex >= 0 && selectedIndex < photos.size() ? photos.get(selectedIndex) : null;
     }
+
     /**
      * Returns every selected photo in display order.
      *
@@ -642,6 +659,7 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
     public List<Photo> selectedPhotos() {
         return selectedIndices.stream().sorted().map(photos::get).toList();
     }
+
     /**
      * Selects a photo by identity and scrolls it into view.
      *
@@ -658,6 +676,7 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
             }
         }
     }
+
     /**
      * Selects the first photo.
      */
@@ -666,6 +685,7 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
             selectIndex(0, true);
         }
     }
+
     /**
      * Clears the selection.
      */
@@ -678,6 +698,7 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
             repaint();
         }
     }
+
     /**
      * Returns the visible photos.
      *
@@ -686,6 +707,7 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
     public List<Photo> photos() {
         return photos;
     }
+
     private void selectIndex(int index, boolean notify) {
         if (index < 0 || index >= photos.size()) {
             return;
@@ -703,6 +725,7 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
         }
         scrollTo(index);
     }
+
     /** Adds or removes one item, as a Ctrl-click does. */
     private void toggleIndex(int index) {
         if (index < 0 || index >= photos.size()) {
@@ -720,6 +743,7 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
         repaint(index);
         scrollTo(index);
     }
+
     /** Selects the span between two items, as a Shift-click does. */
     private void selectRange(int from, int to, boolean additive) {
         if (from < 0 || to < 0 || from >= photos.size() || to >= photos.size()) {
@@ -739,6 +763,7 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
         repaint();
         scrollTo(to);
     }
+
     private void selectAll() {
         if (photos.isEmpty()) {
             return;
@@ -751,12 +776,14 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
         onSelection.accept(photos.get(selectedIndex));
         repaint();
     }
+
     private void repaint(int index) {
         Rectangle bounds = cellRect(index);
         if (bounds != null) {
             repaint(bounds);
         }
     }
+
     private void setHover(int index) {
         if (hoverIndex == index) {
             return;
@@ -772,6 +799,7 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
             repaint(current);
         }
     }
+
     private void installKeys() {
         bind("LEFT", () -> move(-1, false));
         bind("RIGHT", () -> move(1, false));
@@ -801,6 +829,7 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
             }
         });
     }
+
     private void deleteSelected(boolean fromDisk) {
         List<Photo> targets = selectedPhotos();
         if (targets.isEmpty()) {
@@ -812,6 +841,7 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
             onRemove.accept(targets);
         }
     }
+
     private void bind(String key, Runnable action) {
         getInputMap(WHEN_FOCUSED).put(KeyStroke.getKeyStroke(key), key);
         getActionMap().put(key, new AbstractAction() {
@@ -823,10 +853,12 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
             }
         });
     }
+
     private void move(int delta, boolean extend) {
         int base = selectedIndex < 0 ? 0 : selectedIndex;
         moveTo(Math.max(0, Math.min(photos.size() - 1, base + delta)), extend);
     }
+
     private void moveTo(int index, boolean extend) {
         if (index < 0 || index >= photos.size()) {
             return;
@@ -838,6 +870,7 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
             anchorIndex = index;
         }
     }
+
     private void scrollTo(int index) {
         Rectangle bounds = cellRect(index);
         if (bounds != null) {
@@ -845,6 +878,7 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
             animateToVisible(bounds);
         }
     }
+
     /**
      * Scrolls to the header of a folder section. Sections at most three positions away in the
      * display order animate; anything further jumps directly.
@@ -899,16 +933,19 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
         }
         return true;
     }
+
     /**
      * Pins the sidebar selection so sticky headers do not move it until the folder reaches the top.
      */
     public void pinFolder(long folderId) {
         pinnedFolder = folderId;
     }
+
     /** Drops the selection pin, e.g. when the whole-library view is chosen. */
     public void clearPinnedFolder() {
         pinnedFolder = -1;
     }
+
     /**
      * The folder whose section will sit at the top once the running scroll animation settles, or -1
      * when nothing is animating. A folder jump glides through the sections in between, and the
@@ -926,6 +963,7 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
         }
         return folderAt(scrollTarget);
     }
+
     /**
      * The folder whose section currently owns the top of the viewport, read from the layout rather
      * than from the last painted sticky header. The header only catches up on the next paint, so a
@@ -939,6 +977,7 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
         }
         return folderAt(getVisibleRect().y);
     }
+
     private long folderAt(int y) {
         LayoutRow header = currentFolderHeader(y);
         if (header == null || header.groupKey() == null) {
@@ -950,6 +989,7 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
             return -1;
         }
     }
+
     /**
      * Brings the view back to the first photo. Selecting the entry the grid is already showing is a
      * deliberate request to return to its start, so it needs the same glide the folder jump gives.
@@ -964,6 +1004,7 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
         JScrollBar bar = pane.getVerticalScrollBar();
         animateTo(bar, bar.getMinimum());
     }
+
     private void animateToVisible(Rectangle bounds) {
         JScrollPane pane = scrollPane;
         if (pane == null) {
@@ -985,9 +1026,11 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
         int maximum = Math.max(minimum, bar.getMaximum() - bar.getVisibleAmount());
         scrollBarTo(bar, Math.max(minimum, Math.min(maximum, destination)));
     }
+
     private void scrollBarTo(JScrollBar bar, int destination) {
         animateTo(bar, destination);
     }
+
     /** Time-based cubic ease-out: a consistent, smooth glide regardless of the distance. */
     private void animateTo(JScrollBar bar, int destination) {
         if (bar == null) {
@@ -1026,6 +1069,7 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
         scrollAnimator.setInitialDelay(0);
         scrollAnimator.start();
     }
+
     private void stopScrollAnimation() {
         if (scrollAnimator != null) {
             scrollAnimator.stop();
@@ -1035,6 +1079,7 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
             scrollTarget = animatedScrollBar.getValue();
         }
     }
+
     /**
      * Relays out the rows while keeping the same folder anchored at the top of the viewport. A
      * refresh - a scan importing photos, a folder count changing - grows the sections above the
@@ -1058,6 +1103,7 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
             }
         }
     }
+
     /** The folder section owning the top of the viewport, or the animation's destination. */
     private LayoutRow visibleHeader() {
         if (grouping != GroupMode.FOLDER || rows.isEmpty()) {
@@ -1065,6 +1111,7 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
         }
         return currentFolderHeader(scrollAnimator != null ? scrollTarget : getVisibleRect().y);
     }
+
     private void scrollBarToY(int y) {
         JScrollPane pane = (JScrollPane) SwingUtilities.getAncestorOfClass(JScrollPane.class, this);
         if (pane == null) {
@@ -1076,6 +1123,7 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
         int maximum = Math.max(minimum, bar.getMaximum() - bar.getVisibleAmount());
         bar.setValue(Math.max(minimum, Math.min(maximum, y)));
     }
+
     private void relayout() {
         rows.clear();
         int width = Math.max(320, getWidth());
@@ -1136,6 +1184,7 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
         preferredSize(width, Math.max(totalHeight, 300));
         revalidate();
     }
+
     /** Lays out a band of photos with a fixed width and aspect-ratio-dependent heights. */
     private int addPhotoRows(int y, int from, int to) {
         for (int start = from; start < to; start += columns) {
@@ -1154,6 +1203,7 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
         }
         return y;
     }
+
     /**
      * Landscape photos get a shorter cell so rows stay dense; portrait photos are capped at a
      * square cell and are centred with gaps on the left and right.
@@ -1167,6 +1217,7 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
         long scaled = Math.round((double) thumbSize * height / width);
         return (int) Math.max(60, Math.min(thumbSize, scaled));
     }
+
     private String dateRange(int from, int to) {
         LocalDate minimum = null;
         LocalDate maximum = null;
@@ -1184,6 +1235,7 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
         }
         return minimum.equals(maximum) ? minimum.format(RANGE_DATE) : minimum.format(RANGE_DATE) + " – " + maximum.format(RANGE_DATE);
     }
+
     private int indexAt(Point point) {
         for (LayoutRow row : rows) {
             if (row.header() || point.y < row.y() || point.y >= row.y() + row.height()) {
@@ -1198,6 +1250,7 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
         }
         return -1;
     }
+
     private Rectangle cellRect(int index) {
         if (index < 0 || index >= photos.size()) {
             return null;
@@ -1211,6 +1264,7 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
         }
         return null;
     }
+
     private Rectangle cellBounds(LayoutRow row, int column) {
         int cellWidth = thumbSize + CELL_GAP + CELL_PADDING * 2;
         int height = row.cellHeights() == null ? thumbSize : row.cellHeights()[column];
@@ -1224,6 +1278,7 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
         int top = row.y() + CELL_PADDING + (tallest - height) / 2;
         return new Rectangle(gridLeft + column * cellWidth + CELL_PADDING, top, thumbSize, height);
     }
+
     @Override
     protected void paintComponent(Graphics graphics) {
         Graphics2D g = (Graphics2D) graphics.create();
@@ -1269,6 +1324,7 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
             g.dispose();
         }
     }
+
     private void updateSticky(int top) {
         if (suppressStickyNotification) {
             return;
@@ -1297,6 +1353,7 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
             }
         }
     }
+
     private LayoutRow currentFolderHeader(int top) {
         LayoutRow first = null;
         LayoutRow passed = null;
@@ -1315,6 +1372,7 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
         }
         return passed == null ? first : passed;
     }
+
     private void paintSticky(Graphics2D g, int top) {
         if (grouping != GroupMode.FOLDER || stickyKey == null) {
             return;
@@ -1342,6 +1400,7 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
             g.setClip(clip);
         }
     }
+
     private LayoutRow nextHeaderAfter(String key) {
         boolean found = false;
         for (LayoutRow row : rows) {
@@ -1356,6 +1415,7 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
         }
         return null;
     }
+
     /** The y where a folder header is drawn while it is sticky at the top of the viewport. */
     private int stickyHeaderY(LayoutRow current, int top) {
         LayoutRow next = current.groupKey() == null ? null : nextHeaderAfter(current.groupKey());
@@ -1368,6 +1428,7 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
         }
         return stickyY;
     }
+
     private LayoutRow headerFor(String key) {
         for (LayoutRow row : rows) {
             if (row.header() && key.equals(row.groupKey())) {
@@ -1376,6 +1437,7 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
         }
         return null;
     }
+
     /** Draws a folder's tags as chips on the metadata line, stopping with an ellipsis when full. */
     private void paintTagChips(Graphics2D g, String folderKey, List<String> tags, int x, int baseline, int available) {
         Font font = Theme.font(Font.BOLD, 11);
@@ -1425,14 +1487,24 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
         // "+ タグ" affordance clickable even when there is not enough room to draw every chip.
         tagHits.add(new TagHit(folderKey, new Rectangle(x, chipY, available, chipHeight)));
     }
-    /** Opens the ARX sort chooser beside a header's sort label, marking the order it shows. */
+
+    /** Opens the sort-order chooser for a header's sort label, marking the order it shows. */
     private void showSortMenu(SortHit hit, Point point) {
-        activeSort = hit;
-        for (JButton item : sortItems.values()) {
-            item.repaint();
+        JPopupMenu menu = new JPopupMenu();
+        for (SortOrder option : SortOrder.values()) {
+            boolean selected = option == hit.order();
+            JCheckBoxMenuItem item = new JCheckBoxMenuItem(option.label(), sortIcon(option), selected);
+            Icons.markSelected(item, selected);
+            item.addActionListener(event -> {
+                if (option != hit.order()) {
+                    onSortOrder.onSortOrder(hit.folderId(), option);
+                }
+            });
+            menu.add(item);
         }
-        sortPopup.anchor(hit.bounds().getLocation()).show();
+        menu.show(this, point.x, point.y);
     }
+
     /** The icon that represents each sort order in the grid header popup. */
     private static Icon sortIcon(SortOrder order) {
         return switch (order) {
@@ -1442,13 +1514,16 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
         case SIZE -> Icons.sortBySize(14, Theme.MUTED);
         };
     }
+
     private static String sortLabel(SortOrder order) {
         return order.label();
     }
+
     /** Width of the painted select control: the label with padding on both sides and a chevron. */
     private static int sortControlWidth(FontMetrics metrics, SortOrder order) {
         return metrics.stringWidth(sortLabel(order)) + SELECT_PADDING * 2 + SELECT_GAP + SELECT_CHEVRON;
     }
+
     /**
      * How far the metadata after the sort control advances: the control's painted width, or the
      * truncated text width when the control does not fit, plus the usual trailing gap.
@@ -1458,6 +1533,7 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
         int width = control <= room ? control : Math.min(metrics.stringWidth(sortLabel(order)), room);
         return width + 10;
     }
+
     /** The folder a header belongs to, or -1 when its key is missing (the "その他" header). */
     private static long folderIdOf(LayoutRow row) {
         if (row.groupKey() == null) {
@@ -1469,6 +1545,7 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
             return -1;
         }
     }
+
     private SortHit sortHitAt(Point point) {
         for (SortHit hit : sortHits) {
             if (hit.bounds().contains(point)) {
@@ -1501,6 +1578,7 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
         }
         return null;
     }
+
     /**
      * The sort label rectangle of one header drawn at {@code rowY}, or null when it is not there.
      */
@@ -1526,6 +1604,7 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
         }
         return new SortHit(folderIdOf(row), row.order(), new Rectangle(from, chipY, width, 20));
     }
+
     private TagHit tagHitAt(Point point) {
         for (TagHit hit : tagHits) {
             if (hit.bounds().contains(point)) {
@@ -1562,6 +1641,7 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
         }
         return null;
     }
+
     private void paintHeader(Graphics2D g, LayoutRow row, int y, boolean sticky) {
         // Headers start at the outer edge, independent of how the thumbnail grid is centred.
         int x = OUTER;
@@ -1652,6 +1732,7 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
             g.drawLine(lineStart, y + HEADER_HEIGHT - 1, lineEnd, y + HEADER_HEIGHT - 1);
         }
     }
+
     private void paintCell(Graphics2D g, int index, LayoutRow row, int column) {
         Photo photo = photos.get(index);
         Rectangle cell = cellBounds(row, column);
@@ -1710,13 +1791,10 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
             double badgeX = cardX + 8;
             double badgeY = cardY + 8;
             g.setColor(new Color(0, 0, 0, 200));
-            g.fill(new RoundRectangle2D.Double(badgeX, badgeY, badgeWidth, badgeHeight,
-                    badgeHeight / 2.0, badgeHeight / 2.0));
-            play.paintIcon(this, g, (int) Math.round(badgeX + 1),
-                    (int) Math.round(badgeY + (badgeHeight - iconHeight) / 2.0));
+            g.fill(new RoundRectangle2D.Double(badgeX, badgeY, badgeWidth, badgeHeight, badgeHeight / 2.0, badgeHeight / 2.0));
+            play.paintIcon(this, g, (int) Math.round(badgeX + 1), (int) Math.round(badgeY + (badgeHeight - iconHeight) / 2.0));
             if (!duration.isEmpty()) {
-                int baseline = (int) Math
-                        .round(badgeY + (badgeHeight + durationMetrics.getAscent() - durationMetrics.getDescent()) / 2.0);
+                int baseline = (int) Math.round(badgeY + (badgeHeight + durationMetrics.getAscent() - durationMetrics.getDescent()) / 2.0);
                 text.paint(g, duration, durationFont, Color.WHITE, (int) Math.round(badgeX + 1 + iconWidth + 1), baseline);
             }
             g.setFont(nameFont);
@@ -1728,14 +1806,12 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
                 int bandHeight = Math.min(cardHeight, lines.length * lineHeight + 10);
                 int bandTop = cardY + cardHeight - bandHeight;
                 Paint previousPaint = g.getPaint();
-                g.setPaint(new GradientPaint(0, bandTop - 12, new Color(0, 0, 0, 0),
-                        0, cardY + cardHeight, new Color(0, 0, 0, 205)));
+                g.setPaint(new GradientPaint(0, bandTop - 12, new Color(0, 0, 0, 0), 0, cardY + cardHeight, new Color(0, 0, 0, 205)));
                 g.fill(new Rectangle(cardX, bandTop - 12, cardWidth, bandHeight + 12));
                 g.setPaint(previousPaint);
                 int bottomBaseline = cardY + cardHeight - 9;
                 for (int line = 0; line < lines.length; line++) {
-                    text.paint(g, lines[line], nameFont, Color.WHITE, cardX + 8,
-                            bottomBaseline - (lines.length - 1 - line) * lineHeight);
+                    text.paint(g, lines[line], nameFont, Color.WHITE, cardX + 8, bottomBaseline - (lines.length - 1 - line) * lineHeight);
                 }
             }
         }
@@ -1752,11 +1828,13 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
                     .round(circleY + (diameter - star.getIconHeight()) / 2.0));
         }
     }
+
     /** Strips the extension from a file name so a video card can show just its title. */
     private static String withoutExtension(String name) {
         int dot = name.lastIndexOf('.');
         return dot > 0 ? name.substring(0, dot) : name;
     }
+
     /** Formats a duration as mm:ss, or h:mm:ss for videos longer than an hour. */
     private static String clock(long millis) {
         long seconds = Math.max(0, millis / 1000);
@@ -1765,6 +1843,7 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
         return hours > 0 ? String.format(Locale.ROOT, "%1$d:%2$02d:%3$02d", hours, minutes, seconds % 60)
                 : String.format(Locale.ROOT, "%1$02d:%2$02d", minutes, seconds % 60);
     }
+
     /**
      * Draws the fallback for a photo whose pixels cannot be decoded and whose generated thumbnail
      * is not in the cache (yet). It stays deliberately quiet so it reads as "no preview" instead
@@ -1779,6 +1858,7 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
         int icon = Math.max(18, Math.min(40, Math.min(inner.width, inner.height) / 3));
         Icons.image(icon, Theme.FAINT).paintIcon(this, g, inner.x + (inner.width - icon) / 2, inner.y + (inner.height - icon) / 2);
     }
+
     private void paintEmpty(Graphics2D g) {
         int centerX = getWidth() / 2;
         int centerY = Math.max(130, getHeight() / 2 - 40);
@@ -1790,13 +1870,16 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
         g.setFont(hintFont);
         drawCentered(g, "フォルダを追加するか、検索条件を変えてください。", hintFont, Theme.MUTED, centerX, centerY + 42);
     }
+
     private static Color withAlpha(Color color, int alpha) {
         return new Color(color.getRed(), color.getGreen(), color.getBlue(), alpha);
     }
+
     private void drawCentered(Graphics2D g, String value, Font font, Color color, int centerX, int baseline) {
         FontMetrics metrics = g.getFontMetrics(font);
         text.paint(g, value, font, color, centerX - metrics.stringWidth(value) / 2, baseline);
     }
+
     /**
      * Wraps a video name into at most two lines, preferring a space as the break. A remainder which
      * still does not fit is shortened with an ellipsis instead of being drawn over the card edge.
@@ -1821,6 +1904,7 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
         return second.isEmpty() ? new String[] {first}
                 : new String[] {first, metrics.stringWidth(second) <= maxWidth ? second : truncate(second, metrics, maxWidth)};
     }
+
     private static String truncate(String text, FontMetrics metrics, int maxWidth) {
         if (metrics.stringWidth(text) <= maxWidth) {
             return text;
@@ -1833,22 +1917,27 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
         }
         return text.substring(0, Math.max(0, end)) + ellipsis;
     }
+
     @Override
     public Dimension getPreferredScrollableViewportSize() {
         return new Dimension(960, 720);
     }
+
     @Override
     public int getScrollableUnitIncrement(Rectangle visibleRect, int orientation, int direction) {
         return 36;
     }
+
     @Override
     public int getScrollableBlockIncrement(Rectangle visibleRect, int orientation, int direction) {
         return orientation == SwingConstants.VERTICAL ? Math.max(36, visibleRect.height - 60) : visibleRect.width;
     }
+
     @Override
     public boolean getScrollableTracksViewportWidth() {
         return true;
     }
+
     @Override
     public boolean getScrollableTracksViewportHeight() {
         return false;
