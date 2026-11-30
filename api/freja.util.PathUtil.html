@@ -19,10 +19,10 @@
 		<link href="https://cdn.jsdelivr.net/npm/ress@4.0.0/dist/ress.min.css" rel="stylesheet"/>
 		<link href="main.css" rel="stylesheet"/>
 	</head>
-	<body class="O">
-		<header class="P" date="2026-11-30">
-			<h1 class="X"><a href="index.html"><code>Freja</code></a></h1>
-			<nav class="d"><a href="api/main.html" id="API"><svg class="package">
+	<body class="h">
+		<header class="c" date="2026-11-30">
+			<h1 class="d"><a href="index.html"><code>Freja</code></a></h1>
+			<nav class="e"><a href="api/main.html" id="API"><svg class="package">
 						<use href="main.svg#package"/>
 					</svg>
 				</a><a href="doc/changelog.html" id="Activity"><svg class="activity">
@@ -35,28 +35,28 @@
 						<use href="main.svg#github"/>
 					</svg>
 				</a></nav>
-			<div class="e"><a aria-label="Change color scheme" id="theme"><svg class="sun">
+			<div class="M"><a aria-label="Change color scheme" id="theme"><svg class="sun">
 						<use href="main.svg#sun"/>
 					</svg><svg class="moon">
 						<use href="main.svg#moon"/>
 					</svg>
 				</a></div>
 		</header>
-		<nav class="R"></nav>
-		<article class="Q" id="Article">
-			<section class="M"><code class="h">freja.util</code>
-				<h2 class="Class s"><code class="t">PathUtil</code></h2>
-				<div class="g"></div><span class="A"><p>Path normalization helpers shared by the database and the scanner.</p><p>
+		<nav class="V"></nav>
+		<article class="J" id="Article">
+			<section class="KB"><code class="g">freja.util</code>
+				<h2 class="Class z"><code class="t">PathUtil</code></h2>
+				<div class="EB"></div><span class="A"><p>Path normalization helpers shared by the database and the scanner.</p><p>
 SQLite compares text byte by byte, while Windows compares paths without regard to case. Every
 path that is stored therefore goes through <code><a aria-label="freja.util.PathUtil" href="api/freja.util.PathUtil.html#key(java.nio.file.Path)">#key(Path)</a></code>, and every lookup uses the same
 normalized form.
 </p></span></section>
-			<section class="M" id="SEPARATOR">
-				<h2 class="W"><i class="FINAL"><i class="PUBLIC STATIC"></i></i><code class="t">SEPARATOR</code><i class="J"><code class="return"><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></h2><span class="A"><p>The folder separator as it appears in normalized path keys.</p></span></section>
-			<section class="M" id="key(java.nio.file.Path)">
-				<h2 class="W"><i class="PUBLIC STATIC"></i><code class="t">key</code><code class="JB">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">path</code>)</code><i class="J"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></h2>
-				<table class="y">
-					<tr class="x">
+			<section class="KB" id="SEPARATOR">
+				<h2 class="r"><i class="FINAL"><i class="PUBLIC STATIC"></i></i><code class="t">SEPARATOR</code><i class="CB"><code class="return"><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></h2><span class="A"><p>The folder separator as it appears in normalized path keys.</p></span></section>
+			<section class="KB" id="key(java.nio.file.Path)">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="t">key</code><code class="p">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">path</code>)</code><i class="CB"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></h2>
+				<table class="l">
+					<tr class="k">
 						<td><code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">path</code></td>
 						<td><span><p>a file system path</p></span></td>
 					</tr>
@@ -65,18 +65,18 @@ normalized form.
 						<td><span><p>an absolute, normalized path key which is lower case on Windows</p></span></td>
 					</tr>
 				</table><span class="A"><p>Returns a stable, comparable key for the given path.</p></span></section>
-			<section class="M" id="key(java.lang.String,java.nio.file.Path,java.nio.file.Path)">
-				<h2 class="W"><i class="PUBLIC STATIC"></i><code class="t">key</code><code class="JB">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">rootKey</code>, <code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">root</code>, <code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">file</code>)</code><i class="J"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></h2>
-				<table class="y">
-					<tr class="x">
+			<section class="KB" id="key(java.lang.String,java.nio.file.Path,java.nio.file.Path)">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="t">key</code><code class="p">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">rootKey</code>, <code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">root</code>, <code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">file</code>)</code><i class="CB"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></h2>
+				<table class="l">
+					<tr class="k">
 						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">rootKey</code></td>
 						<td><span><p>the normalized key of the containing root</p></span></td>
 					</tr>
-					<tr class="x">
+					<tr class="k">
 						<td><code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">root</code></td>
 						<td><span><p>the containing root, as handed to the walk</p></span></td>
 					</tr>
-					<tr class="x">
+					<tr class="k">
 						<td><code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">file</code></td>
 						<td><span><p>a file below the root</p></span></td>
 					</tr>
@@ -86,10 +86,10 @@ normalized form.
 					</tr>
 				</table><span class="A"><p>Builds a key for a file below a root whose key is already known. This avoids re-resolving and
 re-normalizing every absolute path in a large directory walk.</p></span></section>
-			<section class="M" id="normalize(java.nio.file.Path)">
-				<h2 class="W"><i class="PUBLIC STATIC"></i><code class="t">normalize</code><code class="JB">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">path</code>)</code><i class="J"><code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code></i></h2>
-				<table class="y">
-					<tr class="x">
+			<section class="KB" id="normalize(java.nio.file.Path)">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="t">normalize</code><code class="p">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">path</code>)</code><i class="CB"><code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code></i></h2>
+				<table class="l">
+					<tr class="k">
 						<td><code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">path</code></td>
 						<td><span><p>a file system path</p></span></td>
 					</tr>
@@ -98,10 +98,10 @@ re-normalizing every absolute path in a large directory walk.</p></span></sectio
 						<td><span><p>an absolute normalized path</p></span></td>
 					</tr>
 				</table><span class="A"><p>Normalizes the path for storage and display.</p></span></section>
-			<section class="M" id="extension(java.nio.file.Path)">
-				<h2 class="W"><i class="PUBLIC STATIC"></i><code class="t">extension</code><code class="JB">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">path</code>)</code><i class="J"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></h2>
-				<table class="y">
-					<tr class="x">
+			<section class="KB" id="extension(java.nio.file.Path)">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="t">extension</code><code class="p">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">path</code>)</code><i class="CB"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></h2>
+				<table class="l">
+					<tr class="k">
 						<td><code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">path</code></td>
 						<td><span><p>a file</p></span></td>
 					</tr>
@@ -110,10 +110,10 @@ re-normalizing every absolute path in a large directory walk.</p></span></sectio
 						<td><span><p>the extension or an empty string</p></span></td>
 					</tr>
 				</table><span class="A"><p>Returns the lower-cased extension of a file name, without the leading dot.</p></span></section>
-			<section class="M" id="isImage(java.nio.file.Path)">
-				<h2 class="W"><i class="PUBLIC STATIC"></i><code class="t">isImage</code><code class="JB">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">path</code>)</code><i class="J"><code>boolean</code></i></h2>
-				<table class="y">
-					<tr class="x">
+			<section class="KB" id="isImage(java.nio.file.Path)">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="t">isImage</code><code class="p">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">path</code>)</code><i class="CB"><code>boolean</code></i></h2>
+				<table class="l">
+					<tr class="k">
 						<td><code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">path</code></td>
 						<td><span><p>a file</p></span></td>
 					</tr>
@@ -122,10 +122,10 @@ re-normalizing every absolute path in a large directory walk.</p></span></sectio
 						<td><span><p>true when the extension is a supported image extension</p></span></td>
 					</tr>
 				</table><span class="A"><p>Tests whether the file looks like an image this application supports.</p></span></section>
-			<section class="M" id="isVideo(java.nio.file.Path)">
-				<h2 class="W"><i class="PUBLIC STATIC"></i><code class="t">isVideo</code><code class="JB">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">path</code>)</code><i class="J"><code>boolean</code></i></h2>
-				<table class="y">
-					<tr class="x">
+			<section class="KB" id="isVideo(java.nio.file.Path)">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="t">isVideo</code><code class="p">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">path</code>)</code><i class="CB"><code>boolean</code></i></h2>
+				<table class="l">
+					<tr class="k">
 						<td><code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">path</code></td>
 						<td><span><p>a file</p></span></td>
 					</tr>
@@ -134,10 +134,10 @@ re-normalizing every absolute path in a large directory walk.</p></span></sectio
 						<td><span><p>true when the extension is a supported video extension</p></span></td>
 					</tr>
 				</table><span class="A"><p>Tests whether the file looks like a video this application can play.</p></span></section>
-			<section class="M" id="isSupported(java.nio.file.Path)">
-				<h2 class="W"><i class="PUBLIC STATIC"></i><code class="t">isSupported</code><code class="JB">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">path</code>)</code><i class="J"><code>boolean</code></i></h2>
-				<table class="y">
-					<tr class="x">
+			<section class="KB" id="isSupported(java.nio.file.Path)">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="t">isSupported</code><code class="p">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">path</code>)</code><i class="CB"><code>boolean</code></i></h2>
+				<table class="l">
+					<tr class="k">
 						<td><code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">path</code></td>
 						<td><span><p>a file</p></span></td>
 					</tr>
@@ -146,10 +146,10 @@ re-normalizing every absolute path in a large directory walk.</p></span></sectio
 						<td><span><p>true when the extension belongs to a supported media type</p></span></td>
 					</tr>
 				</table><span class="A"><p>Tests whether the file is a supported image or video.</p></span></section>
-			<section class="M" id="isArchive(java.nio.file.Path)">
-				<h2 class="W"><i class="PUBLIC STATIC"></i><code class="t">isArchive</code><code class="JB">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">path</code>)</code><i class="J"><code>boolean</code></i></h2>
-				<table class="y">
-					<tr class="x">
+			<section class="KB" id="isArchive(java.nio.file.Path)">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="t">isArchive</code><code class="p">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">path</code>)</code><i class="CB"><code>boolean</code></i></h2>
+				<table class="l">
+					<tr class="k">
 						<td><code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">path</code></td>
 						<td><span><p>a file</p></span></td>
 					</tr>
@@ -158,14 +158,14 @@ re-normalizing every absolute path in a large directory walk.</p></span></sectio
 						<td><span><p>true when the extension belongs to a supported archive format</p></span></td>
 					</tr>
 				</table><span class="A"><p>Tests whether the file is an archive the file manager can browse.</p></span></section>
-			<section class="M" id="contains(java.nio.file.Path,java.nio.file.Path)">
-				<h2 class="W"><i class="PUBLIC STATIC"></i><code class="t">contains</code><code class="JB">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">parent</code>, <code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">child</code>)</code><i class="J"><code>boolean</code></i></h2>
-				<table class="y">
-					<tr class="x">
+			<section class="KB" id="contains(java.nio.file.Path,java.nio.file.Path)">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="t">contains</code><code class="p">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">parent</code>, <code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">child</code>)</code><i class="CB"><code>boolean</code></i></h2>
+				<table class="l">
+					<tr class="k">
 						<td><code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">parent</code></td>
 						<td><span><p>a path</p></span></td>
 					</tr>
-					<tr class="x">
+					<tr class="k">
 						<td><code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">child</code></td>
 						<td><span><p>another path</p></span></td>
 					</tr>
@@ -174,10 +174,10 @@ re-normalizing every absolute path in a large directory walk.</p></span></sectio
 						<td><span><p>true when <code>child</code> is at or below <code>parent</code></p></span></td>
 					</tr>
 				</table><span class="A"><p>Tests whether one path contains another.</p></span></section>
-			<section class="M" id="prefix(java.lang.String)">
-				<h2 class="W"><i class="PUBLIC STATIC"></i><code class="t">prefix</code><code class="JB">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">key</code>)</code><i class="J"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></h2>
-				<table class="y">
-					<tr class="x">
+			<section class="KB" id="prefix(java.lang.String)">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="t">prefix</code><code class="p">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">key</code>)</code><i class="CB"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></h2>
+				<table class="l">
+					<tr class="k">
 						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">key</code></td>
 						<td><span><p>a normalized path key</p></span></td>
 					</tr>
@@ -186,10 +186,10 @@ re-normalizing every absolute path in a large directory walk.</p></span></sectio
 						<td><span><p>the key followed by a separator unless it already ends with one</p></span></td>
 					</tr>
 				</table><span class="A"><p>Returns the path key of a directory as a prefix suitable for containment checks.</p></span></section>
-			<section class="M" id="likeValue(java.lang.String)">
-				<h2 class="W"><i class="PUBLIC STATIC"></i><code class="t">likeValue</code><code class="JB">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">value</code>)</code><i class="J"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></h2>
-				<table class="y">
-					<tr class="x">
+			<section class="KB" id="likeValue(java.lang.String)">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="t">likeValue</code><code class="p">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">value</code>)</code><i class="CB"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></h2>
+				<table class="l">
+					<tr class="k">
 						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">value</code></td>
 						<td><span><p>a literal value</p></span></td>
 					</tr>
@@ -198,10 +198,10 @@ re-normalizing every absolute path in a large directory walk.</p></span></sectio
 						<td><span><p>the value escaped for use with <code>ESCAPE &apos;&amp;apos;</code></p></span></td>
 					</tr>
 				</table><span class="A"><p>Escapes the wildcards used by SQL <code>LIKE</code>.</p></span></section>
-			<section class="M" id="folderName(java.nio.file.Path)">
-				<h2 class="W"><i class="PUBLIC STATIC"></i><code class="t">folderName</code><code class="JB">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">path</code>)</code><i class="J"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></h2>
-				<table class="y">
-					<tr class="x">
+			<section class="KB" id="folderName(java.nio.file.Path)">
+				<h2 class="r"><i class="PUBLIC STATIC"></i><code class="t">folderName</code><code class="p">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">path</code>)</code><i class="CB"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></h2>
+				<table class="l">
+					<tr class="k">
 						<td><code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">path</code></td>
 						<td><span><p>a folder</p></span></td>
 					</tr>
@@ -211,30 +211,30 @@ re-normalizing every absolute path in a large directory walk.</p></span></sectio
 					</tr>
 				</table><span class="A"><p>Returns a human readable name for a folder path.</p></span></section>
 		</article>
-		<aside class="S">
-			<div class="w">
-				<h5 class="Z">Static Fields</h5>
+		<aside class="j">
+			<div class="Y">
+				<h5 class="y">Static Fields</h5>
 				<ul>
-					<li class="n"><i class="FINAL"><i class="PUBLIC STATIC"></i></i><code><a href="api/freja.util.PathUtil.html#SEPARATOR">SEPARATOR</a></code><i class="T"><code class="return"><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></li>
+					<li class="IB"><i class="FINAL"><i class="PUBLIC STATIC"></i></i><code><a href="api/freja.util.PathUtil.html#SEPARATOR">SEPARATOR</a></code><i class="f"><code class="return"><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></li>
 				</ul>
-				<h5 class="Z">Static Methods</h5>
+				<h5 class="y">Static Methods</h5>
 				<ul>
-					<li class="n"><i class="PUBLIC STATIC"></i><code><a href="api/freja.util.PathUtil.html#key(java.nio.file.Path)">key</a></code><code class="JB">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">path</code>)</code><i class="T"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></li>
-					<li class="n"><i class="PUBLIC STATIC"></i><code><a href="api/freja.util.PathUtil.html#key(java.lang.String,java.nio.file.Path,java.nio.file.Path)">key</a></code><code class="JB">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">rootKey</code>, <code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">root</code>, <code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">file</code>)</code><i class="T"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></li>
-					<li class="n"><i class="PUBLIC STATIC"></i><code><a href="api/freja.util.PathUtil.html#normalize(java.nio.file.Path)">normalize</a></code><code class="JB">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">path</code>)</code><i class="T"><code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code></i></li>
-					<li class="n"><i class="PUBLIC STATIC"></i><code><a href="api/freja.util.PathUtil.html#extension(java.nio.file.Path)">extension</a></code><code class="JB">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">path</code>)</code><i class="T"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></li>
-					<li class="n"><i class="PUBLIC STATIC"></i><code><a href="api/freja.util.PathUtil.html#isImage(java.nio.file.Path)">isImage</a></code><code class="JB">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">path</code>)</code><i class="T"><code>boolean</code></i></li>
-					<li class="n"><i class="PUBLIC STATIC"></i><code><a href="api/freja.util.PathUtil.html#isVideo(java.nio.file.Path)">isVideo</a></code><code class="JB">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">path</code>)</code><i class="T"><code>boolean</code></i></li>
-					<li class="n"><i class="PUBLIC STATIC"></i><code><a href="api/freja.util.PathUtil.html#isSupported(java.nio.file.Path)">isSupported</a></code><code class="JB">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">path</code>)</code><i class="T"><code>boolean</code></i></li>
-					<li class="n"><i class="PUBLIC STATIC"></i><code><a href="api/freja.util.PathUtil.html#isArchive(java.nio.file.Path)">isArchive</a></code><code class="JB">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">path</code>)</code><i class="T"><code>boolean</code></i></li>
-					<li class="n"><i class="PUBLIC STATIC"></i><code><a href="api/freja.util.PathUtil.html#contains(java.nio.file.Path,java.nio.file.Path)">contains</a></code><code class="JB">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">parent</code>, <code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">child</code>)</code><i class="T"><code>boolean</code></i></li>
-					<li class="n"><i class="PUBLIC STATIC"></i><code><a href="api/freja.util.PathUtil.html#prefix(java.lang.String)">prefix</a></code><code class="JB">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">key</code>)</code><i class="T"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></li>
-					<li class="n"><i class="PUBLIC STATIC"></i><code><a href="api/freja.util.PathUtil.html#likeValue(java.lang.String)">likeValue</a></code><code class="JB">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">value</code>)</code><i class="T"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></li>
-					<li class="n"><i class="PUBLIC STATIC"></i><code><a href="api/freja.util.PathUtil.html#folderName(java.nio.file.Path)">folderName</a></code><code class="JB">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">path</code>)</code><i class="T"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></li>
+					<li class="IB"><i class="PUBLIC STATIC"></i><code><a href="api/freja.util.PathUtil.html#key(java.nio.file.Path)">key</a></code><code class="p">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">path</code>)</code><i class="f"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></li>
+					<li class="IB"><i class="PUBLIC STATIC"></i><code><a href="api/freja.util.PathUtil.html#key(java.lang.String,java.nio.file.Path,java.nio.file.Path)">key</a></code><code class="p">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">rootKey</code>, <code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">root</code>, <code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">file</code>)</code><i class="f"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></li>
+					<li class="IB"><i class="PUBLIC STATIC"></i><code><a href="api/freja.util.PathUtil.html#normalize(java.nio.file.Path)">normalize</a></code><code class="p">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">path</code>)</code><i class="f"><code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code></i></li>
+					<li class="IB"><i class="PUBLIC STATIC"></i><code><a href="api/freja.util.PathUtil.html#extension(java.nio.file.Path)">extension</a></code><code class="p">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">path</code>)</code><i class="f"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></li>
+					<li class="IB"><i class="PUBLIC STATIC"></i><code><a href="api/freja.util.PathUtil.html#isImage(java.nio.file.Path)">isImage</a></code><code class="p">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">path</code>)</code><i class="f"><code>boolean</code></i></li>
+					<li class="IB"><i class="PUBLIC STATIC"></i><code><a href="api/freja.util.PathUtil.html#isVideo(java.nio.file.Path)">isVideo</a></code><code class="p">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">path</code>)</code><i class="f"><code>boolean</code></i></li>
+					<li class="IB"><i class="PUBLIC STATIC"></i><code><a href="api/freja.util.PathUtil.html#isSupported(java.nio.file.Path)">isSupported</a></code><code class="p">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">path</code>)</code><i class="f"><code>boolean</code></i></li>
+					<li class="IB"><i class="PUBLIC STATIC"></i><code><a href="api/freja.util.PathUtil.html#isArchive(java.nio.file.Path)">isArchive</a></code><code class="p">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">path</code>)</code><i class="f"><code>boolean</code></i></li>
+					<li class="IB"><i class="PUBLIC STATIC"></i><code><a href="api/freja.util.PathUtil.html#contains(java.nio.file.Path,java.nio.file.Path)">contains</a></code><code class="p">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">parent</code>, <code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">child</code>)</code><i class="f"><code>boolean</code></i></li>
+					<li class="IB"><i class="PUBLIC STATIC"></i><code><a href="api/freja.util.PathUtil.html#prefix(java.lang.String)">prefix</a></code><code class="p">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">key</code>)</code><i class="f"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></li>
+					<li class="IB"><i class="PUBLIC STATIC"></i><code><a href="api/freja.util.PathUtil.html#likeValue(java.lang.String)">likeValue</a></code><code class="p">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">value</code>)</code><i class="f"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></li>
+					<li class="IB"><i class="PUBLIC STATIC"></i><code><a href="api/freja.util.PathUtil.html#folderName(java.nio.file.Path)">folderName</a></code><code class="p">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">path</code>)</code><i class="f"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></li>
 				</ul>
 			</div>
 		</aside>
-		<footer class="N">
+		<footer class="i">
 			<p>Powered by <a href="https://github.com/teletha/evergarden" target="_">Evergarden</a></p>
 		</footer>
 	</body>

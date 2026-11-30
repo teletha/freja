@@ -24,6 +24,11 @@ const root = {
 	],
 	"types": [
 		{
+			"name": "AutoFont",
+			"packageName": "laevatain.util",
+			"type": "Class"
+		},
+		{
 			"name": "InspectorSupport",
 			"packageName": "laevatain.util",
 			"type": "Class"
@@ -397,11 +402,6 @@ const root = {
 			"name": "Labeled",
 			"packageName": "laevatain.preference",
 			"type": "Functional"
-		},
-		{
-			"name": "AutoFont",
-			"packageName": "freja.util",
-			"type": "Class"
 		},
 		{
 			"name": "PicasaTags",
