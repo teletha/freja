@@ -24,13 +24,12 @@ import java.awt.event.KeyEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.geom.RoundRectangle2D;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.WeakHashMap;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Supplier;
 
 import javax.swing.AbstractAction;
+import javax.swing.ActionMap;
+import javax.swing.InputMap;
 import javax.swing.JComponent;
 import javax.swing.JLayeredPane;
 import javax.swing.JRootPane;
@@ -52,26 +51,7 @@ import com.formdev.flatlaf.util.CubicBezierEasing;
  */
 public final class ARXLayer {
 
-    private static final String ESCAPE_ACTION = "arx-layer-escape";
-
-    private static final KeyStroke ESCAPE_KEY = KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0);
-
-    private static final List<ARXLayer> ACTIVE = new ArrayList<>();
-
-    private static final Map<JRootPane, Integer> ESCAPE_USERS = new WeakHashMap<>();
-
-    private static final AbstractAction ESCAPE_HANDLER = new AbstractAction() {
-        @Override
-        public void actionPerformed(ActionEvent event) {
-            for (int i = ACTIVE.size() - 1; i >= 0; i--) {
-                ARXLayer layer = ACTIVE.get(i);
-                if (layer.closeOnEscape) {
-                    layer.close();
-                    return;
-                }
-            }
-        }
-    };
+    private static final AtomicLong IDS = new AtomicLong();
 
     /** Presets for the soft edge drawn behind the panel. */
     public enum Shadow {
@@ -91,6 +71,10 @@ public final class ARXLayer {
     private final Component owner;
 
     private final JComponent content;
+
+    private final String actionKey = "arx-layer-escape-" + IDS.incrementAndGet();
+
+    private final KeyStroke escapeStroke = KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0);
 
     private final ComponentAdapter resizeListener = new ComponentAdapter() {
         @Override
@@ -262,11 +246,11 @@ public final class ARXLayer {
         shield.addMouseListener(new MouseAdapter() {
             @Override
             public void mousePressed(MouseEvent event) {
-                if (!outsideClick || surface == null || !isTopDismissible()) {
+                if (!outsideClick || surface == null) {
                     return;
                 }
                 Rectangle area = surface.getBounds();
-                if (!area.contains(event.getPoint())) {
+                if (area == null || !area.contains(event.getPoint())) {
                     close();
                     event.consume();
                 }
@@ -279,28 +263,21 @@ public final class ARXLayer {
         layeredPane.addComponentListener(resizeListener);
 
         keyRoot = root;
-        ACTIVE.add(this);
-        int users = ESCAPE_USERS.getOrDefault(keyRoot, 0);
-        if (users == 0) {
-            keyRoot.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW).put(ESCAPE_KEY, ESCAPE_ACTION);
-            keyRoot.getActionMap().put(ESCAPE_ACTION, ESCAPE_HANDLER);
-        }
-        ESCAPE_USERS.put(keyRoot, users + 1);
+        InputMap inputMap = keyRoot.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW);
+        ActionMap actionMap = keyRoot.getActionMap();
+        inputMap.put(escapeStroke, actionKey);
+        actionMap.put(actionKey, new AbstractAction() {
+            @Override
+            public void actionPerformed(ActionEvent event) {
+                if (closeOnEscape) {
+                    close();
+                }
+            }
+        });
 
         previousFocus = KeyboardFocusManager.getCurrentKeyboardFocusManager().getFocusOwner();
         content.requestFocusInWindow();
         installed = true;
-    }
-
-    /** Only the newest dismissible layer on this window reacts to an outside click. */
-    private boolean isTopDismissible() {
-        for (int i = ACTIVE.size() - 1; i >= 0; i--) {
-            ARXLayer candidate = ACTIVE.get(i);
-            if (candidate.outsideClick && candidate.layeredPane == layeredPane) {
-                return candidate == this;
-            }
-        }
-        return true;
     }
 
     private void updateBounds() {
@@ -376,16 +353,9 @@ public final class ARXLayer {
             layeredPane.revalidate();
             layeredPane.repaint();
         }
-        ACTIVE.remove(this);
         if (keyRoot != null) {
-            int users = ESCAPE_USERS.getOrDefault(keyRoot, 1) - 1;
-            if (users <= 0) {
-                keyRoot.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW).remove(ESCAPE_KEY);
-                keyRoot.getActionMap().remove(ESCAPE_ACTION);
-                ESCAPE_USERS.remove(keyRoot);
-            } else {
-                ESCAPE_USERS.put(keyRoot, users);
-            }
+            keyRoot.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW).remove(escapeStroke);
+            keyRoot.getActionMap().remove(actionKey);
         }
         installed = false;
         layeredPane = null;

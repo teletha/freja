@@ -38,8 +38,8 @@ import freja.Theme;
 import freja.mpv.Mpv;
 import laevatain.component.ARXFlexPanel;
 import laevatain.component.ARXLabel;
-import laevatain.component.ARXLayer;
 import laevatain.component.ARXPopup;
+import raven.modal.option.BorderOption;
 
 /**
  * The transport strip under a video: a seek bar with chapter marks, the playback buttons, volume,
@@ -213,7 +213,7 @@ final class VideoControls extends JPanel {
                 .size(132, 266)
                 .gap(10)
                 .duration(140)
-                .border(8, ARXLayer.Shadow.SMALL);
+                .border(8, BorderOption.Shadow.SMALL);
         speed.addActionListener(event -> speedPopup.show());
         prevSection.addActionListener(event -> actions.moveSection(-1));
         nextSection.addActionListener(event -> actions.moveSection(1));
