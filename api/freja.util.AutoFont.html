@@ -19,10 +19,10 @@
 		<link href="https://cdn.jsdelivr.net/npm/ress@4.0.0/dist/ress.min.css" rel="stylesheet"/>
 		<link href="main.css" rel="stylesheet"/>
 	</head>
-	<body class="i">
-		<header class="j" date="2026-11-30">
-			<h1 class="O"><a href="index.html"><code>Freja</code></a></h1>
-			<nav class="r"><a href="api/main.html" id="API"><svg class="package">
+	<body class="l">
+		<header class="Q" date="2026-11-30">
+			<h1 class="R"><a href="index.html"><code>Freja</code></a></h1>
+			<nav class="S"><a href="api/main.html" id="API"><svg class="package">
 						<use href="main.svg#package"/>
 					</svg>
 				</a><a href="doc/changelog.html" id="Activity"><svg class="activity">
@@ -35,21 +35,23 @@
 						<use href="main.svg#github"/>
 					</svg>
 				</a></nav>
-			<div class="s"><a aria-label="Change color scheme" id="theme"><svg class="sun">
+			<div class="T"><a aria-label="Change color scheme" id="theme"><svg class="sun">
 						<use href="main.svg#sun"/>
 					</svg><svg class="moon">
 						<use href="main.svg#moon"/>
 					</svg>
 				</a></div>
 		</header>
-		<nav class="l"></nav>
-		<article class="k" id="Article">
-			<section class="t"><code class="JB">freja.util</code>
-				<h2 class="Class CB"><code class="M">AutoFont</code></h2>
+		<nav class="V"></nav>
+		<article class="e" id="Article">
+			<section class="BB"><code class="X">freja.util</code>
+				<h2 class="Class Y"><code class="CB">AutoFont</code></h2>
 				<div class="EB"></div><span class="A"><p>Selects a Noto Sans face for the active interface language when the user has not chosen a font.</p><p>
-An installed copy is always preferred. Otherwise the face is downloaded once from Google Fonts and
+An installed copy is always preferred. Otherwise the face is downloaded once from Google Fonts
+and
 cached under the application&apos;s data directory, so later starts are offline. Every font found in
-that cache is registered before a decision is made: a family the user later picked explicitly must
+that cache is registered before a decision is made: a family the user later picked explicitly
+must
 still exist after a restart. All of this runs off the event dispatch thread before any window is
 built, and a network or font error simply falls back to the host&apos;s own fonts.
 </p><p>
@@ -60,30 +62,30 @@ same ink as an installed Noto Sans JP — so only the name shown in the settings
 Fonts come from the Google Fonts repository under the SIL Open Font License. The licence is
 stored next to each downloaded file.
 </p></span></section>
-			<section class="t" id="install(java.lang.String)">
-				<h2 class="v"><i class="PUBLIC STATIC"></i><code class="M">install</code><code class="n">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">language</code>)</code><i class="N"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></h2>
-				<table class="h">
-					<tr class="HB">
+			<section class="BB" id="install(java.lang.String)">
+				<h2 class="U"><i class="PUBLIC STATIC"></i><code class="CB">install</code><code class="K">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">language</code>)</code><i class="M"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></h2>
+				<table class="p">
+					<tr class="KB">
 						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">language</code></td>
 						<td></td>
 					</tr>
-					<tr class="d">
+					<tr class="GB">
 						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></td>
 						<td></td>
 					</tr>
 				</table><span class="A"><p>Installs the face matching <code>language</code> and returns the family to use, or null when the
 user has an explicit font or neither an installed nor a downloadable face was available. Call
-this before <code><a aria-label="freja.Theme" href="api/freja.Theme.html#install()">Theme#install()</a></code> and off the event dispatch thread.</p></span></section>
+this before <code><a aria-label="laevatain.preference.Theme" href="api/laevatain.preference.Theme.html#install()">Theme#install()</a></code> and off the event dispatch thread.</p></span></section>
 		</article>
-		<aside class="e">
-			<div class="LB">
-				<h5 class="Y">Static Methods</h5>
+		<aside class="j">
+			<div class="d">
+				<h5 class="J">Static Methods</h5>
 				<ul>
-					<li class="FB"><i class="PUBLIC STATIC"></i><code><a href="api/freja.util.AutoFont.html#install(java.lang.String)">install</a></code><code class="n">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">language</code>)</code><i class="u"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></li>
+					<li class="n"><i class="PUBLIC STATIC"></i><code><a href="api/freja.util.AutoFont.html#install(java.lang.String)">install</a></code><code class="K">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">language</code>)</code><i class="P"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></li>
 				</ul>
 			</div>
 		</aside>
-		<footer class="g">
+		<footer class="m">
 			<p>Powered by <a href="https://github.com/teletha/evergarden" target="_">Evergarden</a></p>
 		</footer>
 	</body>
