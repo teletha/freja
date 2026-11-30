@@ -20,6 +20,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
+import javax.swing.Icon;
 import javax.swing.JComponent;
 import javax.swing.JList;
 import javax.swing.JPopupMenu;
@@ -53,13 +54,29 @@ public final class PreferenceControls {
     private PreferenceControls() {
     }
 
+    /** Creates a section from the preferences' own title and description, then fills it. */
+    public static ARXSettingsPane.Section addTo(ARXSettingsPane pane, String id, Icon icon, Preferences preferences, ARXSettingsPane.Row... extra) {
+        String description = preferences.description();
+        ARXSettingsPane.Section section = pane.addSection(id, ARXSettingsPane.Text.of(preferences.title()),
+                description.isEmpty() ? null : ARXSettingsPane.Text.of(description), icon);
+        addTo(section, preferences, extra);
+        return section;
+    }
+
     /** Appends all generated rows to one card, so they share borders and hairlines like other pages. */
     public static void addTo(ARXSettingsPane.Section section, Preferences preferences) {
+        addTo(section, preferences, new ARXSettingsPane.Row[0]);
+    }
+
+    /** Same as {@link #addTo(ARXSettingsPane.Section, Preferences)}, with extra rows in the same card. */
+    public static void addTo(ARXSettingsPane.Section section, Preferences preferences, ARXSettingsPane.Row... extra) {
         ARXButton resetAll = new ARXButton((String) null, Icons.refresh(14, Theme.MUTED), ARXButton.Variant.SECONDARY, preferences::reset);
         resetAll.setToolTipText(I.translate("Reset all defaults"));
         resetAll.setPreferredSize(new Dimension(30, 30));
         section.accessory(resetAll);
-        section.addCard(rows(preferences));
+        List<ARXSettingsPane.Row> all = rows(preferences);
+        all.addAll(List.of(extra));
+        section.addCard(all);
     }
 
     /** Creates the rows for all preferences of the given object. */

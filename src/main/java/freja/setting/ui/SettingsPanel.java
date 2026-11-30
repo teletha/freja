@@ -60,6 +60,7 @@ import laevatain.util.Language;
 
 import laevatain.api.ComponentHelper;
 import laevatain.component.ARXButton;
+import laevatain.component.ARXToast;
 import laevatain.component.ARXComboBox;
 import laevatain.component.ARXFlexPanel;
 import laevatain.component.ARXLabel;
@@ -449,13 +450,19 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
                                 .keywords("video", "thumbnail", "seconds", "frame", "position"));
     }
 
-    /** Toast defaults: the rows are generated from the annotated preference fields. */
+    /** Toast defaults: the section and its rows are generated from the preferences object. */
     private void notificationSection() {
-        ARXSettingsPane.Section section = pane.addSection(NOTIFICATIONS,
-                ARXSettingsPane.Text.of("Notifications"),
-                ARXSettingsPane.Text.of("Choose where notices appear and how long they stay."),
-                Icons.nav("bell", Theme.MUTED));
-        PreferenceControls.addTo(section, NotificationSettings.get());
+        ARXButton test = new ARXButton(I.translate("Send test notification"), Icons.of("mdi:bell", 14, Theme.MUTED),
+                ARXButton.Variant.SECONDARY, this::showTestNotification);
+        PreferenceControls.addTo(pane, NOTIFICATIONS, Icons.nav("bell", Theme.MUTED), NotificationSettings.get(),
+                ARXSettingsPane.row(ARXSettingsPane.Text.of("Test notification"), ARXSettingsPane.Text
+                        .of("Show a notice with the current settings."), test)
+                        .keywords("test", "notice", "notification", "preview"));
+    }
+
+    /** Publishes a notice using the settings currently shown on this page. */
+    private void showTestNotification() {
+        new ARXToast(this).show(I.translate("This is a test notification.").get());
     }
 
     /** The font section: family and size controls plus a live preview card. */

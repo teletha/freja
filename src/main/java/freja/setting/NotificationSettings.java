@@ -14,14 +14,8 @@ import laevatain.component.ARXToast;
 /** Observable defaults for toast notifications, persisted by {@link Preferences}. */
 public class NotificationSettings extends Preferences {
 
-    /** The corner new toasts are pinned to. */
-    public final Preference<ARXToast.Corner> corner = initialize(ARXToast.Corner.BOTTOM_RIGHT)
-            .label("Notification area")
-            .description("The window or screen corner notices are pinned to.")
-            .keywords("toast", "notification", "corner", "position", "area");
-
     /** Seconds before a notice closes itself; zero keeps it open. */
-    public final IntPreference timeoutSeconds = initialize(5).requireBetween(0, 60)
+    public final IntPreference timeoutSeconds = initialize(7).requireBetween(0, 60)
             .label("Display duration")
             .description("Seconds before a notice closes itself; 0 keeps it open.")
             .keywords("toast", "notification", "duration", "seconds", "timeout");
@@ -32,13 +26,31 @@ public class NotificationSettings extends Preferences {
             .description("Oldest notices are dismissed when the limit is reached.")
             .keywords("toast", "notification", "limit", "max", "count");
 
-    /** Which display receives screen-edge notices. */
-    public final Preference<ARXToast.Display> display = initialize(ARXToast.Display.WINDOW)
-            .label("Screen display")
-            .description("Which display receives a screen-edge notice.")
-            .keywords("toast", "notification", "display", "screen", "monitor");
+    /** Vertical gap between stacked notices. */
+    public final IntPreference gap = initialize(10).requireBetween(0, 40)
+            .label("Notification gap")
+            .description("Pixels between stacked notices.")
+            .keywords("toast", "notification", "gap", "spacing", "pixels");
+
+    /** Highest opacity of a notice, in percent. */
+    public final IntPreference opacity = initialize(75).requireBetween(0, 100)
+            .label("Notice opacity")
+            .description("Background opacity of notices, in percent.")
+            .keywords("toast", "notification", "opacity", "transparent", "percent");
+
+    /** The corner new toasts are pinned to. */
+    public final Preference<ARXToast.Corner> corner = initialize(ARXToast.Corner.BOTTOM_RIGHT).label("Notification area")
+            .description("The window or screen corner notices are pinned to.")
+            .keywords("toast", "notification", "corner", "position", "area");
+
+    /** Where notices appear: inside the app window, on its display or on the main display. */
+    public final Preference<ARXToast.Display> location = initialize(ARXToast.Display.WINDOW).label("Notification location")
+            .description("Show notices in the app window, on the app's display or on the main display.")
+            .keywords("toast", "notification", "location", "display", "screen", "monitor");
 
     NotificationSettings() {
+        title("Notifications");
+        description("Choose where notices appear and how long they stay.");
         applyToToast();
         observe().to(event -> applyToToast());
     }
@@ -57,6 +69,8 @@ public class NotificationSettings extends Preferences {
         ARXToast.setDefaultCorner(corner.get());
         ARXToast.setDefaultTimeout(timeoutSeconds.get() * 1000);
         ARXToast.setMaxToasts(max.get());
-        ARXToast.setDefaultDisplay(display.get());
+        ARXToast.setDefaultGap(gap.get());
+        ARXToast.setDefaultOpacity(opacity.get() / 100f);
+        ARXToast.setDefaultDisplay(location.get());
     }
 }

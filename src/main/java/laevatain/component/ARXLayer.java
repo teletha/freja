@@ -204,6 +204,9 @@ public final class ARXLayer {
      */
     private float opacity;
 
+    /** Highest opacity reached while the layer is open, so hosts can render translucent overlays. */
+    private float maximumOpacity = 1f;
+
     /** Non-null while the overlay is attached to a window (including the close animation). */
     private Session session;
 
@@ -366,6 +369,16 @@ public final class ARXLayer {
         return this;
     }
 
+    /** Sets the highest opacity the surface reaches while open; {@code 1} is fully opaque. */
+    public ARXLayer maximumOpacity(float value) {
+        maximumOpacity = Math.max(0f, Math.min(1f, value));
+        if (showing && session != null) {
+            opacity = maximumOpacity;
+            refresh();
+        }
+        return this;
+    }
+
     /** Sets the surface background colour; alpha is honoured for translucent overlays. */
     public ARXLayer background(Color color) {
         background = color == null ? new Color(0, 0, 0, 0) : color;
@@ -464,7 +477,7 @@ public final class ARXLayer {
         float start = slide;
         float startOpacity = opacity;
         boolean opening = showing;
-        float targetOpacity = opening ? 1f : 0f;
+        float targetOpacity = opening ? maximumOpacity : 0f;
         int duration = opening ? enterDuration : exitDuration;
         if (duration == 0 || start == target) {
             slide = target;

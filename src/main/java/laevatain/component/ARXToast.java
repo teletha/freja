@@ -18,7 +18,6 @@ import java.awt.Graphics2D;
 import java.awt.GraphicsConfiguration;
 import java.awt.GraphicsEnvironment;
 import java.awt.Insets;
-import java.awt.MouseInfo;
 import java.awt.RenderingHints;
 import java.awt.Rectangle;
 import java.awt.Toolkit;
@@ -73,14 +72,14 @@ public final class ARXToast {
         }
     }
 
-    /** Which display a screen-edge toast is placed on. */
+    /** Where a notice is shown: inside the app window, or on one of the display edges. */
     public enum Display implements Labeled {
-        /** The primary display. */
-        PRIMARY("Primary display"),
-        /** The display containing the owner window. */
-        WINDOW("Window's display"),
-        /** The display containing the mouse pointer. */
-        MOUSE("Mouse pointer's display");
+        /** Inside the owner window. */
+        WINDOW("App window"),
+        /** Screen edge of the display containing the owner window. */
+        DISPLAY("App display"),
+        /** Screen edge of the primary display. */
+        PRIMARY("Main display");
 
         private final String label;
 
@@ -104,7 +103,11 @@ public final class ARXToast {
 
     private static final int DEFAULT_MARGIN = 20;
 
-    private static final int GAP = 10;
+    /** Vertical gap between stacked notices, in pixels. */
+    private static int defaultGap = 10;
+
+    /** Highest opacity a notice reaches while open, 0..1. */
+    private static float defaultOpacity = 0.75f;
 
     /** Frames of the stack reflow; 16ms per frame, so 24 frames is roughly 380ms. */
     private static final int REFLOW_FRAMES = 24;
@@ -118,13 +121,16 @@ public final class ARXToast {
 
     private Display display = defaultDisplay;
 
+    /** True when the caller explicitly asked for a screen-edge notice. */
+    private boolean screenExplicit;
+
     private ARXLayer layer;
 
     /** The panel itself, reused between notices. */
     private final JPanel panel;
 
     /** When true the toast lives in a borderless always-on-top window at the screen edge. */
-    private boolean screen;
+    private boolean screen = defaultDisplay != Display.WINDOW;
 
     private JWindow screenWindow;
 
@@ -172,6 +178,7 @@ public final class ARXToast {
 
     /** Pins the toast to a screen corner instead of the owner's window corner. */
     public ARXToast screen() {
+        screenExplicit = true;
         screen = true;
         return this;
     }
@@ -183,6 +190,7 @@ public final class ARXToast {
                 .bounds(this::bounds)
                 .background(ThemedColor.of("ToolTip.background", new Color(40, 44, 52), 0.96f))
                 .round(10)
+                .maximumOpacity(defaultOpacity)
                 .shadow(ARXLayer.Shadow.NONE)
                 .backdrop(null)
                 .blocking(false)
@@ -207,6 +215,21 @@ public final class ARXToast {
         maxToasts = Math.max(1, count);
     }
 
+    /** Sets the vertical gap between stacked notices. */
+    public static void setDefaultGap(int pixels) {
+        defaultGap = Math.max(0, pixels);
+    }
+
+    /** Sets the highest opacity a notice reaches while open. */
+    public static void setDefaultOpacity(float value) {
+        defaultOpacity = Math.max(0f, Math.min(1f, value));
+        for (ARXToast toast : VISIBLE) {
+            if (toast.layer != null) {
+                toast.layer.maximumOpacity(defaultOpacity);
+            }
+        }
+    }
+
     /** Default corner for toasts created without an explicit one. */
     public static void setDefaultCorner(Corner corner) {
         defaultCorner = corner == null ? Corner.BOTTOM_RIGHT : corner;
@@ -217,9 +240,21 @@ public final class ARXToast {
         defaultDisplay = value == null ? Display.WINDOW : value;
     }
 
-    /** Chooses which display a screen-edge toast is placed on. */
+    /** Chooses where the notice is shown; a display other than {@link Display#WINDOW} uses a screen window. */
     public ARXToast display(Display value) {
-        display = value == null ? Display.WINDOW : value;
+        Display next = value == null ? Display.WINDOW : value;
+        boolean wasScreen = screen;
+        display = next;
+        screen = screenExplicit || next != Display.WINDOW;
+        if (wasScreen != screen) {
+            if (!screen && screenWindow != null) {
+                screenWindow.dispose();
+                screenWindow = null;
+                layer = buildLayer(owner);
+            } else if (screen && screenWindow == null) {
+                installScreenWindow();
+            }
+        }
         return this;
     }
 
@@ -538,7 +573,7 @@ public final class ARXToast {
             }
             if (other.corner == corner && key.equals(other.stackKey())) {
                 // Stack by the visible panel's height rather than the window's.
-                offset += other.content().getHeight() + GAP;
+                offset += other.content().getHeight() + defaultGap;
             }
         }
         return offset;
@@ -588,13 +623,7 @@ public final class ARXToast {
     }
 
     private GraphicsConfiguration graphicsConfiguration() {
-        if (display == Display.MOUSE) {
-            GraphicsConfiguration pointer = configurationAt(MouseInfo.getPointerInfo().getLocation());
-            if (pointer != null) {
-                return pointer;
-            }
-        }
-        if (display == Display.WINDOW) {
+        if (display == Display.DISPLAY) {
             Window window = SwingUtilities.getWindowAncestor(owner);
             if (window != null && window.getGraphicsConfiguration() != null) {
                 return window.getGraphicsConfiguration();
@@ -602,17 +631,6 @@ public final class ARXToast {
         }
         return GraphicsEnvironment.getLocalGraphicsEnvironment()
                 .getDefaultScreenDevice().getDefaultConfiguration();
-    }
-
-    /** @return the configuration whose bounds contain the point, or null when none does */
-    private static GraphicsConfiguration configurationAt(java.awt.Point point) {
-        for (java.awt.GraphicsDevice device : GraphicsEnvironment.getLocalGraphicsEnvironment().getScreenDevices()) {
-            GraphicsConfiguration configuration = device.getDefaultConfiguration();
-            if (configuration.getBounds().contains(point)) {
-                return configuration;
-            }
-        }
-        return null;
     }
 
     private float cornerScaleX() {

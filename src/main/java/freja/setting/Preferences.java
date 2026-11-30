@@ -44,6 +44,31 @@ public abstract class Preferences implements Storable<Preferences> {
     /** The directory holding the JSON files, relative to the user's home unless overridden. */
     private static final String DIRECTORY = ".freja";
 
+    /** English caption and explanation of this page, used when a settings panel is generated. */
+    private String title;
+
+    private String description;
+
+    /** Sets the page caption shown above the generated rows. */
+    protected final void title(String source) {
+        title = source;
+    }
+
+    /** Sets the page explanation shown under the caption. */
+    protected final void description(String source) {
+        description = source;
+    }
+
+    /** The untranslated page caption, defaulting to the class name. */
+    public String title() {
+        return title == null ? getClass().getSimpleName() : title;
+    }
+
+    /** The untranslated page explanation; empty when none was declared. */
+    public String description() {
+        return description == null ? "" : description;
+    }
+
     /** Creates a preference with a default value. */
     protected final <V> Preference<V> initialize(V defaultValue) {
         return new Preference<>(defaultValue);
