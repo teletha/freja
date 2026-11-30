@@ -27,8 +27,8 @@ import java.util.concurrent.TimeUnit;
 import javax.swing.JComponent;
 import javax.swing.SwingUtilities;
 
-import freja.Theme;
 import freja.mpv.Mpv;
+import laevatain.preference.Theme;
 
 /**
  * A lightweight component which paints libmpv video frames.

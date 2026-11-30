@@ -7,17 +7,18 @@
  *
  *          https://opensource.org/licenses/MIT
  */
-package laevatain;
+package laevatain.preference;
 
 import java.io.File;
-import java.util.prefs.Preferences;
 
 /** Remembers the last directory used by each file chooser, keyed by the dialog that owns it. */
-public final class ChooserLocations {
+public class ChooserLocations extends Preferences {
 
-    private static final Preferences PREFERENCES = Preferences.userNodeForPackage(ChooserLocations.class);
+    /** One line per dialog, in the form {@code key<TAB>absolute-path}. */
+    public final Preference<String> locations = initialize("");
 
-    private ChooserLocations() {
+    public static ChooserLocations get() {
+        return Preferences.of(ChooserLocations.class);
     }
 
     /**
@@ -33,8 +34,8 @@ public final class ChooserLocations {
 
     /** Returns the remembered directory, or null when this chooser has never been used. */
     public static File getOrNull(String key) {
-        String remembered = PREFERENCES.get(key, "");
-        if (!remembered.isBlank()) {
+        String remembered = find(key);
+        if (remembered != null && !remembered.isBlank()) {
             File directory = new File(remembered);
             while (directory != null && !directory.isDirectory()) {
                 directory = directory.getParentFile();
@@ -55,10 +56,24 @@ public final class ChooserLocations {
         if (directory == null) {
             return;
         }
-        PREFERENCES.put(key, directory.getAbsolutePath());
-        try {
-            PREFERENCES.flush();
-        } catch (Exception ignored) {
+        String path = directory.getAbsolutePath();
+        StringBuilder saved = new StringBuilder();
+        for (String line : get().locations.get().split("\\R")) {
+            if (!line.startsWith(key + "\t")) {
+                saved.append(line).append('\n');
+            }
         }
+        saved.append(key).append('\t').append(path).append('\n');
+        get().locations.set(saved.toString());
+    }
+
+    private static String find(String key) {
+        for (String line : get().locations.get().split("\\R")) {
+            int tab = line.indexOf('\t');
+            if (tab > 0 && line.substring(0, tab).equals(key)) {
+                return line.substring(tab + 1);
+            }
+        }
+        return null;
     }
 }

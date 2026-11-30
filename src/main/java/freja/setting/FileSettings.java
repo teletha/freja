@@ -9,28 +9,23 @@
  */
 package freja.setting;
 
-import java.util.prefs.Preferences;
+import laevatain.preference.Preferences;
 
 /** File manager preferences shared by the settings page and the browser. */
-public final class FileSettings {
+public class FileSettings extends Preferences {
 
-    private static final Preferences PREFERENCES = Preferences.userNodeForPackage(FileSettings.class);
+    public final Preference<Boolean> hideHidden = initialize(true);
 
-    private static final String HIDE_HIDDEN = "hideHidden";
-
-    private FileSettings() {
+    public static FileSettings get() {
+        return Preferences.of(FileSettings.class);
     }
 
     /** Whether hidden files and folders are left out of the file list. */
     public static boolean hideHidden() {
-        return PREFERENCES.getBoolean(HIDE_HIDDEN, true);
+        return get().hideHidden.get();
     }
 
     public static void hideHidden(boolean enabled) {
-        PREFERENCES.putBoolean(HIDE_HIDDEN, enabled);
-        try {
-            PREFERENCES.flush();
-        } catch (Exception ignored) {
-        }
+        get().hideHidden.set(enabled);
     }
 }

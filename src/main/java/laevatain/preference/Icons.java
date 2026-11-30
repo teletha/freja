@@ -7,7 +7,7 @@
  *
  *          https://opensource.org/licenses/MIT
  */
-package freja;
+package laevatain.preference;
 import static laevatain.util.ARXTheme.NAV_ICON_SIZE;
 
 import java.awt.Color;
@@ -487,7 +487,7 @@ public final class Icons {
                     gg.translate(x, y);
                     gg.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING,
                             RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
-                    Font font = new Font(freja.Theme.fontFamily(), Font.BOLD, Math.round(scaled * 1.1f));
+                    Font font = new Font(Theme.fontFamily(), Font.BOLD, Math.round(scaled * 1.1f));
                     gg.setFont(font);
                     gg.setColor(color);
                     FontMetrics metrics = gg.getFontMetrics();

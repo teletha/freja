@@ -9,22 +9,17 @@
  */
 package freja.util;
 
-import java.util.prefs.Preferences;
+import laevatain.preference.Preferences;
 
 /**
  * The user's preference for the position from which a video's catalog thumbnail is taken.
  * <p>
  * The value is a number of seconds from the start of the clip. Zero keeps the very first frame;
  * any other value is clamped to the middle of shorter clips so the thumbnail never lands in the
- * closing credits. The preference lives under {@code /freja}, so
- * {@code freja.setting.SettingsBackup} includes it in exported profiles.
+ * closing credits.
  * </p>
  */
-public final class VideoThumbnailSettings {
-
-    private static final Preferences PREFERENCES = Preferences.userNodeForPackage(VideoThumbnailSettings.class);
-
-    private static final String SECONDS_KEY = "videoThumbnailSeconds";
+public class VideoThumbnailSettings extends Preferences {
 
     /** The thumbnail position used when the user has not chosen one: three minutes in. */
     public static final int DEFAULT_SECONDS = 180;
@@ -35,32 +30,19 @@ public final class VideoThumbnailSettings {
     /** The latest position the settings control offers. */
     public static final int MAX_SECONDS = 3600;
 
-    private VideoThumbnailSettings() {
+    public final IntPreference thumbnailSeconds = initialize(DEFAULT_SECONDS).requireBetween(MIN_SECONDS, MAX_SECONDS);
+
+    public static VideoThumbnailSettings get() {
+        return Preferences.of(VideoThumbnailSettings.class);
     }
 
-    /**
-     * Returns the configured position, clamped to the supported range.
-     *
-     * @return seconds from the start of a video
-     */
+    /** Returns the configured position, clamped to the supported range. */
     public static int thumbnailSeconds() {
-        return clamp(PREFERENCES.getInt(SECONDS_KEY, DEFAULT_SECONDS));
+        return get().thumbnailSeconds.get();
     }
 
-    /**
-     * Remembers the configured position for this and future sessions.
-     *
-     * @param seconds seconds from the start of a video
-     */
+    /** Remembers the configured position for this and future sessions. */
     public static void thumbnailSeconds(int seconds) {
-        PREFERENCES.putInt(SECONDS_KEY, clamp(seconds));
-        try {
-            PREFERENCES.flush();
-        } catch (Exception ignored) {
-        }
-    }
-
-    private static int clamp(int seconds) {
-        return Math.min(MAX_SECONDS, Math.max(MIN_SECONDS, seconds));
+        get().thumbnailSeconds.set(seconds);
     }
 }

@@ -54,12 +54,12 @@ import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 import javax.swing.Timer;
 
-import freja.Icons;
-import freja.Theme;
 import freja.media.Photo;
 import laevatain.component.ARXFlexPanel;
 import laevatain.component.ARXLabel;
 import laevatain.component.ARXScrollPane;
+import laevatain.preference.Icons;
+import laevatain.preference.Theme;
 import laevatain.util.InspectorSupport;
 import net.miginfocom.swing.MigLayout;
 

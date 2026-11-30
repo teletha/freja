@@ -38,8 +38,6 @@ import javax.swing.SwingConstants;
 import javax.swing.SwingWorker;
 import javax.swing.table.DefaultTableModel;
 
-import freja.Icons;
-import freja.Theme;
 import laevatain.component.ARXButton;
 import laevatain.component.ARXSpinner;
 import laevatain.component.ARXCheckBox;
@@ -58,6 +56,8 @@ import laevatain.component.ARXTextField;
 import laevatain.component.ARXToast;
 import laevatain.component.ARXToggle;
 import laevatain.component.ARXWrapLabel;
+import laevatain.preference.Icons;
+import laevatain.preference.Theme;
 import laevatain.util.ThemedColor;
 import net.miginfocom.swing.MigLayout;
 

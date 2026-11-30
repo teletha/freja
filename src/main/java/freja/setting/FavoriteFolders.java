@@ -13,19 +13,20 @@ import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.prefs.Preferences;
+
+import laevatain.preference.Preferences;
 
 /** Favourite paths, each optionally bound to a single number key on the home page. */
-public final class FavoriteFolders {
-
-    private static final Preferences PREFERENCES = Preferences.userNodeForPackage(FavoriteFolders.class);
-
-    private static final String COUNT = "count";
+public class FavoriteFolders extends Preferences {
 
     private record Item(Path path, int shortcut) {
     }
 
-    private FavoriteFolders() {
+    /** One line per favourite, in the form {@code path<TAB>shortcut}. */
+    public final Preference<String> favorites = initialize("");
+
+    public static FavoriteFolders get() {
+        return Preferences.of(FavoriteFolders.class);
     }
 
     public static List<Path> folders() {
@@ -83,16 +84,16 @@ public final class FavoriteFolders {
 
     private static List<Item> items() {
         List<Item> items = new ArrayList<>();
-        int count = PREFERENCES.getInt(COUNT, 0);
-        for (int i = 0; i < count; i++) {
-            String value = PREFERENCES.get("folder." + i, null);
-            if (value == null || value.isBlank()) {
+        for (String line : get().favorites.get().split("\\R")) {
+            int tab = line.lastIndexOf('\t');
+            if (tab <= 0) {
                 continue;
             }
             try {
-                String saved = PREFERENCES.get("key." + i, "");
-                int key = saved.isBlank() ? -1 : Integer.parseInt(saved);
-                items.add(new Item(Path.of(value), key >= 0 && key <= 9 ? key : -1));
+                Path path = Path.of(line.substring(0, tab));
+                String key = line.substring(tab + 1);
+                int shortcut = key.isBlank() ? -1 : Integer.parseInt(key);
+                items.add(new Item(path, shortcut >= 0 && shortcut <= 9 ? shortcut : -1));
             } catch (InvalidPathException | NumberFormatException ignored) {
                 // A stale or platform-specific path is simply skipped.
             }
@@ -101,15 +102,10 @@ public final class FavoriteFolders {
     }
 
     private static void save(List<Item> items) {
-        PREFERENCES.putInt(COUNT, items.size());
-        for (int i = 0; i < items.size(); i++) {
-            Item item = items.get(i);
-            PREFERENCES.put("folder." + i, item.path().toString());
-            PREFERENCES.put("key." + i, item.shortcut() < 0 ? "" : Integer.toString(item.shortcut()));
+        StringBuilder saved = new StringBuilder();
+        for (Item item : items) {
+            saved.append(item.path()).append('\t').append(item.shortcut() < 0 ? "" : item.shortcut()).append('\n');
         }
-        try {
-            PREFERENCES.flush();
-        } catch (Exception ignored) {
-        }
+        get().favorites.set(saved.toString());
     }
 }

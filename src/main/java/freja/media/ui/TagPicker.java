@@ -39,8 +39,6 @@ import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 import com.formdev.flatlaf.FlatClientProperties;
 
-import freja.Icons;
-import freja.Theme;
 import freja.media.Tag;
 import freja.media.store.LibraryTasks;
 
@@ -49,6 +47,8 @@ import laevatain.component.ARXFlexPanel;
 import laevatain.component.ARXLabel;
 import laevatain.component.ARXScrollPane;
 import laevatain.component.ARXTextField;
+import laevatain.preference.Icons;
+import laevatain.preference.Theme;
 import laevatain.util.InspectorSupport;
 import net.miginfocom.swing.MigLayout;
 

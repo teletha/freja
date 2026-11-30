@@ -25,16 +25,17 @@ import java.util.HashSet;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
-import java.util.prefs.Preferences;
 
-import freja.Theme;
+import laevatain.preference.Theme;
 
 /**
  * Selects a Noto Sans face for the active interface language when the user has not chosen a font.
  * <p>
- * An installed copy is always preferred. Otherwise the face is downloaded once from Google Fonts and
+ * An installed copy is always preferred. Otherwise the face is downloaded once from Google Fonts
+ * and
  * cached under the application's data directory, so later starts are offline. Every font found in
- * that cache is registered before a decision is made: a family the user later picked explicitly must
+ * that cache is registered before a decision is made: a family the user later picked explicitly
+ * must
  * still exist after a restart. All of this runs off the event dispatch thread before any window is
  * built, and a network or font error simply falls back to the host's own fonts.
  * </p>
@@ -67,15 +68,13 @@ public final class AutoFont {
     private record Source(String directory, String fontFile, String prefix, String family, char sample) {
     }
 
-    private static final Map<String, Source> SOURCES = Map.of(
-            "ja", new Source("notosansjp", "NotoSansJP%5Bwght%5D.ttf", "NotoSansJP", "Noto Sans JP", '日'),
-            "ko", new Source("notosanskr", "NotoSansKR%5Bwght%5D.ttf", "NotoSansKR", "Noto Sans KR", '한'),
-            "zh-CN", new Source("notosanssc", "NotoSansSC%5Bwght%5D.ttf", "NotoSansSC", "Noto Sans SC", '中'),
-            "zh-TW", new Source("notosanstc", "NotoSansTC%5Bwght%5D.ttf", "NotoSansTC", "Noto Sans TC", '中'));
+    private static final Map<String, Source> SOURCES = Map
+            .of("ja", new Source("notosansjp", "NotoSansJP%5Bwght%5D.ttf", "NotoSansJP", "Noto Sans JP", '日'), "ko", new Source("notosanskr", "NotoSansKR%5Bwght%5D.ttf", "NotoSansKR", "Noto Sans KR", '한'), "zh-CN", new Source("notosanssc", "NotoSansSC%5Bwght%5D.ttf", "NotoSansSC", "Noto Sans SC", '中'), "zh-TW", new Source("notosanstc", "NotoSansTC%5Bwght%5D.ttf", "NotoSansTC", "Noto Sans TC", '中'));
 
-    /** Latin, Greek and Cyrillic interface languages all use the regular Noto Sans variable font. */
-    private static final Source LATIN = new Source("notosans", "NotoSans%5Bwdth,wght%5D.ttf", "NotoSans",
-            "Noto Sans", 'A');
+    /**
+     * Latin, Greek and Cyrillic interface languages all use the regular Noto Sans variable font.
+     */
+    private static final Source LATIN = new Source("notosans", "NotoSans%5Bwdth,wght%5D.ttf", "NotoSans", "Noto Sans", 'A');
 
     private AutoFont() {
     }
@@ -88,7 +87,7 @@ public final class AutoFont {
     public static String install(String language) {
         registerCached();
 
-        if (Preferences.userNodeForPackage(Theme.class).get("font.family", null) != null) {
+        if (!laevatain.preference.ThemeSettings.get().fontFamily.get().isBlank()) {
             return null; // An explicit choice always wins.
         }
 
@@ -132,10 +131,8 @@ public final class AutoFont {
             return exact;
         }
         if (language.regionMatches(true, 0, "zh", 0, 2)) {
-            return language.regionMatches(true, 0, "zh-TW", 0, 5)
-                    || language.regionMatches(true, 0, "zh-Hant", 0, 7)
-                    || language.regionMatches(true, 0, "zh-HK", 0, 5)
-                            ? SOURCES.get("zh-TW") : SOURCES.get("zh-CN");
+            return language.regionMatches(true, 0, "zh-TW", 0, 5) || language.regionMatches(true, 0, "zh-Hant", 0, 7) || language
+                    .regionMatches(true, 0, "zh-HK", 0, 5) ? SOURCES.get("zh-TW") : SOURCES.get("zh-CN");
         }
         for (Map.Entry<String, Source> entry : SOURCES.entrySet()) {
             if (language.regionMatches(true, 0, entry.getKey(), 0, entry.getKey().length())) {
@@ -173,8 +170,8 @@ public final class AutoFont {
 
     /** Reuses an installed face when it actually has the glyphs of the interface language. */
     private static String installed(Source source) {
-        Set<String> families = new HashSet<>(
-                Arrays.asList(GraphicsEnvironment.getLocalGraphicsEnvironment().getAvailableFontFamilyNames(Locale.ROOT)));
+        Set<String> families = new HashSet<>(Arrays
+                .asList(GraphicsEnvironment.getLocalGraphicsEnvironment().getAvailableFontFamilyNames(Locale.ROOT)));
         if (!families.contains(source.family())) {
             return null;
         }
@@ -264,16 +261,13 @@ public final class AutoFont {
 
     /** TrueType, OpenType/CFF and the old {@code true} signature all start with a known magic. */
     private static boolean isFont(byte[] magic) {
-        return magic[0] == 0 && (magic[1] & 0xff) == 1 && magic[2] == 0 && magic[3] == 0
-                || magic[0] == 'O' && magic[1] == 'T' && magic[2] == 'T' && magic[3] == 'O'
-                || magic[0] == 't' && magic[1] == 'r' && magic[2] == 'u' && magic[3] == 'e';
+        return magic[0] == 0 && (magic[1] & 0xff) == 1 && magic[2] == 0 && magic[3] == 0 || magic[0] == 'O' && magic[1] == 'T' && magic[2] == 'T' && magic[3] == 'O' || magic[0] == 't' && magic[1] == 'r' && magic[2] == 'u' && magic[3] == 'e';
     }
 
     /** Shares the application's data directory with the library database. */
     private static Path directory() {
         String local = System.getenv("LOCALAPPDATA");
-        Path root = local == null || local.isBlank() ? Path.of(System.getProperty("user.home"), ".freja")
-                : Path.of(local, "Freja");
+        Path root = local == null || local.isBlank() ? Path.of(System.getProperty("user.home"), ".freja") : Path.of(local, "Freja");
         return root.resolve("fonts");
     }
 }

@@ -35,8 +35,6 @@ import javax.swing.JScrollPane;
 import javax.swing.ListSelectionModel;
 import com.formdev.flatlaf.util.SystemFileChooser;
 
-import freja.Icons;
-import freja.Theme;
 import freja.media.Folder;
 import freja.util.PathUtil;
 import laevatain.component.ARXCheckBox;
@@ -45,6 +43,8 @@ import laevatain.component.ARXFlexPanel;
 import laevatain.component.ARXLabel;
 import laevatain.component.ARXList;
 import laevatain.component.ARXScrollPane;
+import laevatain.preference.Icons;
+import laevatain.preference.Theme;
 import laevatain.util.InspectorSupport;
 import net.miginfocom.swing.MigLayout;
 /** Dialog for managing the folders the library watches and scans. */

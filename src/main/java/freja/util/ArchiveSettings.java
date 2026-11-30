@@ -9,7 +9,7 @@
  */
 package freja.util;
 
-import java.util.prefs.Preferences;
+import laevatain.preference.Preferences;
 
 /**
  * The user's preference for indexing images inside ZIP and 7z containers.
@@ -19,34 +19,21 @@ import java.util.prefs.Preferences;
  * scan also removes rows which were indexed from archives previously.
  * </p>
  */
-public final class ArchiveSettings {
+public class ArchiveSettings extends Preferences {
 
-    private static final Preferences PREFERENCES = Preferences.userNodeForPackage(ArchiveSettings.class);
+    public final Preference<Boolean> scanArchives = initialize(true);
 
-    private static final String SCAN_KEY = "scanArchives";
-
-    private ArchiveSettings() {
+    public static ArchiveSettings get() {
+        return Preferences.of(ArchiveSettings.class);
     }
 
-    /**
-     * Whether the scanner should look inside compressed files.
-     *
-     * @return true unless the user turned the option off
-     */
+    /** Whether the scanner should look inside compressed files. */
     public static boolean scanArchives() {
-        return PREFERENCES.getBoolean(SCAN_KEY, true);
+        return get().scanArchives.get();
     }
 
-    /**
-     * Remembers the choice for this and future sessions.
-     *
-     * @param enabled whether archives should be scanned
-     */
+    /** Remembers the choice for this and future sessions. */
     public static void scanArchives(boolean enabled) {
-        PREFERENCES.putBoolean(SCAN_KEY, enabled);
-        try {
-            PREFERENCES.flush();
-        } catch (Exception ignored) {
-        }
+        get().scanArchives.set(enabled);
     }
 }

@@ -7,7 +7,7 @@
  *
  *          https://opensource.org/licenses/MIT
  */
-package freja.setting.ui;
+package laevatain.composite;
 
 import java.awt.Component;
 import java.awt.Container;
@@ -26,14 +26,9 @@ import javax.swing.JList;
 import javax.swing.JPopupMenu;
 import javax.swing.ListCellRenderer;
 
-import freja.Icons;
-import freja.Theme;
-import freja.setting.Preferences;
-import freja.setting.Preferences.Preference;
 import kiss.I;
 import kiss.Variable;
 import laevatain.ARXTextBinding;
-import laevatain.Labeled;
 import laevatain.component.ARXButton;
 import laevatain.component.ARXCheckBox;
 import laevatain.component.ARXComboBox;
@@ -41,7 +36,11 @@ import laevatain.component.ARXLabel;
 import laevatain.component.ARXMenuItem;
 import laevatain.component.ARXSpinner;
 import laevatain.component.ARXTextField;
-import laevatain.composite.ARXSettingsPane;
+import laevatain.preference.Icons;
+import laevatain.preference.Labeled;
+import laevatain.preference.Preferences;
+import laevatain.preference.Theme;
+import laevatain.preference.Preferences.Preference;
 
 /**
  * Builds settings rows straight from annotated {@link Preference} fields. Each row gets a control

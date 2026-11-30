@@ -58,12 +58,12 @@ import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 import javax.swing.Timer;
 
-import freja.Icons;
-import freja.Theme;
 import freja.media.Folder;
 import freja.media.Photo;
 import freja.media.PhotoFilter.SortOrder;
 import laevatain.api.ComponentHelper;
+import laevatain.preference.Icons;
+import laevatain.preference.Theme;
 import laevatain.util.InspectorSupport;
 
 /**

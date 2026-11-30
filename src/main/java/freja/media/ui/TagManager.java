@@ -44,8 +44,6 @@ import javax.swing.table.AbstractTableModel;
 import javax.swing.table.DefaultTableCellRenderer;
 import com.formdev.flatlaf.FlatClientProperties;
 
-import freja.Icons;
-import freja.Theme;
 import freja.media.Tag;
 import freja.media.store.LibraryTasks;
 import laevatain.component.ARXFlexPanel;
@@ -54,6 +52,8 @@ import laevatain.component.ARXPanel;
 import laevatain.component.ARXScrollPane;
 import laevatain.component.ARXTable;
 import laevatain.component.ARXTextField;
+import laevatain.preference.Icons;
+import laevatain.preference.Theme;
 import laevatain.util.InspectorSupport;
 import net.miginfocom.swing.MigLayout;
 /**

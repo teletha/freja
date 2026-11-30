@@ -26,8 +26,6 @@ import javax.swing.JList;
 import javax.swing.JPanel;
 import javax.swing.ListSelectionModel;
 
-import freja.Icons;
-import freja.Theme;
 import freja.media.Tag;
 import freja.media.store.LibraryTasks;
 import laevatain.component.ARXCheckBox;
@@ -36,6 +34,8 @@ import laevatain.component.ARXLabel;
 import laevatain.component.ARXList;
 import laevatain.component.ARXPanel;
 import laevatain.component.ARXScrollPane;
+import laevatain.preference.Icons;
+import laevatain.preference.Theme;
 import net.miginfocom.swing.MigLayout;
 /**
  * Edits one-way links between tags. Linking {@code 井上和彦 → 漫画} makes folders tagged with the

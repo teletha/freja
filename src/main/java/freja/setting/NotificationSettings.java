@@ -10,6 +10,7 @@
 package freja.setting;
 
 import laevatain.component.ARXToast;
+import laevatain.preference.Preferences;
 
 /** Observable defaults for toast notifications, persisted by {@link Preferences}. */
 public class NotificationSettings extends Preferences {

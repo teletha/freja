@@ -76,8 +76,6 @@ import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.TableRowSorter;
 import javax.swing.text.JTextComponent;
 
-import freja.Icons;
-import freja.Theme;
 import freja.file.FileBrowser;
 import freja.file.FileLocation;
 import freja.file.FileOperations;
@@ -99,6 +97,8 @@ import laevatain.component.ARXSplitPane;
 import laevatain.component.ARXTable;
 import laevatain.composite.ARXNavList;
 import laevatain.composite.ARXSectionListPanel;
+import laevatain.preference.Icons;
+import laevatain.preference.Theme;
 import laevatain.util.InspectorSupport;
 import net.miginfocom.swing.MigLayout;
 import psychopath.Progress;

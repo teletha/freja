@@ -31,11 +31,11 @@ import java.util.function.Function;
 import javax.swing.JComponent;
 import javax.swing.SwingUtilities;
 
-import freja.Theme;
 import freja.media.Photo;
 import freja.media.store.Archives;
 import freja.util.ImageTransforms;
 import imagify.Imagify;
+import laevatain.preference.Theme;
 
 /**
  * The image side of {@link ViewerWindow}: decodes a photo, draws it with fit or zoom, and pans it

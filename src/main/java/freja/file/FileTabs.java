@@ -13,7 +13,8 @@ import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.prefs.Preferences;
+
+import freja.setting.FileTabsSettings;
 
 /** The pinned folders of the file manager, persisted as a vertical tab strip. */
 public final class FileTabs {
@@ -21,11 +22,6 @@ public final class FileTabs {
     public interface Listener {
         void changed();
     }
-
-    /** Kept at the old path so moving the class out of freja.ui does not reset pinned tabs. */
-    private static final Preferences PREFERENCES = Preferences.userRoot().node("/freja/ui/FileTabs");
-
-    private static final String COUNT = "count";
 
     private final List<FileTab> tabs = new ArrayList<>();
 
@@ -149,68 +145,61 @@ public final class FileTabs {
     }
 
     private void load() {
-        int count = PREFERENCES.getInt(COUNT, 0);
-        for (int i = 0; i < count; i++) {
-            String root = PREFERENCES.get("root." + i, null);
-            if (root == null || root.isBlank()) {
+        FileTabsSettings settings = FileTabsSettings.get();
+        for (String line : settings.tabs.get().split("\\R")) {
+            if (line.isBlank()) {
                 continue;
             }
+            String[] fields = line.split("\t", -1);
+            if (fields.length < 6 || fields[0].isBlank()) {
+                continue;
+            }
+            String root = fields[0];
+            String name = fields[1].isBlank() ? null : fields[1];
+            boolean custom = Boolean.parseBoolean(fields[2]);
+            String current = fields[3];
+            String archive = fields[4];
+            String entry = fields[5];
             try {
+                FileTab tab;
                 if ("@home".equals(root)) {
-                    FileTab tab = FileTab.home();
-                    String current = PREFERENCES.get("current." + i, null);
-                    if (current != null && !current.isBlank()) {
-                        tab.goTo(restore(current, PREFERENCES.get("archive." + i, ""),
-                                PREFERENCES.get("entry." + i, "")));
-                    }
-                    String name = PREFERENCES.get("name." + i, null);
-                    String customStored = PREFERENCES.get("custom." + i, null);
-                    if (name != null && !name.isBlank()
-                            && (customStored == null || Boolean.parseBoolean(customStored))) {
+                    tab = FileTab.home();
+                    if (name != null && custom) {
                         tab.displayName(name);
                     }
-                    tabs.add(tab);
-                    continue;
+                } else {
+                    Path rootPath = Path.of(root);
+                    tab = new FileTab(rootPath, custom ? name : null);
                 }
-                Path rootPath = Path.of(root);
-                String name = PREFERENCES.get("name." + i, null);
-                // Saves made before the custom-name flag have no marker: a name other than the
-                // pinned folder's was necessarily typed by the user.
-                String stored = PREFERENCES.get("custom." + i, null);
-                boolean custom = stored == null
-                        ? name != null && !name.equals(folderName(rootPath))
-                        : Boolean.parseBoolean(stored);
-                FileTab tab = new FileTab(rootPath, custom ? name : null);
-                String current = PREFERENCES.get("current." + i, null);
-                if (current != null && !current.isBlank()) {
-                    tab.goTo(restore(current, PREFERENCES.get("archive." + i, ""),
-                            PREFERENCES.get("entry." + i, "")));
+                if (!current.isBlank()) {
+                    tab.goTo(restore(current, archive, entry));
                 }
                 tabs.add(tab);
             } catch (InvalidPathException ignored) {
                 // A stale or platform-specific path is simply skipped.
             }
         }
-        selected = tabs.isEmpty() ? -1 : Math.max(0, Math.min(PREFERENCES.getInt("selected", 0), tabs.size() - 1));
+        selected = tabs.isEmpty() ? -1 : Math.max(0, Math.min(settings.selected.get(), tabs.size() - 1));
     }
 
     private void save() {
-        PREFERENCES.putInt(COUNT, tabs.size());
-        PREFERENCES.putInt("selected", selected);
-        for (int i = 0; i < tabs.size(); i++) {
-            FileTab tab = tabs.get(i);
-            PREFERENCES.put("root." + i, tab.isHome() ? "@home" : tab.root().toString());
-            PREFERENCES.put("name." + i, tab.displayName());
-            PREFERENCES.put("custom." + i, Boolean.toString(tab.customName()));
+        FileTabsSettings settings = FileTabsSettings.get();
+        settings.selected.set(selected);
+        StringBuilder saved = new StringBuilder();
+        for (FileTab tab : tabs) {
             FileLocation current = tab.current();
-            PREFERENCES.put("current." + i, current.key());
-            Path archive = current.path() == null ? null : FileBrowser.archiveFile(current.path());
-            PREFERENCES.put("archive." + i, archive == null ? "" : archive.toString());
+            Path archivePath = current.path() == null ? null : FileBrowser.archiveFile(current.path());
             Path root = current.path() == null ? null : current.path().getRoot();
-            String entry = archive == null || root == null ? ""
+            String entry = archivePath == null || root == null ? ""
                     : root.relativize(current.path()).toString().replace('\\', '/');
-            PREFERENCES.put("entry." + i, entry);
+            saved.append(tab.isHome() ? "@home" : tab.root()).append('\t')
+                    .append(tab.displayName() == null ? "" : tab.displayName()).append('\t')
+                    .append(tab.customName()).append('\t')
+                    .append(current.key() == null ? "" : current.key()).append('\t')
+                    .append(archivePath == null ? "" : archivePath).append('\t')
+                    .append(entry).append('\n');
         }
+        settings.tabs.set(saved.toString());
     }
 
     /** Restores a remembered location, reopening an archive when the tab was inside one. */

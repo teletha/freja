@@ -34,12 +34,12 @@ import javax.swing.JPanel;
 import javax.swing.SwingConstants;
 import javax.swing.UIManager;
 
-import freja.Icons;
-import freja.Theme;
 import freja.mpv.Mpv;
 import laevatain.component.ARXFlexPanel;
 import laevatain.component.ARXLabel;
 import laevatain.component.ARXPopup;
+import laevatain.preference.Icons;
+import laevatain.preference.Theme;
 import laevatain.util.ThemedColor;
 
 /**

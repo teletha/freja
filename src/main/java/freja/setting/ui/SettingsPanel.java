@@ -42,9 +42,6 @@ import javax.swing.JPanel;
 import javax.swing.SwingConstants;
 import javax.swing.filechooser.FileNameExtensionFilter;
 
-import freja.AppIcon;
-import freja.Icons;
-import freja.Theme;
 import freja.setting.FileSettings;
 import freja.setting.NotificationSettings;
 import freja.setting.SettingsBackup;
@@ -53,7 +50,6 @@ import freja.util.ArchiveSettings;
 import freja.util.VideoThumbnailSettings;
 import kiss.I;
 import laevatain.ARXTextBinding;
-import laevatain.ChooserLocations;
 import laevatain.util.Language;
 
 import laevatain.api.ComponentHelper;
@@ -66,6 +62,11 @@ import laevatain.component.ARXPanel;
 import laevatain.component.ARXSpinner;
 import laevatain.component.ARXToggle;
 import laevatain.composite.ARXSettingsPane;
+import laevatain.composite.PreferenceControls;
+import laevatain.preference.AppIcon;
+import laevatain.preference.ChooserLocations;
+import laevatain.preference.Icons;
+import laevatain.preference.Theme;
 import laevatain.util.InspectorSupport;
 import net.miginfocom.swing.MigLayout;
 

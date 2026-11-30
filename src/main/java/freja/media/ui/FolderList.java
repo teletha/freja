@@ -43,13 +43,13 @@ import javax.swing.ListSelectionModel;
 import javax.swing.SwingConstants;
 import javax.swing.ToolTipManager;
 
-import freja.Icons;
-import freja.Theme;
 import freja.media.Folder;
 import kiss.I;
 import laevatain.api.ComponentHelper;
 import laevatain.component.ARXLabel;
 import laevatain.component.ARXScrollPane;
+import laevatain.preference.Icons;
+import laevatain.preference.Theme;
 import laevatain.util.InspectorSupport;
 import net.miginfocom.swing.MigLayout;
 

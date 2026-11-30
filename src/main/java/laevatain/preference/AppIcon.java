@@ -7,14 +7,13 @@
  *
  *          https://opensource.org/licenses/MIT
  */
-package freja;
+package laevatain.preference;
 
 import java.awt.Image;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.prefs.Preferences;
 
 import javax.swing.Icon;
 
@@ -26,9 +25,6 @@ import com.formdev.flatlaf.extras.FlatSVGIcon;
  * keeps the same vector pipeline as the rest of the interface and lets FlatLaf produce crisp
  * variants for small sizes and HiDPI screens instead of shrinking a single 128px bitmap.
  * <p>
- * The selected design lives in {@link Preferences} under {@code /freja/ui}, so the settings backup
- * exports and imports it along with the rest of the profile.
- * </p>
  */
 public enum AppIcon {
 
@@ -46,10 +42,6 @@ public enum AppIcon {
 
     /** A small four-blade pinwheel held inside a rounded square, shown as "Flower". */
     SQUARE("square", "Flower");
-
-    private static final Preferences PREFERENCES = Preferences.userNodeForPackage(AppIcon.class);
-
-    private static final String PREFERENCE_KEY = "appIcon";
 
     private static final String ICON_PATH = "icons/app/";
 
@@ -74,7 +66,7 @@ public enum AppIcon {
 
     /** The design remembered for this and future sessions, defaulting to the flower tile. */
     public static AppIcon current() {
-        String stored = PREFERENCES.get(PREFERENCE_KEY, SQUARE.id);
+        String stored = AppIconSettings.get().icon.get();
         for (AppIcon icon : values()) {
             if (icon.id.equals(stored)) {
                 return icon;
@@ -85,11 +77,7 @@ public enum AppIcon {
 
     /** Remembers the selected design immediately, as settings changes are not tied to a restart. */
     public static void select(AppIcon icon) {
-        PREFERENCES.put(PREFERENCE_KEY, icon.id);
-        try {
-            PREFERENCES.flush();
-        } catch (Exception ignored) {
-        }
+        AppIconSettings.get().icon.set(icon.id);
     }
 
     /** Persisted identifier of this design. */

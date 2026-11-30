@@ -9,53 +9,72 @@
  */
 package freja.setting;
 
-import java.util.prefs.Preferences;
+import laevatain.preference.Preferences;
 
-/** Window layout values shared by the library pane and the file manager. */
-public final class WindowSettings {
+/** Window layout and view state shared by the library pane and the file manager. */
+public class WindowSettings extends Preferences {
 
-    private static final Preferences PREFERENCES = Preferences.userRoot().node("/freja/MainWindow");
+    public final IntPreference sidebarDivider = initialize(246);
 
-    private static final String SIDEBAR_DIVIDER = "view.sidebarDivider";
+    public final Preference<String> activity = initialize("viewer");
 
-    private static final int DEFAULT_SIDEBAR_DIVIDER = 246;
+    public final Preference<Boolean> uiInspectorEnabled = initialize(false);
 
-    private WindowSettings() {
+    public final Preference<String> sortOrder = initialize("NAME");
+
+    public final Preference<String> selectedFolder = initialize("");
+
+    public final Preference<String> viewMode = initialize("");
+
+    public final Preference<Boolean> videosOnly = initialize(false);
+
+    public final Preference<Boolean> inspectorVisible = initialize(true);
+
+    public final Preference<Boolean> scanOnStartup = initialize(false);
+
+    public final Preference<Boolean> scanSweep = initialize(false);
+
+    public final IntPreference thumbSize = initialize(170);
+
+    public final IntPreference windowX = initialize(Integer.MIN_VALUE);
+
+    public final IntPreference windowY = initialize(Integer.MIN_VALUE);
+
+    public final IntPreference windowWidth = initialize(1420);
+
+    public final IntPreference windowHeight = initialize(880);
+
+    public final Preference<Boolean> windowMaximized = initialize(false);
+
+    public static WindowSettings get() {
+        return Preferences.of(WindowSettings.class);
     }
 
     /** Width of the library sidebar, reused as the file manager's folder list width. */
     public static int sidebarDivider() {
-        return PREFERENCES.getInt(SIDEBAR_DIVIDER, DEFAULT_SIDEBAR_DIVIDER);
+        return get().sidebarDivider.get();
     }
 
     public static void sidebarDivider(int width) {
-        PREFERENCES.putInt(SIDEBAR_DIVIDER, width);
+        get().sidebarDivider.set(width);
     }
-
-    private static final String ACTIVITY = "view.activity";
 
     /** The last activity bar id, without knowledge of which panes the window offers. */
     public static String activity() {
-        String value = PREFERENCES.get(ACTIVITY, "viewer");
+        String value = get().activity.get();
         return value == null || value.isBlank() ? "viewer" : value;
     }
 
     public static void activity(String id) {
-        PREFERENCES.put(ACTIVITY, id);
+        get().activity.set(id);
     }
-
-    private static final String UI_INSPECTOR = "debug.uiInspector";
 
     /** Whether Ctrl+Shift+X may toggle the development UI inspectors. */
     public static boolean uiInspectorEnabled() {
-        return PREFERENCES.getBoolean(UI_INSPECTOR, false);
+        return get().uiInspectorEnabled.get();
     }
 
     public static void uiInspectorEnabled(boolean enabled) {
-        PREFERENCES.putBoolean(UI_INSPECTOR, enabled);
-        try {
-            PREFERENCES.flush();
-        } catch (Exception ignored) {
-        }
+        get().uiInspectorEnabled.set(enabled);
     }
 }

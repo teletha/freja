@@ -22,8 +22,6 @@ import javax.swing.JPanel;
 import javax.swing.JPopupMenu;
 import javax.swing.SwingUtilities;
 
-import freja.Icons;
-import freja.Theme;
 import freja.media.Folder;
 import freja.media.LibraryStats;
 import freja.media.PhotoFilter.SortOrder;
@@ -40,6 +38,8 @@ import laevatain.component.ARXRadioButtonMenuItem;
 import laevatain.component.ARXScrollPane;
 import laevatain.composite.ARXNavList;
 import laevatain.composite.ARXSectionListPanel;
+import laevatain.preference.Icons;
+import laevatain.preference.Theme;
 import laevatain.util.InspectorSupport;
 import net.miginfocom.swing.MigLayout;
 

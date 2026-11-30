@@ -42,7 +42,7 @@ import javax.swing.SwingWorker;
 import javax.swing.Timer;
 import javax.swing.UIManager;
 
-import laevatain.Labeled;
+import laevatain.preference.Labeled;
 import laevatain.util.ThemedColor;
 import net.miginfocom.swing.MigLayout;
 

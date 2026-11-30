@@ -40,7 +40,6 @@ import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
-import java.util.prefs.Preferences;
 
 import javax.swing.AbstractAction;
 import javax.swing.BorderFactory;
@@ -98,6 +97,8 @@ import laevatain.component.ARXLabel;
 import laevatain.component.ARXPanel;
 import laevatain.component.ARXScrollPane;
 import laevatain.component.ARXSearchField;
+import laevatain.preference.Icons;
+import laevatain.preference.Theme;
 import laevatain.util.InspectorSupport;
 import net.miginfocom.swing.MigLayout;
 
@@ -105,24 +106,6 @@ import net.miginfocom.swing.MigLayout;
  * The main application window.
  */
 public final class MainWindow extends JFrame {
-    private static final Preferences PREFERENCES = Preferences.userNodeForPackage(MainWindow.class);
-
-    private static final String SORT_PREFERENCE = "view.sortOrder";
-
-    private static final String SELECTED_FOLDER_PREFERENCE = "view.selectedFolderPath";
-
-    private static final String VIEW_MODE_PREFERENCE = "view.mode";
-
-    private static final String SIDEBAR_DIVIDER_PREFERENCE = "view.sidebarDivider";
-
-    private static final String INSPECTOR_VISIBLE_PREFERENCE = "view.inspectorVisible";
-
-    private static final String VIDEOS_ONLY_PREFERENCE = "view.videosOnly";
-
-    private static final String SCAN_ON_STARTUP_PREFERENCE = "scan.onStartup";
-
-    private static final String SCAN_SWEEP_PREFERENCE = "scan.sweep";
-
     /** How many thumbnails of the visible page are decoded before its first paint. */
     private static final int THUMBNAIL_WARMUP = 36;
 
@@ -242,7 +225,7 @@ public final class MainWindow extends JFrame {
     private ARXButton videoFilterButton;
 
     /** Whether the grid is restricted to playable video files. */
-    private boolean videosOnly = PREFERENCES.getBoolean(VIDEOS_ONLY_PREFERENCE, false);
+    private boolean videosOnly = WindowSettings.get().videosOnly.get();
 
     public MainWindow(Library library, LibraryScanner scanner) {
         super("Freja");
@@ -433,7 +416,7 @@ public final class MainWindow extends JFrame {
         setJMenuBar(menuBar());
         // Apply the saved visibility before the window is shown. Doing it in start() let a hidden
         // inspector appear for one frame and then disappear once the scanner had started.
-        setInspectorVisible(PREFERENCES.getBoolean(INSPECTOR_VISIBLE_PREFERENCE, true));
+        setInspectorVisible(WindowSettings.get().inspectorVisible.get());
     }
 
     /** Enables or disables both development inspectors for this window. */
@@ -841,7 +824,7 @@ public final class MainWindow extends JFrame {
                 savePreferences();
             });
         } else {
-            PREFERENCES.put(SORT_PREFERENCE, order.name());
+            WindowSettings.get().sortOrder.set(order.name());
             setViewSort(order);
             refreshAll();
             savePreferences();
@@ -868,7 +851,7 @@ public final class MainWindow extends JFrame {
         }
         split.revalidate();
         split.repaint();
-        PREFERENCES.putBoolean(INSPECTOR_VISIBLE_PREFERENCE, visible);
+        WindowSettings.get().inspectorVisible.set(visible);
     }
 
     /**
@@ -877,14 +860,14 @@ public final class MainWindow extends JFrame {
     public void start() {
         // scanner.start() reads the folder catalog, so it has to run on the task thread; the
         // onDone callback is already delivered on the EDT by LibraryTasks.
-        boolean scanOnStartup = PREFERENCES.getBoolean(SCAN_ON_STARTUP_PREFERENCE, false);
-        boolean sweep = PREFERENCES.getBoolean(SCAN_SWEEP_PREFERENCE, false);
+        boolean scanOnStartup = WindowSettings.get().scanOnStartup.get();
+        boolean sweep = WindowSettings.get().scanSweep.get();
         tasks.execute(() -> scanner.start(true, scanOnStartup, sweep), () -> {
             if (sidebarSplit != null && sidebarSplit.getWidth() > 0 && savedSidebarDivider > 0) {
                 sidebarSplit.setDividerLocation(Math.max(180, savedSidebarDivider));
             }
             if (split != null && split.getWidth() > 0) {
-                boolean visible = PREFERENCES.getBoolean(INSPECTOR_VISIBLE_PREFERENCE, true);
+                boolean visible = WindowSettings.get().inspectorVisible.get();
                 if (visible != inspector.isVisible()) {
                     setInspectorVisible(visible);
                 } else if (visible) {
@@ -993,20 +976,12 @@ public final class MainWindow extends JFrame {
 
                 @Override
                 public void onStartupScanChanged(boolean enabled) {
-                    PREFERENCES.putBoolean(SCAN_ON_STARTUP_PREFERENCE, enabled);
-                    try {
-                        PREFERENCES.flush();
-                    } catch (Exception ignored) {
-                    }
+                    WindowSettings.get().scanOnStartup.set(enabled);
                 }
 
                 @Override
                 public void onSweepChanged(boolean enabled) {
-                    PREFERENCES.putBoolean(SCAN_SWEEP_PREFERENCE, enabled);
-                    try {
-                        PREFERENCES.flush();
-                    } catch (Exception ignored) {
-                    }
+                    WindowSettings.get().scanSweep.set(enabled);
                 }
             });
         }
@@ -1018,8 +993,8 @@ public final class MainWindow extends JFrame {
         if (scanFoldersDialog == null) {
             return;
         }
-        boolean scanOnStartup = PREFERENCES.getBoolean(SCAN_ON_STARTUP_PREFERENCE, false);
-        boolean sweep = PREFERENCES.getBoolean(SCAN_SWEEP_PREFERENCE, false);
+        boolean scanOnStartup = WindowSettings.get().scanOnStartup.get();
+        boolean sweep = WindowSettings.get().scanSweep.get();
         tasks.query(library::folders, folders -> {
             if (scanFoldersDialog != null && folders != null) {
                 scanFoldersDialog.setFolders(folders, scanOnStartup, sweep);
@@ -1238,31 +1213,26 @@ public final class MainWindow extends JFrame {
     private void rememberSelection() {
         Sidebar.Mode requestedMode = mode;
         long requestedFolder = folderId;
-        PREFERENCES.put(VIEW_MODE_PREFERENCE, requestedMode.name());
+        WindowSettings.get().viewMode.set(requestedMode.name());
         if (requestedMode != Sidebar.Mode.FOLDER || requestedFolder < 0) {
             // The whole-library views win over an older folder: opening the previous folder after
             // quitting from "All photos" would not be what the window was showing.
-            PREFERENCES.remove(SELECTED_FOLDER_PREFERENCE);
+            WindowSettings.get().selectedFolder.set("");
             return;
         }
         // The folder lookup is SQL, so it runs on the task thread and only the preference write
         // comes back to the EDT.
-        tasks.query(() -> library.folder(requestedFolder), found -> {
-            if (found != null && found.isPresent()) {
-                PREFERENCES.put(SELECTED_FOLDER_PREFERENCE, found.get().path().toString());
-            } else {
-                PREFERENCES.remove(SELECTED_FOLDER_PREFERENCE);
-            }
-        });
+        tasks.query(() -> library.folder(requestedFolder), found -> WindowSettings.get().selectedFolder
+                .set(found != null && found.isPresent() ? found.get().path().toString() : ""));
     }
 
     /** Restores the selection saved by the previous launch, when it still exists. */
     private void restoreViewSelection() {
         Sidebar.Mode saved = Sidebar.Mode.ALL;
-        String modeName = PREFERENCES.get(VIEW_MODE_PREFERENCE, "");
+        String modeName = WindowSettings.get().viewMode.get();
         if (modeName.isBlank()) {
             // A library saved before the mode existed always reopened the remembered folder.
-            if (!PREFERENCES.get(SELECTED_FOLDER_PREFERENCE, "").isBlank()) {
+            if (!WindowSettings.get().selectedFolder.get().isBlank()) {
                 saved = Sidebar.Mode.FOLDER;
             }
         } else {
@@ -1278,7 +1248,7 @@ public final class MainWindow extends JFrame {
             refreshAll();
             return;
         }
-        String path = PREFERENCES.get(SELECTED_FOLDER_PREFERENCE, "");
+        String path = WindowSettings.get().selectedFolder.get();
         if (path.isBlank()) {
             mode = Sidebar.Mode.ALL;
             folderId = -1;
@@ -1347,7 +1317,7 @@ public final class MainWindow extends JFrame {
 
     private SortOrder preferredSort() {
         try {
-            return SortOrder.valueOf(PREFERENCES.get(SORT_PREFERENCE, SortOrder.NAME.name()));
+            return SortOrder.valueOf(WindowSettings.get().sortOrder.get());
         } catch (IllegalArgumentException e) {
             return SortOrder.NAME;
         }
@@ -1719,7 +1689,7 @@ public final class MainWindow extends JFrame {
     /** Toggles the video-only restriction without changing the sidebar mode or the search text. */
     private void toggleVideosOnly() {
         videosOnly = !videosOnly;
-        PREFERENCES.putBoolean(VIDEOS_ONLY_PREFERENCE, videosOnly);
+        WindowSettings.get().videosOnly.set(videosOnly);
         updateVideoFilterButton();
         scheduleRefresh();
     }
@@ -2010,10 +1980,11 @@ public final class MainWindow extends JFrame {
     }
 
     private void restorePreferences() {
-        int savedWidth = PREFERENCES.getInt("window.width", 1420);
-        int savedHeight = PREFERENCES.getInt("window.height", 880);
-        int x = PREFERENCES.getInt("window.x", Integer.MIN_VALUE);
-        int y = PREFERENCES.getInt("window.y", Integer.MIN_VALUE);
+        WindowSettings settings = WindowSettings.get();
+        int savedWidth = settings.windowWidth.get();
+        int savedHeight = settings.windowHeight.get();
+        int x = settings.windowX.get();
+        int y = settings.windowY.get();
         // The saved position may live on any display, not just the primary one: pick the screen
         // that holds most of the former window instead of comparing against the primary's bounds.
         GraphicsDevice device = x == Integer.MIN_VALUE || y == Integer.MIN_VALUE
@@ -2028,10 +1999,10 @@ public final class MainWindow extends JFrame {
         } else {
             setBounds(new Rectangle(x, y, width, height));
         }
-        if (PREFERENCES.getBoolean("window.maximized", false)) {
+        if (settings.windowMaximized.get()) {
             setExtendedState(MAXIMIZED_BOTH);
         }
-        zoom.setValue(PREFERENCES.getInt("view.thumbSize", 170));
+        zoom.setValue(settings.thumbSize.get());
         grid.setThumbSize(zoom.getValue());
         viewSort = preferredSort();
     }
@@ -2086,33 +2057,30 @@ public final class MainWindow extends JFrame {
         // Save the sidebar selection at exit: the folder the window was showing, or the library
         // view, so the next launch resumes exactly there.
         rememberSelection();
-        PREFERENCES.putInt("view.thumbSize", zoom.getValue());
+        WindowSettings settings = WindowSettings.get();
+        settings.thumbSize.set(zoom.getValue());
         if (mode != Sidebar.Mode.FOLDER) {
-            PREFERENCES.put(SORT_PREFERENCE, viewSort.name());
+            settings.sortOrder.set(viewSort.name());
         }
         if (sidebarSplit != null && sidebarSplit.getWidth() > 0 && sidebarSplit.getDividerLocation() > 0) {
             WindowSettings.sidebarDivider(sidebarSplit.getDividerLocation());
         }
         boolean maximized = (getExtendedState() & MAXIMIZED_BOTH) != 0;
-        PREFERENCES.putBoolean("window.maximized", maximized);
+        settings.windowMaximized.set(maximized);
         if (!maximized) {
-            PREFERENCES.putInt("window.x", getX());
-            PREFERENCES.putInt("window.y", getY());
-            PREFERENCES.putInt("window.width", getWidth());
-            PREFERENCES.putInt("window.height", getHeight());
+            settings.windowX.set(getX());
+            settings.windowY.set(getY());
+            settings.windowWidth.set(getWidth());
+            settings.windowHeight.set(getHeight());
         } else {
             // A maximized frame spans its whole screen, so remember the display's origin instead:
             // the next launch uses it to reopen on the same screen before maximizing again.
             GraphicsConfiguration configuration = getGraphicsConfiguration();
             if (configuration != null) {
                 Rectangle display = configuration.getBounds();
-                PREFERENCES.putInt("window.x", display.x);
-                PREFERENCES.putInt("window.y", display.y);
+                settings.windowX.set(display.x);
+                settings.windowY.set(display.y);
             }
-        }
-        try {
-            PREFERENCES.flush();
-        } catch (Exception ignored) {
         }
     }
 

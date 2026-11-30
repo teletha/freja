@@ -7,7 +7,7 @@
  *
  *          https://opensource.org/licenses/MIT
  */
-package freja;
+package laevatain.preference;
 
 import java.awt.Color;
 import java.awt.Font;
@@ -20,7 +20,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
-import java.util.prefs.Preferences;
+
 
 import javax.swing.ToolTipManager;
 import javax.swing.UIDefaults;
@@ -40,26 +40,11 @@ import com.formdev.flatlaf.FlatLightLaf;
  */
 public final class Theme {
 
-    private static final Preferences PREFERENCES = Preferences.userNodeForPackage(Theme.class);
-
-    private static final String DARK_KEY = "dark";
-
-    /** The identifier of the active theme: one of the built-ins or an IntelliJ theme class. */
-    private static final String THEME_KEY = "theme";
-
     /** The hand tuned light palette, offered as a quick pick. */
     public static final String THEME_LIGHT = "light";
 
     /** The hand tuned dark palette, offered as a quick pick. */
     public static final String THEME_DARK = "dark";
-
-    private static final String FONT_FAMILY_KEY = "font.family";
-
-    private static final String FONT_SIZE_KEY = "font.size";
-
-    private static final String FILE_LIST_FONT_SIZE_KEY = "font.fileList.size";
-
-    private static final String FILE_LIST_ROW_HEIGHT_KEY = "fileList.rowHeight";
 
     /** The size the individual font calls in this application were designed around. */
     private static final int BASE_FONT_SIZE = 13;
@@ -176,17 +161,16 @@ public final class Theme {
      * the user has not saved one of their own.
      */
     public static void install() {
-        dark = PREFERENCES.getBoolean(DARK_KEY, false);
-        themeId = PREFERENCES.get(THEME_KEY, dark ? THEME_DARK : THEME_LIGHT);
+        ThemeSettings settings = ThemeSettings.get();
+        themeId = settings.theme.get();
         dark = isDarkTheme(themeId);
+        settings.dark.set(dark);
         palette = dark ? DARK : LIGHT;
-        String saved = PREFERENCES.get(FONT_FAMILY_KEY, null);
-        fontFamily = saved != null ? saved : autoFontFamily != null ? autoFontFamily : detectJapaneseFont();
-        // Read via getFloat so a fractional value written by the 0.5-step build still loads; the
-        // setting itself is stored as an integer.
-        fontSize = Math.max(8, Math.min(28, Math.round(PREFERENCES.getFloat(FONT_SIZE_KEY, BASE_FONT_SIZE))));
-        fileListFontSize = Math.max(8, Math.min(28, PREFERENCES.getInt(FILE_LIST_FONT_SIZE_KEY, BASE_FILE_LIST_FONT_SIZE)));
-        fileListRowHeight = Math.max(20, Math.min(80, PREFERENCES.getInt(FILE_LIST_ROW_HEIGHT_KEY, BASE_FILE_LIST_ROW_HEIGHT)));
+        String saved = settings.fontFamily.get();
+        fontFamily = saved == null || saved.isBlank() ? autoFontFamily != null ? autoFontFamily : detectJapaneseFont() : saved;
+        fontSize = settings.fontSize.get();
+        fileListFontSize = settings.fileListFontSize.get();
+        fileListRowHeight = settings.fileListRowHeight.get();
         applyLookAndFeel();
     }
 
@@ -246,14 +230,9 @@ public final class Theme {
         }
         themeId = id;
         dark = isDarkTheme(id);
-        PREFERENCES.put(THEME_KEY, id);
-        // Keep the legacy flag in sync: earlier releases stored only this, and it doubles as the
-        // fallback when a theme id turns out to be unavailable.
-        PREFERENCES.putBoolean(DARK_KEY, dark);
-        try {
-            PREFERENCES.flush();
-        } catch (Exception ignored) {
-        }
+        ThemeSettings settings = ThemeSettings.get();
+        settings.theme.set(id);
+        settings.dark.set(dark);
         applyLookAndFeel();
     }
 
@@ -522,11 +501,7 @@ public final class Theme {
     /** Changes the file list font size and persists the choice. */
     public static void setFileListFontSize(int size) {
         fileListFontSize = Math.max(8, Math.min(28, size));
-        PREFERENCES.putInt(FILE_LIST_FONT_SIZE_KEY, fileListFontSize);
-        try {
-            PREFERENCES.flush();
-        } catch (Exception ignored) {
-        }
+        ThemeSettings.get().fileListFontSize.set(fileListFontSize);
     }
 
     /** Returns the configured file list row height. */
@@ -542,11 +517,7 @@ public final class Theme {
     /** Changes the file list row height and persists the choice. */
     public static void setFileListRowHeight(int height) {
         fileListRowHeight = Math.max(20, Math.min(80, height));
-        PREFERENCES.putInt(FILE_LIST_ROW_HEIGHT_KEY, fileListRowHeight);
-        try {
-            PREFERENCES.flush();
-        } catch (Exception ignored) {
-        }
+        ThemeSettings.get().fileListRowHeight.set(fileListRowHeight);
     }
 
     /** Lists font families available on this system. */
@@ -560,12 +531,9 @@ public final class Theme {
         int chosenSize = Math.max(8, Math.min(28, size));
         fontFamily = chosen;
         fontSize = chosenSize;
-        PREFERENCES.put(FONT_FAMILY_KEY, chosen);
-        PREFERENCES.putInt(FONT_SIZE_KEY, chosenSize);
-        try {
-            PREFERENCES.flush();
-        } catch (Exception ignored) {
-        }
+        ThemeSettings settings = ThemeSettings.get();
+        settings.fontFamily.set(chosen);
+        settings.fontSize.set(chosenSize);
         applyLookAndFeel();
     }
 

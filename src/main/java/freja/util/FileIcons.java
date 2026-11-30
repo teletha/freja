@@ -14,7 +14,7 @@ import java.util.Map;
 
 import javax.swing.Icon;
 
-import freja.Icons;
+import laevatain.preference.Icons;
 
 /** File-type icons from the Material Icon Theme set, keyed by extension. */
 public final class FileIcons {

@@ -11,28 +11,23 @@ package laevatain.util;
 
 import java.util.List;
 import java.util.Locale;
-import java.util.prefs.Preferences;
 
 import kiss.I;
+import laevatain.preference.Preferences;
 
 /**
  * The localisation bridge for ARX components.
  * <p>
  * Interface text is written in the source as plain English and passed through {@link I#translate},
- * which resolves it against the language held in {@link I#Lang}: a sentence seen for the first time
- * is translated online once and stored in a local bundle, later requests come from that cache. The
- * result is a {@link kiss.Variable}, so widgets bound here follow a language change immediately and
- * without restarting the application.
+ * which resolves it against the language held in {@link I#Lang}. The result is a {@link kiss.Variable},
+ * so widgets bound here follow a language change immediately and without restarting the application.
+ * </p>
  */
-public final class Language {
+public class Language extends Preferences {
 
     /** A language the interface can be shown in. */
     public record Supported(String code, String name) {
     }
-
-    private static final Preferences PREFERENCES = Preferences.userNodeForPackage(Language.class);
-
-    private static final String LANGUAGE_KEY = "language";
 
     /**
      * The offered languages. Their names are written in their own language, the way every operating
@@ -42,30 +37,31 @@ public final class Language {
     public static final List<Supported> SUPPORTS = List
             .of(new Supported("en", "English"), new Supported("ja", "日本語"), new Supported("ko", "한국어"), new Supported("zh-CN", "简体中文"), new Supported("zh-TW", "繁體中文"), new Supported("de", "Deutsch"), new Supported("fr", "Français"), new Supported("es", "Español"), new Supported("it", "Italiano"), new Supported("pt", "Português"), new Supported("ru", "Русский"), new Supported("nl", "Nederlands"));
 
-    private Language() {
+    /** Empty means the system language, until the user picks one. */
+    public final Preference<String> language = initialize("");
+
+    public static Language get() {
+        return Preferences.of(Language.class);
     }
 
-    /**
-     * Switches the interface language, remembers the choice and notifies the listeners.
-     */
+    /** Switches the interface language, remembers the choice and notifies the listeners. */
     public static void install() {
         install(language());
     }
 
-    /**
-     * Switches the interface language, remembers the choice and notifies the listeners.
-     */
+    /** Switches the interface language, remembers the choice and notifies the listeners. */
     public static void install(String code) {
         if (code == null) {
             return;
         }
-        PREFERENCES.put(LANGUAGE_KEY, code);
+        get().language.set(code);
         I.Lang.set(code);
     }
 
     /** The active language code, in the form the translation service expects. */
     public static String language() {
-        return PREFERENCES.get(LANGUAGE_KEY, I.Lang.get());
+        String saved = get().language.get();
+        return saved == null || saved.isBlank() ? I.Lang.get() : saved;
     }
 
     /** The name of a language code as that language writes it, e.g. Français for {@code fr}. */

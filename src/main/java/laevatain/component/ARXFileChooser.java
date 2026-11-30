@@ -14,7 +14,7 @@ import java.io.File;
 
 import com.formdev.flatlaf.util.SystemFileChooser;
 
-import laevatain.ChooserLocations;
+import laevatain.preference.ChooserLocations;
 import laevatain.util.InspectorSupport;
 
 /**

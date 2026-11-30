@@ -7,7 +7,7 @@
  *
  *          https://opensource.org/licenses/MIT
  */
-package laevatain;
+package laevatain.preference;
 
 /**
  * An enum whose constants carry an English caption for display. UI components pass that caption to
