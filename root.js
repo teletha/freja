@@ -328,6 +328,11 @@ const root = {
 			"type": "Interface"
 		},
 		{
+			"name": "Labeled",
+			"packageName": "laevatain",
+			"type": "Functional"
+		},
+		{
 			"name": "AutoFont",
 			"packageName": "freja.util",
 			"type": "Class"
@@ -550,6 +555,11 @@ const root = {
 		{
 			"name": "FavoriteFolders",
 			"packageName": "freja.setting",
+			"type": "Class"
+		},
+		{
+			"name": "PreferenceControls",
+			"packageName": "freja.setting.ui",
 			"type": "Class"
 		},
 		{
