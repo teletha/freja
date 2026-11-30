@@ -36,13 +36,12 @@ import javax.swing.JPopupMenu;
 import javax.swing.Scrollable;
 import javax.swing.SwingConstants;
 import javax.swing.SwingWorker;
-import javax.swing.JSpinner;
-import javax.swing.SpinnerNumberModel;
 import javax.swing.table.DefaultTableModel;
 
 import freja.Icons;
 import freja.Theme;
 import laevatain.component.ARXButton;
+import laevatain.component.ARXSpinner;
 import laevatain.component.ARXCheckBox;
 import laevatain.component.ARXComboBox;
 import laevatain.component.ARXDialog;
@@ -326,8 +325,8 @@ public final class ShowcasePanel extends JPanel {
         corner.setSelectedItem(ARXToast.Corner.BOTTOM_RIGHT);
         column.add(corner, "wrap");
 
-        JSpinner seconds = new JSpinner(new SpinnerNumberModel(3, 0, 60, 1));
-        JSpinner maximum = new JSpinner(new SpinnerNumberModel(5, 1, 10, 1));
+        ARXSpinner seconds = new ARXSpinner(3).range(0, 60);
+        ARXSpinner maximum = new ARXSpinner(5).range(1, 10);
         ARXComboBox<ARXToast.Display> display = new ARXComboBox<>(ARXToast.Display.values());
         display.setSelectedItem(ARXToast.Display.WINDOW);
         JPanel options = transparent(new MigLayout("insets 0, gap 8, wrap 2", "[grow,fill][]"));
@@ -341,13 +340,13 @@ public final class ShowcasePanel extends JPanel {
 
         JPanel actions = transparent(new MigLayout("insets 0, gap 8, wrap 2", "[][]"));
         actions.add(new ARXButton("通知", null, ARXButton.Variant.SECONDARY, () -> {
-            ARXToast.setMaxToasts(((Number) maximum.getValue()).intValue());
+            ARXToast.setMaxToasts(maximum.intValue());
             showNotice((ARXToast.Corner) corner.getSelectedItem(), seconds(seconds));
         }));
         actions.add(new ARXButton("進捗タスク", null, ARXButton.Variant.PRIMARY,
                 () -> showProgress((ARXToast.Corner) corner.getSelectedItem())));
         actions.add(new ARXButton("画面端", null, ARXButton.Variant.TINTED, () -> {
-            ARXToast.setMaxToasts(((Number) maximum.getValue()).intValue());
+            ARXToast.setMaxToasts(maximum.intValue());
             showScreenNotice((ARXToast.Corner) corner.getSelectedItem(), seconds(seconds),
                     (ARXToast.Display) display.getSelectedItem());
         }));
@@ -355,8 +354,8 @@ public final class ShowcasePanel extends JPanel {
         return column;
     }
 
-    private static int seconds(JSpinner spinner) {
-        return ((Number) spinner.getValue()).intValue() * 1000;
+    private static int seconds(ARXSpinner spinner) {
+        return spinner.intValue() * 1000;
     }
 
     private void showNotice(ARXToast.Corner corner, int timeout) {

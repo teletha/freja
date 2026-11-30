@@ -24,9 +24,7 @@ import javax.swing.Icon;
 import javax.swing.JComponent;
 import javax.swing.JList;
 import javax.swing.JPopupMenu;
-import javax.swing.JSpinner;
 import javax.swing.ListCellRenderer;
-import javax.swing.SpinnerNumberModel;
 
 import freja.Icons;
 import freja.Theme;
@@ -41,6 +39,7 @@ import laevatain.component.ARXCheckBox;
 import laevatain.component.ARXComboBox;
 import laevatain.component.ARXLabel;
 import laevatain.component.ARXMenuItem;
+import laevatain.component.ARXSpinner;
 import laevatain.component.ARXTextField;
 import laevatain.composite.ARXSettingsPane;
 
@@ -184,10 +183,11 @@ public final class PreferenceControls {
         if (preference instanceof Preferences.IntPreference integer) {
             int min = integer.min() == Integer.MIN_VALUE ? 0 : integer.min();
             int max = integer.max() == Integer.MAX_VALUE ? 100 : integer.max();
-            JSpinner spinner = spinner(new SpinnerNumberModel(integer.getAsInt(), min, max, 1));
-            spinner.addChangeListener(event -> integer.set((Integer) spinner.getValue()));
+            ARXSpinner spinner = new ARXSpinner(integer.getAsInt()).range(min, max).step(1);
+            style(spinner);
+            spinner.addChangeListener(event -> integer.set(spinner.intValue()));
             ARXTextBinding.onChange(integer, next -> {
-                if (!Objects.equals(spinner.getValue(), next)) {
+                if (spinner.intValue() != next.intValue()) {
                     spinner.setValue(next);
                 }
             });
@@ -196,11 +196,11 @@ public final class PreferenceControls {
         if (preference instanceof Preferences.LongPreference number) {
             long min = number.min() == Long.MIN_VALUE ? 0 : number.min();
             long max = number.max() == Long.MAX_VALUE ? 100 : number.max();
-            JSpinner spinner = new JSpinner(new SpinnerNumberModel(number.getAsLong(), min, max, 1L));
+            ARXSpinner spinner = new ARXSpinner(number.getAsLong()).range(min, max).step(1L);
             style(spinner);
-            spinner.addChangeListener(event -> number.set(((Number) spinner.getValue()).longValue()));
+            spinner.addChangeListener(event -> number.set(spinner.longValue()));
             ARXTextBinding.onChange(number, next -> {
-                if (((Number) spinner.getValue()).longValue() != ((Number) next).longValue()) {
+                if (spinner.longValue() != next.longValue()) {
                     spinner.setValue(next);
                 }
             });
@@ -209,11 +209,11 @@ public final class PreferenceControls {
         if (preference instanceof Preferences.DoublePreference number) {
             double min = Double.isInfinite(number.min()) ? 0d : number.min();
             double max = Double.isInfinite(number.max()) ? 100d : number.max();
-            JSpinner spinner = new JSpinner(new SpinnerNumberModel(number.getAsDouble(), min, max, 0.1d));
+            ARXSpinner spinner = new ARXSpinner(number.getAsDouble()).range(min, max).step(0.1d);
             style(spinner);
-            spinner.addChangeListener(event -> number.set(((Number) spinner.getValue()).doubleValue()));
+            spinner.addChangeListener(event -> number.set(spinner.doubleValue()));
             ARXTextBinding.onChange(number, next -> {
-                if (((Number) spinner.getValue()).doubleValue() != ((Number) next).doubleValue()) {
+                if (spinner.doubleValue() != next.doubleValue()) {
                     spinner.setValue(next);
                 }
             });
@@ -233,12 +233,6 @@ public final class PreferenceControls {
             return field;
         }
         return ARXSettingsPane.value(value == null ? "" : value.toString());
-    }
-
-    private static JSpinner spinner(SpinnerNumberModel model) {
-        JSpinner spinner = new JSpinner(model);
-        style(spinner);
-        return spinner;
     }
 
     private static void style(Component component) {

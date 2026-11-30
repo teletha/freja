@@ -39,8 +39,6 @@ import javax.swing.JLabel;
 import javax.swing.JList;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
-import javax.swing.JSpinner;
-import javax.swing.SpinnerNumberModel;
 import javax.swing.SwingConstants;
 import javax.swing.filechooser.FileNameExtensionFilter;
 
@@ -65,6 +63,7 @@ import laevatain.component.ARXComboBox;
 import laevatain.component.ARXFlexPanel;
 import laevatain.component.ARXLabel;
 import laevatain.component.ARXPanel;
+import laevatain.component.ARXSpinner;
 import laevatain.component.ARXToggle;
 import laevatain.composite.ARXSettingsPane;
 import laevatain.util.InspectorSupport;
@@ -429,13 +428,13 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
         ARXButton manage = new ARXButton(I.translate("Manage watched folders"), Icons
                 .folder(15, Theme.MUTED), ARXButton.Variant.SECONDARY, listener::onManageFolders);
         manage.setFont(Theme.font(Font.PLAIN, 12));
-        JSpinner thumbnailSeconds = new JSpinner(new SpinnerNumberModel(VideoThumbnailSettings
-                .thumbnailSeconds(), VideoThumbnailSettings.MIN_SECONDS, VideoThumbnailSettings.MAX_SECONDS, 1));
+        ARXSpinner thumbnailSeconds = new ARXSpinner(VideoThumbnailSettings.thumbnailSeconds())
+                .range(VideoThumbnailSettings.MIN_SECONDS, VideoThumbnailSettings.MAX_SECONDS);
         thumbnailSeconds.setFont(Theme.font(Font.PLAIN, 13));
         thumbnailSeconds.setPreferredSize(new Dimension(110, 30));
         // Only future scans use the new position; thumbnails already in the catalog stay as they
         // are.
-        thumbnailSeconds.addChangeListener(event -> VideoThumbnailSettings.thumbnailSeconds((Integer) thumbnailSeconds.getValue()));
+        thumbnailSeconds.addChangeListener(event -> VideoThumbnailSettings.thumbnailSeconds(thumbnailSeconds.intValue()));
         ARXSettingsPane.Section section = pane.addSection(DATA_SCAN, ARXSettingsPane.Text.of("Data scan"), ARXSettingsPane.Text
                 .of("Choose how the library scans and indexes images."), Icons.nav("refresh", Theme.MUTED));
         section.addCard(ARXSettingsPane
@@ -472,13 +471,13 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
         family.setFont(Theme.font(Font.PLAIN, 13));
         family.setMinimumSize(new Dimension(240, 30));
         family.setPreferredSize(new Dimension(240, 30));
-        JSpinner size = new JSpinner(new SpinnerNumberModel(Theme.fontSize(), 8, 28, 1));
+        ARXSpinner size = new ARXSpinner(Theme.fontSize()).range(8, 28);
         size.setFont(Theme.font(Font.PLAIN, 13));
         size.setPreferredSize(new Dimension(110, 30));
-        JSpinner fileListSize = new JSpinner(new SpinnerNumberModel(Theme.fileListFontSize(), 8, 28, 1));
+        ARXSpinner fileListSize = new ARXSpinner(Theme.fileListFontSize()).range(8, 28);
         fileListSize.setFont(Theme.font(Font.PLAIN, 13));
         fileListSize.setPreferredSize(new Dimension(110, 30));
-        JSpinner rowHeight = new JSpinner(new SpinnerNumberModel(Theme.fileListRowHeight(), 20, 80, 2));
+        ARXSpinner rowHeight = new ARXSpinner(Theme.fileListRowHeight()).range(20, 80).step(2);
         rowHeight.setFont(Theme.font(Font.PLAIN, 13));
         rowHeight.setPreferredSize(new Dimension(110, 30));
         family.addActionListener(event -> {
@@ -489,7 +488,7 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
             }
         });
         size.addChangeListener(event -> {
-            int value = (Integer) size.getValue();
+            int value = size.intValue();
             float ratio = (float) value / Theme.fontSize();
             Object chosen = family.getSelectedItem();
             // Scale the explicit component fonts from the old base first. Theme.setFont() then
@@ -500,11 +499,11 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
             refreshPreview();
         });
         fileListSize.addChangeListener(event -> {
-            Theme.setFileListFontSize((Integer) fileListSize.getValue());
+            Theme.setFileListFontSize(fileListSize.intValue());
             listener.onFileListFontChanged();
         });
         rowHeight.addChangeListener(event -> {
-            Theme.setFileListRowHeight((Integer) rowHeight.getValue());
+            Theme.setFileListRowHeight(rowHeight.intValue());
             listener.onFileListRowHeightChanged();
         });
         preview = new ARXLabel("Aa Bb あいうえお カタカナ 0123456789 — Freja");
