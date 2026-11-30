@@ -25,6 +25,7 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.LinkedHashMap;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -67,6 +68,7 @@ import freja.AppIcon;
 import laevatain.component.ARXFileChooser;
 import laevatain.preference.Icons;
 import laevatain.preference.Theme;
+import laevatain.preference.ThemeSettings;
 import laevatain.util.InspectorSupport;
 import net.miginfocom.swing.MigLayout;
 
@@ -154,7 +156,7 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
 
     private boolean expanded;
 
-    private ARXComboBox<String> languages;
+
 
     private JLabel localeValue;
 
@@ -422,32 +424,21 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
 
     /** The data scan section: how the library finds and indexes images. */
     private void dataScanSection() {
-        // A newly registered archive is indexed on the next scan; the choice is shared with the
-        // scanner through Preferences so it takes effect without restarting the application.
-        ARXToggle archives = new ARXToggle(ArchiveSettings.scanArchives());
-        archives.addActionListener(event -> ArchiveSettings.scanArchives(archives.isSelected()));
+        // The archive choice and thumbnail position are generated from their Preferences fields;
+        // a newly registered archive is indexed on the next scan without a restart.
         ARXButton manage = new ARXButton(I.translate("Manage watched folders"), Icons
                 .folder(15, Theme.MUTED), ARXButton.Variant.SECONDARY, listener::onManageFolders);
         manage.setFont(Theme.font(Font.PLAIN, 12));
-        ARXSpinner thumbnailSeconds = new ARXSpinner(VideoThumbnailSettings.thumbnailSeconds())
-                .range(VideoThumbnailSettings.MIN_SECONDS, VideoThumbnailSettings.MAX_SECONDS);
-        thumbnailSeconds.setFont(Theme.font(Font.PLAIN, 13));
-        thumbnailSeconds.setPreferredSize(new Dimension(110, 30));
-        // Only future scans use the new position; thumbnails already in the catalog stay as they
-        // are.
-        thumbnailSeconds.addChangeListener(event -> VideoThumbnailSettings.thumbnailSeconds(thumbnailSeconds.intValue()));
         ARXSettingsPane.Section section = pane.addSection(DATA_SCAN, ARXSettingsPane.Text.of("Data scan"), ARXSettingsPane.Text
                 .of("Choose how the library scans and indexes images."), Icons.nav("refresh", Theme.MUTED));
-        section.addCard(ARXSettingsPane
-                .row(ARXSettingsPane.Text.of("Scan images inside compressed files"), ARXSettingsPane.Text
-                        .of("Index photos stored in ZIP and 7z archives."), archives)
-                .keywords("zip", "7z", "archive", "compressed", "scan", "photo", "image"), ARXSettingsPane
-                        .row(ARXSettingsPane.Text.of("Watched folders"), ARXSettingsPane.Text
-                                .of("Add or remove folders and rescan them."), manage)
-                        .keywords("folder", "folders", "watch", "watched", "manage", "rescan"), ARXSettingsPane
-                                .row(ARXSettingsPane.Text.of("Video thumbnail position"), ARXSettingsPane.Text
-                                        .of("Seconds into a video where its thumbnail is taken; 0 keeps the first frame."), thumbnailSeconds)
-                                .keywords("video", "thumbnail", "seconds", "frame", "position"));
+        List<ARXSettingsPane.Row> rows = new ArrayList<>();
+        rows.addAll(PreferenceControls.rows(ArchiveSettings.get()));
+        rows.addAll(PreferenceControls.rows(VideoThumbnailSettings.get()));
+        rows.add(ARXSettingsPane
+                .row(ARXSettingsPane.Text.of("Watched folders"), ARXSettingsPane.Text
+                        .of("Add or remove folders and rescan them."), manage)
+                .keywords("folder", "folders", "watch", "watched", "manage", "rescan"));
+        section.addCard(rows);
     }
 
     /** Toast defaults: the section and its rows are generated from the preferences object. */
@@ -467,20 +458,12 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
 
     /** The font section: family and size controls plus a live preview card. */
     private void fontSection() {
+        ThemeSettings settings = ThemeSettings.get();
         ARXComboBox<String> family = new ARXComboBox<>(Theme.availableFontFamilies());
         family.setSelectedItem(Theme.fontFamily());
         family.setFont(Theme.font(Font.PLAIN, 13));
         family.setMinimumSize(new Dimension(240, 30));
         family.setPreferredSize(new Dimension(240, 30));
-        ARXSpinner size = new ARXSpinner(Theme.fontSize()).range(8, 28);
-        size.setFont(Theme.font(Font.PLAIN, 13));
-        size.setPreferredSize(new Dimension(110, 30));
-        ARXSpinner fileListSize = new ARXSpinner(Theme.fileListFontSize()).range(8, 28);
-        fileListSize.setFont(Theme.font(Font.PLAIN, 13));
-        fileListSize.setPreferredSize(new Dimension(110, 30));
-        ARXSpinner rowHeight = new ARXSpinner(Theme.fileListRowHeight()).range(20, 80).step(2);
-        rowHeight.setFont(Theme.font(Font.PLAIN, 13));
-        rowHeight.setPreferredSize(new Dimension(110, 30));
         family.addActionListener(event -> {
             if (family.getSelectedItem() instanceof String chosen) {
                 Theme.setFont(chosen, Theme.fontSize());
@@ -488,46 +471,34 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
                 listener.onFontChanged(1f);
             }
         });
-        size.addChangeListener(event -> {
-            int value = size.intValue();
-            float ratio = (float) value / Theme.fontSize();
-            Object chosen = family.getSelectedItem();
-            // Scale the explicit component fonts from the old base first. Theme.setFont() then
-            // re-installs the look and feel, which updates the UI-resource fonts to the new base;
-            // doing it the other way round scaled those fonts twice and grew the UI on every change.
-            listener.onFontChanged(ratio);
-            Theme.setFont(chosen instanceof String string ? string : null, value);
+
+        // The generated size rows write straight into ThemeSettings; Theme applies the new values
+        // through its own observer. These listeners keep the explicit component fonts and the
+        // preview in step, using the previous base size for the scaling ratio.
+        int[] previousSize = {settings.fontSize.get()};
+        settings.fontSize.observe().to(value -> {
+            listener.onFontChanged((float) value / previousSize[0]);
+            previousSize[0] = value;
             refreshPreview();
         });
-        fileListSize.addChangeListener(event -> {
-            Theme.setFileListFontSize(fileListSize.intValue());
-            listener.onFileListFontChanged();
-        });
-        rowHeight.addChangeListener(event -> {
-            Theme.setFileListRowHeight(rowHeight.intValue());
-            listener.onFileListRowHeightChanged();
-        });
+        settings.fileListFontSize.observe().to(value -> listener.onFileListFontChanged());
+        settings.fileListRowHeight.observe().to(value -> listener.onFileListRowHeightChanged());
+
         preview = new ARXLabel("Aa Bb あいうえお カタカナ 0123456789 — Freja");
         preview.setForeground(Theme.TEXT);
         preview.setHorizontalAlignment(SwingConstants.LEFT);
         JPanel sample = new ARXFlexPanel().grow(preview).padding(10, 16, 18, 16);
-        // The specimen is part of the preview row, so it comes and goes with it.
         ARXSettingsPane.Row previewRow = ARXSettingsPane
                 .row(ARXSettingsPane.Text.of("Preview"), ARXSettingsPane.Text.of("How the current settings look"), sample)
                 .keywords("preview", "sample", "specimen");
         ARXSettingsPane.Section section = pane.addSection(FONTS, ARXSettingsPane.Text.of("Fonts"), ARXSettingsPane.Text
                 .of("Adjust the typeface and its base size."), Icons.navLetter("A", Theme.MUTED));
-        section.addCard(ARXSettingsPane.row(ARXSettingsPane.Text.of("Font family"), ARXSettingsPane.Text.of("Typeface to use"), family)
-                .keywords("font", "typeface", "family"), ARXSettingsPane
-                        .row(ARXSettingsPane.Text.of("Font size"), ARXSettingsPane.Text.of("Base size in points"), size)
-                        .keywords("size", "points", "scale"), ARXSettingsPane
-                                .row(ARXSettingsPane.Text.of("File list font size"), ARXSettingsPane.Text
-                                        .of("Size of the file manager list"), fileListSize)
-                                .keywords("file", "list", "table", "size", "points"), ARXSettingsPane
-                                        .row(ARXSettingsPane.Text.of("File list row height"), ARXSettingsPane.Text
-                                                .of("Height of one file manager row"), rowHeight)
-                                        .keywords("file", "list", "row", "height", "density"));
-        section.addCard(previewRow);
+        List<ARXSettingsPane.Row> rows = new ArrayList<>();
+        rows.add(ARXSettingsPane.row(ARXSettingsPane.Text.of("Font family"), ARXSettingsPane.Text.of("Typeface to use"), family)
+                .keywords("font", "typeface", "family"));
+        rows.addAll(PreferenceControls.rows(settings, Set.of("fontSize", "fileListFontSize", "fileListRowHeight")));
+        rows.add(previewRow);
+        section.addCard(rows);
         refreshPreview();
     }
 
@@ -541,17 +512,11 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
 
     /** The file manager section: controls what the folder list shows. */
     private void filesSection() {
-        ARXToggle hidden = new ARXToggle(FileSettings.hideHidden());
-        hidden.addActionListener(event -> {
-            FileSettings.hideHidden(hidden.isSelected());
-            listener.onHiddenFilesChanged();
-        });
+        FileSettings settings = FileSettings.get();
         ARXSettingsPane.Section section = pane.addSection(FILES, ARXSettingsPane.Text.of("Files"), ARXSettingsPane.Text
                 .of("Choose which items appear in the file manager list."), Icons.nav("folder", Theme.MUTED));
-        section.addCard(ARXSettingsPane
-                .row(ARXSettingsPane.Text.of("Hide hidden files"), ARXSettingsPane.Text
-                        .of("Exclude items with the hidden attribute from the file list."), hidden)
-                .keywords("hidden", "files", "folders", "filter", "file manager"));
+        PreferenceControls.addRows(section, settings);
+        settings.hideHidden.observe().to(value -> listener.onHiddenFilesChanged());
     }
 
     /**
@@ -560,41 +525,28 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
      * result is cached, and bound captions - including this page's own - update as they arrive.
      */
     private void languageSection() {
-        languages = new ARXComboBox<>();
-        for (Language.Supported language : Language.SUPPORTS) {
-            languages.addItem(language.name());
-        }
-        languages.setSelectedItem(Language.name());
-        languages.setFont(Theme.font(Font.PLAIN, 13));
-        languages.setPreferredSize(new Dimension(200, 30));
-        languages.addActionListener(event -> {
-            String display = (String) languages.getSelectedItem();
-            for (Language.Supported language : Language.SUPPORTS) {
-                if (language.name().equals(display)) {
-                    Language.install(language.code());
-                    break;
-                }
+        Language settings = Language.get();
+        settings.language.observe().to(code -> {
+            if (localeValue != null) {
+                localeValue.setText(Language.displayName());
             }
         });
         localeValue = ARXSettingsPane.value(Language.displayName());
         ARXSettingsPane.Section section = pane.addSection(LANGUAGE, ARXSettingsPane.Text.of("Language"), ARXSettingsPane.Text
                 .of("Pick the language of the interface."), Icons.navLetter("あ", Theme.MUTED));
-        section.addCard(ARXSettingsPane
-                .row(ARXSettingsPane.Text.of("Display language"), ARXSettingsPane.Text
-                        .of("Menus, buttons and messages are shown in the selected language."), languages)
-                .keywords("language", "locale", "translation", "translate"), ARXSettingsPane
-                        .row(ARXSettingsPane.Text.of("Current locale"), ARXSettingsPane.Text
-                                .of("Dates and numbers follow the selected region."), localeValue)
-                        .keywords("locale", "region", "date", "numbers", "sorting"));
+        List<ARXSettingsPane.Row> rows = new ArrayList<>(PreferenceControls.rows(settings));
+        rows.add(ARXSettingsPane
+                .row(ARXSettingsPane.Text.of("Current locale"), ARXSettingsPane.Text
+                        .of("Dates and numbers follow the selected region."), localeValue)
+                .keywords("locale", "region", "date", "numbers", "sorting"));
+        section.addCard(rows);
     }
 
     /** The system section: update controls, app information and restart. */
     private void systemSection() {
         ARXToggle startup = new ARXToggle(false);
-        ARXToggle inspector = new ARXToggle(WindowSettings.uiInspectorEnabled());
-        inspector.addActionListener(event -> {
-            boolean enabled = inspector.isSelected();
-            WindowSettings.uiInspectorEnabled(enabled);
+        WindowSettings window = WindowSettings.get();
+        window.uiInspectorEnabled.observe().to(enabled -> {
             if (!enabled) {
                 listener.onUiInspectorChanged(false);
             }
@@ -627,27 +579,31 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
         restart.setFont(Theme.font(Font.PLAIN, 12));
         ARXSettingsPane.Section section = pane.addSection(SYSTEM, ARXSettingsPane.Text.of("System"), ARXSettingsPane.Text
                 .of("Check for updates, view application details or restart Freja."), Icons.nav("cog", Theme.MUTED));
-        section.addCard(ARXSettingsPane
+        List<ARXSettingsPane.Row> rows = new ArrayList<>();
+        rows.add(ARXSettingsPane
                 .row(ARXSettingsPane.Text.of("Check for updates at startup"), ARXSettingsPane.Text
                         .of("Check for a newer version each time Freja starts."), togglePanel)
-                .keywords("update", "updates", "startup", "boot"), ARXSettingsPane
-                        .row(ARXSettingsPane.Text.of("Check for updates"), ARXSettingsPane.Text
-                                .of("Compare against the latest release"), check)
-                        .keywords("update", "updates", "version", "release"), ARXSettingsPane
-                                .row(ARXSettingsPane.Text.of("UIインスペクターを有効にする"), ARXSettingsPane.Text
-                                        .of("Ctrl+Shift+X でコンポーネントとUIデフォルトのインスペクタを切り替えます。"), inspector)
-                                .keywords("debug", "inspector", "shortcut", "ctrl", "shift", "x"), ARXSettingsPane
-                                        .row(ARXSettingsPane.Text.of("Restart the application"), ARXSettingsPane.Text
-                                                .of("Save your changes and restart Freja."), restart)
-                                        .keywords("restart", "reboot", "reload"));
-        section.addCard(ARXSettingsPane
+                .keywords("update", "updates", "startup", "boot"));
+        rows.add(ARXSettingsPane
+                .row(ARXSettingsPane.Text.of("Check for updates"), ARXSettingsPane.Text
+                        .of("Compare against the latest release"), check)
+                .keywords("update", "updates", "version", "release"));
+        rows.addAll(PreferenceControls.rows(window, Set.of("uiInspectorEnabled")));
+        rows.add(ARXSettingsPane
+                .row(ARXSettingsPane.Text.of("Restart the application"), ARXSettingsPane.Text
+                        .of("Save your changes and restart Freja."), restart)
+                .keywords("restart", "reboot", "reload"));
+        rows.add(ARXSettingsPane
                 .row(ARXSettingsPane.Text.of("Application"), "", ARXSettingsPane.value("Freja " + freja.Freja.VERSION + " (2026-11-24)"))
-                .keywords("version", "build", "about"), ARXSettingsPane
-                        .row(ARXSettingsPane.Text.of("Operating system"), "", ARXSettingsPane.value(System
-                                .getProperty("os.name") + " " + System.getProperty("os.arch") + " " + System.getProperty("os.version")))
-                        .keywords("os", "windows", "system"), ARXSettingsPane
-                                .row(ARXSettingsPane.Text.of("Java runtime"), "", ARXSettingsPane.value(System.getProperty("java.version")))
-                                .keywords("java", "jvm", "runtime"));
+                .keywords("version", "build", "about"));
+        rows.add(ARXSettingsPane
+                .row(ARXSettingsPane.Text.of("Operating system"), "", ARXSettingsPane.value(System
+                        .getProperty("os.name") + " " + System.getProperty("os.arch") + " " + System.getProperty("os.version")))
+                .keywords("os", "windows", "system"));
+        rows.add(ARXSettingsPane
+                .row(ARXSettingsPane.Text.of("Java runtime"), "", ARXSettingsPane.value(System.getProperty("java.version")))
+                .keywords("java", "jvm", "runtime"));
+        section.addCard(rows);
     }
 
     /** A theme preview: a miniature window painted in the shades of the theme it offers. */

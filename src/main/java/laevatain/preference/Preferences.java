@@ -203,6 +203,9 @@ public abstract class Preferences implements Storable<Preferences> {
 
         private final List<String> keywords = new ArrayList<>();
 
+        /** Allowed values mapped to their untranslated captions, for a generated combo box. */
+        private Map<V, String> options;
+
         Preference(V defaultValue) {
             super(Objects.requireNonNull(defaultValue, "A preference needs a non-null default value."));
             intercept((old, next) -> {
@@ -241,6 +244,17 @@ public abstract class Preferences implements Storable<Preferences> {
                 keywords.addAll(List.of(words));
             }
             return this;
+        }
+
+        /** Declares the selectable values and their English captions. */
+        public Preference<V> options(Map<V, String> values) {
+            options = values == null ? null : Map.copyOf(values);
+            return this;
+        }
+
+        /** The selectable values, or null when the value is free-form. */
+        public Map<V, String> options() {
+            return options;
         }
 
         /** The value used when nothing has been stored. */

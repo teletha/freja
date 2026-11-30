@@ -9,8 +9,10 @@
  */
 package laevatain.util;
 
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 import kiss.I;
 import laevatain.preference.Preferences;
@@ -38,7 +40,29 @@ public class Language extends Preferences {
             .of(new Supported("en", "English"), new Supported("ja", "日本語"), new Supported("ko", "한국어"), new Supported("zh-CN", "简体中文"), new Supported("zh-TW", "繁體中文"), new Supported("de", "Deutsch"), new Supported("fr", "Français"), new Supported("es", "Español"), new Supported("it", "Italiano"), new Supported("pt", "Português"), new Supported("ru", "Русский"), new Supported("nl", "Nederlands"));
 
     /** Empty means the system language, until the user picks one. */
-    public final Preference<String> language = initialize("");
+    public final Preference<String> language = initialize("")
+            .label("Display language")
+            .description("Menus, buttons and messages are shown in the selected language.")
+            .keywords("language", "locale", "translation", "translate")
+            .options(options());
+
+    Language() {
+        title("Language");
+        description("Pick the language of the interface.");
+        language.observing().to(code -> {
+            if (code != null && !code.isBlank()) {
+                I.Lang.set(code);
+            }
+        });
+    }
+
+    private static Map<String, String> options() {
+        Map<String, String> values = new LinkedHashMap<>();
+        for (Supported supported : SUPPORTS) {
+            values.put(supported.code(), supported.name());
+        }
+        return values;
+    }
 
     public static Language get() {
         return Preferences.of(Language.class);

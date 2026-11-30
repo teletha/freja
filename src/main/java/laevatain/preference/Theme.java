@@ -160,10 +160,13 @@ public final class Theme {
      * the user has not saved one of their own.
      */
     public static void install() {
-        ThemeSettings settings = ThemeSettings.get();
+        applySettings(ThemeSettings.get());
+    }
+
+    /** Pushes the persisted values into the live theme, font scale and look and feel. */
+    public static void applySettings(ThemeSettings settings) {
         themeId = settings.theme.get();
         dark = isDarkTheme(themeId);
-        settings.dark.set(dark);
         palette = dark ? DARK : LIGHT;
         String saved = settings.fontFamily.get();
         fontFamily = saved == null || saved.isBlank() ? autoFontFamily != null ? autoFontFamily : detectJapaneseFont() : saved;
@@ -232,7 +235,6 @@ public final class Theme {
         ThemeSettings settings = ThemeSettings.get();
         settings.theme.set(id);
         settings.dark.set(dark);
-        applyLookAndFeel();
     }
 
     /** The themes on offer: the two hand tuned palettes plus every IntelliJ theme available. */
@@ -533,7 +535,6 @@ public final class Theme {
         ThemeSettings settings = ThemeSettings.get();
         settings.fontFamily.set(chosen);
         settings.fontSize.set(chosenSize);
-        applyLookAndFeel();
     }
 
     /** Rebuilds component fonts after a family/size change, preserving each component's scale. */

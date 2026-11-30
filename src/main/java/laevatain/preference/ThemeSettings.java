@@ -19,11 +19,24 @@ public class ThemeSettings extends Preferences {
     /** Empty means the automatically detected face should be used. */
     public final Preference<String> fontFamily = initialize("");
 
-    public final IntPreference fontSize = initialize(13).requireBetween(8, 28);
+    public final IntPreference fontSize = initialize(13).requireBetween(8, 28)
+            .label("Font size")
+            .description("Base size in points; every other component font scales from it.")
+            .keywords("font", "size", "points", "typeface");
 
-    public final IntPreference fileListFontSize = initialize(12).requireBetween(8, 28);
+    public final IntPreference fileListFontSize = initialize(12).requireBetween(8, 28)
+            .label("File list font size")
+            .description("Size of the file manager's list text, independent of the general font size.")
+            .keywords("file", "list", "font", "size");
 
-    public final IntPreference fileListRowHeight = initialize(30).requireBetween(20, 80);
+    public final IntPreference fileListRowHeight = initialize(30).requireBetween(20, 80)
+            .label("File list row height")
+            .description("Height of one file manager list row, scaled with the base font size.")
+            .keywords("file", "list", "row", "height");
+
+    ThemeSettings() {
+        observe().to(event -> Theme.applySettings(this));
+    }
 
     public static ThemeSettings get() {
         return Preferences.of(ThemeSettings.class);

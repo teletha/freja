@@ -30,7 +30,10 @@ public class VideoThumbnailSettings extends Preferences {
     /** The latest position the settings control offers. */
     public static final int MAX_SECONDS = 3600;
 
-    public final IntPreference thumbnailSeconds = initialize(DEFAULT_SECONDS).requireBetween(MIN_SECONDS, MAX_SECONDS);
+    public final IntPreference thumbnailSeconds = initialize(DEFAULT_SECONDS).requireBetween(MIN_SECONDS, MAX_SECONDS)
+            .label("Video thumbnail position")
+            .description("Seconds into a video where its thumbnail is taken; 0 keeps the first frame.")
+            .keywords("video", "thumbnail", "seconds", "frame", "position");
 
     public static VideoThumbnailSettings get() {
         return Preferences.of(VideoThumbnailSettings.class);

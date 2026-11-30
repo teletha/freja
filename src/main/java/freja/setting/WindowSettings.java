@@ -18,7 +18,10 @@ public class WindowSettings extends Preferences {
 
     public final Preference<String> activity = initialize("viewer");
 
-    public final Preference<Boolean> uiInspectorEnabled = initialize(false);
+    public final Preference<Boolean> uiInspectorEnabled = initialize(false)
+            .label("UI inspector")
+            .description("Whether Ctrl+Shift+X may toggle the development UI inspectors.")
+            .keywords("inspector", "debug", "development", "ui");
 
     public final Preference<String> sortOrder = initialize("NAME");
 

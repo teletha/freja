@@ -9,13 +9,34 @@
  */
 package freja.setting;
 
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+import freja.AppIcon;
 import laevatain.preference.Preferences;
 import laevatain.preference.Preferences.Preference;
 
 /** The persisted window and taskbar icon design. */
 public class AppIconSettings extends Preferences {
 
-    public final Preference<String> icon = initialize("square");
+    public final Preference<String> icon = initialize("square")
+            .label("App icon")
+            .description("Choose the icon shown in the window and taskbar.")
+            .keywords("app", "icon", "taskbar", "window")
+            .options(options());
+
+    AppIconSettings() {
+        title("Appearance");
+        description("Choose how the application is coloured.");
+    }
+
+    private static Map<String, String> options() {
+        Map<String, String> values = new LinkedHashMap<>();
+        for (AppIcon icon : AppIcon.values()) {
+            values.put(icon.id(), icon.label());
+        }
+        return values;
+    }
 
     public static AppIconSettings get() {
         return Preferences.of(AppIconSettings.class);

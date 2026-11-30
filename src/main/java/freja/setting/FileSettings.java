@@ -14,7 +14,10 @@ import laevatain.preference.Preferences;
 /** File manager preferences shared by the settings page and the browser. */
 public class FileSettings extends Preferences {
 
-    public final Preference<Boolean> hideHidden = initialize(true);
+    public final Preference<Boolean> hideHidden = initialize(true)
+            .label("Hide hidden files")
+            .description("Exclude items with the hidden attribute from the file list.")
+            .keywords("hidden", "files", "folders", "filter", "file manager");
 
     public static FileSettings get() {
         return Preferences.of(FileSettings.class);

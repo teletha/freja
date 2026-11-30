@@ -21,7 +21,10 @@ import laevatain.preference.Preferences;
  */
 public class ArchiveSettings extends Preferences {
 
-    public final Preference<Boolean> scanArchives = initialize(true);
+    public final Preference<Boolean> scanArchives = initialize(true)
+            .label("Scan images inside compressed files")
+            .description("Index photos stored in ZIP and 7z archives.")
+            .keywords("zip", "7z", "archive", "compressed", "scan", "photo", "image");
 
     public static ArchiveSettings get() {
         return Preferences.of(ArchiveSettings.class);

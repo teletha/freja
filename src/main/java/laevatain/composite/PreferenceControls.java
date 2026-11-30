@@ -19,6 +19,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 
 import javax.swing.Icon;
 import javax.swing.JComponent;
@@ -30,12 +31,12 @@ import kiss.I;
 import kiss.Variable;
 import laevatain.ARXTextBinding;
 import laevatain.component.ARXButton;
-import laevatain.component.ARXCheckBox;
 import laevatain.component.ARXComboBox;
 import laevatain.component.ARXLabel;
 import laevatain.component.ARXMenuItem;
 import laevatain.component.ARXSpinner;
 import laevatain.component.ARXTextField;
+import laevatain.component.ARXToggle;
 import laevatain.preference.Icons;
 import laevatain.preference.Labeled;
 import laevatain.preference.Preferences;
@@ -61,6 +62,24 @@ public final class PreferenceControls {
         return section;
     }
 
+    /** Appends generated rows for all fields of the given settings objects to a new card. */
+    public static void addRows(ARXSettingsPane.Section section, Preferences... sources) {
+        List<ARXSettingsPane.Row> rows = new ArrayList<>();
+        for (Preferences source : sources) {
+            rows.addAll(rows(source, null));
+        }
+        section.addCard(rows);
+    }
+
+    /** Appends generated rows for only the named fields, across the given settings objects. */
+    public static void addRowsFiltered(ARXSettingsPane.Section section, Set<String> fields, Preferences... sources) {
+        List<ARXSettingsPane.Row> rows = new ArrayList<>();
+        for (Preferences source : sources) {
+            rows.addAll(rows(source, fields));
+        }
+        section.addCard(rows);
+    }
+
     /** Appends all generated rows to one card, so they share borders and hairlines like other pages. */
     public static void addTo(ARXSettingsPane.Section section, Preferences preferences) {
         addTo(section, preferences, new ARXSettingsPane.Row[0]);
@@ -78,10 +97,18 @@ public final class PreferenceControls {
     }
 
     /** Creates the rows for all preferences of the given object. */
-    @SuppressWarnings({"unchecked", "rawtypes"})
     public static List<ARXSettingsPane.Row> rows(Preferences preferences) {
+        return rows(preferences, null);
+    }
+
+    /** Creates rows for the given fields, or every field when {@code fields} is null. */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public static List<ARXSettingsPane.Row> rows(Preferences preferences, Set<String> fields) {
         List<ARXSettingsPane.Row> rows = new ArrayList<>();
         for (Map.Entry<String, Preference<?>> entry : preferences.fields()) {
+            if (fields != null && !fields.contains(entry.getKey())) {
+                continue;
+            }
             Preference<?> preference = entry.getValue();
             JComponent control = control(preference);
             if (control == null) {
@@ -159,11 +186,15 @@ public final class PreferenceControls {
     private static JComponent control(Preference preference) {
         Object value = preference.get();
         if (value instanceof Boolean) {
-            ARXCheckBox check = new ARXCheckBox();
-            check.setSelected(Boolean.TRUE.equals(value));
-            check.addActionListener(event -> preference.set(check.isSelected()));
-            ARXTextBinding.onChange(preference, next -> check.setSelected(Boolean.TRUE.equals(next)));
-            return check;
+            ARXToggle toggle = new ARXToggle(Boolean.TRUE.equals(value));
+            toggle.addActionListener(event -> preference.set(toggle.isSelected()));
+            ARXTextBinding.onChange(preference, next -> {
+                boolean selected = Boolean.TRUE.equals(next);
+                if (toggle.isSelected() != selected) {
+                    toggle.setSelected(selected);
+                }
+            });
+            return toggle;
         }
         if (value instanceof Enum<?>) {
             Object[] constants = value.getClass().getEnumConstants();
@@ -218,6 +249,9 @@ public final class PreferenceControls {
             });
             return spinner;
         }
+        if (value instanceof String && preference.options() != null && !preference.options().isEmpty()) {
+            return optionCombo(preference);
+        }
         if (value instanceof String) {
             ARXTextField field = new ARXTextField((String) value);
             field.setFont(Theme.font(Font.PLAIN, 13));
@@ -232,6 +266,24 @@ public final class PreferenceControls {
             return field;
         }
         return ARXSettingsPane.value(value == null ? "" : value.toString());
+    }
+
+    /** Builds a combo for a preference with a declared set of values. */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static JComponent optionCombo(Preference preference) {
+        Map<Object, String> options = (Map) preference.options();
+        ARXComboBox<Object> combo = new ARXComboBox<>(options.keySet().toArray());
+        combo.setFont(Theme.font(Font.PLAIN, 13));
+        combo.setPreferredSize(new Dimension(200, 30));
+        combo.setRenderer(new OptionRenderer(options));
+        combo.setSelectedItem(preference.get());
+        combo.addActionListener(event -> preference.set(combo.getSelectedItem()));
+        ARXTextBinding.onChange(preference, next -> {
+            if (combo.getSelectedItem() != next) {
+                combo.setSelectedItem(next);
+            }
+        });
+        return combo;
     }
 
     private static void style(Component component) {
@@ -249,6 +301,32 @@ public final class PreferenceControls {
             setForeground(selected ? list.getSelectionForeground() : list.getForeground());
             setText(value == null ? Variable.of("") : value instanceof Labeled ? I.translate(((Labeled) value).label()) : Variable
                     .of(display(value)));
+            return this;
+        }
+    }
+
+    /** Shows a declared option's translated caption instead of the stored value. */
+    private static final class OptionRenderer extends ARXLabel implements ListCellRenderer<Object> {
+
+        private final Map<Object, String> options;
+
+        OptionRenderer(Map<Object, String> options) {
+            this.options = options;
+        }
+
+        @Override
+        public Component getListCellRendererComponent(JList<? extends Object> list, Object value, int index, boolean selected, boolean focused) {
+            setOpaque(true);
+            setBackground(selected ? list.getSelectionBackground() : list.getBackground());
+            setForeground(selected ? list.getSelectionForeground() : list.getForeground());
+            String source = options.get(value);
+            if (source == null) {
+                setText(Variable.of(value == null ? "" : value.toString()));
+            } else {
+                // Language names are already written in their own language; only translate ASCII sources.
+                boolean ascii = source.chars().allMatch(c -> c < 128);
+                setText(ascii ? I.translate(source) : Variable.of(source));
+            }
             return this;
         }
     }
