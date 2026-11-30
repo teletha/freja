@@ -19,6 +19,7 @@ import javax.swing.JComboBox;
 import kiss.Disposable;
 import kiss.I;
 import kiss.Variable;
+import laevatain.ARXTextBinding;
 import laevatain.api.ComponentHelper;
 import laevatain.util.InspectorSupport;
 
@@ -71,7 +72,7 @@ public final class ARXComboBox<E> extends JComboBox<E> implements ComponentHelpe
             Variable<String> value = I.translate(source);
             model.addElement((E) value.get());
             int item = index;
-            subscriptions.add(value.observing().to(ignored -> {
+            subscriptions.add(ARXTextBinding.onEDT(value, ignored -> {
                 String shown = value.get();
                 if (!shown.equals(model.getElementAt(item))) {
                     int selected = getSelectedIndex();

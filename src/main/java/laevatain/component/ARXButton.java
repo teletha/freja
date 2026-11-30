@@ -23,6 +23,7 @@ import com.formdev.flatlaf.ui.FlatLineBorder;
 
 import kiss.Disposable;
 import kiss.Variable;
+import laevatain.ARXTextBinding;
 import laevatain.api.ButtonHelper;
 import laevatain.api.ComponentHelper;
 import laevatain.util.InspectorSupport;
@@ -137,7 +138,7 @@ public class ARXButton extends JButton implements ComponentHelper<ARXButton>, Bu
         if (text == null) {
             super.setText(null);
         } else {
-            textBinding = text.observing().to(this::setText);
+            textBinding = ARXTextBinding.onEDT(text, this::setText);
         }
     }
 
@@ -150,7 +151,7 @@ public class ARXButton extends JButton implements ComponentHelper<ARXButton>, Bu
             super.setToolTipText(null);
             tipBinding = null;
         } else {
-            tipBinding = text.observing().to(this::setToolTipText);
+            tipBinding = ARXTextBinding.onEDT(text, this::setToolTipText);
         }
     }
 

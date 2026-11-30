@@ -42,6 +42,7 @@ import com.formdev.flatlaf.ui.FlatLineBorder;
 
 import kiss.I;
 import kiss.Variable;
+import laevatain.ARXTextBinding;
 import laevatain.api.ComponentHelper;
 import laevatain.component.ARXFlexPanel;
 import laevatain.component.ARXScrollPane;
@@ -104,13 +105,13 @@ public final class ARXSettingsPane extends JPanel implements ComponentHelper<ARX
             text.stretch(caption, description);
 
             if (title != null) {
-                title.observing().to(value -> {
+                ARXTextBinding.onEDT(title, value -> {
                     caption.setSource(value);
                     remember(value);
                 });
             }
             if (hint != null) {
-                hint.observing().to(value -> {
+                ARXTextBinding.onEDT(hint, value -> {
                     description.setSource(value);
                     // A row without a description stays on one line.
                     description.visible(value != null && !value.isEmpty());
@@ -333,7 +334,7 @@ public final class ARXSettingsPane extends JPanel implements ComponentHelper<ARX
             heading.setForeground(textColor());
             hint.setFont(subtitleFont());
             hint.setForeground(mutedColor());
-            title.value().observing().to(value -> {
+            ARXTextBinding.onEDT(title.value(), value -> {
                 heading.setText(value);
                 remember(value);
             });
@@ -341,7 +342,7 @@ public final class ARXSettingsPane extends JPanel implements ComponentHelper<ARX
             if (subtitle == null) {
                 hint.setVisible(false);
             } else {
-                subtitle.value().observing().to(value -> {
+                ARXTextBinding.onEDT(subtitle.value(), value -> {
                     hint.setText(value);
                     remember(value);
                 });
@@ -376,7 +377,7 @@ public final class ARXSettingsPane extends JPanel implements ComponentHelper<ARX
         public void addGroup(Text group) {
             remember(group.source());
             pendingGroup = group.source();
-            group.value().observing().to(this::remember);
+            ARXTextBinding.onEDT(group.value(), this::remember);
         }
 
         /** Appends a heading above the next block. */
@@ -522,7 +523,7 @@ public final class ARXSettingsPane extends JPanel implements ComponentHelper<ARX
         layout(new MigLayout("insets 0, gap 0, hideMode 3")).opaque(true).background(pageColor());
 
         rail.setSection(railTitle.get());
-        railTitle.observing().to(rail::setSection);
+        ARXTextBinding.onEDT(railTitle, rail::setSection);
         rail.setOnSelect(this::show);
         ARXSectionListPanel railPane = new ARXSectionListPanel(rail.scrolled());
         railPane.opaque(true)
@@ -597,8 +598,8 @@ public final class ARXSettingsPane extends JPanel implements ComponentHelper<ARX
         search = new ARXSearchField(placeholder.display(), null);
         search.setFont(labelFont());
         search.onTextChanged(() -> filter(search.query()));
-        placeholder.value().observing().to(search::setPlaceholder);
-        noneMessage.value().observing().to(none::setText);
+        ARXTextBinding.onEDT(placeholder.value(), search::setPlaceholder);
+        ARXTextBinding.onEDT(noneMessage.value(), none::setText);
         search.setPreferredSize(new Dimension(340, 30));
         searchPane.add(search, "aligny center");
         searchPane.setVisible(true);
@@ -692,7 +693,7 @@ public final class ARXSettingsPane extends JPanel implements ComponentHelper<ARX
         // simply become another flow cell and fight the spacing.
         attach(section, documentRow++);
         ARXNavList.Row entry = rail.add(id, title.display(), icon);
-        title.value().observing().to(text -> {
+        ARXTextBinding.onEDT(title.value(), text -> {
             if (entry != null) {
                 entry.setTitle(text);
             }
@@ -771,7 +772,7 @@ public final class ARXSettingsPane extends JPanel implements ComponentHelper<ARX
     /** A value label whose text follows a variable, e.g. a translated status. */
     public static JLabel value(Variable<String> text) {
         JLabel label = value("");
-        text.observing().to(label::setText);
+        ARXTextBinding.onEDT(text, label::setText);
         return label;
     }
 

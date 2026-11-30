@@ -44,7 +44,7 @@ public final class NotificationSettings {
 
     /** @return how long a notice stays visible, in seconds; 0 keeps it until dismissed */
     public static int timeoutSeconds() {
-        return PREFERENCES.getInt(TIMEOUT, 4);
+        return PREFERENCES.getInt(TIMEOUT, 5);
     }
 
     public static void timeoutSeconds(int seconds) {

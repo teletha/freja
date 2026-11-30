@@ -71,7 +71,7 @@ public final class ARXToast {
         MOUSE
     }
 
-    private static int defaultTimeout = 4000;
+    private static int defaultTimeout = 5000;
 
     private static int maxToasts = 5;
 
@@ -85,9 +85,6 @@ public final class ARXToast {
 
     /** Frames of the stack reflow; 16ms per frame, so 24 frames is roughly 380ms. */
     private static final int REFLOW_FRAMES = 24;
-
-    /** Room inside the transparent screen window for the panel's shadow. */
-    private static final int SCREEN_PAD = 14;
 
     /** Toasts currently visible, used to stack them per window and corner. */
     private static final List<ARXToast> VISIBLE = new ArrayList<>();
@@ -163,7 +160,7 @@ public final class ARXToast {
                 .bounds(this::bounds)
                 .background(ThemedColor.of("ToolTip.background", new Color(40, 44, 52), 0.96f))
                 .round(10)
-                .shadow(ARXLayer.Shadow.SMALL)
+                .shadow(ARXLayer.Shadow.NONE)
                 .backdrop(null)
                 .blocking(false)
                 .focusOnShow(false)
@@ -209,7 +206,7 @@ public final class ARXToast {
         return this;
     }
 
-    /** Sets the distance between the toast and the window edge. */
+    /** Sets the distance between the toast and the window or screen edge. */
     public ARXToast margin(int pixels) {
         margin = Math.max(0, pixels);
         return this;
@@ -497,8 +494,8 @@ public final class ARXToast {
         int width = preferred.width;
         int height = preferred.height;
         if (screen) {
-            // The surrounding JWindow is already at the screen corner; leave room for the shadow.
-            return new Rectangle(SCREEN_PAD, SCREEN_PAD, width, height);
+            // The surrounding JWindow is already at the screen corner and fits the panel exactly.
+            return new Rectangle(0, 0, width, height);
         }
         int offset = stackOffset;
         int x = corner == Corner.TOP_LEFT || corner == Corner.BOTTOM_LEFT
@@ -517,8 +514,7 @@ public final class ARXToast {
                 break;
             }
             if (other.corner == corner && key.equals(other.stackKey())) {
-                // The screen window carries transparent shadow padding; the visible panel is what
-                // matters, so stack by its height rather than the window's.
+                // Stack by the visible panel's height rather than the window's.
                 offset += other.content().getHeight() + GAP;
             }
         }
@@ -551,21 +547,21 @@ public final class ARXToast {
         layer = buildLayer(host);
     }
 
-    /** Screen-corner rectangle, honouring the taskbar/work-area insets of the owner's display. */
+    /** Screen-corner rectangle, honouring the taskbar/work-area insets and the toast margin. */
     private Rectangle screenRectangle() {
         GraphicsConfiguration configuration = graphicsConfiguration();
         Rectangle screen = configuration.getBounds();
         Insets insets = Toolkit.getDefaultToolkit().getScreenInsets(configuration);
         Dimension preferred = content().getPreferredSize();
-        int width = preferred.width + SCREEN_PAD * 2;
-        int height = preferred.height + SCREEN_PAD * 2;
+        int width = preferred.width;
+        int height = preferred.height;
         int offset = stackOffset;
         int x = corner == Corner.TOP_LEFT || corner == Corner.BOTTOM_LEFT
-                ? screen.x + insets.left : screen.x + screen.width - insets.right - width;
+                ? screen.x + insets.left + margin : screen.x + screen.width - insets.right - width - margin;
         int y = corner == Corner.TOP_LEFT || corner == Corner.TOP_RIGHT
-                ? screen.y + insets.top + offset
-                : screen.y + screen.height - insets.bottom - height - offset;
-        return new Rectangle(x, Math.max(screen.y, y), width, height);
+                ? screen.y + insets.top + margin + offset
+                : screen.y + screen.height - insets.bottom - height - margin - offset;
+        return new Rectangle(Math.max(screen.x, x), Math.max(screen.y, y), width, height);
     }
 
     private GraphicsConfiguration graphicsConfiguration() {

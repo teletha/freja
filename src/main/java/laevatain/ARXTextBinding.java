@@ -11,6 +11,8 @@ package laevatain;
 
 import java.util.function.Consumer;
 
+import javax.swing.SwingUtilities;
+
 import kiss.Disposable;
 import kiss.Variable;
 
@@ -30,8 +32,26 @@ public final class ARXTextBinding {
             current = null;
         }
         if (value != null) {
-            current = value.observing().to(setter::accept);
+            current = onEDT(value, setter);
         }
+    }
+
+    /**
+     * Subscribes a Swing setter to a live text variable. Translations can resolve on a background
+     * thread, so a change which arrives away from the EDT is handed over before the component is
+     * touched. A change which already arrives on the EDT is applied immediately.
+     */
+    public static Disposable onEDT(Variable<String> value, Consumer<String> setter) {
+        if (value == null) {
+            return null;
+        }
+        return value.observing().to(text -> {
+            if (SwingUtilities.isEventDispatchThread()) {
+                setter.accept(text);
+            } else {
+                SwingUtilities.invokeLater(() -> setter.accept(text));
+            }
+        });
     }
 
     /** The current wording, or null while nothing is bound. */
