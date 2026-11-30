@@ -19,10 +19,10 @@
 		<link href="https://cdn.jsdelivr.net/npm/ress@4.0.0/dist/ress.min.css" rel="stylesheet"/>
 		<link href="main.css" rel="stylesheet"/>
 	</head>
-	<body class="l">
-		<header class="c" date="2026-11-29">
-			<h1 class="d"><a href="index.html"><code>Freja</code></a></h1>
-			<nav class="e"><a href="api/main.html" id="API"><svg class="package">
+	<body class="i">
+		<header class="g" date="2026-11-30">
+			<h1 class="M"><a href="index.html"><code>Freja</code></a></h1>
+			<nav class="f"><a href="api/main.html" id="API"><svg class="package">
 						<use href="main.svg#package"/>
 					</svg>
 				</a><a href="doc/changelog.html" id="Activity"><svg class="activity">
@@ -35,55 +35,55 @@
 						<use href="main.svg#github"/>
 					</svg>
 				</a></nav>
-			<div class="J"><a aria-label="Change color scheme" id="theme"><svg class="sun">
+			<div class="h"><a aria-label="Change color scheme" id="theme"><svg class="sun">
 						<use href="main.svg#sun"/>
 					</svg><svg class="moon">
 						<use href="main.svg#moon"/>
 					</svg>
 				</a></div>
 		</header>
-		<nav class="o"></nav>
-		<article class="m" id="Article">
-			<section class="IB"><code class="y">freja.mpv</code>
-				<h2 class="Class v"><code class="HB">MpvNative</code></h2>
-				<div class="AB"></div><span class="A"><p>Downloads and loads the libmpv native library.</p><p>
+		<nav class="S"></nav>
+		<article class="Z" id="Article">
+			<section class="W"><code class="x">freja.mpv</code>
+				<h2 class="Class r"><code class="T">MpvNative</code></h2>
+				<div class="u"></div><span class="A"><p>Downloads and loads the libmpv native library.</p><p>
 Freja does not ship the binary. On first use it is downloaded from the official mpv release into
 the application data directory and verified against a pinned SHA-256. A failed download is not
 fatal: video support stays unavailable for the rest of the process and is retried on next start.
 Use <code>-Dfreja.mpv.path=&lt;directory&gt;</code> to point at an already extracted <code>libmpv-2.dll</code>.
 </p></span></section>
-			<section class="IB" id="VERSION">
-				<h2 class="g"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="HB">VERSION</code><i class="R"><code class="return"><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></h2><span class="A"><p>The pinned mpv release.</p></span></section>
-			<section class="IB" id="LIBRARY">
-				<h2 class="g"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="HB">LIBRARY</code><i class="R"><code class="return"><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></h2><span class="A"><p>The native library file name inside the release archive.</p></span></section>
-			<section class="IB" id="bindings()">
-				<h2 class="g"><i class="STATIC PUBLIC"></i><code class="HB">bindings</code><code class="JB">()</code><i class="R"><code><a aria-label="freja.mpv.MpvBindings" href="api/freja.mpv.MpvBindings.html">MpvBindings</a></code></i></h2>
-				<table class="q">
+			<section class="W" id="VERSION">
+				<h2 class="GB"><i class="FINAL"><i class="PUBLIC STATIC"></i></i><code class="T">VERSION</code><i class="O"><code class="return"><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></h2><span class="A"><p>The pinned mpv release.</p></span></section>
+			<section class="W" id="LIBRARY">
+				<h2 class="GB"><i class="FINAL"><i class="PUBLIC STATIC"></i></i><code class="T">LIBRARY</code><i class="O"><code class="return"><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></h2><span class="A"><p>The native library file name inside the release archive.</p></span></section>
+			<section class="W" id="bindings()">
+				<h2 class="GB"><i class="PUBLIC STATIC"></i><code class="T">bindings</code><code class="P">()</code><i class="O"><code><a aria-label="freja.mpv.MpvBindings" href="api/freja.mpv.MpvBindings.html">MpvBindings</a></code></i></h2>
+				<table class="s">
 					<tr class="b">
 						<td><code><a aria-label="freja.mpv.MpvBindings" href="api/freja.mpv.MpvBindings.html">MpvBindings</a></code></td>
 						<td><span><p>the bindings</p></span></td>
 					</tr>
 				</table><span class="A"><p>Returns the native bindings, downloading and linking the library on first use.</p></span></section>
-			<section class="IB" id="isAvailable()">
-				<h2 class="g"><i class="STATIC PUBLIC"></i><code class="HB">isAvailable</code><code class="JB">()</code><i class="R"><code>boolean</code></i></h2>
-				<table class="q">
+			<section class="W" id="isAvailable()">
+				<h2 class="GB"><i class="PUBLIC STATIC"></i><code class="T">isAvailable</code><code class="P">()</code><i class="O"><code>boolean</code></i></h2>
+				<table class="s">
 					<tr class="b">
 						<td><code>boolean</code></td>
 						<td><span><p>true when libmpv is linked and ready</p></span></td>
 					</tr>
 				</table><span class="A"><p>Tests whether the native library can be used.</p></span></section>
-			<section class="IB" id="failure()">
-				<h2 class="g"><i class="STATIC PUBLIC"></i><code class="HB">failure</code><code class="JB">()</code><i class="R"><code><a aria-label="java.lang.Throwable 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Throwable.html">Throwable</a></code></i></h2>
-				<table class="q">
+			<section class="W" id="failure()">
+				<h2 class="GB"><i class="PUBLIC STATIC"></i><code class="T">failure</code><code class="P">()</code><i class="O"><code><a aria-label="java.lang.Throwable 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Throwable.html">Throwable</a></code></i></h2>
+				<table class="s">
 					<tr class="b">
 						<td><code><a aria-label="java.lang.Throwable 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Throwable.html">Throwable</a></code></td>
 						<td><span><p>the failure or null</p></span></td>
 					</tr>
 				</table><span class="A"><p>Returns the last loading failure, if any.</p></span></section>
-			<section class="IB" id="sha256(java.nio.file.Path)">
-				<h2 class="g"><i class="STATIC PUBLIC"></i><code class="HB">sha256</code><code class="JB">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">file</code>)</code><i class="R"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></h2>
-				<table class="q">
-					<tr class="DB">
+			<section class="W" id="sha256(java.nio.file.Path)">
+				<h2 class="GB"><i class="PUBLIC STATIC"></i><code class="T">sha256</code><code class="P">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">file</code>)</code><i class="O"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></h2>
+				<table class="s">
+					<tr class="z">
 						<td><code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">file</code></td>
 						<td><span><p>a file</p></span></td>
 					</tr>
@@ -91,29 +91,29 @@ Use <code>-Dfreja.mpv.path=&lt;directory&gt;</code> to point at an already extra
 						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></td>
 						<td><span><p>the lower-case hex digest</p></span></td>
 					</tr>
-					<tr class="r">
+					<tr class="a">
 						<td><code><a aria-label="java.io.IOException 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/io/IOException.html">IOException</a></code></td>
 						<td></td>
 					</tr>
 				</table><span class="A"><p>Computes the SHA-256 digest of a file.</p></span></section>
 		</article>
-		<aside class="f">
-			<div class="GB">
-				<h5 class="N">Static Fields</h5>
+		<aside class="k">
+			<div class="LB">
+				<h5 class="J">Static Fields</h5>
 				<ul>
-					<li class="FB"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/freja.mpv.MpvNative.html#VERSION">VERSION</a></code><i class="S"><code class="return"><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></li>
-					<li class="FB"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/freja.mpv.MpvNative.html#LIBRARY">LIBRARY</a></code><i class="S"><code class="return"><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></li>
+					<li class="Q"><i class="FINAL"><i class="PUBLIC STATIC"></i></i><code><a href="api/freja.mpv.MpvNative.html#VERSION">VERSION</a></code><i class="AB"><code class="return"><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></li>
+					<li class="Q"><i class="FINAL"><i class="PUBLIC STATIC"></i></i><code><a href="api/freja.mpv.MpvNative.html#LIBRARY">LIBRARY</a></code><i class="AB"><code class="return"><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></li>
 				</ul>
-				<h5 class="N">Static Methods</h5>
+				<h5 class="J">Static Methods</h5>
 				<ul>
-					<li class="FB"><i class="STATIC PUBLIC"></i><code><a href="api/freja.mpv.MpvNative.html#bindings()">bindings</a></code><code class="JB">()</code><i class="S"><code><a aria-label="freja.mpv.MpvBindings" href="api/freja.mpv.MpvBindings.html">MpvBindings</a></code></i></li>
-					<li class="FB"><i class="STATIC PUBLIC"></i><code><a href="api/freja.mpv.MpvNative.html#isAvailable()">isAvailable</a></code><code class="JB">()</code><i class="S"><code>boolean</code></i></li>
-					<li class="FB"><i class="STATIC PUBLIC"></i><code><a href="api/freja.mpv.MpvNative.html#failure()">failure</a></code><code class="JB">()</code><i class="S"><code><a aria-label="java.lang.Throwable 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Throwable.html">Throwable</a></code></i></li>
-					<li class="FB"><i class="STATIC PUBLIC"></i><code><a href="api/freja.mpv.MpvNative.html#sha256(java.nio.file.Path)">sha256</a></code><code class="JB">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">file</code>)</code><i class="S"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></li>
+					<li class="Q"><i class="PUBLIC STATIC"></i><code><a href="api/freja.mpv.MpvNative.html#bindings()">bindings</a></code><code class="P">()</code><i class="AB"><code><a aria-label="freja.mpv.MpvBindings" href="api/freja.mpv.MpvBindings.html">MpvBindings</a></code></i></li>
+					<li class="Q"><i class="PUBLIC STATIC"></i><code><a href="api/freja.mpv.MpvNative.html#isAvailable()">isAvailable</a></code><code class="P">()</code><i class="AB"><code>boolean</code></i></li>
+					<li class="Q"><i class="PUBLIC STATIC"></i><code><a href="api/freja.mpv.MpvNative.html#failure()">failure</a></code><code class="P">()</code><i class="AB"><code><a aria-label="java.lang.Throwable 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Throwable.html">Throwable</a></code></i></li>
+					<li class="Q"><i class="PUBLIC STATIC"></i><code><a href="api/freja.mpv.MpvNative.html#sha256(java.nio.file.Path)">sha256</a></code><code class="P">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">file</code>)</code><i class="AB"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></li>
 				</ul>
 			</div>
 		</aside>
-		<footer class="n">
+		<footer class="j">
 			<p>Powered by <a href="https://github.com/teletha/evergarden" target="_">Evergarden</a></p>
 		</footer>
 	</body>

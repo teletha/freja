@@ -202,6 +202,11 @@ const root = {
 			"type": "Class"
 		},
 		{
+			"name": "ARXPopup",
+			"packageName": "laevatain.component",
+			"type": "Class"
+		},
+		{
 			"name": "ARXScrollPane",
 			"packageName": "laevatain.component",
 			"type": "Class"
