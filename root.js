@@ -197,6 +197,16 @@ const root = {
 			"type": "Class"
 		},
 		{
+			"name": "ARXLayer",
+			"packageName": "laevatain.component",
+			"type": "Class"
+		},
+		{
+			"name": "ARXLayer.Shadow",
+			"packageName": "laevatain.component",
+			"type": "Enum"
+		},
+		{
 			"name": "ARXMenu",
 			"packageName": "laevatain.component",
 			"type": "Class"
