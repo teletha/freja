@@ -11,6 +11,7 @@ const root = {
 		"freja.util",
 		"freja.mpv",
 		"freja",
+		"freja.showcase",
 		"freja.file",
 		"freja.file.ui",
 		"freja.setting",
@@ -350,6 +351,11 @@ const root = {
 			"name": "AppIcon",
 			"packageName": "freja",
 			"type": "Enum"
+		},
+		{
+			"name": "ShowcasePanel",
+			"packageName": "freja.showcase",
+			"type": "Class"
 		},
 		{
 			"name": "FileBrowser",
