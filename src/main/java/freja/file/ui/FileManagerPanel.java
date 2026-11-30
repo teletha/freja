@@ -83,6 +83,7 @@ import freja.file.FileLocation;
 import freja.file.FileOperations;
 import freja.file.FileTab;
 import freja.file.FileTabs;
+import freja.media.store.Archives;
 import freja.setting.FavoriteFolders;
 import freja.setting.WindowSettings;
 import freja.util.FileIcons;
@@ -268,6 +269,14 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
             return;
         }
         Path path = folder.path();
+        Path archive = FileBrowser.archiveFile(path);
+        if (archive != null) {
+            // Inside a ZIP the parent chain lives in a virtual file system whose root has no
+            // parent. Step out to the archive file itself, so the next "up" leaves the archive.
+            Path parent = path.getParent();
+            tabs.navigate(parent == null || parent.equals(path.getRoot()) ? archive : parent);
+            return;
+        }
         if (path.getParent() != null) {
             tabs.navigate(path.getParent());
         } else if (isWindowsDriveRoot(path)) {
@@ -683,15 +692,29 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
             tabs.navigate(entry.path());
             return;
         }
-        if (PathUtil.isImage(entry.path()) || PathUtil.isVideo(entry.path())) {
-            listener.openMedia(entry.path());
+        // ZIP entries are paths of a virtual file system. The catalog stores the same entry under
+        // a synthetic path below the archive file, so translate before asking the viewer to open it.
+        Path path = catalogPath(entry.path());
+        if (PathUtil.isImage(path) || PathUtil.isVideo(path)) {
+            listener.openMedia(path);
             return;
         }
         try {
-            Desktop.getDesktop().open(entry.path().toFile());
+            Path target = Files.exists(path) ? path : Archives.materialize(path);
+            Desktop.getDesktop().open(target.toFile());
         } catch (IOException | RuntimeException e) {
             JOptionPane.showMessageDialog(this, "ファイルを開けませんでした: " + e.getMessage(), "ファイル", JOptionPane.ERROR_MESSAGE);
         }
+    }
+
+    /** Maps a virtual archive path to the synthetic path used by the catalog, or leaves it alone. */
+    private static Path catalogPath(Path path) {
+        Path archive = FileBrowser.archiveFile(path);
+        Path root = path.getRoot();
+        if (archive == null || root == null) {
+            return path;
+        }
+        return Archives.entryPath(archive, root.relativize(path).toString().replace('\\', '/'));
     }
 
     private void tabsChanged() {

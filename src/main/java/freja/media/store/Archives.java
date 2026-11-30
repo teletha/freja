@@ -11,6 +11,7 @@ package freja.media.store;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
@@ -192,6 +193,43 @@ public final class Archives {
             return read(Path.of(photo.archivePath()), photo.archiveType(), photo.entryName());
         }
         return java.nio.file.Files.readAllBytes(photo.path());
+    }
+
+    /**
+     * Reads a synthetic entry path such as {@code album.zip/folder/image.jpg} when the entry is not
+     * in the catalog. The nearest existing ancestor is the archive itself.
+     *
+     * @param synthetic a path below an archive file
+     * @return the uncompressed bytes
+     * @throws IOException when no readable archive contains the path
+     */
+    public static byte[] read(Path synthetic) throws IOException {
+        Path archive = synthetic;
+        while (archive != null && !Files.exists(archive)) {
+            archive = archive.getParent();
+        }
+        if (archive == null || !isArchive(archive)) {
+            throw new IOException("アーカイブが見つかりません: " + synthetic);
+        }
+        String entryName = archive.relativize(synthetic).toString().replace('\\', '/');
+        return read(archive, type(archive), entryName);
+    }
+
+    /**
+     * Copies a synthetic archive entry into a temporary file so it can be handed to the desktop.
+     * The file is marked for deletion on exit.
+     *
+     * @param synthetic a path below an archive file
+     * @return the temporary file
+     * @throws IOException when the entry cannot be read
+     */
+    public static Path materialize(Path synthetic) throws IOException {
+        byte[] bytes = read(synthetic);
+        String name = synthetic.getFileName() == null ? "file" : synthetic.getFileName().toString();
+        Path temporary = Files.createTempFile("freja-", "-" + name);
+        Files.write(temporary, bytes);
+        temporary.toFile().deleteOnExit();
+        return temporary;
     }
 
     /**

@@ -15,15 +15,19 @@ import java.io.InputStreamReader;
 import java.nio.charset.Charset;
 import java.nio.file.DirectoryStream;
 import java.nio.file.FileStore;
+import java.nio.file.FileSystem;
 import java.nio.file.FileSystems;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.nio.file.attribute.DosFileAttributes;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.WeakHashMap;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -36,6 +40,7 @@ import javax.swing.filechooser.FileSystemView;
 
 import freja.media.store.Archives;
 import freja.setting.FileSettings;
+import psychopath.Directory;
 import psychopath.Location;
 import psychopath.Locator;
 
@@ -57,6 +62,37 @@ public final class FileBrowser {
     }
 
     private static final Pattern NETWORK_LINE = Pattern.compile("^\\s*\\S+\\s+([A-Za-z]:)\\s+(\\\\\\\\[^\\s]+)");
+
+    /**
+     * Psychopath exposes ZIP entries as paths of an in-memory file system. Remember which archive
+     * opened each file system so navigation can step out of it even at its root, where
+     * {@link Path#getParent()} is null.
+     */
+    private static final Map<FileSystem, Path> ARCHIVE_FILES = Collections.synchronizedMap(new WeakHashMap<>());
+
+    /** @return the archive file behind a virtual path, or null for an ordinary file system path */
+    public static Path archiveFile(Path path) {
+        FileSystem fileSystem = path.getFileSystem();
+        return fileSystem.equals(FileSystems.getDefault()) ? null : ARCHIVE_FILES.get(fileSystem);
+    }
+
+    /**
+     * Reopens an archive's virtual file system and resolves a remembered entry path, so a tab which
+     * was inside an archive can be restored after a restart.
+     *
+     * @param archive the archive file
+     * @param entryPath the path of the entry inside the archive
+     * @return the path in the reopened virtual file system
+     */
+    public static Path restoreArchive(Path archive, String entryPath) {
+        Path root = Locator.file(archive).asArchiveDirectory().asJavaPath();
+        ARCHIVE_FILES.put(root.getFileSystem(), archive.toAbsolutePath().normalize());
+        String relative = entryPath.replace('\\', '/');
+        while (relative.startsWith("/")) {
+            relative = relative.substring(1);
+        }
+        return relative.isEmpty() ? root : root.resolve(relative);
+    }
 
     public interface Callback {
         void done(List<Entry> entries, Exception error);
@@ -94,7 +130,12 @@ public final class FileBrowser {
                 } else if (Files.isRegularFile(directory) && Archives.isArchive(directory)) {
                     try {
                         // ZIP is handled by psychopath, including its virtual directories.
-                        for (Location location : Locator.file(directory).asArchiveDirectory().children().toList()) {
+                        Directory archive = Locator.file(directory).asArchiveDirectory();
+                        FileSystem fileSystem = archive.asJavaPath().getFileSystem();
+                        if (!fileSystem.equals(FileSystems.getDefault())) {
+                            ARCHIVE_FILES.put(fileSystem, directory.toAbsolutePath().normalize());
+                        }
+                        for (Location location : archive.children().toList()) {
                             entries.add(toEntry(location));
                         }
                     } catch (RuntimeException e) {

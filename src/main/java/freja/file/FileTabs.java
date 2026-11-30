@@ -160,7 +160,8 @@ public final class FileTabs {
                     FileTab tab = FileTab.home();
                     String current = PREFERENCES.get("current." + i, null);
                     if (current != null && !current.isBlank()) {
-                        tab.goTo(FileLocation.from(current));
+                        tab.goTo(restore(current, PREFERENCES.get("archive." + i, ""),
+                                PREFERENCES.get("entry." + i, "")));
                     }
                     String name = PREFERENCES.get("name." + i, null);
                     String customStored = PREFERENCES.get("custom." + i, null);
@@ -182,7 +183,8 @@ public final class FileTabs {
                 FileTab tab = new FileTab(rootPath, custom ? name : null);
                 String current = PREFERENCES.get("current." + i, null);
                 if (current != null && !current.isBlank()) {
-                    tab.goTo(FileLocation.from(current));
+                    tab.goTo(restore(current, PREFERENCES.get("archive." + i, ""),
+                            PREFERENCES.get("entry." + i, "")));
                 }
                 tabs.add(tab);
             } catch (InvalidPathException ignored) {
@@ -200,7 +202,28 @@ public final class FileTabs {
             PREFERENCES.put("root." + i, tab.isHome() ? "@home" : tab.root().toString());
             PREFERENCES.put("name." + i, tab.displayName());
             PREFERENCES.put("custom." + i, Boolean.toString(tab.customName()));
-            PREFERENCES.put("current." + i, tab.current().key());
+            FileLocation current = tab.current();
+            PREFERENCES.put("current." + i, current.key());
+            Path archive = current.path() == null ? null : FileBrowser.archiveFile(current.path());
+            PREFERENCES.put("archive." + i, archive == null ? "" : archive.toString());
+            Path root = current.path() == null ? null : current.path().getRoot();
+            String entry = archive == null || root == null ? ""
+                    : root.relativize(current.path()).toString().replace('\\', '/');
+            PREFERENCES.put("entry." + i, entry);
+        }
+    }
+
+    /** Restores a remembered location, reopening an archive when the tab was inside one. */
+    private static FileLocation restore(String current, String archiveKey, String entryKey) {
+        FileLocation location = FileLocation.from(current);
+        if (archiveKey == null || archiveKey.isBlank() || entryKey == null || entryKey.isBlank()) {
+            return location;
+        }
+        try {
+            return FileLocation.folder(FileBrowser.restoreArchive(Path.of(archiveKey), entryKey));
+        } catch (RuntimeException e) {
+            // The archive may have moved or been deleted; keep the plain path rather than fail.
+            return location;
         }
     }
 

@@ -74,6 +74,7 @@ import freja.media.Photo;
 import freja.media.PhotoFilter;
 import freja.media.PhotoFilter.SortOrder;
 import freja.media.scan.LibraryScanner;
+import freja.media.store.Archives;
 import freja.media.store.Library;
 import freja.media.store.LibraryTasks;
 import freja.media.ui.PhotoGrid;
@@ -1449,7 +1450,10 @@ public final class MainWindow extends JFrame {
                 return;
             }
             try {
-                Desktop.getDesktop().open(path.toFile());
+                // A catalogued archive entry opens straight from the viewer. For an archive which
+                // was never indexed, the synthetic path has to be materialized first.
+                Path target = Files.exists(path) ? path : Archives.materialize(path);
+                Desktop.getDesktop().open(target.toFile());
             } catch (Exception e) {
                 JOptionPane.showMessageDialog(this, "ファイルを開けませんでした: " + e.getMessage(), "ファイル", JOptionPane.ERROR_MESSAGE);
             }

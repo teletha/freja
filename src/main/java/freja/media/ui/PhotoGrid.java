@@ -46,6 +46,7 @@ import javax.swing.BorderFactory;
 import javax.swing.Icon;
 import javax.swing.JCheckBoxMenuItem;
 import javax.swing.JComponent;
+import javax.swing.JLabel;
 import javax.swing.JPopupMenu;
 import javax.swing.JScrollBar;
 import javax.swing.JScrollPane;
@@ -92,6 +93,8 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
     private static final Icon FAVORITE_ICON = Icons.star(17, Theme.GOLD, true);
     private static final Icon VIDEO_ICON = Icons.play(11, Color.WHITE);
     private final ThumbnailCache cache;
+    /** Reusable renderer for every piece of text painted inside the grid. */
+    private final TextRenderer text = new TextRenderer();
     private List<Photo> photos = List.of();
     /** Photo id to saved playback position, used to mark videos which are only partly watched. */
     private Map<Long, Long> playbackPositions = Map.of();
@@ -176,6 +179,48 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
             return indices.length == 0;
         }
     }
+
+    /**
+     * Renders text through a Swing label instead of {@code Graphics.drawString}, so text metrics,
+     * antialiasing and look-and-feel properties come from the same place as the rest of the UI.
+     * One instance is reused for every string in a frame; it never joins the component hierarchy,
+     * so the virtualized grid still owns all layout and hit testing.
+     */
+    private static final class TextRenderer {
+        private final JLabel label = new JLabel();
+
+        TextRenderer() {
+            label.setDoubleBuffered(false);
+            label.setOpaque(false);
+            label.setBorder(null);
+            label.setHorizontalAlignment(SwingConstants.LEFT);
+            label.setVerticalAlignment(SwingConstants.TOP);
+            // File names and tags are plain text even when they happen to start with "<html>".
+            label.putClientProperty("html.disable", Boolean.TRUE);
+        }
+
+        /** Draws the value so that its text baseline lands on {@code baseline}. */
+        void paint(Graphics2D g, String value, Font font, Color color, int x, int baseline) {
+            if (value == null || value.isEmpty()) {
+                return;
+            }
+            label.setFont(font);
+            label.setForeground(color);
+            label.setText(value);
+            FontMetrics metrics = g.getFontMetrics(font);
+            Graphics2D textGraphics = (Graphics2D) g.create();
+            try {
+                textGraphics.translate(x, baseline - metrics.getAscent());
+                // A label lays its text out from the top-left corner (TOP/LEFT, no insets), so the
+                // extra pixels only protect glyphs with a negative side bearing from being clipped.
+                label.setBounds(0, 0, metrics.stringWidth(value) + 2, metrics.getHeight() + 2);
+                label.paint(textGraphics);
+            } finally {
+                textGraphics.dispose();
+            }
+        }
+    }
+
     public PhotoGrid(ThumbnailCache cache) {
         this.cache = cache;
         opaque(true).background(Theme.BACKGROUND).focusable(true)
@@ -1291,15 +1336,13 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
             g.fill(new RoundRectangle2D.Float(chipX, chipY, width, chipHeight, 10, 10));
             int iconSize = 11;
             Icons.tag(iconSize, Color.WHITE).paintIcon(this, g, chipX + 6, chipY + (chipHeight - iconSize) / 2);
-            g.setColor(Color.WHITE);
-            g.drawString(tag, chipX + 20, baseline);
+            text.paint(g, tag, font, Color.WHITE, chipX + 20, baseline);
             used += leading + width;
             drawn++;
         }
         if (drawn < tags.size()) {
             int leading = drawn == 0 ? 0 : gap;
-            g.setColor(Theme.MUTED);
-            g.drawString("…", x + used + leading, baseline);
+            text.paint(g, "…", font, Theme.MUTED, x + used + leading, baseline);
             used += leading + metrics.stringWidth("…") + 8;
         }
         // A permanent "add" chip makes tagging a one-click action from the header itself.
@@ -1311,7 +1354,7 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
             g.setStroke(new BasicStroke(1.2f));
             g.draw(new RoundRectangle2D.Float(addX, chipY, addWidth, chipHeight, 10, 10));
             g.setStroke(new BasicStroke(1f));
-            g.drawString(addText, addX + 8, baseline);
+            text.paint(g, addText, font, Theme.ACCENT, addX + 8, baseline);
             used = addX + addWidth - x;
         }
         // The whole metadata line is the click target, not just the visible chips: this keeps the
@@ -1487,21 +1530,22 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
         int available = Math.max(80, getWidth() - textX - OUTER);
         g.setColor(Theme.TEXT);
         String title = truncate(row.title(), titleMetrics, available);
-        g.drawString(title, textX, titleBaseline);
+        text.paint(g, title, titleFont, Theme.TEXT, textX, titleBaseline);
         // All metadata — count, date range and folder tags — sits on one line under the title.
         String count = row.count() + "枚";
-        g.setFont(Theme.font(Font.BOLD, 10));
+        Font countFont = Theme.font(Font.BOLD, 10);
+        g.setFont(countFont);
         FontMetrics countMetrics = g.getFontMetrics();
         int badgeWidth = countMetrics.stringWidth(count) + 14;
         int metaBaseline = y + 47;
         g.setColor(Theme.ACCENT_SOFT);
         g.fill(new RoundRectangle2D.Float(textX, metaBaseline - 13, badgeWidth, 18, 9, 9));
-        g.setColor(Theme.ACCENT_DARK);
-        g.drawString(count, textX + 7, metaBaseline);
+        text.paint(g, count, countFont, Theme.ACCENT_DARK, textX + 7, metaBaseline);
         int metaX = textX + badgeWidth + 10;
         int metaRight = getWidth() - OUTER;
         if (row.order() != null && metaRight - metaX > 40) {
-            g.setFont(Theme.font(Font.PLAIN, 10));
+            Font orderFont = Theme.font(Font.PLAIN, 10);
+            g.setFont(orderFont);
             FontMetrics orderMetrics = g.getFontMetrics();
             int room = metaRight - metaX;
             int control = sortControlWidth(orderMetrics, row.order());
@@ -1515,8 +1559,7 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
                 g.setColor(Theme.BORDER);
                 g.setStroke(new BasicStroke(1f));
                 g.draw(new RoundRectangle2D.Float(metaX + 0.5f, boxY + 0.5f, control - 1, 19, 9, 9));
-                g.setColor(Theme.TEXT);
-                g.drawString(sortLabel(row.order()), metaX + SELECT_PADDING, metaBaseline);
+                text.paint(g, sortLabel(row.order()), orderFont, Theme.TEXT, metaX + SELECT_PADDING, metaBaseline);
                 int arrowX = metaX + control - SELECT_PADDING - SELECT_CHEVRON;
                 int arrowY = metaBaseline - 6;
                 g.setColor(Theme.MUTED);
@@ -1528,8 +1571,7 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
                 // Too little room for the box: draw the bare truncated label, still clickable.
                 String shown = truncate(sortLabel(row.order()), orderMetrics, room);
                 int width = orderMetrics.stringWidth(shown);
-                g.setColor(Theme.TEXT);
-                g.drawString(shown, metaX, metaBaseline);
+                text.paint(g, shown, orderFont, Theme.TEXT, metaX, metaBaseline);
                 sortHits.add(new SortHit(folderIdOf(row), row.order(), new Rectangle(metaX - 2, metaBaseline - 13, width + 4, 20)));
                 metaX += Math.min(orderMetrics.stringWidth(sortLabel(row.order())), room) + 10;
             }
@@ -1540,8 +1582,7 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
             FontMetrics noteMetrics = g.getFontMetrics();
             int room = metaRight - metaX;
             String note = truncate(row.note(), noteMetrics, room);
-            g.setColor(Theme.MUTED);
-            g.drawString(note, metaX, metaBaseline);
+            text.paint(g, note, noteFont, Theme.MUTED, metaX, metaBaseline);
             metaX += Math.min(noteMetrics.stringWidth(row.note()), room) + 10;
         }
         if (folderHeader && row.groupKey() != null && metaRight - metaX > 24) {
@@ -1618,9 +1659,9 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
             play.paintIcon(this, g, (int) Math.round(badgeX + 1),
                     (int) Math.round(badgeY + (badgeHeight - iconHeight) / 2.0));
             if (!duration.isEmpty()) {
-                g.setColor(Color.WHITE);
-                g.drawString(duration, (int) Math.round(badgeX + 1 + iconWidth + 1), (int) Math
-                        .round(badgeY + (badgeHeight + durationMetrics.getAscent() - durationMetrics.getDescent()) / 2.0));
+                int baseline = (int) Math
+                        .round(badgeY + (badgeHeight + durationMetrics.getAscent() - durationMetrics.getDescent()) / 2.0);
+                text.paint(g, duration, durationFont, Color.WHITE, (int) Math.round(badgeX + 1 + iconWidth + 1), baseline);
             }
             g.setFont(nameFont);
             FontMetrics nameMetrics = g.getFontMetrics();
@@ -1636,9 +1677,9 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
                 g.fill(new Rectangle(cardX, bandTop - 12, cardWidth, bandHeight + 12));
                 g.setPaint(previousPaint);
                 int bottomBaseline = cardY + cardHeight - 9;
-                g.setColor(Color.WHITE);
                 for (int line = 0; line < lines.length; line++) {
-                    g.drawString(lines[line], cardX + 8, bottomBaseline - (lines.length - 1 - line) * lineHeight);
+                    text.paint(g, lines[line], nameFont, Color.WHITE, cardX + 8,
+                            bottomBaseline - (lines.length - 1 - line) * lineHeight);
                 }
             }
         }
@@ -1686,20 +1727,19 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
         int centerX = getWidth() / 2;
         int centerY = Math.max(130, getHeight() / 2 - 40);
         Icons.image(56, Theme.FAINT).paintIcon(this, g, centerX - 28, centerY - 62);
-        g.setFont(Theme.font(Font.BOLD, 18));
-        g.setColor(Theme.TEXT);
-        String title = "写真がありません";
-        drawCentered(g, title, centerX, centerY + 16);
-        g.setFont(Theme.font(Font.PLAIN, 13));
-        g.setColor(Theme.MUTED);
-        drawCentered(g, "フォルダを追加するか、検索条件を変えてください。", centerX, centerY + 42);
+        Font titleFont = Theme.font(Font.BOLD, 18);
+        g.setFont(titleFont);
+        drawCentered(g, "写真がありません", titleFont, Theme.TEXT, centerX, centerY + 16);
+        Font hintFont = Theme.font(Font.PLAIN, 13);
+        g.setFont(hintFont);
+        drawCentered(g, "フォルダを追加するか、検索条件を変えてください。", hintFont, Theme.MUTED, centerX, centerY + 42);
     }
     private static Color withAlpha(Color color, int alpha) {
         return new Color(color.getRed(), color.getGreen(), color.getBlue(), alpha);
     }
-    private void drawCentered(Graphics2D g, String text, int centerX, int y) {
-        FontMetrics metrics = g.getFontMetrics();
-        g.drawString(text, centerX - metrics.stringWidth(text) / 2, y);
+    private void drawCentered(Graphics2D g, String value, Font font, Color color, int centerX, int baseline) {
+        FontMetrics metrics = g.getFontMetrics(font);
+        text.paint(g, value, font, color, centerX - metrics.stringWidth(value) / 2, baseline);
     }
     /**
      * Wraps a video name into at most two lines, preferring a space as the break. A remainder which
