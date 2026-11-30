@@ -175,6 +175,9 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
 
     private JPanel homeContent;
 
+    /** False while a home listing is in flight; the panel is only shown once it is complete. */
+    private boolean homeReady;
+
     private List<JButton> fileActions = List.of();
 
     private final DefaultListModel<FileBrowser.Entry> entryListModel = new DefaultListModel<>();
@@ -292,6 +295,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
                 .scrolled(), new Command(Icons.plus(14, Theme.MUTED), "フォルダをタブに追加", this::addTab)).padding(16, 16, 8, 16);
         tabPaneRoot = panel;
         panel.scroll().setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
+        installEmptyAreaDoubleClick(panel.scroll());
         panel.setBackground(Theme.SIDEBAR);
         panel.setPreferredSize(new Dimension(WindowSettings.sidebarDivider(), 0));
         tabList.setOnSelect(key -> {
@@ -302,6 +306,26 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         });
         tabList.setMenu(row -> tabMenu(row.key()));
         return panel;
+    }
+
+    /**
+     * Double-clicking the blank space below the pinned folders opens a new Home tab. Depending on
+     * how many rows are present the click lands either on the scroll pane's view or on the viewport
+     * itself, so both listeners are installed. The rows keep their own mouse listeners and do not
+     * pass their clicks up to either of these targets.
+     */
+    private void installEmptyAreaDoubleClick(JScrollPane scroll) {
+        JViewport viewport = scroll.getViewport();
+        for (JComponent target : new JComponent[] {(JComponent) viewport.getView(), viewport}) {
+            target.addMouseListener(new MouseAdapter() {
+                @Override
+                public void mouseClicked(MouseEvent event) {
+                    if (SwingUtilities.isLeftMouseButton(event) && event.getClickCount() == 2) {
+                        tabs.addHome();
+                    }
+                }
+            });
+        }
     }
 
     private JPopupMenu tabMenu(String key) {
@@ -520,6 +544,11 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
     private void updateViewport() {
         FileTab active = tabs.active();
         boolean home = active != null && active.current() instanceof FileLocation.Home;
+        if (home && !homeReady) {
+            // Keep the current view until the drive listing arrives. Showing the home panel with
+            // zero drives first and then adding the real cards makes the page lay out twice.
+            return;
+        }
         listScroll.setViewportView(home ? homePanel : switch (view) {
         case DETAILS -> table;
         case CONTENT -> contentList;
@@ -877,6 +906,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
 
     public void refresh() {
         FileTab active = tabs.active();
+        homeReady = false;
         if (active == null) {
             entries.clear();
             tableModel.fireTableDataChanged();
@@ -887,15 +917,14 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
             return;
         }
         FileLocation location = active.current();
-        updateViewport();
         long id = ++request;
         long started = System.nanoTime();
         if (location instanceof FileLocation.Home) {
             pathLabel.setText("HOME");
-            entries.clear();
-            tableModel.fireTableDataChanged();
-            updateViews();
-            buildHome();
+            status.setText("読み込み中...");
+            // Leave the previous view and the previous entries in place until the listing is
+            // complete. The home panel is then built once with the real drive cards instead of
+            // appearing first with an empty drive section and laying out again when they arrive.
             browser.listHome((found, error) -> {
                 if (id != request) {
                     return;
@@ -907,10 +936,13 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
                 tableModel.fireTableDataChanged();
                 updateViews();
                 buildHome();
+                homeReady = true;
+                updateViewport();
                 status.setText(entries.size() + " 箇所" + elapsed(started) + (error == null ? "" : "  ·  読み込みに失敗しました"));
             });
             return;
         }
+        updateViewport();
         Path path = ((FileLocation.Folder) location).path();
         pathLabel.setText(path.toString());
         browser.list(path, (found, error) -> {

@@ -38,8 +38,8 @@ import freja.Theme;
 import freja.mpv.Mpv;
 import laevatain.component.ARXFlexPanel;
 import laevatain.component.ARXLabel;
+import laevatain.component.ARXLayer;
 import laevatain.component.ARXPopup;
-import raven.modal.option.BorderOption;
 
 /**
  * The transport strip under a video: a seek bar with chapter marks, the playback buttons, volume,
@@ -192,11 +192,11 @@ final class VideoControls extends JPanel {
         rowRight.spacer();
         rowRight.add(videoTitle, "wmin 0, wmax 100%, alignx right");
 
-        ARXFlexPanel buttons = new ARXFlexPanel().gap(0).padding(0, 18, 0, 18);
+        ARXFlexPanel buttons = new ARXFlexPanel().gap(0).padding(0, 18, 6, 18);
         buttons.setOpaque(false);
         // Fixed columns keep the transport group centred no matter how long the file name is.
-        buttons.add(rowLeft, "w 30%, wmin 0, wmax 30%, alignx left");
-        buttons.add(rowCentre, "w 40%, wmin 0, wmax 40%");
+        buttons.add(rowLeft, "w 30%, wmin 0, wmax 30%, alignx left, aligny center");
+        buttons.add(rowCentre, "w 40%, wmin 0, wmax 40%, aligny center");
         buttons.add(rowRight, "w 30%, wmin 0, wmax 30%, alignx right");
 
         add(seek, BorderLayout.NORTH);
@@ -213,7 +213,7 @@ final class VideoControls extends JPanel {
                 .size(132, 266)
                 .gap(10)
                 .duration(140)
-                .border(8, BorderOption.Shadow.SMALL);
+                .border(8, ARXLayer.Shadow.SMALL);
         speed.addActionListener(event -> speedPopup.show());
         prevSection.addActionListener(event -> actions.moveSection(-1));
         nextSection.addActionListener(event -> actions.moveSection(1));
@@ -439,7 +439,10 @@ final class VideoControls extends JPanel {
                 item.repaint();
             }
         });
-        item.addActionListener(event -> actions.speedChanged(value));
+        item.addActionListener(event -> {
+            actions.speedChanged(value);
+            speedPopup.close();
+        });
         return item;
     }
 
@@ -612,6 +615,12 @@ final class VideoControls extends JPanel {
          */
         private static final int KNOB = 6;
 
+        /** Height of the seek bar's pointer strip before its top and bottom insets are applied. */
+        private static final int SEEK_STRIP = 48;
+
+        /** Pixels trimmed from each edge of that strip, leaving room around the track. */
+        private static final int SEEK_INSET = 4;
+
         private double minimum;
 
         private double maximum = 1;
@@ -755,10 +764,16 @@ final class VideoControls extends JPanel {
 
         /**
          * Only the lower strip reacts to the pointer; the rest is reserved for the preview card.
+         * The strip is inset on both edges so the track has a little breathing room.
          */
         @Override
         public boolean contains(int x, int y) {
-            return label == null || y >= getHeight() - 48 ? super.contains(x, y) : false;
+            if (label == null) {
+                return super.contains(x, y);
+            }
+            int height = getHeight();
+            return y >= height - SEEK_STRIP + SEEK_INSET && y <= height - SEEK_INSET
+                    && super.contains(x, y);
         }
 
         private void update(int x) {
