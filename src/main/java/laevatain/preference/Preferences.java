@@ -137,6 +137,13 @@ public abstract class Preferences implements Storable<Preferences> {
         }
     }
 
+    /** Writes every cached settings object at once, e.g. just before the process exits. */
+    public static void storeAll() {
+        for (Preferences preferences : CACHE.values()) {
+            preferences.store();
+        }
+    }
+
     /** Restores this object's settings and re-arms automatic saving. */
     public void refresh() {
         restore();

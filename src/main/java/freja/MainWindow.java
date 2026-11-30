@@ -100,6 +100,7 @@ import laevatain.component.ARXPanel;
 import laevatain.component.ARXScrollPane;
 import laevatain.component.ARXSearchField;
 import laevatain.preference.Icons;
+import laevatain.preference.Preferences;
 import laevatain.preference.Theme;
 import laevatain.util.InspectorSupport;
 import net.miginfocom.swing.MigLayout;
@@ -2129,6 +2130,7 @@ public final class MainWindow extends JFrame {
         heartbeat.stop();
         refreshTimer.stop();
         savePreferences();
+        Preferences.storeAll();
         refresher.shutdownNow();
         if (viewer != null) {
             viewer.dispose();

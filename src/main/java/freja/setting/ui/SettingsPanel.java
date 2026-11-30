@@ -24,17 +24,15 @@ import java.awt.geom.RoundRectangle2D;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Path;
-import java.util.LinkedHashMap;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import javax.swing.BorderFactory;
 import javax.swing.DefaultListCellRenderer;
 import javax.swing.Icon;
 import javax.swing.JButton;
-import javax.swing.JComboBox;
 import javax.swing.JFileChooser;
 import javax.swing.JLabel;
 import javax.swing.JList;
@@ -43,6 +41,7 @@ import javax.swing.JPanel;
 import javax.swing.SwingConstants;
 import javax.swing.filechooser.FileNameExtensionFilter;
 
+import freja.AppIcon;
 import freja.setting.FileSettings;
 import freja.setting.NotificationSettings;
 import freja.setting.SettingsBackup;
@@ -51,25 +50,22 @@ import freja.util.ArchiveSettings;
 import freja.util.VideoThumbnailSettings;
 import kiss.I;
 import laevatain.ARXTextBinding;
-import laevatain.util.Language;
-
 import laevatain.api.ComponentHelper;
 import laevatain.component.ARXButton;
-import laevatain.component.ARXToast;
 import laevatain.component.ARXComboBox;
+import laevatain.component.ARXFileChooser;
 import laevatain.component.ARXFlexPanel;
 import laevatain.component.ARXLabel;
 import laevatain.component.ARXPanel;
-import laevatain.component.ARXSpinner;
+import laevatain.component.ARXToast;
 import laevatain.component.ARXToggle;
 import laevatain.composite.ARXSettingsPane;
 import laevatain.composite.PreferenceControls;
-import freja.AppIcon;
-import laevatain.component.ARXFileChooser;
 import laevatain.preference.Icons;
 import laevatain.preference.Theme;
 import laevatain.preference.ThemeSettings;
 import laevatain.util.InspectorSupport;
+import laevatain.util.Language;
 import net.miginfocom.swing.MigLayout;
 
 /**
@@ -115,8 +111,6 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
 
     private static final String FONTS = "fonts";
 
-    private static final String LANGUAGE = "language";
-
     private static final String DATA_SCAN = "dataScan";
 
     private static final String SYSTEM = "system";
@@ -156,10 +150,6 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
 
     private boolean expanded;
 
-
-
-    private JLabel localeValue;
-
     private JLabel preview;
 
     public SettingsPanel(Listener listener) {
@@ -172,7 +162,6 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
         appearanceSection();
         fontSection();
         filesSection();
-        languageSection();
         dataScanSection();
         notificationSection();
         systemSection();
@@ -266,28 +255,49 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
             themeTiles.put(theme.id(), tile);
         }
         ARXSettingsPane.Section section = pane.addSection(APPEARANCE, ARXSettingsPane.Text.of("Appearance"), ARXSettingsPane.Text
-                .of("Choose how the application is coloured."), Icons.nav("contrast-circle", Theme.MUTED));
-        // Scope first, then brightness, then the tiles: each control narrows what appears below it.
-        moreButton = new ARXButton("Show all themes", Icons.chevron(14, Theme.MUTED, false), ARXButton.Variant.SECONDARY, () -> {
-            expanded = !expanded;
-            showThemes();
+                .of("Choose how the application is coloured."), Icons.nav("bxs:color", Theme.MUTED));
+        // The window icon is selected here and applied at once; the preview makes each design
+        // recognisable even before it is chosen.
+        ARXComboBox<AppIcon> appIcons = new ARXComboBox<>(AppIcon.values());
+        appIcons.setSelectedItem(AppIcon.current());
+        appIcons.setFont(Theme.font(Font.PLAIN, 13));
+        appIcons.setPreferredSize(new Dimension(160, 30));
+        appIcons.setRenderer(new DefaultListCellRenderer() {
+            @Override
+            public Component getListCellRendererComponent(JList<?> list, Object value, int index, boolean selected, boolean focused) {
+                super.getListCellRendererComponent(list, value, index, selected, focused);
+                if (value instanceof AppIcon icon) {
+                    setText(I.translate(icon.label()).get());
+                    setIcon(icon.thumbnail(20));
+                }
+                return this;
+            }
         });
-        moreButton.setFont(Theme.font(Font.PLAIN, 12));
-        themeCount = ARXSettingsPane.value("");
-        JPanel morePanel = new ARXFlexPanel().gap(8).spacer();
-        morePanel.add(themeCount);
-        morePanel.add(moreButton);
-        section.addCard(ARXSettingsPane
-                .row(ARXSettingsPane.Text.of("All themes"), ARXSettingsPane.Text.of("Show the representative palettes only"), morePanel)
-                .keywords("theme", "themes", "palette", "palettes"));
+        appIcons.addActionListener(event -> {
+            if (appIcons.getSelectedItem() instanceof AppIcon chosen) {
+                AppIcon.select(chosen);
+                listener.onAppIconChanged();
+            }
+        });
+        ARXSettingsPane.Row appIconRow = ARXSettingsPane
+                .row(ARXSettingsPane.Text.of("App icon"), ARXSettingsPane.Text
+                        .of("Choose the icon shown in the window and taskbar."), appIcons)
+                .keywords("app", "icon", "logo", "taskbar", "window");
+        // The brightness filter stays beside the app icon, just above the tiles; the
+        // expand/collapse
+        // control lives in the grid's own header, at the top right of the cards it controls.
         themeScope = new ARXComboBox<>();
         themeScope.setSources(THEMES);
         themeScope.setFont(Theme.font(Font.PLAIN, 13));
         themeScope.setPreferredSize(new Dimension(160, 30));
         themeScope.addActionListener(event -> showThemes());
-        section.addCard(ARXSettingsPane
-                .row(ARXSettingsPane.Text.of("Filter"), ARXSettingsPane.Text.of("Narrow the candidates by brightness"), themeScope)
-                .keywords("filter", "brightness", "light", "dark"));
+        ARXSettingsPane.Row filterRow = ARXSettingsPane
+                .row(ARXSettingsPane.Text.of("Theme selection"), ARXSettingsPane.Text.of("Narrow the candidates by brightness"), themeScope)
+                .keywords("theme", "selection", "filter", "brightness", "light", "dark");
+        List<ARXSettingsPane.Row> controls = new ArrayList<>(PreferenceControls.rows(Language.get()));
+        controls.add(appIconRow);
+        controls.add(filterRow);
+        section.addCard(controls);
         themeGrid = new ARXPanel(themeGridLayout()) {
             @Override
             public Dimension getPreferredSize() {
@@ -307,40 +317,22 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
             }
         };
         themeGrid.setOpaque(false);
-        section.addContent(themeGrid, "theme", "themes", "colour", "color", "palette");
+        JPanel gridPanel = new ARXFlexPanel().vertical().gap(8);
+        gridPanel.setOpaque(false);
+        moreButton = new ARXButton("Show all themes", Icons.chevron(14, Theme.MUTED, false), ARXButton.Variant.SECONDARY, () -> {
+            expanded = !expanded;
+            showThemes();
+        });
+        moreButton.setFont(Theme.font(Font.PLAIN, 12));
+        themeCount = ARXSettingsPane.value("");
+        JPanel gridHeader = new ARXFlexPanel().gap(8).spacer();
+        gridHeader.setOpaque(false);
+        gridHeader.add(themeCount);
+        gridHeader.add(moreButton);
+        gridPanel.add(gridHeader, "growx");
+        gridPanel.add(themeGrid, "growx, pushx");
+        section.addContent(gridPanel, "theme", "themes", "colour", "color", "palette");
         showThemes();
-        // The window icon is selected here and applied at once; the preview makes each design
-        // recognisable even before it is chosen.
-        ARXComboBox<AppIcon> appIcons = new ARXComboBox<>(AppIcon.values());
-        appIcons.setSelectedItem(AppIcon.current());
-        appIcons.setFont(Theme.font(Font.PLAIN, 13));
-        appIcons.setPreferredSize(new Dimension(160, 30));
-        appIcons.setRenderer(new DefaultListCellRenderer() {
-            @Override
-            public Component getListCellRendererComponent(JList<?> list, Object value, int index, boolean selected, boolean focused) {
-                super.getListCellRendererComponent(list, value, index, selected, focused);
-                if (value instanceof AppIcon icon) {
-                    setText(I.translate(icon.label()).get());
-                    setIcon(icon.thumbnail(20));
-                }
-                return this;
-            }
-        });
-        JLabel iconPreview = new ARXLabel(AppIcon.current().thumbnail(40));
-        appIcons.addActionListener(event -> {
-            if (appIcons.getSelectedItem() instanceof AppIcon chosen) {
-                AppIcon.select(chosen);
-                iconPreview.setIcon(chosen.thumbnail(40));
-                listener.onAppIconChanged();
-            }
-        });
-        JPanel iconPanel = new ARXFlexPanel().gap(8).spacer();
-        iconPanel.add(iconPreview);
-        iconPanel.add(appIcons);
-        section.addCard(ARXSettingsPane
-                .row(ARXSettingsPane.Text.of("App icon"), ARXSettingsPane.Text
-                        .of("Choose the icon shown in the window and taskbar."), iconPanel)
-                .keywords("app", "icon", "logo", "taskbar", "window"));
     }
 
     /** Rebuilds the tile grid from the current scope (picks or all) and the brightness filter. */
@@ -386,15 +378,12 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
     }
 
     /**
-     * The layout of the tile grid: equal columns which share the width, twelve pixels apart in both
-     * directions, wrapping after {@link #THEME_COLUMNS} tiles so the row count follows the content.
+     * The layout of the tile grid: four columns of exactly equal width, twelve pixels apart in both
+     * directions. A plain GridLayout is used because MigLayout sizes each grow column from the
+     * widest tile in it, which makes the columns uneven when the full theme list is shown.
      */
-    private static MigLayout themeGridLayout() {
-        StringBuilder columns = new StringBuilder();
-        for (int column = 0; column < THEME_COLUMNS; column++) {
-            columns.append("[grow, fill]");
-        }
-        return new MigLayout("insets 0, gap 12 12, fillx, wrap " + THEME_COLUMNS + ", hideMode 3", columns.toString());
+    private static java.awt.GridLayout themeGridLayout() {
+        return new java.awt.GridLayout(0, THEME_COLUMNS, 12, 12);
     }
 
     private void selectTheme(Theme.ThemeInfo theme) {
@@ -435,19 +424,19 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
         rows.addAll(PreferenceControls.rows(ArchiveSettings.get()));
         rows.addAll(PreferenceControls.rows(VideoThumbnailSettings.get()));
         rows.add(ARXSettingsPane
-                .row(ARXSettingsPane.Text.of("Watched folders"), ARXSettingsPane.Text
-                        .of("Add or remove folders and rescan them."), manage)
+                .row(ARXSettingsPane.Text.of("Watched folders"), ARXSettingsPane.Text.of("Add or remove folders and rescan them."), manage)
                 .keywords("folder", "folders", "watch", "watched", "manage", "rescan"));
         section.addCard(rows);
     }
 
     /** Toast defaults: the section and its rows are generated from the preferences object. */
     private void notificationSection() {
-        ARXButton test = new ARXButton(I.translate("Send test notification"), Icons.of("mdi:bell", 14, Theme.MUTED),
-                ARXButton.Variant.SECONDARY, this::showTestNotification);
-        PreferenceControls.addTo(pane, NOTIFICATIONS, Icons.nav("bell", Theme.MUTED), NotificationSettings.get(),
-                ARXSettingsPane.row(ARXSettingsPane.Text.of("Test notification"), ARXSettingsPane.Text
-                        .of("Show a notice with the current settings."), test)
+        ARXButton test = new ARXButton(I.translate("Send test notification"), Icons
+                .of("mdi:bell", 14, Theme.MUTED), ARXButton.Variant.SECONDARY, this::showTestNotification);
+        PreferenceControls
+                .addTo(pane, NOTIFICATIONS, Icons.nav("bell", Theme.MUTED), NotificationSettings.get(), ARXSettingsPane
+                        .row(ARXSettingsPane.Text.of("Test notification"), ARXSettingsPane.Text
+                                .of("Show a notice with the current settings."), test)
                         .keywords("test", "notice", "notification", "preview"));
     }
 
@@ -513,33 +502,10 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
     /** The file manager section: controls what the folder list shows. */
     private void filesSection() {
         FileSettings settings = FileSettings.get();
-        ARXSettingsPane.Section section = pane.addSection(FILES, ARXSettingsPane.Text.of("Files"), ARXSettingsPane.Text
+        ARXSettingsPane.Section section = pane.addSection(FILES, ARXSettingsPane.Text.of("File management"), ARXSettingsPane.Text
                 .of("Choose which items appear in the file manager list."), Icons.nav("folder", Theme.MUTED));
         PreferenceControls.addRows(section, settings);
         settings.hideHidden.observe().to(value -> listener.onHiddenFilesChanged());
-    }
-
-    /**
-     * The language section. Freja writes its interface text in English and {@link Language}
-     * translates it into the language chosen here; the first request per sentence goes online, the
-     * result is cached, and bound captions - including this page's own - update as they arrive.
-     */
-    private void languageSection() {
-        Language settings = Language.get();
-        settings.language.observe().to(code -> {
-            if (localeValue != null) {
-                localeValue.setText(Language.displayName());
-            }
-        });
-        localeValue = ARXSettingsPane.value(Language.displayName());
-        ARXSettingsPane.Section section = pane.addSection(LANGUAGE, ARXSettingsPane.Text.of("Language"), ARXSettingsPane.Text
-                .of("Pick the language of the interface."), Icons.navLetter("あ", Theme.MUTED));
-        List<ARXSettingsPane.Row> rows = new ArrayList<>(PreferenceControls.rows(settings));
-        rows.add(ARXSettingsPane
-                .row(ARXSettingsPane.Text.of("Current locale"), ARXSettingsPane.Text
-                        .of("Dates and numbers follow the selected region."), localeValue)
-                .keywords("locale", "region", "date", "numbers", "sorting"));
-        section.addCard(rows);
     }
 
     /** The system section: update controls, app information and restart. */
@@ -560,8 +526,8 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
         String onText = I.translate("On").get();
         String offText = I.translate("Off").get();
         FontMetrics metrics = state.getFontMetrics(state.getFont());
-        state.setPreferredSize(new Dimension(Math.max(metrics.stringWidth(onText), metrics.stringWidth(offText)) + 2,
-                state.getPreferredSize().height));
+        state.setPreferredSize(new Dimension(Math.max(metrics.stringWidth(onText), metrics.stringWidth(offText)) + 2, state
+                .getPreferredSize().height));
         startup.addActionListener(event -> {
             state.setText(I.translate(startup.isSelected() ? "On" : "Off"));
             state.repaint();
@@ -585,8 +551,7 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
                         .of("Check for a newer version each time Freja starts."), togglePanel)
                 .keywords("update", "updates", "startup", "boot"));
         rows.add(ARXSettingsPane
-                .row(ARXSettingsPane.Text.of("Check for updates"), ARXSettingsPane.Text
-                        .of("Compare against the latest release"), check)
+                .row(ARXSettingsPane.Text.of("Check for updates"), ARXSettingsPane.Text.of("Compare against the latest release"), check)
                 .keywords("update", "updates", "version", "release"));
         rows.addAll(PreferenceControls.rows(window, Set.of("uiInspectorEnabled")));
         rows.add(ARXSettingsPane
@@ -596,12 +561,10 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
         rows.add(ARXSettingsPane
                 .row(ARXSettingsPane.Text.of("Application"), "", ARXSettingsPane.value("Freja " + freja.Freja.VERSION + " (2026-11-24)"))
                 .keywords("version", "build", "about"));
-        rows.add(ARXSettingsPane
-                .row(ARXSettingsPane.Text.of("Operating system"), "", ARXSettingsPane.value(System
-                        .getProperty("os.name") + " " + System.getProperty("os.arch") + " " + System.getProperty("os.version")))
+        rows.add(ARXSettingsPane.row(ARXSettingsPane.Text.of("Operating system"), "", ARXSettingsPane
+                .value(System.getProperty("os.name") + " " + System.getProperty("os.arch") + " " + System.getProperty("os.version")))
                 .keywords("os", "windows", "system"));
-        rows.add(ARXSettingsPane
-                .row(ARXSettingsPane.Text.of("Java runtime"), "", ARXSettingsPane.value(System.getProperty("java.version")))
+        rows.add(ARXSettingsPane.row(ARXSettingsPane.Text.of("Java runtime"), "", ARXSettingsPane.value(System.getProperty("java.version")))
                 .keywords("java", "jvm", "runtime"));
         section.addCard(rows);
     }
@@ -723,8 +686,8 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
                 try {
                     // Shape antialiasing changes how Java 2D rasterises text as well. Restore what
                     // the component received so the caption matches every other label in the UI.
-                    text.setRenderingHint(RenderingHints.KEY_ANTIALIASING,
-                            shapeHint == null ? RenderingHints.VALUE_ANTIALIAS_OFF : shapeHint);
+                    text.setRenderingHint(RenderingHints.KEY_ANTIALIASING, shapeHint == null ? RenderingHints.VALUE_ANTIALIAS_OFF
+                            : shapeHint);
                     caption.paint(text);
                 } finally {
                     text.dispose();

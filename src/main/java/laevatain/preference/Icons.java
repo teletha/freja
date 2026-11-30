@@ -202,7 +202,8 @@ public final class Icons {
      */
     public static Icon nav(String iconifyName, Color color) {
         String name = iconifyName == null ? "" : iconifyName;
-        return of(name.startsWith("mdi:") ? name : "mdi:" + name, navSize(), color);
+        // Any "collection:name" reference is already explicit; only bare names default to mdi.
+        return of(name.indexOf(':') >= 0 ? name : "mdi:" + name, navSize(), color);
     }
 
     /** A glyph icon at the shared navigation size, for captions which read better as a letter. */
