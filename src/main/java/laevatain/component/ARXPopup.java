@@ -13,6 +13,7 @@ import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
 import java.awt.Dimension;
+import java.awt.Point;
 import java.awt.Rectangle;
 import java.util.concurrent.atomic.AtomicLong;
 
@@ -54,6 +55,9 @@ public final class ARXPopup {
     private int height = -1;
 
     private float opacity = 0.7f;
+
+    /** Optional point, in the owner's coordinates, where the popup's top-left corner is placed. */
+    private Point anchor;
 
     /**
      * Guards the window between {@code showModal} and the EDT task that actually registers the
@@ -104,11 +108,23 @@ public final class ARXPopup {
         }
         Dimension size = size();
         option.getLayoutOption().setSize(size.width, size.height);
-        Rectangle bounds = SwingUtilities.convertRectangle(owner.getParent(), owner.getBounds(), rootPane(owner));
-        int x = bounds.x + (bounds.width - size.width) / 2;
-        int y = bounds.y - gap - size.height;
-        if (y < 0) {
-            y = bounds.y + bounds.height + gap;
+        JComponent root = rootPane(owner);
+        Rectangle bounds = SwingUtilities.convertRectangle(owner.getParent(), owner.getBounds(), root);
+        int x;
+        int y;
+        if (anchor != null) {
+            Point at = SwingUtilities.convertPoint(owner, anchor, root);
+            x = at.x;
+            y = at.y + gap;
+            if (y + size.height > root.getHeight()) {
+                y = at.y - gap - size.height;
+            }
+        } else {
+            x = bounds.x + (bounds.width - size.width) / 2;
+            y = bounds.y - gap - size.height;
+            if (y < 0) {
+                y = bounds.y + bounds.height + gap;
+            }
         }
         option.getLayoutOption().setLocation(x, y);
         pendingShow = true;
@@ -131,6 +147,15 @@ public final class ARXPopup {
      */
     public boolean isShowing() {
         return ModalDialog.isIdExist(id);
+    }
+
+    /**
+     * Anchors the popup's top-left corner at a point in the owner's coordinates, or centres it above
+     * the owner when null.
+     */
+    public ARXPopup anchor(Point point) {
+        anchor = point == null ? null : new Point(point);
+        return this;
     }
 
     /** Sets the distance between the owner and the popup. */

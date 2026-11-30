@@ -18,6 +18,7 @@ import java.awt.FontMetrics;
 import java.awt.GradientPaint;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
+import java.awt.GridLayout;
 import java.awt.Paint;
 import java.awt.Point;
 import java.awt.Rectangle;
@@ -34,8 +35,9 @@ import java.awt.image.BufferedImage;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
-import java.util.Locale;
+import java.util.EnumMap;
 import java.util.HashSet;
+import java.util.Locale;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -44,10 +46,10 @@ import java.util.function.Consumer;
 import javax.swing.AbstractAction;
 import javax.swing.BorderFactory;
 import javax.swing.Icon;
-import javax.swing.JCheckBoxMenuItem;
+import javax.swing.JButton;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
-import javax.swing.JPopupMenu;
+import javax.swing.JPanel;
 import javax.swing.JScrollBar;
 import javax.swing.JScrollPane;
 import javax.swing.JViewport;
@@ -64,7 +66,10 @@ import freja.media.Photo;
 import freja.media.PhotoFilter.SortOrder;
 
 import laevatain.api.ComponentHelper;
+import laevatain.component.ARXPopup;
 import laevatain.util.InspectorSupport;
+
+import raven.modal.option.BorderOption;
 
 /**
  * A virtualized, Picasa-like thumbnail grid.
@@ -169,6 +174,10 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
     /** A header's sort label: the folder it belongs to (-1 for the whole view) and its order. */
     private record SortHit(long folderId, SortOrder order, Rectangle bounds) {
     }
+    /** Rows of the ARX sort popup, kept so the active one can be highlighted before showing. */
+    private final Map<SortOrder, JButton> sortItems = new EnumMap<>(SortOrder.class);
+    private ARXPopup sortPopup;
+    private SortHit activeSort;
     private Consumer<List<Photo>> onRemove = photos -> {
     };
     private Consumer<List<Photo>> onDeleteFromDisk = photos -> {
@@ -320,7 +329,62 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
         });
         addMouseWheelListener(this::handleMouseWheel);
         installKeys();
+        initSortPopup();
         InspectorSupport.register(this);
+    }
+
+    /** Builds the ARX-styled sort chooser once; only the highlighted order changes per header. */
+    private void initSortPopup() {
+        JPanel panel = new JPanel(new GridLayout(0, 1, 0, 2));
+        panel.setBackground(new Color(24, 24, 24));
+        for (SortOrder order : SortOrder.values()) {
+            JButton item = new JButton(sortLabel(order), sortIcon(order)) {
+                @Override
+                public Dimension getPreferredSize() {
+                    return new Dimension(132, 30);
+                }
+
+                @Override
+                protected void paintComponent(Graphics graphics) {
+                    Graphics2D g = (Graphics2D) graphics.create();
+                    try {
+                        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                        boolean selected = activeSort != null && order == activeSort.order();
+                        if (selected || getModel().isRollover()) {
+                            g.setColor(selected ? new Color(0x3EA6FF) : new Color(255, 255, 255, 35));
+                            g.fillRoundRect(0, 0, getWidth(), getHeight(), 8, 8);
+                        }
+                    } finally {
+                        g.dispose();
+                    }
+                    super.paintComponent(graphics);
+                }
+            };
+            item.setHorizontalAlignment(SwingConstants.LEFT);
+            item.setIconTextGap(10);
+            item.setForeground(Color.WHITE);
+            item.setFont(Theme.font(Font.PLAIN, 12));
+            item.setFocusPainted(false);
+            item.setBorderPainted(false);
+            item.setContentAreaFilled(false);
+            item.setOpaque(false);
+            item.setBorder(BorderFactory.createEmptyBorder(0, 8, 0, 8));
+            item.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+            item.addActionListener(event -> {
+                SortHit hit = activeSort;
+                if (hit != null && order != hit.order()) {
+                    onSortOrder.onSortOrder(hit.folderId(), order);
+                }
+                sortPopup.close();
+            });
+            sortItems.put(order, item);
+            panel.add(item);
+        }
+        sortPopup = new ARXPopup(this, panel)
+                .size(150, SortOrder.values().length * 32 + 8)
+                .gap(4)
+                .duration(140)
+                .border(8, BorderOption.Shadow.SMALL);
     }
     /**
      * A resize changes the column count, which moves every section header. Keep the same folder at
@@ -1361,21 +1425,13 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
         // "+ タグ" affordance clickable even when there is not enough room to draw every chip.
         tagHits.add(new TagHit(folderKey, new Rectangle(x, chipY, available, chipHeight)));
     }
-    /** Opens the sort-order chooser for a header's sort label, marking the order it shows. */
+    /** Opens the ARX sort chooser beside a header's sort label, marking the order it shows. */
     private void showSortMenu(SortHit hit, Point point) {
-        JPopupMenu menu = new JPopupMenu();
-        for (SortOrder option : SortOrder.values()) {
-            boolean selected = option == hit.order();
-            JCheckBoxMenuItem item = new JCheckBoxMenuItem(option.label(), sortIcon(option), selected);
-            Icons.markSelected(item, selected);
-            item.addActionListener(event -> {
-                if (option != hit.order()) {
-                    onSortOrder.onSortOrder(hit.folderId(), option);
-                }
-            });
-            menu.add(item);
+        activeSort = hit;
+        for (JButton item : sortItems.values()) {
+            item.repaint();
         }
-        menu.show(this, point.x, point.y);
+        sortPopup.anchor(hit.bounds().getLocation()).show();
     }
     /** The icon that represents each sort order in the grid header popup. */
     private static Icon sortIcon(SortOrder order) {
