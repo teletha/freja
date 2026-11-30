@@ -12,11 +12,12 @@ package laevatain.component;
 import java.awt.AlphaComposite;
 import java.awt.Color;
 import java.awt.Component;
+import java.awt.Dimension;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.KeyboardFocusManager;
-import java.awt.RenderingHints;
 import java.awt.Rectangle;
+import java.awt.RenderingHints;
 import java.awt.event.ActionEvent;
 import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
@@ -34,7 +35,6 @@ import javax.swing.JComponent;
 import javax.swing.JLayeredPane;
 import javax.swing.JRootPane;
 import javax.swing.KeyStroke;
-import javax.swing.RootPaneContainer;
 import javax.swing.SwingUtilities;
 
 import com.formdev.flatlaf.util.Animator;
@@ -43,15 +43,23 @@ import com.formdev.flatlaf.util.CubicBezierEasing;
 /**
  * A reusable home for lightweight overlays such as popups, toasts and dialogs.
  * <p>
- * The layer adds a component to the owning window's {@link JLayeredPane}, animates it in and out,
- * and owns every listener it installs. State is a single {@code showing} flag: unlike a modal
- * dialog there is no external id registry, so a dismissal always leaves the layer able to open
- * again. Everything runs on the calling (EDT) thread, so there is no deferred registration race.
+ * The layer hosts a component in the owning window's {@link JLayeredPane}, animates it in and
+ * out, and owns every listener and key binding it installs. All of that lives in a per-opening
+ * {@code Session} that is created on {@link #show()} and discarded when the overlay is gone, so
+ * a dismissal always leaves the layer able to open again. Everything runs on the calling (EDT)
+ * thread.
+ * </p>
+ * <p>
+ * {@link #isShowing()} turns {@code false} as soon as {@link #close()} is called, even while the
+ * close animation is still running. Calling {@link #show()} in that window reverses the animation
+ * from where it currently is.
  * </p>
  */
 public final class ARXLayer {
 
     private static final AtomicLong IDS = new AtomicLong();
+
+    private static final KeyStroke ESCAPE = KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0);
 
     /** Presets for the soft edge drawn behind the panel. */
     public enum Shadow {
@@ -74,14 +82,7 @@ public final class ARXLayer {
 
     private final String actionKey = "arx-layer-escape-" + IDS.incrementAndGet();
 
-    private final KeyStroke escapeStroke = KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0);
-
-    private final ComponentAdapter resizeListener = new ComponentAdapter() {
-        @Override
-        public void componentResized(ComponentEvent event) {
-            updateBounds();
-        }
-    };
+    // ---- configuration ----
 
     private Supplier<Rectangle> bounds = () -> null;
 
@@ -103,25 +104,21 @@ public final class ARXLayer {
 
     private boolean closeOnEscape = true;
 
-    private JLayeredPane layeredPane;
+    // ---- runtime state ----
 
-    private JRootPane keyRoot;
+    /** User intent: true from show() until close(). */
+    private boolean showing;
 
-    private Surface surface;
+    /** Animation progress, 0 = hidden, 1 = fully shown. */
+    private float progress;
 
-    private JComponent shield;
+    /** Non-null while the overlay is attached to a window (including the close animation). */
+    private Session session;
 
     private Animator animator;
 
-    private Component previousFocus;
-
-    private boolean showing;
-
-    private boolean installed;
-
-    private boolean opening = true;
-
-    private float progress;
+    /** Invalidates callbacks of animations that were superseded. */
+    private int generation;
 
     /**
      * @param owner the component whose window hosts the overlay
@@ -137,9 +134,16 @@ public final class ARXLayer {
         content.setOpaque(false);
     }
 
-    /** Supplies the surface bounds in layered-pane coordinates, recomputed on show and resize. */
+    // ------------------------------------------------------------------
+    // configuration
+    // ------------------------------------------------------------------
+
+    /**
+     * Supplies the surface bounds in layered-pane coordinates, recomputed on show and resize. When
+     * the supplier is absent or returns {@code null} the content is centered at its preferred size.
+     */
     public ARXLayer bounds(Supplier<Rectangle> supplier) {
-        this.bounds = supplier == null ? () -> null : supplier;
+        bounds = supplier == null ? () -> null : supplier;
         return this;
     }
 
@@ -176,7 +180,7 @@ public final class ARXLayer {
 
     /** Sets the surface background colour; alpha is honoured for translucent overlays. */
     public ARXLayer background(Color color) {
-        this.background = color == null ? new Color(0, 0, 0, 0) : color;
+        background = color == null ? new Color(0, 0, 0, 0) : color;
         return this;
     }
 
@@ -192,16 +196,24 @@ public final class ARXLayer {
         return this;
     }
 
-    /** Shows the overlay, or restarts its animation if it is already open. */
+    // ------------------------------------------------------------------
+    // lifecycle
+    // ------------------------------------------------------------------
+
+    /** Shows the overlay. Does nothing if it is already open or the owner is not in a window. */
     public void show() {
-        if (showing || rootPane(owner) == null) {
+        if (showing) {
+            return;
+        }
+        JRootPane root = SwingUtilities.getRootPane(owner);
+        if (root == null) {
             return;
         }
         showing = true;
-        if (!installed) {
-            install();
+        if (session == null) {
+            session = new Session(root);
         }
-        animate(true);
+        animateTo(1f);
     }
 
     /** Closes the overlay with its close animation. Safe to call when it is not open. */
@@ -210,19 +222,19 @@ public final class ARXLayer {
             return;
         }
         showing = false;
-        animate(false);
+        animateTo(0f);
     }
 
     /** Closes the overlay immediately, without waiting for the animation. */
     public void closeImmediately() {
-        if (!showing) {
+        if (session == null) {
             return;
         }
         showing = false;
-        finishClose();
+        dispose();
     }
 
-    /** @return true while the overlay is open (including its close animation) */
+    /** @return true from {@link #show()} until {@link #close()} is called */
     public boolean isShowing() {
         return showing;
     }
@@ -232,172 +244,226 @@ public final class ARXLayer {
         return content;
     }
 
-    private void install() {
-        JRootPane root = rootPane(owner).getRootPane();
-        layeredPane = root.getLayeredPane();
-        surface = new Surface();
+    // ------------------------------------------------------------------
+    // animation
+    // ------------------------------------------------------------------
 
-        shield = new JComponent() {
+    private void animateTo(float target) {
+        cancelAnimation();
+
+        float start = progress;
+        if (duration == 0 || start == target) {
+            progress = target;
+            repaintSurface();
+            settle();
+            return;
+        }
+
+        int token = generation;
+        // Reversing midway only needs the remaining distance, so scale the time accordingly.
+        int time = Math.max(1, Math.round(duration * Math.abs(target - start)));
+
+        Animator created = new Animator(time, new Animator.TimingTarget() {
+            @Override
+            public void begin() {
+            }
+
+            @Override
+            public void timingEvent(float fraction) {
+                if (token == generation) {
+                    progress = start + (target - start) * fraction;
+                    repaintSurface();
+                }
+            }
+
+            @Override
+            public void end() {
+                if (token == generation) {
+                    animator = null;
+                    progress = target;
+                    repaintSurface();
+                    settle();
+                }
+            }
+        });
+        created.setInterpolator(CubicBezierEasing.STANDARD_EASING);
+        animator = created;
+        created.start();
+    }
+
+    /** Stops the running animation; its callbacks become no-ops even if stop() fires end(). */
+    private void cancelAnimation() {
+        generation++;
+        Animator running = animator;
+        animator = null;
+        if (running != null && running.isRunning()) {
+            running.stop();
+        }
+    }
+
+    /** Called once an animation has reached its target. */
+    private void settle() {
+        if (!showing) {
+            dispose();
+        }
+    }
+
+    private void dispose() {
+        cancelAnimation();
+        Session old = session;
+        session = null;
+        progress = 0f;
+        if (old != null) {
+            old.uninstall();
+        }
+    }
+
+    private void repaintSurface() {
+        if (session != null) {
+            session.surface.repaint();
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // per-opening resources
+    // ------------------------------------------------------------------
+
+    /** Everything that exists only while the overlay is attached to a window. */
+    private final class Session {
+
+        private final JRootPane root;
+
+        private final JLayeredPane layeredPane;
+
+        private final Surface surface = new Surface();
+
+        private final JComponent shield = new JComponent() {
             @Override
             public boolean contains(int x, int y) {
                 return true;
             }
         };
-        shield.addMouseListener(new MouseAdapter() {
+
+        private final ComponentAdapter resizeListener = new ComponentAdapter() {
             @Override
-            public void mousePressed(MouseEvent event) {
-                if (!outsideClick || surface == null) {
-                    return;
-                }
-                Rectangle area = surface.getBounds();
-                if (area == null || !area.contains(event.getPoint())) {
-                    close();
-                    event.consume();
-                }
+            public void componentResized(ComponentEvent event) {
+                layout();
             }
-        });
+        };
 
-        updateBounds();
-        layeredPane.add(shield, Integer.valueOf(layer - 1));
-        layeredPane.add(surface, Integer.valueOf(layer));
-        layeredPane.addComponentListener(resizeListener);
+        private final Component previousFocus;
 
-        keyRoot = root;
-        InputMap inputMap = keyRoot.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW);
-        ActionMap actionMap = keyRoot.getActionMap();
-        inputMap.put(escapeStroke, actionKey);
-        actionMap.put(actionKey, new AbstractAction() {
-            @Override
-            public void actionPerformed(ActionEvent event) {
-                if (closeOnEscape) {
-                    close();
-                }
-            }
-        });
+        /** The Escape binding that was in place before ours, restored on uninstall. */
+        private final Object previousBinding;
 
-        previousFocus = KeyboardFocusManager.getCurrentKeyboardFocusManager().getFocusOwner();
-        content.requestFocusInWindow();
-        installed = true;
-    }
+        Session(JRootPane root) {
+            this.root = root;
+            this.layeredPane = root.getLayeredPane();
 
-    private void updateBounds() {
-        if (layeredPane == null || surface == null) {
-            return;
-        }
-        Rectangle area = bounds.get();
-        if (area != null) {
-            surface.setBounds(area);
-            surface.doLayout();
-        }
-        if (shield != null) {
-            shield.setBounds(0, 0, layeredPane.getWidth(), layeredPane.getHeight());
-        }
-    }
-
-    private void animate(boolean open) {
-        opening = open;
-        if (duration == 0) {
-            progress = open ? 1f : 0f;
-            if (surface != null) {
-                surface.repaint();
-            }
-            if (!showing && installed) {
-                finishClose();
-            }
-            return;
-        }
-        if (animator == null) {
-            animator = new Animator(duration, new Animator.TimingTarget() {
+            shield.addMouseListener(new MouseAdapter() {
                 @Override
-                public void begin() {
-                }
-
-                @Override
-                public void timingEvent(float value) {
-                    progress = opening ? value : 1f - value;
-                    if (surface != null) {
-                        surface.repaint();
-                    }
-                }
-
-                @Override
-                public void end() {
-                    if (!showing && installed) {
-                        finishClose();
-                    } else if (surface != null) {
-                        surface.repaint();
+                public void mousePressed(MouseEvent event) {
+                    if (outsideClick && !surface.getBounds().contains(event.getPoint())) {
+                        close();
+                        event.consume();
                     }
                 }
             });
-            animator.setInterpolator(CubicBezierEasing.STANDARD_EASING);
-        } else if (animator.isRunning()) {
-            animator.stop();
-        }
-        animator.setDuration(duration);
-        progress = open ? 0f : 1f;
-        animator.start();
-    }
 
-    private void finishClose() {
-        if (animator != null && animator.isRunning()) {
-            animator.stop();
+            layout();
+            layeredPane.add(shield, Integer.valueOf(layer - 1));
+            layeredPane.add(surface, Integer.valueOf(layer));
+            layeredPane.addComponentListener(resizeListener);
+
+            InputMap inputs = root.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW);
+            previousBinding = inputs.get(ESCAPE);
+            inputs.put(ESCAPE, actionKey);
+            root.getActionMap().put(actionKey, new AbstractAction() {
+                @Override
+                public boolean isEnabled() {
+                    // A disabled action leaves the key event unconsumed for others.
+                    return closeOnEscape;
+                }
+
+                @Override
+                public void actionPerformed(ActionEvent event) {
+                    close();
+                }
+            });
+
+            previousFocus = KeyboardFocusManager.getCurrentKeyboardFocusManager().getFocusOwner();
+            content.requestFocusInWindow();
         }
-        if (layeredPane != null) {
+
+        void layout() {
+            Rectangle area = bounds.get();
+            if (area == null) {
+                int pad = shadow.size();
+                Dimension size = content.getPreferredSize();
+                int width = size.width + pad;
+                int height = size.height + pad;
+                area = new Rectangle((layeredPane.getWidth() - width) / 2, (layeredPane.getHeight() - height) / 2, width, height);
+            }
+            surface.setBounds(area);
+            surface.doLayout();
+            shield.setBounds(0, 0, layeredPane.getWidth(), layeredPane.getHeight());
+        }
+
+        void uninstall() {
+            Component focus = KeyboardFocusManager.getCurrentKeyboardFocusManager().getFocusOwner();
+            boolean restoreFocus = focus != null && SwingUtilities.isDescendingFrom(focus, content);
+
             layeredPane.removeComponentListener(resizeListener);
-            if (surface != null) {
-                layeredPane.remove(surface);
-            }
-            if (shield != null) {
-                layeredPane.remove(shield);
-            }
+            surface.remove(content); // leave the content reusable
+            layeredPane.remove(surface);
+            layeredPane.remove(shield);
             layeredPane.revalidate();
             layeredPane.repaint();
-        }
-        if (keyRoot != null) {
-            keyRoot.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW).remove(escapeStroke);
-            keyRoot.getActionMap().remove(actionKey);
-        }
-        installed = false;
-        layeredPane = null;
-        keyRoot = null;
-        surface = null;
-        shield = null;
-        if (previousFocus != null && previousFocus.isShowing()) {
-            previousFocus.requestFocusInWindow();
-        }
-        previousFocus = null;
-    }
 
-    private static RootPaneContainer rootPane(Component component) {
-        for (Component current = component; current != null; current = current.getParent()) {
-            if (current instanceof RootPaneContainer container) {
-                return container;
+            InputMap inputs = root.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW);
+            ActionMap actions = root.getActionMap();
+            if (actionKey.equals(inputs.get(ESCAPE))) {
+                // Hand Escape back to whichever layer (if any) was underneath us.
+                if (previousBinding != null && actions.get(previousBinding) != null) {
+                    inputs.put(ESCAPE, previousBinding);
+                } else {
+                    inputs.remove(ESCAPE);
+                }
+            }
+            actions.remove(actionKey);
+
+            // Only pull focus back if the user had not already moved it elsewhere.
+            if (restoreFocus && previousFocus != null && previousFocus.isShowing()) {
+                previousFocus.requestFocusInWindow();
             }
         }
-        return null;
     }
+
+    // ------------------------------------------------------------------
+    // surface
+    // ------------------------------------------------------------------
 
     /** The animated, rounded panel. Painting is done directly so alpha reaches the children too. */
     private final class Surface extends JComponent {
 
         Surface() {
-            setOpaque(true);
-            setBackground(new Color(0, 0, 0, 0));
+            setOpaque(false);
             add(content);
         }
 
         @Override
         public void doLayout() {
-            int padding = shadow.size();
-            content.setBounds(0, 0, Math.max(0, getWidth() - padding), Math.max(0, getHeight() - padding));
+            int pad = shadow.size();
+            content.setBounds(0, 0, Math.max(0, getWidth() - pad), Math.max(0, getHeight() - pad));
         }
 
         @Override
         public void paint(Graphics graphics) {
             Graphics2D g = (Graphics2D) graphics.create();
             try {
-                g.setComposite(AlphaComposite.SrcOver.derive(Math.max(0f, Math.min(1f, progress))));
-                g.translate(Math.round(animateX * (1f - progress)), Math.round(animateY * (1f - progress)));
+                float p = Math.max(0f, Math.min(1f, progress));
+                g.setComposite(AlphaComposite.SrcOver.derive(p));
+                g.translate(Math.round(animateX * (1f - p)), Math.round(animateY * (1f - p)));
                 super.paint(g);
             } finally {
                 g.dispose();
@@ -406,18 +472,22 @@ public final class ARXLayer {
 
         @Override
         protected void paintComponent(Graphics graphics) {
+            int pad = shadow.size();
+            int width = getWidth() - pad;
+            int height = getHeight() - pad;
+            if (width <= 0 || height <= 0) {
+                return;
+            }
+
             Graphics2D g = (Graphics2D) graphics.create();
             try {
                 g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                int width = getWidth() - shadow.size();
-                int height = getHeight() - shadow.size();
-                if (width <= 0 || height <= 0) {
-                    return;
-                }
-                for (int offset = shadow.size(); offset > 0; offset--) {
-                    g.setColor(new Color(0, 0, 0, 16));
+
+                g.setColor(new Color(0, 0, 0, 16));
+                for (int offset = pad; offset > 0; offset--) {
                     g.fill(new RoundRectangle2D.Float(offset, offset, width, height, round, round));
                 }
+
                 g.setColor(background);
                 g.fill(new RoundRectangle2D.Float(0, 0, width, height, round, round));
             } finally {

@@ -32,6 +32,7 @@ import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.SwingConstants;
+import javax.swing.UIManager;
 
 import freja.Icons;
 import freja.Theme;
@@ -39,6 +40,7 @@ import freja.mpv.Mpv;
 import laevatain.component.ARXFlexPanel;
 import laevatain.component.ARXLabel;
 import laevatain.component.ARXPopup;
+import laevatain.util.ThemedColor;
 import raven.modal.option.BorderOption;
 
 /**
@@ -205,7 +207,7 @@ final class VideoControls extends JPanel {
         play.addActionListener(event -> actions.togglePlayback());
         mute.addActionListener(event -> actions.toggleMute());
         subtitle.addActionListener(event -> actions.toggleSubtitle());
-        speedPanel.setBackground(new Color(24, 24, 24));
+        speedPanel.setBackground(ThemedColor.of("PopupMenu.background", new Color(24, 24, 24)));
         for (int step = 1; step <= 8; step++) {
             speedPanel.add(speedItem(step * 0.25));
         }
@@ -411,7 +413,9 @@ final class VideoControls extends JPanel {
                     g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
                     boolean selected = Math.abs(value - speedValue) < 0.001;
                     if (selected || getModel().isRollover()) {
-                        g.setColor(selected ? new Color(0x3EA6FF) : new Color(255, 255, 255, 35));
+                        String key = selected ? "Component.selectionBackground" : "MenuItem.selectionBackground";
+                        Color fill = UIManager.getColor(key);
+                        g.setColor(fill == null ? (selected ? new Color(0x3EA6FF) : new Color(255, 255, 255, 35)) : fill);
                         g.fillRoundRect(0, 0, getWidth(), getHeight(), 8, 8);
                     }
                 } finally {
@@ -421,7 +425,7 @@ final class VideoControls extends JPanel {
             }
         };
         item.setHorizontalAlignment(SwingConstants.CENTER);
-        item.setForeground(Color.WHITE);
+        item.setForeground(ThemedColor.of("MenuItem.foreground", Color.WHITE));
         item.setFont(Theme.font(Font.PLAIN, 12));
         item.setFocusPainted(false);
         item.setBorderPainted(false);

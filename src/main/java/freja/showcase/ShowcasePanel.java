@@ -29,6 +29,7 @@ import laevatain.component.ARXScrollPane;
 import laevatain.component.ARXSearchField;
 import laevatain.component.ARXTextField;
 import laevatain.component.ARXToggle;
+import laevatain.util.ThemedColor;
 import net.miginfocom.swing.MigLayout;
 import raven.modal.option.BorderOption;
 
@@ -145,9 +146,12 @@ public final class ShowcasePanel extends JPanel {
 
     private ARXPopup buildPopup(java.awt.Component owner) {
         JPanel panel = new JPanel(new MigLayout("insets 6, gap 4, fillx", "[fill]", "[]"));
-        panel.setBackground(new Color(24, 24, 24));
+        panel.setBackground(ThemedColor.of("PopupMenu.background", new Color(24, 24, 24)));
         for (String text : new String[] {"項目 1", "項目 2", "項目 3"}) {
-            panel.add(new ARXButton(text, null, ARXButton.Variant.SECONDARY, () -> report("ポップアップ項目: " + text)), "wrap, growx");
+            ARXButton item = new ARXButton(text, null, ARXButton.Variant.SECONDARY,
+                    () -> report("ポップアップ項目: " + text));
+            item.setForeground(ThemedColor.of("PopupMenu.foreground", Color.WHITE));
+            panel.add(item, "wrap, growx");
         }
         return new ARXPopup(owner, panel).size(150, 120).duration(140).border(8, BorderOption.Shadow.SMALL);
     }
