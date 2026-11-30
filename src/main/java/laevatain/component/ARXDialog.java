@@ -1,0 +1,307 @@
+/*
+ * Copyright (C) 2026 The FREJA Development Team
+ *
+ * Licensed under the MIT License (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *          https://opensource.org/licenses/MIT
+ */
+package laevatain.component;
+
+import java.awt.BasicStroke;
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Component;
+import java.awt.Cursor;
+import java.awt.Dimension;
+import java.awt.Font;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
+import java.awt.Rectangle;
+import java.awt.RenderingHints;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
+import java.awt.geom.Ellipse2D;
+import java.awt.geom.Line2D;
+
+import javax.swing.BorderFactory;
+import javax.swing.JComponent;
+import javax.swing.JLabel;
+import javax.swing.JLayeredPane;
+import javax.swing.JPanel;
+import javax.swing.JRootPane;
+import javax.swing.SwingConstants;
+import javax.swing.SwingUtilities;
+import javax.swing.UIManager;
+
+import laevatain.util.ThemedColor;
+
+/**
+ * A centred modal-style dialog drawn on the owning window's overlay layer.
+ * <p>
+ * Built on {@link ARXLayer}: the layer owns the backdrop, animation, Escape handling and cleanup.
+ * Unlike {@code JOptionPane} it stays inside the window, can be restyled through the builder API
+ * and
+ * can be closed and reopened without recreating the dialog.
+ * </p>
+ * <p>
+ * Look: a dimmed backdrop, a generously padded rounded panel with a large title and a quiet close
+ * button, sitting slightly above the optical centre. It fades and scales in from a small upward
+ * drift. The dialog has a minimum width so short content never looks cramped, and it always keeps a
+ * margin to the window edges.
+ * </p>
+ */
+public final class ARXDialog {
+
+    private static final String BACKGROUND_KEY = "Panel.background";
+
+    private static final String FOREGROUND_KEY = "Label.foreground";
+
+    private static final Color BACKGROUND_FALLBACK = new Color(30, 30, 30);
+
+    private static final Color BACKDROP = new Color(0, 0, 0, 115);
+
+    private static final int MIN_WIDTH = 360;
+
+    private static final int MARGIN = 24;
+
+    private final Component owner;
+
+    private final ARXLayer layer;
+
+    private final JLabel titleLabel = new JLabel();
+
+    private final JPanel header = new JPanel(new BorderLayout(12, 0));
+
+    private final CloseButton closeButton;
+
+    private final JPanel body = new JPanel(new BorderLayout());
+
+    private boolean closable = true;
+
+    private int width = -1;
+
+    private int height = -1;
+
+    /**
+     * @param owner the component whose window hosts the dialog
+     * @param content the content shown below the title
+     */
+    public ARXDialog(Component owner, JComponent content) {
+        if (owner == null || content == null) {
+            throw new IllegalArgumentException("owner and content are required");
+        }
+
+        Font base = UIManager.getFont("Label.font");
+        titleLabel.setHorizontalAlignment(SwingConstants.LEFT);
+        titleLabel.setFont(base == null ? new Font(Font.DIALOG, Font.BOLD, 17) : base.deriveFont(Font.BOLD, base.getSize2D() + 3f));
+        titleLabel.setForeground(ThemedColor.of(FOREGROUND_KEY, Color.WHITE));
+
+        closeButton = new CloseButton(this::close);
+
+        header.setOpaque(false);
+        header.add(titleLabel, BorderLayout.CENTER);
+        header.add(closeButton, BorderLayout.EAST);
+        updateHeader();
+
+        body.setOpaque(false);
+        body.add(content, BorderLayout.CENTER);
+
+        JPanel panel = new JPanel(new BorderLayout(0, 16));
+        panel.setOpaque(false);
+        panel.setBorder(BorderFactory.createEmptyBorder(22, 28, 26, 28));
+        panel.add(header, BorderLayout.NORTH);
+        panel.add(body, BorderLayout.CENTER);
+
+        this.owner = owner;
+        layer = new ARXLayer(owner, panel).layer(JLayeredPane.MODAL_LAYER)
+                .bounds(this::bounds)
+                .backdrop(BACKDROP)
+                .duration(220, 150)
+                .easing(ARXLayer.Easing.EASE_OUT_QUART, ARXLayer.Easing.EASE_IN_QUART)
+                .animateDistance(0, 8)
+                .scale(0.96f)
+                .scaleOrigin(0.5f, 0.5f)
+                .round(28)
+                .shadow(ARXLayer.Shadow.LARGE)
+                .background(ThemedColor.of(BACKGROUND_KEY, BACKGROUND_FALLBACK, 1f))
+                .dismissOnOutsideClick(false)
+                .closeOnEscape(true);
+    }
+
+    /** Sets the dialog caption; an empty caption hides the title. */
+    public ARXDialog title(String text) {
+        titleLabel.setText(text == null ? "" : text);
+        updateHeader();
+        return this;
+    }
+
+    /** Pins the dialog size; -1 uses the content's preferred size. */
+    public ARXDialog size(int width, int height) {
+        this.width = width;
+        this.height = height;
+        return this;
+    }
+
+    /** Sets separate open and close durations in milliseconds. */
+    public ARXDialog duration(int enter, int exit) {
+        layer.duration(enter, exit);
+        return this;
+    }
+
+    /** Sets whether Escape closes the dialog. */
+    public ARXDialog closeOnEscape(boolean close) {
+        layer.closeOnEscape(close);
+        return this;
+    }
+
+    /** Sets whether the close button is shown in the top-right corner. */
+    public ARXDialog closable(boolean closable) {
+        this.closable = closable;
+        updateHeader();
+        return this;
+    }
+
+    /** Sets whether a click on the backdrop closes the dialog; off by default, as for a modal. */
+    public ARXDialog dismissOnOutsideClick(boolean dismiss) {
+        layer.dismissOnOutsideClick(dismiss);
+        return this;
+    }
+
+    /** Sets the backdrop colour; {@code null} removes the dimming. */
+    public ARXDialog backdrop(Color color) {
+        layer.backdrop(color);
+        return this;
+    }
+
+    /** Opens the dialog. */
+    public void show() {
+        layer.show();
+    }
+
+    /** Closes the dialog with its close animation. */
+    public void close() {
+        layer.close();
+    }
+
+    /** Closes the dialog at once. */
+    public void closeImmediately() {
+        layer.closeImmediately();
+    }
+
+    /** @return true while the dialog is showing */
+    public boolean isShowing() {
+        return layer.isShowing();
+    }
+
+    /** @return the dialog's content component */
+    public JComponent content() {
+        return layer.content();
+    }
+
+    /** The header is only worth its space when there is a title or a close button. */
+    private void updateHeader() {
+        boolean hasTitle = titleLabel.getText() != null && !titleLabel.getText().isEmpty();
+        titleLabel.setVisible(hasTitle);
+        closeButton.setVisible(closable);
+        header.setVisible(hasTitle || closable);
+    }
+
+    /**
+     * The panel rectangle: centred a little above the middle, and never wider than the window
+     * allows.
+     */
+    private Rectangle bounds() {
+        JRootPane root = SwingUtilities.getRootPane(owner);
+        if (root == null) {
+            return null;
+        }
+        JLayeredPane pane = root.getLayeredPane();
+        Dimension size = size();
+        int w = Math.min(size.width, Math.max(0, pane.getWidth() - 2 * MARGIN));
+        int h = Math.min(size.height, Math.max(0, pane.getHeight() - 2 * MARGIN));
+        int x = (pane.getWidth() - w) / 2;
+        int y = Math.max(0, (pane.getHeight() - h) / 2 - Math.round(pane.getHeight() * 0.04f));
+        return new Rectangle(x, y, w, h);
+    }
+
+    private Dimension size() {
+        Dimension preferred = layer.content().getPreferredSize();
+        return new Dimension(width >= 0 ? width : Math.max(preferred.width, MIN_WIDTH), height >= 0 ? height : preferred.height);
+    }
+
+    /** A round, quiet "×" that only shows a hover plate when the pointer is over it. */
+    private static final class CloseButton extends JComponent {
+
+        private static final int DIAMETER = 28;
+
+        private boolean hover;
+
+        private boolean pressed;
+
+        CloseButton(Runnable action) {
+            setPreferredSize(new Dimension(DIAMETER, DIAMETER));
+            setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+            setFocusable(false);
+            setForeground(ThemedColor.of(FOREGROUND_KEY, Color.WHITE, 0.6f));
+
+            addMouseListener(new MouseAdapter() {
+                @Override
+                public void mouseEntered(MouseEvent event) {
+                    hover = true;
+                    repaint();
+                }
+
+                @Override
+                public void mouseExited(MouseEvent event) {
+                    hover = false;
+                    pressed = false;
+                    repaint();
+                }
+
+                @Override
+                public void mousePressed(MouseEvent event) {
+                    pressed = true;
+                    repaint();
+                }
+
+                @Override
+                public void mouseReleased(MouseEvent event) {
+                    boolean click = pressed && hover;
+                    pressed = false;
+                    repaint();
+                    if (click) {
+                        action.run();
+                    }
+                }
+            });
+        }
+
+        @Override
+        protected void paintComponent(Graphics graphics) {
+            Graphics2D g = (Graphics2D) graphics.create();
+            try {
+                g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                g.setRenderingHint(RenderingHints.KEY_STROKE_CONTROL, RenderingHints.VALUE_STROKE_PURE);
+
+                float size = Math.min(getWidth(), getHeight());
+                float left = (getWidth() - size) / 2f;
+                float top = (getHeight() - size) / 2f;
+
+                if (hover) {
+                    g.setColor(ThemedColor.of(FOREGROUND_KEY, Color.WHITE, pressed ? 0.20f : 0.12f));
+                    g.fill(new Ellipse2D.Float(left, top, size, size));
+                }
+
+                g.setColor(getForeground());
+                g.setStroke(new BasicStroke(1.6f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+                float inset = size * 0.35f;
+                g.draw(new Line2D.Float(left + inset, top + inset, left + size - inset, top + size - inset));
+                g.draw(new Line2D.Float(left + size - inset, top + inset, left + inset, top + size - inset));
+            } finally {
+                g.dispose();
+            }
+        }
+    }
+}

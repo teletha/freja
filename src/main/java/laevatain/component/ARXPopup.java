@@ -19,6 +19,7 @@ import javax.swing.JComponent;
 import javax.swing.JLayeredPane;
 import javax.swing.JRootPane;
 import javax.swing.SwingUtilities;
+import javax.swing.UIManager;
 
 import laevatain.util.ThemedColor;
 import raven.modal.option.BorderOption;
@@ -72,9 +73,9 @@ public final class ARXPopup {
 
     private static final Color BACKGROUND_FALLBACK = new Color(24, 24, 24);
 
-    private static final int TRAVEL = 12;
+    private static final int TRAVEL = 24;
 
-    private static final int SHIFT = 6;
+    private static final int SHIFT = 15;
 
     private static final float OPACITY = 0.95f;
 
@@ -116,7 +117,7 @@ public final class ARXPopup {
                 .duration(200, 140)
                 .easing(ARXLayer.Easing.EASE_OUT_QUART, ARXLayer.Easing.EASE_IN_QUART)
                 .scale(1)
-                .round(16)
+                .round(menuRound())
                 .shadow(ARXLayer.Shadow.MEDIUM)
                 .background(ThemedColor.of(BACKGROUND_KEY, BACKGROUND_FALLBACK, OPACITY))
                 .dismissOnOutsideClick(true)
@@ -358,6 +359,12 @@ public final class ARXPopup {
         case LEFT -> point.x >= 0;
         case RIGHT -> point.x + size.width <= pane.getWidth();
         };
+    }
+
+    /** The same corner radius FlatLaf uses for its popup menus, so both menus look alike. */
+    private static int menuRound() {
+        int arc = UIManager.getInt("PopupMenu.borderCornerRadius");
+        return arc > 0 ? arc : 4;
     }
 
     private static ARXLayer.Shadow map(BorderOption.Shadow shadow) {

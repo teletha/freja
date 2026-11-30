@@ -19,13 +19,20 @@ import java.awt.Graphics2D;
 import java.awt.LayoutManager;
 import java.awt.Rectangle;
 import java.awt.RenderingHints;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.awt.geom.RoundRectangle2D;
 import java.util.ArrayList;
 import java.util.List;
 
 import javax.swing.BorderFactory;
+import javax.swing.ButtonGroup;
+import javax.swing.Icon;
 import javax.swing.JComponent;
+import javax.swing.JMenu;
+import javax.swing.JMenuItem;
 import javax.swing.JPanel;
+import javax.swing.JPopupMenu;
 import javax.swing.Scrollable;
 import javax.swing.SwingConstants;
 import javax.swing.table.DefaultTableModel;
@@ -35,14 +42,19 @@ import freja.Theme;
 import laevatain.component.ARXButton;
 import laevatain.component.ARXCheckBox;
 import laevatain.component.ARXComboBox;
+import laevatain.component.ARXDialog;
 import laevatain.component.ARXLabel;
 import laevatain.component.ARXList;
+import laevatain.component.ARXMenu;
+import laevatain.component.ARXMenuItem;
+import laevatain.component.ARXRadioButtonMenuItem;
 import laevatain.component.ARXPopup;
 import laevatain.component.ARXScrollPane;
 import laevatain.component.ARXSearchField;
 import laevatain.component.ARXTable;
 import laevatain.component.ARXTextField;
 import laevatain.component.ARXToggle;
+import laevatain.component.ARXWrapLabel;
 import laevatain.util.ThemedColor;
 import net.miginfocom.swing.MigLayout;
 
@@ -85,16 +97,21 @@ public final class ShowcasePanel extends JPanel {
     }
 
     private JComponent body() {
-        JPanel body = new ScrollBody(new MigLayout("insets 16 28 28 28, gap 16", "[grow,fill,sg col][grow,fill,sg col]"));
+        JPanel body = new ScrollBody(new MigLayout("insets 16 28 28 28, gap 16, fillx",
+                "[33%,fill][33%,fill][33%,fill]"));
         body.setBackground(Theme.BACKGROUND);
 
-        body.add(new Card("ボタン", "バリエーションと無効状態", buttons()), "span 2, growx, wrap");
+        body.add(new Card("ボタン", "バリエーションと無効状態", buttons()), "grow, aligny top");
         body.add(new Card("入力", "テキスト・検索・選択", inputs()), "grow, aligny top");
         body.add(new Card("スイッチ", "オン／オフの切り替え", switches()), "grow, aligny top, wrap");
-        body.add(new Card("リスト", "項目を選択すると結果が表示されます", listWidget()), "grow, aligny top");
-        body.add(new Card("テーブル", "ヘッダー付きの表", table()), "grow, aligny top, wrap");
         body.add(new Card("タイポグラフィ", "文字の階層とアイコン付きラベル", typography()), "grow, aligny top");
         body.add(new Card("ポップアップ", "アンカーの上下左右に開きます", popupDemo()), "grow, aligny top");
+        body.add(new Card("コンテキストメニュー", "右クリックで項目・サブメニュー・ラジオ選択を確認できます", contextMenu()),
+                "grow, aligny top, wrap");
+        body.add(new Card("ダイアログ", "中央にモーダル風のパネルを表示します", dialogDemo()),
+                "grow, aligny top");
+        body.add(new Card("リスト", "項目を選択すると結果が表示されます", listWidget()), "grow, aligny top");
+        body.add(new Card("テーブル", "ヘッダー付きの表", table()), "grow, aligny top, wrap");
         return body;
     }
 
@@ -114,7 +131,7 @@ public final class ShowcasePanel extends JPanel {
     // ------------------------------------------------------------------
 
     private JComponent buttons() {
-        JPanel row = transparent(new MigLayout("insets 0, gap 10", "[sg btn][sg btn][sg btn][sg btn][sg btn]"));
+        JPanel row = transparent(new MigLayout("insets 0, gap 8, wrap 2", "[grow,fill,sg btn][grow,fill,sg btn]"));
         row.add(button("プライマリ", ARXButton.Variant.PRIMARY));
         row.add(button("セカンダリ", ARXButton.Variant.SECONDARY));
         row.add(button("ティント", ARXButton.Variant.TINTED));
@@ -188,7 +205,8 @@ public final class ShowcasePanel extends JPanel {
     private JComponent typography() {
         JPanel column = transparent(new MigLayout("insets 0, gap 0 6", "[grow,fill]"));
         column.add(label("見出しテキスト", Theme.font(Font.BOLD, 18), Theme.TEXT), "wrap");
-        column.add(label("本文テキスト。読みやすさを基準にした標準の大きさです。", Theme.font(Font.PLAIN, 13), Theme.TEXT), "wrap");
+        column.add(wrapped("本文テキスト。読みやすさを基準にした標準の大きさです。",
+                Theme.font(Font.PLAIN, 13), Theme.TEXT), "wrap, wmin 0");
         column.add(label("補足の説明テキスト", Theme.font(Font.PLAIN, 12), Theme.MUTED), "wrap, gapbottom 8");
 
         ARXLabel icon = new ARXLabel("アイコン付きラベル", Icons.folder(16, Theme.MUTED), SwingConstants.LEFT);
@@ -201,7 +219,7 @@ public final class ShowcasePanel extends JPanel {
     private JComponent popupDemo() {
         JPanel column = transparent(new MigLayout("insets 0, gap 0 14", "[grow,fill]"));
 
-        JPanel sides = transparent(new MigLayout("insets 0, gap 8", "[sg side][sg side][sg side][sg side]"));
+        JPanel sides = transparent(new MigLayout("insets 0, gap 8, wrap 2", "[grow,fill,sg side][grow,fill,sg side]"));
         sides.add(popupButton("上", ARXPopup.Side.TOP));
         sides.add(popupButton("下", ARXPopup.Side.BOTTOM));
         sides.add(popupButton("左", ARXPopup.Side.LEFT));
@@ -221,12 +239,95 @@ public final class ShowcasePanel extends JPanel {
         return column;
     }
 
+    private JComponent contextMenu() {
+        JPopupMenu menu = new JPopupMenu();
+        menu.add(menuItem("開く", Icons.folder(14, Theme.MUTED), () -> report("コンテキストメニュー: 開く")));
+        menu.add(menuItem("コピー", Icons.of("mdi:content-copy", 14, Theme.MUTED),
+                () -> report("コンテキストメニュー: コピー")));
+        menu.addSeparator();
+
+        JMenu sort = new ARXMenu("並べ替え");
+        sort.setIcon(Icons.sortOrder(14, Theme.MUTED));
+        ButtonGroup group = new ButtonGroup();
+        for (String order : new String[] {"名前順", "日付順", "サイズ順"}) {
+            ARXRadioButtonMenuItem item = new ARXRadioButtonMenuItem(order, order.equals("名前順"));
+            item.addActionListener(event -> report("並べ替え: " + order));
+            group.add(item);
+            sort.add(item);
+        }
+        menu.add(sort);
+        menu.addSeparator();
+
+        ARXMenuItem disabled = new ARXMenuItem("無効な項目", Icons.close(14, Theme.MUTED));
+        disabled.setEnabled(false);
+        menu.add(disabled);
+        menu.add(menuItem("削除", Icons.trash(14, Theme.DANGER), () -> report("コンテキストメニュー: 削除")));
+
+        ARXButton trigger = new ARXButton("ここを右クリック", null, ARXButton.Variant.SECONDARY,
+                () -> report("左クリックです。右クリックでメニューが開きます"));
+        trigger.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mousePressed(MouseEvent event) {
+                showMenu(event);
+            }
+
+            @Override
+            public void mouseReleased(MouseEvent event) {
+                showMenu(event);
+            }
+
+            private void showMenu(MouseEvent event) {
+                if (event.isPopupTrigger()) {
+                    report("コンテキストメニューを開きました");
+                    menu.show(event.getComponent(), event.getX(), event.getY());
+                }
+            }
+        });
+        JPanel row = transparent(new MigLayout("insets 0", "[grow,fill]"));
+        row.add(trigger, "growx");
+        return row;
+    }
+
+    private JComponent dialogDemo() {
+        JPanel row = transparent(new MigLayout("insets 0, gap 10", "[][]"));
+        row.add(new ARXButton("情報ダイアログ", null, ARXButton.Variant.SECONDARY,
+                () -> messageDialog("情報", "これは ARXDialog のサンプルです。", false)));
+        row.add(new ARXButton("確認ダイアログ", null, ARXButton.Variant.SECONDARY,
+                () -> messageDialog("確認", "この操作を実行しますか？", true)));
+        return row;
+    }
+
+    private void messageDialog(String title, String message, boolean confirm) {
+        ARXDialog[] holder = new ARXDialog[1];
+        JPanel content = transparent(new MigLayout("insets 20, gap 16", "[grow,fill]", "[][]"));
+        content.add(label(message, Theme.font(Font.PLAIN, 13), Theme.TEXT), "wrap");
+
+        JPanel actions = transparent(new MigLayout("insets 0, gap 10, align right", "[][]"));
+        if (confirm) {
+            actions.add(new ARXButton("キャンセル", null, ARXButton.Variant.SECONDARY, () -> holder[0].close()));
+        }
+        actions.add(new ARXButton("OK", null, ARXButton.Variant.PRIMARY, () -> {
+            report("ダイアログ: OK を押しました");
+            holder[0].close();
+        }));
+        content.add(actions, "growx");
+
+        holder[0] = new ARXDialog(this, content).title(title).size(360, confirm ? 170 : 150);
+        holder[0].show();
+    }
+
     // ------------------------------------------------------------------
     // widgets
     // ------------------------------------------------------------------
 
     private ARXButton button(String text, ARXButton.Variant variant) {
         return new ARXButton(text, null, variant, () -> report(text + " ボタンを押しました"));
+    }
+
+    private JMenuItem menuItem(String text, Icon icon, Runnable action) {
+        ARXMenuItem item = new ARXMenuItem(text, icon);
+        item.addActionListener(event -> action.run());
+        return item;
     }
 
     private ARXButton popupButton(String text, ARXPopup.Side side) {
@@ -256,6 +357,14 @@ public final class ShowcasePanel extends JPanel {
 
     private void report(String message) {
         status.setText(message);
+    }
+
+    private static ARXWrapLabel wrapped(String text, Font font, Color color) {
+        ARXWrapLabel label = new ARXWrapLabel();
+        label.setText(text);
+        label.setFont(font);
+        label.setForeground(color);
+        return label;
     }
 
     private static ARXLabel label(String text, Font font, Color color) {
@@ -288,7 +397,7 @@ public final class ShowcasePanel extends JPanel {
             super(new MigLayout("insets 18, gap 0 12, wrap 1", "[grow,fill]"));
             setOpaque(false);
             add(label(title, Theme.font(Font.BOLD, 14), Theme.TEXT), "gapbottom 2");
-            add(label(description, Theme.font(Font.PLAIN, 11), Theme.MUTED), "gapbottom 10");
+            add(wrapped(description, Theme.font(Font.PLAIN, 11), Theme.MUTED), "gapbottom 10, growx, wmin 0");
             add(content, "growx");
         }
 

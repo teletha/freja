@@ -41,6 +41,9 @@ public final class ARXSectionHeader extends JPanel implements ComponentHelper<AR
         // aligny keeps the row on the centre line when the host makes the header taller than its
         // preferred height, the same way a horizontal ARXFlexPanel behaves. The vertical insets
         // give the heading air above and below, so it does not crowd the list underneath.
+        // A plain JPanel would paint the look-and-feel's Panel.background, which differs from the
+        // navigation surface in dark mode. Let the hosting section supply the colour instead.
+        setOpaque(false);
         setLayout(new MigLayout("insets 0 0 6 0, gap 0, fillx, aligny center, hideMode 3"));
 
         ARXFlexPanel heading = new ARXFlexPanel();

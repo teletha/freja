@@ -173,6 +173,8 @@ public final class ARXLayer {
 
     private Color outline;
 
+    private Color backdrop;
+
     private Color background = new Color(24, 24, 24);
 
     private boolean outsideClick = true;
@@ -323,6 +325,17 @@ public final class ARXLayer {
     public ARXLayer scaleOrigin(float x, float y) {
         originX = Math.max(0f, Math.min(1f, x));
         originY = Math.max(0f, Math.min(1f, y));
+        return this;
+    }
+
+    /**
+     * Sets a scrim drawn over the whole window behind the surface, e.g.
+     * {@code new Color(0, 0, 0, 115)}
+     * for a dimmed modal backdrop. It fades in and out with the slide animation. {@code null} (the
+     * default) draws nothing; the window is blocked from input either way.
+     */
+    public ARXLayer backdrop(Color color) {
+        backdrop = color;
         return this;
     }
 
@@ -509,6 +522,9 @@ public final class ARXLayer {
         if (session != null) {
             session.place();
             session.surface.repaint();
+            if (backdrop != null) {
+                session.shield.repaint();
+            }
         }
     }
 
@@ -529,6 +545,22 @@ public final class ARXLayer {
             @Override
             public boolean contains(int x, int y) {
                 return true;
+            }
+
+            @Override
+            protected void paintComponent(Graphics graphics) {
+                Color scrim = backdrop;
+                float level = 1f - Math.min(1f, Math.abs(slide));
+                if (scrim == null || level <= 0f) {
+                    return;
+                }
+                Graphics2D g = (Graphics2D) graphics.create();
+                try {
+                    g.setColor(new Color(scrim.getRed(), scrim.getGreen(), scrim.getBlue(), Math.round(scrim.getAlpha() * level)));
+                    g.fillRect(0, 0, getWidth(), getHeight());
+                } finally {
+                    g.dispose();
+                }
             }
         };
 

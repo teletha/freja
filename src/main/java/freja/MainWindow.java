@@ -425,7 +425,11 @@ public final class MainWindow extends JFrame {
         panes.add(new ShowcasePanel(), "showcase");
         add(panes, "grow, push");
         add(activityBar(), "dock west, growy");
-        switchPane(WindowSettings.activity());
+        // The settings layer only stores an id; validity is decided here against the panes that
+        // are actually registered, so adding a new activity needs no extra allow-list.
+        String savedActivity = WindowSettings.activity();
+        boolean known = activityButtons.stream().anyMatch(button -> button.id.equals(savedActivity));
+        switchPane(known ? savedActivity : "viewer");
         setJMenuBar(menuBar());
         // Apply the saved visibility before the window is shown. Doing it in start() let a hidden
         // inspector appear for one frame and then disappear once the scanner had started.

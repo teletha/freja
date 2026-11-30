@@ -305,6 +305,9 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         tabPaneRoot = panel;
         panel.scroll().setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
         installEmptyAreaDoubleClick(panel.scroll());
+        // ARXSectionListPanel is non-opaque by default, so its colour would never be painted and
+        // the area around the rows would show the parent's darker background in dark mode.
+        panel.setOpaque(true);
         panel.setBackground(Theme.SIDEBAR);
         panel.setPreferredSize(new Dimension(WindowSettings.sidebarDivider(), 0));
         tabList.setOnSelect(key -> {

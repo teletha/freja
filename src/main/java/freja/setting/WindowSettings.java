@@ -34,13 +34,10 @@ public final class WindowSettings {
 
     private static final String ACTIVITY = "view.activity";
 
-    /** Which activity bar pane was last open. */
+    /** The last activity bar id, without knowledge of which panes the window offers. */
     public static String activity() {
         String value = PREFERENCES.get(ACTIVITY, "viewer");
-        return switch (value) {
-            case "files", "settings" -> value;
-            default -> "viewer";
-        };
+        return value == null || value.isBlank() ? "viewer" : value;
     }
 
     public static void activity(String id) {
