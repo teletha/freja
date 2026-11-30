@@ -54,6 +54,15 @@ import com.formdev.flatlaf.util.CubicBezierEasing;
  * close animation is still running. Calling {@link #show()} in that window reverses the animation
  * from where it currently is.
  * </p>
+ * <p>
+ * The animation is driven by a single position {@code slide} in [-1, 1]: -1 is the "enter" pose
+ * (offset by {@link #enterFrom(int, int)}, transparent), 0 is the resting pose, and +1 is the
+ * "exit" pose (offset by {@link #exitTo(int, int)}, transparent). Opening travels -1 → 0, closing
+ * travels toward +1, so enter and exit may use different directions and the motion stays continuous
+ * when interrupted. If both offsets are equal, a close issued while still entering simply reverses.
+ * The surface is moved by changing its bounds rather than by painting with a
+ * translation, so it is never clipped by its own edges while sliding.
+ * </p>
  */
 public final class ARXLayer {
 
@@ -76,6 +85,34 @@ public final class ARXLayer {
         }
     }
 
+    /** Presets for the timing curve of the open/close animation. */
+    public enum Easing {
+        /** Constant speed. */
+        LINEAR(fraction -> fraction),
+        /** The default: quick start, long gentle settle. */
+        STANDARD(CubicBezierEasing.STANDARD_EASING),
+        /** CSS {@code ease}. */
+        EASE(new CubicBezierEasing(0.25f, 0.1f, 0.25f, 1f)),
+        /** Starts slowly and accelerates; suits things leaving. */
+        EASE_IN(new CubicBezierEasing(0.42f, 0f, 1f, 1f)),
+        /** Starts fast and decelerates; suits things arriving. */
+        EASE_OUT(new CubicBezierEasing(0f, 0f, 0.58f, 1f)),
+        /** Slow at both ends. */
+        EASE_IN_OUT(new CubicBezierEasing(0.42f, 0f, 0.58f, 1f)),
+        /** A more pronounced version of {@link #STANDARD}. */
+        EMPHASIZED(new CubicBezierEasing(0.05f, 0.7f, 0.1f, 1f));
+
+        private final Animator.Interpolator interpolator;
+
+        Easing(Animator.Interpolator interpolator) {
+            this.interpolator = interpolator;
+        }
+
+        Animator.Interpolator interpolator() {
+            return interpolator;
+        }
+    }
+
     private final Component owner;
 
     private final JComponent content;
@@ -88,13 +125,21 @@ public final class ARXLayer {
 
     private int layer = JLayeredPane.POPUP_LAYER;
 
-    private int duration = 160;
+    private int duration = 250;
 
-    private int animateX;
+    private int enterX;
 
-    private int animateY;
+    private int enterY;
+
+    private int exitX;
+
+    private int exitY;
 
     private int round = 8;
+
+    private Animator.Interpolator enterEasing = Easing.EASE_OUT.interpolator();
+
+    private Animator.Interpolator exitEasing = Easing.EASE_OUT.interpolator();
 
     private Shadow shadow = Shadow.SMALL;
 
@@ -109,8 +154,8 @@ public final class ARXLayer {
     /** User intent: true from show() until close(). */
     private boolean showing;
 
-    /** Animation progress, 0 = hidden, 1 = fully shown. */
-    private float progress;
+    /** Animation position: -1 = entering pose, 0 = shown, +1 = exit pose. */
+    private float slide = -1f;
 
     /** Non-null while the overlay is attached to a window (including the close animation). */
     private Session session;
@@ -159,10 +204,56 @@ public final class ARXLayer {
         return this;
     }
 
-    /** Sets how far the surface travels while animating. */
+    /**
+     * Sets how far the surface travels while animating; it enters from and leaves toward the same
+     * offset.
+     */
     public ARXLayer animateDistance(int x, int y) {
-        animateX = x;
-        animateY = y;
+        enterFrom(x, y);
+        return exitTo(x, y);
+    }
+
+    /** Sets the offset the surface slides in from while fading in. */
+    public ARXLayer enterFrom(int x, int y) {
+        enterX = x;
+        enterY = y;
+        return this;
+    }
+
+    /** Sets the offset the surface slides out to while fading out. */
+    public ARXLayer exitTo(int x, int y) {
+        exitX = x;
+        exitY = y;
+        return this;
+    }
+
+    /**
+     * Uses the same timing curve for opening and closing; {@code null} means
+     * {@link Easing#STANDARD}.
+     */
+    public ARXLayer easing(Easing easing) {
+        return easing(easing, easing);
+    }
+
+    /**
+     * Sets separate timing curves for opening and closing; {@code null} means
+     * {@link Easing#STANDARD}.
+     */
+    public ARXLayer easing(Easing enter, Easing exit) {
+        enterEasing = (enter == null ? Easing.STANDARD : enter).interpolator();
+        exitEasing = (exit == null ? Easing.STANDARD : exit).interpolator();
+        return this;
+    }
+
+    /**
+     * Uses a custom cubic-bezier timing curve (the same four numbers as CSS {@code cubic-bezier})
+     * for opening and closing. Results are clamped to [0, 1], so overshooting curves do not
+     * overshoot here.
+     */
+    public ARXLayer easing(float x1, float y1, float x2, float y2) {
+        Animator.Interpolator curve = new CubicBezierEasing(x1, y1, x2, y2);
+        enterEasing = curve;
+        exitEasing = curve;
         return this;
     }
 
@@ -213,7 +304,7 @@ public final class ARXLayer {
         if (session == null) {
             session = new Session(root);
         }
-        animateTo(1f);
+        run(0f);
     }
 
     /** Closes the overlay with its close animation. Safe to call when it is not open. */
@@ -222,7 +313,10 @@ public final class ARXLayer {
             return;
         }
         showing = false;
-        animateTo(0f);
+        // With one shared offset the exit simply replays the entrance backwards; with different
+        // offsets (e.g. in from the left, out to the right) it continues through the resting pose.
+        boolean mirrored = enterX == exitX && enterY == exitY;
+        run(mirrored && slide < 0 ? -1f : 1f);
     }
 
     /** Closes the overlay immediately, without waiting for the animation. */
@@ -248,19 +342,19 @@ public final class ARXLayer {
     // animation
     // ------------------------------------------------------------------
 
-    private void animateTo(float target) {
+    private void run(float target) {
         cancelAnimation();
 
-        float start = progress;
+        float start = slide;
         if (duration == 0 || start == target) {
-            progress = target;
-            repaintSurface();
+            slide = target;
+            refresh();
             settle();
             return;
         }
 
         int token = generation;
-        // Reversing midway only needs the remaining distance, so scale the time accordingly.
+        // A partial trip only needs part of the time, so scale it by the distance left.
         int time = Math.max(1, Math.round(duration * Math.abs(target - start)));
 
         Animator created = new Animator(time, new Animator.TimingTarget() {
@@ -271,8 +365,8 @@ public final class ARXLayer {
             @Override
             public void timingEvent(float fraction) {
                 if (token == generation) {
-                    progress = start + (target - start) * fraction;
-                    repaintSurface();
+                    slide = start + (target - start) * Math.max(0f, Math.min(1f, fraction));
+                    refresh();
                 }
             }
 
@@ -280,13 +374,13 @@ public final class ARXLayer {
             public void end() {
                 if (token == generation) {
                     animator = null;
-                    progress = target;
-                    repaintSurface();
+                    slide = target;
+                    refresh();
                     settle();
                 }
             }
         });
-        created.setInterpolator(CubicBezierEasing.STANDARD_EASING);
+        created.setInterpolator(showing ? enterEasing : exitEasing);
         animator = created;
         created.start();
     }
@@ -312,14 +406,16 @@ public final class ARXLayer {
         cancelAnimation();
         Session old = session;
         session = null;
-        progress = 0f;
+        slide = -1f;
         if (old != null) {
             old.uninstall();
         }
     }
 
-    private void repaintSurface() {
+    /** Applies the current slide position: moves the surface and repaints it with the new alpha. */
+    private void refresh() {
         if (session != null) {
+            session.place();
             session.surface.repaint();
         }
     }
@@ -351,6 +447,9 @@ public final class ARXLayer {
             }
         };
 
+        /** The surface's resting bounds; the animated offset is added on top. */
+        private Rectangle base = new Rectangle();
+
         private final Component previousFocus;
 
         /** The Escape binding that was in place before ours, restored on uninstall. */
@@ -363,7 +462,7 @@ public final class ARXLayer {
             shield.addMouseListener(new MouseAdapter() {
                 @Override
                 public void mousePressed(MouseEvent event) {
-                    if (outsideClick && !surface.getBounds().contains(event.getPoint())) {
+                    if (outsideClick && !base.contains(event.getPoint())) {
                         close();
                         event.consume();
                     }
@@ -404,9 +503,20 @@ public final class ARXLayer {
                 int height = size.height + pad;
                 area = new Rectangle((layeredPane.getWidth() - width) / 2, (layeredPane.getHeight() - height) / 2, width, height);
             }
-            surface.setBounds(area);
+            base = area;
+            surface.setBounds(area.x, area.y, area.width, area.height);
             surface.doLayout();
+            place();
             shield.setBounds(0, 0, layeredPane.getWidth(), layeredPane.getHeight());
+        }
+
+        /** Moves the surface to its resting bounds plus the offset for the current slide. */
+        void place() {
+            float s = slide;
+            float weight = Math.abs(s);
+            int dx = Math.round((s < 0 ? enterX : exitX) * weight);
+            int dy = Math.round((s < 0 ? enterY : exitY) * weight);
+            surface.setLocation(base.x + dx, base.y + dy);
         }
 
         void uninstall() {
@@ -461,10 +571,11 @@ public final class ARXLayer {
         public void paint(Graphics graphics) {
             Graphics2D g = (Graphics2D) graphics.create();
             try {
-                float p = Math.max(0f, Math.min(1f, progress));
-                g.setComposite(AlphaComposite.SrcOver.derive(p));
-                g.translate(Math.round(animateX * (1f - p)), Math.round(animateY * (1f - p)));
-                super.paint(g);
+                float alpha = 1f - Math.min(1f, Math.abs(slide));
+                if (alpha > 0f) {
+                    g.setComposite(AlphaComposite.SrcOver.derive(alpha));
+                    super.paint(g);
+                }
             } finally {
                 g.dispose();
             }

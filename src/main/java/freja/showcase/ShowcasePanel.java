@@ -31,7 +31,6 @@ import laevatain.component.ARXTextField;
 import laevatain.component.ARXToggle;
 import laevatain.util.ThemedColor;
 import net.miginfocom.swing.MigLayout;
-import raven.modal.option.BorderOption;
 
 /**
  * A playground for the ARX widgets. Every control is live and reports what it did in the status
@@ -148,12 +147,11 @@ public final class ShowcasePanel extends JPanel {
         JPanel panel = new JPanel(new MigLayout("insets 6, gap 4, fillx", "[fill]", "[]"));
         panel.setBackground(ThemedColor.of("PopupMenu.background", new Color(24, 24, 24)));
         for (String text : new String[] {"項目 1", "項目 2", "項目 3"}) {
-            ARXButton item = new ARXButton(text, null, ARXButton.Variant.SECONDARY,
-                    () -> report("ポップアップ項目: " + text));
+            ARXButton item = new ARXButton(text, null, ARXButton.Variant.SECONDARY, () -> report("ポップアップ項目: " + text));
             item.setForeground(ThemedColor.of("PopupMenu.foreground", Color.WHITE));
             panel.add(item, "wrap, growx");
         }
-        return new ARXPopup(owner, panel).size(150, 120).duration(140).border(8, BorderOption.Shadow.SMALL);
+        return new ARXPopup(owner, panel).size(150, 120);
     }
 
     private static ARXLabel label(String text, Font font, Color color) {
