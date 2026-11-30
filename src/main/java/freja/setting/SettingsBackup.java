@@ -9,81 +9,118 @@
  */
 package freja.setting;
 
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
 import java.util.Properties;
 import java.util.prefs.BackingStoreException;
 import java.util.prefs.Preferences;
+import java.util.stream.Stream;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipInputStream;
+import java.util.zip.ZipOutputStream;
 
 /**
- * Bulk export and import of the application's user preferences.
+ * Bulk export and import of the application's settings.
  * <p>
- * Freja keeps its settings in a handful of Java {@link Preferences} nodes - the theme, font,
- * language and window layout under {@code /freja}, and the reusable components' language and
- * chooser folders under {@code /laevatain}. Collecting those nodes into one properties file makes
- * a profile portable; restoring it replaces their contents so stale values from the current
- * machine cannot survive the import. Keys outside those two roots are never touched.
+ * A backup is a zip holding one JSON file per {@link freja.setting.Preferences} class under {@code preferences/},
+ * plus a {@code legacy.properties} entry for the settings which still live in Java
+ * {@link Preferences} nodes. Restoring replaces both stores so stale values from the current machine
+ * cannot survive an import. Preference keys outside the roots owned by Freja are never touched.
  * </p>
  */
 public final class SettingsBackup {
 
     /** The format marker written to every export. */
-    private static final String VERSION = "1";
+    private static final String VERSION = "2";
 
     private static final String VERSION_KEY = "freja.backup.version";
 
     /** Separates the preference node path from the key inside a properties name. */
     private static final String SEPARATOR = "|";
 
-    /** The preference roots which hold settings written by Freja and its UI components. */
+    /** The preference roots which still hold settings written by UI components. */
     private static final String[] ROOTS = {"/freja", "/laevatain"};
+
+    private static final String LEGACY_ENTRY = "legacy.properties";
+
+    private static final String PREFERENCES_ENTRY = "preferences/";
 
     private SettingsBackup() {
     }
 
     /**
-     * Writes every application preference to a file the user can keep or move to another machine.
+     * Writes every application setting to a portable zip file.
      *
      * @param file the destination
-     * @throws IOException when the preferences or the file cannot be accessed
+     * @throws IOException when the settings or the file cannot be accessed
      */
     public static void exportTo(Path file) throws IOException {
-        Properties properties = new Properties();
-        properties.setProperty(VERSION_KEY, VERSION);
+        Properties legacy = new Properties();
+        legacy.setProperty(VERSION_KEY, VERSION);
         try {
             for (String root : ROOTS) {
-                collect(Preferences.userRoot().node(root), properties);
+                collect(Preferences.userRoot().node(root), legacy);
             }
         } catch (BackingStoreException e) {
             throw new IOException("Cannot read the user preferences", e);
         }
-        try (OutputStream output = Files.newOutputStream(file)) {
-            properties.store(output, "Freja settings: theme, fonts, language, window layout, chooser folders");
+
+        try (ZipOutputStream zip = new ZipOutputStream(Files.newOutputStream(file))) {
+            ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+            legacy.store(bytes, "Freja settings: theme, fonts, language and window layout");
+            put(zip, LEGACY_ENTRY, bytes.toByteArray());
+
+            Path directory = freja.setting.Preferences.directory();
+            if (Files.isDirectory(directory)) {
+                try (Stream<Path> files = Files.list(directory)) {
+                    for (Path path : files.filter(SettingsBackup::isJson).sorted().toList()) {
+                        put(zip, PREFERENCES_ENTRY + path.getFileName(), Files.readAllBytes(path));
+                    }
+                }
+            }
         }
     }
 
     /**
-     * Replaces the application preferences with the contents of a backup file.
+     * Replaces the current settings with the contents of a backup file.
      *
      * @param file the file written by {@link #exportTo(Path)}
-     * @throws IOException when the file is not a valid backup or the preferences cannot be written
+     * @throws IOException when the file is not a valid backup or the settings cannot be written
      */
     public static void importFrom(Path file) throws IOException {
-        Properties properties = new Properties();
-        try (InputStream input = Files.newInputStream(file)) {
-            properties.load(input);
+        Properties legacy = new Properties();
+        List<Map.Entry<String, byte[]>> json = new ArrayList<>();
+        try (ZipInputStream zip = new ZipInputStream(Files.newInputStream(file))) {
+            ZipEntry entry;
+            while ((entry = zip.getNextEntry()) != null) {
+                String name = entry.getName();
+                if (entry.isDirectory()) {
+                    continue;
+                }
+                if (LEGACY_ENTRY.equals(name)) {
+                    legacy.load(zip);
+                } else if (name.startsWith(PREFERENCES_ENTRY) && safeName(name.substring(PREFERENCES_ENTRY
+                        .length())) != null) {
+                    json.add(Map.entry(name.substring(PREFERENCES_ENTRY.length()), zip.readAllBytes()));
+                }
+            }
         }
-        if (!VERSION.equals(properties.getProperty(VERSION_KEY))) {
+        if (!VERSION.equals(legacy.getProperty(VERSION_KEY))) {
             throw new IOException("This file is not a Freja settings backup");
         }
+
         try {
             for (String root : ROOTS) {
                 clear(Preferences.userRoot().node(root));
             }
-            for (String name : properties.stringPropertyNames()) {
+            for (String name : legacy.stringPropertyNames()) {
                 if (VERSION_KEY.equals(name)) {
                     continue;
                 }
@@ -92,18 +129,44 @@ public final class SettingsBackup {
                     continue;
                 }
                 String path = name.substring(0, separator);
-                if (!owned(path)) {
-                    continue;
+                if (owned(path)) {
+                    Preferences.userRoot().node(path).put(name.substring(separator + SEPARATOR.length()), legacy.getProperty(name));
                 }
-                Preferences.userRoot().node(path).put(name.substring(separator + SEPARATOR.length()), properties.getProperty(name));
             }
-            // Flush the roots: Preferences.flush also persists every descendant.
             for (String root : ROOTS) {
                 Preferences.userRoot().node(root).flush();
             }
         } catch (BackingStoreException e) {
             throw new IOException("Cannot restore the user preferences", e);
         }
+
+        Path directory = freja.setting.Preferences.directory();
+        Files.createDirectories(directory);
+        try (Stream<Path> files = Files.list(directory)) {
+            for (Path path : files.filter(SettingsBackup::isJson).toList()) {
+                Files.deleteIfExists(path);
+            }
+        }
+        for (Map.Entry<String, byte[]> entry : json) {
+            Files.write(directory.resolve(entry.getKey()), entry.getValue());
+        }
+        freja.setting.Preferences.reload();
+    }
+
+    private static void put(ZipOutputStream zip, String name, byte[] bytes) throws IOException {
+        zip.putNextEntry(new ZipEntry(name));
+        zip.write(bytes);
+        zip.closeEntry();
+    }
+
+    private static boolean isJson(Path path) {
+        return path.getFileName().toString().endsWith(".json");
+    }
+
+    /** Returns the entry name only when it is a plain file name, never a path. */
+    private static String safeName(String name) {
+        return name != null && !name.isBlank() && !name.contains("/") && !name.contains("\\") && !name.contains("..") && Path
+                .of(name).getFileName().toString().equals(name) ? name : null;
     }
 
     private static void collect(Preferences node, Properties properties) throws BackingStoreException {

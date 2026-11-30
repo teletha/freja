@@ -9,75 +9,42 @@
  */
 package freja.setting;
 
-import java.util.prefs.Preferences;
-
 import laevatain.component.ARXToast;
 
-/** Persisted defaults for toast notifications, edited from the settings page. */
-public final class NotificationSettings {
+/** Observable defaults for toast notifications, persisted by {@link Preferences}. */
+public class NotificationSettings extends Preferences {
 
-    private static final Preferences PREFERENCES = Preferences.userNodeForPackage(NotificationSettings.class);
+    /** The corner new toasts are pinned to. */
+    public final Preference<ARXToast.Corner> corner = initialize(ARXToast.Corner.BOTTOM_RIGHT);
 
-    private static final String CORNER = "corner";
+    /** Seconds before a notice closes itself; zero keeps it open. */
+    public final IntPreference timeoutSeconds = initialize(5).requireBetween(0, 60);
 
-    private static final String TIMEOUT = "timeout";
+    /** Maximum number of simultaneous notices. */
+    public final IntPreference max = initialize(5).requireBetween(1, 10);
 
-    private static final String MAX = "max";
+    /** Which display receives screen-edge notices. */
+    public final Preference<ARXToast.Display> display = initialize(ARXToast.Display.WINDOW);
 
-    private static final String DISPLAY = "display";
-
-    private NotificationSettings() {
+    NotificationSettings() {
+        applyToToast();
+        observe().to(event -> applyToToast());
     }
 
-    /** @return the corner new toasts use, or {@code null} for the popup default */
-    public static ARXToast.Corner corner() {
-        try {
-            return ARXToast.Corner.valueOf(PREFERENCES.get(CORNER, ARXToast.Corner.BOTTOM_RIGHT.name()));
-        } catch (IllegalArgumentException invalid) {
-            return ARXToast.Corner.BOTTOM_RIGHT;
-        }
+    /** Returns the shared, restored settings instance. */
+    public static NotificationSettings get() {
+        return Preferences.of(NotificationSettings.class);
     }
 
-    public static void corner(ARXToast.Corner corner) {
-        PREFERENCES.put(CORNER, (corner == null ? ARXToast.Corner.BOTTOM_RIGHT : corner).name());
-    }
-
-    /** @return how long a notice stays visible, in seconds; 0 keeps it until dismissed */
-    public static int timeoutSeconds() {
-        return PREFERENCES.getInt(TIMEOUT, 5);
-    }
-
-    public static void timeoutSeconds(int seconds) {
-        PREFERENCES.putInt(TIMEOUT, Math.max(0, seconds));
-    }
-
-    /** @return the maximum number of simultaneous notices */
-    public static int max() {
-        return PREFERENCES.getInt(MAX, 5);
-    }
-
-    public static void max(int count) {
-        PREFERENCES.putInt(MAX, Math.max(1, count));
-    }
-
-    /** @return which display screen-edge notices are placed on */
-    public static ARXToast.Display display() {
-        try {
-            return ARXToast.Display.valueOf(PREFERENCES.get(DISPLAY, ARXToast.Display.WINDOW.name()));
-        } catch (IllegalArgumentException invalid) {
-            return ARXToast.Display.WINDOW;
-        }
-    }
-
-    public static void display(ARXToast.Display value) {
-        PREFERENCES.put(DISPLAY, (value == null ? ARXToast.Display.WINDOW : value).name());
-    }
-
-    /** Publishes the saved values to the toast component. */
+    /** Publishes the current settings to the toast component. */
     public static void apply() {
-        ARXToast.setDefaultCorner(corner());
-        ARXToast.setDefaultTimeout(timeoutSeconds() * 1000);
-        ARXToast.setMaxToasts(max());
-        ARXToast.setDefaultDisplay(display());
+        get().applyToToast();
+    }
+
+    private void applyToToast() {
+        ARXToast.setDefaultCorner(corner.get());
+        ARXToast.setDefaultTimeout(timeoutSeconds.get() * 1000);
+        ARXToast.setMaxToasts(max.get());
+        ARXToast.setDefaultDisplay(display.get());
     }
 }

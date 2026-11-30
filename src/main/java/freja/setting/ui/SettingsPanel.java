@@ -199,16 +199,16 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
     private void exportSettings() {
         JFileChooser chooser = new JFileChooser(ChooserLocations.getOrNull("settingsBackup"));
         chooser.setDialogTitle(I.translate("Export settings").get());
-        chooser.setSelectedFile(new File("freja-settings.properties"));
-        chooser.setFileFilter(new FileNameExtensionFilter(I.translate("Settings backup").get(), "properties"));
+        chooser.setSelectedFile(new File("freja-settings.zip"));
+        chooser.setFileFilter(new FileNameExtensionFilter(I.translate("Settings backup").get(), "zip"));
         if (chooser.showSaveDialog(this) != JFileChooser.APPROVE_OPTION) {
             return;
         }
         File chosen = chooser.getSelectedFile();
         ChooserLocations.remember("settingsBackup", chosen.getParentFile());
         Path file = chosen.toPath();
-        if (!file.toString().toLowerCase(java.util.Locale.ROOT).endsWith(".properties")) {
-            file = Path.of(file + ".properties");
+        if (!file.toString().toLowerCase(java.util.Locale.ROOT).endsWith(".zip")) {
+            file = Path.of(file + ".zip");
         }
         try {
             SettingsBackup.exportTo(file);
@@ -225,7 +225,7 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
     private void importSettings() {
         JFileChooser chooser = new JFileChooser(ChooserLocations.getOrNull("settingsBackup"));
         chooser.setDialogTitle(I.translate("Import settings").get());
-        chooser.setFileFilter(new FileNameExtensionFilter(I.translate("Settings backup").get(), "properties"));
+        chooser.setFileFilter(new FileNameExtensionFilter(I.translate("Settings backup").get(), "zip"));
         if (chooser.showOpenDialog(this) != JFileChooser.APPROVE_OPTION) {
             return;
         }
@@ -452,38 +452,26 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
 
     /** Toast defaults: where they appear, how long they stay and how many may stack. */
     private void notificationSection() {
+        NotificationSettings settings = NotificationSettings.get();
         ARXComboBox<ARXToast.Corner> corner = new ARXComboBox<>(ARXToast.Corner.values());
-        corner.setSelectedItem(NotificationSettings.corner());
+        corner.setSelectedItem(settings.corner.get());
         corner.setFont(Theme.font(Font.PLAIN, 13));
-        corner.addActionListener(event -> {
-            ARXToast.Corner selected = (ARXToast.Corner) corner.getSelectedItem();
-            NotificationSettings.corner(selected);
-            NotificationSettings.apply();
-        });
+        corner.addActionListener(event -> settings.corner.set((ARXToast.Corner) corner.getSelectedItem()));
 
-        JSpinner seconds = new JSpinner(new SpinnerNumberModel(NotificationSettings.timeoutSeconds(), 0, 60, 1));
+        JSpinner seconds = new JSpinner(new SpinnerNumberModel(settings.timeoutSeconds.getAsInt(), 0, 60, 1));
         seconds.setFont(Theme.font(Font.PLAIN, 13));
         seconds.setPreferredSize(new Dimension(110, 30));
-        seconds.addChangeListener(event -> {
-            NotificationSettings.timeoutSeconds((Integer) seconds.getValue());
-            NotificationSettings.apply();
-        });
+        seconds.addChangeListener(event -> settings.timeoutSeconds.set((Integer) seconds.getValue()));
 
         ARXComboBox<ARXToast.Display> display = new ARXComboBox<>(ARXToast.Display.values());
-        display.setSelectedItem(NotificationSettings.display());
+        display.setSelectedItem(settings.display.get());
         display.setFont(Theme.font(Font.PLAIN, 13));
-        display.addActionListener(event -> {
-            NotificationSettings.display((ARXToast.Display) display.getSelectedItem());
-            NotificationSettings.apply();
-        });
+        display.addActionListener(event -> settings.display.set((ARXToast.Display) display.getSelectedItem()));
 
-        JSpinner maximum = new JSpinner(new SpinnerNumberModel(NotificationSettings.max(), 1, 10, 1));
+        JSpinner maximum = new JSpinner(new SpinnerNumberModel(settings.max.getAsInt(), 1, 10, 1));
         maximum.setFont(Theme.font(Font.PLAIN, 13));
         maximum.setPreferredSize(new Dimension(110, 30));
-        maximum.addChangeListener(event -> {
-            NotificationSettings.max((Integer) maximum.getValue());
-            NotificationSettings.apply();
-        });
+        maximum.addChangeListener(event -> settings.max.set((Integer) maximum.getValue()));
 
         ARXSettingsPane.Section section = pane.addSection(NOTIFICATIONS,
                 ARXSettingsPane.Text.of("Notifications"),
