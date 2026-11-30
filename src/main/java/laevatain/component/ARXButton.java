@@ -13,6 +13,7 @@ import static laevatain.preference.Theme.Key.*;
 
 import java.awt.Color;
 import java.awt.Container;
+import java.awt.Dimension;
 import java.awt.Insets;
 
 import javax.swing.Icon;
@@ -42,7 +43,19 @@ public class ARXButton extends JButton implements ComponentHelper<ARXButton>, Bu
 
     private static final Insets PADDING = new Insets(6, 6, 6, 6);
 
+    /** Large enough that FlatLaf always clamps it to half the button height. */
+    private static final int PILL_ARC = 999;
+
+    /** A comfortable width so a short label still reads as a pill rather than a tiny capsule. */
+    private static final int PILL_MIN_WIDTH = 88;
+
     private final Variant variant;
+
+    /** -1 follows the theme; a non-negative value overrides the corner diameter in pixels. */
+    private int arc = -1;
+
+    /** -1 follows the label; a non-negative value becomes the lower bound of the button width. */
+    private int minWidth = -1;
 
     /**
      * When true, the resting state blends into the enclosing panel and only hover paints a colour.
@@ -110,6 +123,54 @@ public class ARXButton extends JButton implements ComponentHelper<ARXButton>, Bu
         InspectorSupport.register(this);
     }
 
+    /**
+     * Overrides the corner diameter in pixels; -1 restores the active theme's {@code Button.arc}.
+     */
+    public ARXButton arc(int arc) {
+        this.arc = arc;
+        applyStyle();
+        return this;
+    }
+
+    /**
+     * Makes the button fully rounded and gives it a comfortable minimum width, so a short label
+     * does not collapse the pill to the text width.
+     */
+    public ARXButton pill() {
+        return pill(PILL_MIN_WIDTH);
+    }
+
+    /** Makes the button fully rounded with the given minimum width in pixels. */
+    public ARXButton pill(int minWidth) {
+        arc(PILL_ARC);
+        return minWidth(minWidth);
+    }
+
+    /** Ensures the button is at least {@code width} pixels wide, whatever the label needs. */
+    public ARXButton minWidth(int width) {
+        this.minWidth = width;
+        revalidate();
+        repaint();
+        return this;
+    }
+
+    @Override
+    public Dimension getPreferredSize() {
+        return withMinWidth(super.getPreferredSize());
+    }
+
+    @Override
+    public Dimension getMinimumSize() {
+        return withMinWidth(super.getMinimumSize());
+    }
+
+    private Dimension withMinWidth(Dimension size) {
+        if (minWidth > size.width) {
+            size.width = minWidth;
+        }
+        return size;
+    }
+
     /** Whether this button is in its active state, painted with the soft accent fill. */
     @Override
     public boolean isSelected() {
@@ -169,7 +230,7 @@ public class ARXButton extends JButton implements ComponentHelper<ARXButton>, Bu
         Color foreground = foreground();
         background(background).color(foreground);
         // A zero-width flat line border supplies the arc FlatLaf paints the background with.
-        border(new FlatLineBorder(PADDING, background, 0, UIManager.getInt("Button.arc")));
+        border(new FlatLineBorder(PADDING, background, 0, arc >= 0 ? arc : UIManager.getInt("Button.arc")));
     }
 
     @Override

@@ -14,12 +14,15 @@ import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.Point;
 import java.awt.Rectangle;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 import javax.swing.JComponent;
 import javax.swing.JLayeredPane;
 import javax.swing.JRootPane;
 import javax.swing.SwingUtilities;
-import javax.swing.UIManager;
 
 import laevatain.util.ThemedColor;
 
@@ -27,7 +30,8 @@ import laevatain.util.ThemedColor;
  * An animated popup built on {@link ARXLayer}.
  * <p>
  * The layer owns the overlay lifecycle, animation and input handling; this class only decides where
- * the popup sits and exposes a small builder-style configuration API.
+ * the popup sits and exposes a small builder-style configuration API. Content is created lazily on
+ * the first {@link #show()}, so a popup which is never opened never builds its controls.
  * </p>
  * <p>
  * Placement: the popup is attached to an <em>anchor</em> component on one of its four
@@ -85,7 +89,14 @@ public final class ARXPopup {
 
     private final Component owner;
 
-    private final ARXLayer layer;
+    private final Supplier<JComponent> contentSource;
+
+    /** Configuration collected before the first show, then applied to the created layer. */
+    private final List<Consumer<ARXLayer>> configuration = new ArrayList<>();
+
+    private ARXLayer layer;
+
+    private JComponent content;
 
     private Component anchor;
 
@@ -106,47 +117,77 @@ public final class ARXPopup {
     private int height = -1;
 
     /**
-     * Creates a popup which appears above its owner.
+     * Creates a popup whose content is created on first show. Building the controls only when the
+     * popup is actually requested keeps the owner cheap to construct.
      *
      * @param owner the component the popup belongs to
-     * @param content the content shown inside the popup
+     * @param content supplies the content, once, on first show
      */
-    public ARXPopup(Component owner, JComponent content) {
+    public ARXPopup(Component owner, Supplier<JComponent> content) {
         if (owner == null || content == null) {
             throw new IllegalArgumentException("owner and content are required");
         }
         this.owner = owner;
-        this.layer = new ARXLayer(owner, content).layer(JLayeredPane.POPUP_LAYER)
+        this.contentSource = content;
+        configure(l -> l.layer(JLayeredPane.POPUP_LAYER)
                 .bounds(this::bounds)
-                .duration(200, 140)
+                .duration(360, 180)
                 .easing(ARXLayer.Easing.EASE_OUT_QUART, ARXLayer.Easing.EASE_IN_QUART)
                 .scale(1)
-                .round(menuRound())
-                .shadow(ARXLayer.Shadow.MEDIUM)
+                .round(6)
                 .background(ThemedColor.of(BACKGROUND_KEY, BACKGROUND_FALLBACK, OPACITY))
                 .dismissOnOutsideClick(true)
-                .closeOnEscape(true);
+                .closeOnEscape(true));
         applyAnimation(side);
+    }
+
+    /** Creates the content and layer on first use, applying every configured option. */
+    private ARXLayer ensureLayer() {
+        if (layer == null) {
+            content = contentSource.get();
+            if (content == null) {
+                throw new IllegalStateException("Popup content supplier returned null");
+            }
+            layer = new ARXLayer(owner, content);
+            for (Consumer<ARXLayer> configuration : this.configuration) {
+                configuration.accept(layer);
+            }
+            applyAnimation(side);
+        }
+        return layer;
+    }
+
+    /** Applies a setting now when the layer exists, or remembers it until the layer is created. */
+    private ARXPopup configure(Consumer<ARXLayer> action) {
+        configuration.add(action);
+        if (layer != null) {
+            action.accept(layer);
+        }
+        return this;
     }
 
     /** Shows the popup next to its anchor, on the opposite side when the chosen one has no room. */
     public void show() {
-        layer.show();
+        ensureLayer().show();
     }
 
     /** Closes the popup with its close animation. */
     public void close() {
-        layer.close();
+        if (layer != null) {
+            layer.close();
+        }
     }
 
     /** Closes the popup at once, so it can be reopened immediately with new settings. */
     public void closeImmediately() {
-        layer.closeImmediately();
+        if (layer != null) {
+            layer.closeImmediately();
+        }
     }
 
     /** @return true while the popup is showing */
     public boolean isShowing() {
-        return layer.isShowing();
+        return layer != null && layer.isShowing();
     }
 
     /** Sets the component the popup is attached to; {@code null} means the owner. */
@@ -158,6 +199,7 @@ public final class ARXPopup {
     /** Sets the side of the anchor the popup appears on; {@code null} means {@link Side#TOP}. */
     public ARXPopup side(Side side) {
         this.side = side == null ? Side.TOP : side;
+        applyAnimation(this.side);
         return this;
     }
 
@@ -181,20 +223,17 @@ public final class ARXPopup {
 
     /** Sets the same open and close duration in milliseconds. */
     public ARXPopup duration(int milliseconds) {
-        layer.duration(milliseconds);
-        return this;
+        return duration(milliseconds, milliseconds);
     }
 
     /** Sets separate open and close durations in milliseconds; closing is usually quicker. */
     public ARXPopup duration(int enter, int exit) {
-        layer.duration(enter, exit);
-        return this;
+        return configure(l -> l.duration(enter, exit));
     }
 
     /** Uses the same timing curve for opening and closing. */
     public ARXPopup easing(ARXLayer.Easing easing) {
-        layer.easing(easing);
-        return this;
+        return easing(easing, easing);
     }
 
     /**
@@ -202,16 +241,14 @@ public final class ARXPopup {
      * {@code EASE_IN}.
      */
     public ARXPopup easing(ARXLayer.Easing enter, ARXLayer.Easing exit) {
-        layer.easing(enter, exit);
-        return this;
+        return configure(l -> l.easing(enter, exit));
     }
 
     /**
      * Uses a custom cubic-bezier timing curve (CSS {@code cubic-bezier} values) in both directions.
      */
     public ARXPopup easing(float x1, float y1, float x2, float y2) {
-        layer.easing(x1, y1, x2, y2);
-        return this;
+        return configure(l -> l.easing(x1, y1, x2, y2));
     }
 
     /** Chooses how the popup appears and disappears. */
@@ -242,49 +279,51 @@ public final class ARXPopup {
 
     /** Sets the corner radius and the shadow preset. */
     public ARXPopup border(int round, Shadow shadow) {
-        layer.round(round).shadow(map(shadow));
-        return this;
+        return configure(l -> l.round(round).shadow(map(shadow)));
     }
 
     /** Sets the scale the popup grows from while opening (e.g. 0.96); 1 disables scaling. */
     public ARXPopup scale(float scale) {
-        layer.scale(scale);
-        return this;
+        return configure(l -> l.scale(scale));
     }
 
     /** Sets the 1px outline colour; {@code null} derives a faint one from the background. */
     public ARXPopup outline(Color color) {
-        layer.outline(color);
-        return this;
+        return configure(l -> l.outline(color));
     }
 
     /** Sets whether an outside click dismisses the popup. */
     public ARXPopup dismissOnOutsideClick(boolean dismiss) {
-        layer.dismissOnOutsideClick(dismiss);
-        return this;
+        return configure(l -> l.dismissOnOutsideClick(dismiss));
     }
 
     /** Sets whether Escape dismisses the popup. */
     public ARXPopup closeOnEscape(boolean close) {
-        layer.closeOnEscape(close);
-        return this;
+        return configure(l -> l.closeOnEscape(close));
     }
 
     /** Sets the panel's background opacity; 0 is fully transparent, 1 is opaque. */
     public ARXPopup backgroundOpacity(float opacity) {
-        layer.background(ThemedColor.of(BACKGROUND_KEY, BACKGROUND_FALLBACK, Math.max(0f, Math.min(1f, opacity))));
-        return this;
+        return configure(l -> l.background(ThemedColor.of(BACKGROUND_KEY, BACKGROUND_FALLBACK, Math.max(0f, Math.min(1f, opacity)))));
     }
 
-    /** Returns the popup's content component. */
+    /** Returns the popup's content component, creating it if the popup has not been shown yet. */
     public JComponent content() {
-        return layer.content();
+        return ensureLayer().content();
     }
 
     /**
      * Configures the layer's entrance and exit offsets for the chosen pattern and placement side.
      */
     private void applyAnimation(Side placed) {
+        if (layer != null) {
+            applyAnimationTo(layer, placed);
+        } else {
+            configuration.add(l -> applyAnimationTo(l, placed));
+        }
+    }
+
+    private void applyAnimationTo(ARXLayer layer, Side placed) {
         if (animation == Animation.HORIZONTAL) {
             layer.enterFrom(-travelX, -travelY).exitTo(travelX, travelY).scaleOrigin(0.5f, 0.5f);
             return;
@@ -310,7 +349,7 @@ public final class ARXPopup {
 
     /** The size of the visible panel; the shadow is drawn around it by the layer. */
     private Dimension size() {
-        Dimension preferred = layer.content().getPreferredSize();
+        Dimension preferred = content.getPreferredSize();
         return new Dimension(width >= 0 ? width : preferred.width, height >= 0 ? height : preferred.height);
     }
 
@@ -336,7 +375,7 @@ public final class ARXPopup {
             }
         }
         // The slide direction follows the side actually used, which may have been flipped above.
-        applyAnimation(placed);
+        applyAnimationTo(layer, placed);
 
         // Last resort: never leave the window (the left/top edge wins when the pane is too small).
         int x = Math.max(0, Math.min(point.x, pane.getWidth() - size.width));
@@ -363,12 +402,6 @@ public final class ARXPopup {
         case LEFT -> point.x >= 0;
         case RIGHT -> point.x + size.width <= pane.getWidth();
         };
-    }
-
-    /** The same corner radius FlatLaf uses for its popup menus, so both menus look alike. */
-    private static int menuRound() {
-        int arc = UIManager.getInt("PopupMenu.borderCornerRadius");
-        return arc > 0 ? arc : 4;
     }
 
     private static ARXLayer.Shadow map(Shadow shadow) {

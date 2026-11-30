@@ -118,7 +118,8 @@ final class VideoControls extends JPanel {
 
     private final JButton speed = control(speedIcon(1), "再生速度");
 
-    private final JPanel speedPanel = new JPanel(new GridLayout(0, 1, 0, 2));
+    /** Created with the popup on first use; null until the speed menu is actually opened. */
+    private JPanel speedPanel;
 
     private final ARXPopup speedPopup;
 
@@ -206,11 +207,15 @@ final class VideoControls extends JPanel {
         play.addActionListener(event -> actions.togglePlayback());
         mute.addActionListener(event -> actions.toggleMute());
         subtitle.addActionListener(event -> actions.toggleSubtitle());
-        speedPanel.setBackground(ThemedColor.of("PopupMenu.background", new Color(24, 24, 24)));
-        for (int step = 1; step <= 8; step++) {
-            speedPanel.add(speedItem(step * 0.25));
-        }
-        speedPopup = new ARXPopup(speed, speedPanel)
+        speedPopup = new ARXPopup(speed, () -> {
+            JPanel panel = new JPanel(new GridLayout(0, 1, 0, 2));
+            panel.setBackground(ThemedColor.of("PopupMenu.background", new Color(24, 24, 24)));
+            for (int step = 1; step <= 8; step++) {
+                panel.add(speedItem(step * 0.25));
+            }
+            speedPanel = panel;
+            return panel;
+        })
                 .size(132, 266)
                 .gap(10)
                 .duration(140)
@@ -299,7 +304,9 @@ final class VideoControls extends JPanel {
             String label = speedLabel(value);
             speed.setIcon(speedIcon(value));
             speed.setToolTipText("再生速度 " + label + "x");
-            speedPanel.repaint();
+            if (speedPanel != null) {
+                speedPanel.repaint();
+            }
         }
     }
 

@@ -163,7 +163,7 @@ public final class ARXLayer {
 
     private Animator.Interpolator exitEasing = Easing.EASE_IN_QUART.interpolator();
 
-    private Shadow shadow = Shadow.MEDIUM;
+    private Shadow shadow = Shadow.NONE;
 
     private float scale = 0.96f;
 
@@ -204,7 +204,9 @@ public final class ARXLayer {
      */
     private float opacity;
 
-    /** Highest opacity reached while the layer is open, so hosts can render translucent overlays. */
+    /**
+     * Highest opacity reached while the layer is open, so hosts can render translucent overlays.
+     */
     private float maximumOpacity = 1f;
 
     /** Non-null while the overlay is attached to a window (including the close animation). */

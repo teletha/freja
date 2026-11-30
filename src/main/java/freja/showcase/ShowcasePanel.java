@@ -302,20 +302,20 @@ public final class ShowcasePanel extends JPanel {
 
     private void messageDialog(String title, String message, boolean confirm) {
         ARXDialog[] holder = new ARXDialog[1];
-        JPanel content = transparent(new MigLayout("insets 20, gap 16", "[grow,fill]", "[][]"));
+        JPanel content = transparent(new MigLayout("insets 4, gap 12", "[grow,fill]", "[][]"));
         content.add(label(message, Theme.font(Font.PLAIN, 13), Theme.TEXT), "wrap");
 
         JPanel actions = transparent(new MigLayout("insets 0, gap 10, align right", "[][]"));
         if (confirm) {
-            actions.add(new ARXButton("キャンセル", null, ARXButton.Variant.SECONDARY, () -> holder[0].close()));
+            actions.add(new ARXButton("キャンセル", null, ARXButton.Variant.SECONDARY, () -> holder[0].close()).pill());
         }
         actions.add(new ARXButton("OK", null, ARXButton.Variant.PRIMARY, () -> {
             report("ダイアログ: OK を押しました");
             holder[0].close();
-        }));
+        }).pill());
         content.add(actions, "growx");
 
-        holder[0] = new ARXDialog(this, content).title(title).size(360, confirm ? 170 : 150);
+        holder[0] = new ARXDialog(this, content).title(title);
         holder[0].show();
     }
 
@@ -418,13 +418,15 @@ public final class ShowcasePanel extends JPanel {
     }
 
     private ARXPopup buildPopup(Component owner, ARXPopup.Side side) {
-        JPanel panel = transparent(new MigLayout("insets 6, gap 4, fillx", "[fill]", "[]"));
-        for (String text : new String[] {"項目 1", "項目 2", "項目 3"}) {
-            ARXButton item = new ARXButton(text, null, ARXButton.Variant.SECONDARY, () -> report("ポップアップ項目: " + text));
-            item.setForeground(ThemedColor.of("PopupMenu.foreground", Color.WHITE));
-            panel.add(item, "wrap, growx");
-        }
-        return new ARXPopup(owner, panel).size(150, 120).anchor(owner, side).gap(8);
+        return new ARXPopup(owner, () -> {
+            JPanel panel = transparent(new MigLayout("insets 6, gap 4, fillx", "[fill]", "[]"));
+            for (String text : new String[] {"項目 1", "項目 2", "項目 3"}) {
+                ARXButton item = new ARXButton(text, null, ARXButton.Variant.SECONDARY, () -> report("ポップアップ項目: " + text));
+                item.setForeground(ThemedColor.of("PopupMenu.foreground", Color.WHITE));
+                panel.add(item, "wrap, growx");
+            }
+            return panel;
+        }).size(150, 120).anchor(owner, side).gap(8);
     }
 
     // ------------------------------------------------------------------

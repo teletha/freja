@@ -109,8 +109,8 @@ public final class ARXToast {
     /** Highest opacity a notice reaches while open, 0..1. */
     private static float defaultOpacity = 0.75f;
 
-    /** Frames of the stack reflow; 16ms per frame, so 24 frames is roughly 380ms. */
-    private static final int REFLOW_FRAMES = 24;
+    /** Duration of the stack reflow, in milliseconds. */
+    private static final int REFLOW_DURATION = 500;
 
     /** Toasts currently visible, used to stack them per window and corner. */
     private static final List<ARXToast> VISIBLE = new ArrayList<>();
@@ -134,7 +134,7 @@ public final class ARXToast {
 
     private JWindow screenWindow;
 
-    private int exitDuration = 160;
+    private int exitDuration = 500;
 
     private int timeout = defaultTimeout;
 
@@ -146,6 +146,9 @@ public final class ARXToast {
     private Timer slideTimer;
 
     private Timer dismissTimer;
+
+    /** Removes this toast from the stack when its close animation has finished. */
+    private Timer deregisterTimer;
 
     private PropertyChangeListener workerListener;
 
@@ -393,8 +396,15 @@ public final class ARXToast {
             worker.removePropertyChangeListener(workerListener);
             workerListener = null;
         }
-        deregister();
         layer.close();
+        // Keep this toast in the stack until it has actually faded out, so the remaining notices
+        // start sliding at the same moment it disappears instead of while it is still visible.
+        deregisterTimer = new Timer(exitDuration, event -> {
+            deregisterTimer = null;
+            deregister();
+        });
+        deregisterTimer.setRepeats(false);
+        deregisterTimer.start();
         if (screenWindow != null) {
             JWindow window = screenWindow;
             screenWindow = null;
@@ -482,15 +492,34 @@ public final class ARXToast {
     }
 
     private void register() {
+        if (deregisterTimer != null) {
+            deregisterTimer.stop();
+            deregisterTimer = null;
+            // The same toast is being reopened before its old stack entry was removed.
+            deregister();
+        }
         if (counted) {
             return;
         }
         while (VISIBLE.size() >= maxToasts) {
-            VISIBLE.get(0).close();
+            ARXToast oldest = VISIBLE.get(0);
+            oldest.close();
+            // close() now only schedules the removal at the end of the fade; the limit still has
+            // to be enforced immediately, so drop the oldest entry here instead of spinning.
+            oldest.removeNow();
         }
         stackOffset = stackingOffset();
         VISIBLE.add(this);
         counted = true;
+    }
+
+    /** Removes this toast from the stack now, cancelling a pending fade-out removal. */
+    private void removeNow() {
+        if (deregisterTimer != null) {
+            deregisterTimer.stop();
+            deregisterTimer = null;
+        }
+        deregister();
     }
 
     private void deregister() {
@@ -517,15 +546,13 @@ public final class ARXToast {
         }
         int from = stackOffset;
         int delta = target - from;
-        int[] frame = {0};
+        long started = System.nanoTime();
         slideTimer = new Timer(16, event -> {
-            frame[0]++;
-            float t = Math.min(1f, frame[0] / (float) REFLOW_FRAMES);
-            float eased = 1f - (1f - t) * (1f - t) * (1f - t);
+            float elapsed = Math.min(1f, (System.nanoTime() - started) / (REFLOW_DURATION * 1_000_000f));
+            float eased = 1f - (1f - elapsed) * (1f - elapsed) * (1f - elapsed);
             stackOffset = from + Math.round(delta * eased);
             reposition();
-            if (t >= 1f) {
-                event.getSource();
+            if (elapsed >= 1f) {
                 ((Timer) event.getSource()).stop();
                 slideTimer = null;
             }

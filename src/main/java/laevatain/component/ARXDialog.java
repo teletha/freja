@@ -62,7 +62,7 @@ public final class ARXDialog {
 
     private static final Color BACKDROP = new Color(0, 0, 0, 115);
 
-    private static final int MIN_WIDTH = 360;
+    private static final int MIN_WIDTH = 300;
 
     private static final int MARGIN = 24;
 
@@ -108,9 +108,9 @@ public final class ARXDialog {
         body.setOpaque(false);
         body.add(content, BorderLayout.CENTER);
 
-        JPanel panel = new JPanel(new BorderLayout(0, 16));
+        JPanel panel = new JPanel(new BorderLayout(0, 12));
         panel.setOpaque(false);
-        panel.setBorder(BorderFactory.createEmptyBorder(22, 28, 26, 28));
+        panel.setBorder(BorderFactory.createEmptyBorder(18, 20, 18, 20));
         panel.add(header, BorderLayout.NORTH);
         panel.add(body, BorderLayout.CENTER);
 
@@ -137,7 +137,10 @@ public final class ARXDialog {
         return this;
     }
 
-    /** Pins the dialog size; -1 uses the content's preferred size. */
+    /**
+     * Sets the dialog size; -1 uses the content's preferred size. A value smaller than what the
+     * content needs is treated as a minimum, so the buttons and other children are never clipped.
+     */
     public ARXDialog size(int width, int height) {
         this.width = width;
         this.height = height;
@@ -228,7 +231,15 @@ public final class ARXDialog {
 
     private Dimension size() {
         Dimension preferred = layer.content().getPreferredSize();
-        return new Dimension(width >= 0 ? width : Math.max(preferred.width, MIN_WIDTH), height >= 0 ? height : preferred.height);
+        int resultWidth = Math.max(preferred.width, MIN_WIDTH);
+        int resultHeight = preferred.height;
+        if (width >= 0) {
+            resultWidth = Math.max(resultWidth, width);
+        }
+        if (height >= 0) {
+            resultHeight = Math.max(resultHeight, height);
+        }
+        return new Dimension(resultWidth, resultHeight);
     }
 
     /** A round, quiet "×" that only shows a hover plate when the pointer is over it. */
