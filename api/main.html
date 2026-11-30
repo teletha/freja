@@ -19,10 +19,10 @@
 		<link href="https://cdn.jsdelivr.net/npm/ress@4.0.0/dist/ress.min.css" rel="stylesheet"/>
 		<link href="main.css" rel="stylesheet"/>
 	</head>
-	<body class="U">
-		<header class="V" date="2026-11-30">
-			<h1 class="h"><a href="index.html"><code>Freja</code></a></h1>
-			<nav class="BB"><a href="api/main.html" id="API"><svg class="package">
+	<body class="r">
+		<header class="s" date="2026-11-30">
+			<h1 class="U"><a href="index.html"><code>Freja</code></a></h1>
+			<nav class="b"><a href="api/main.html" id="API"><svg class="package">
 						<use href="main.svg#package"/>
 					</svg>
 				</a><a href="doc/changelog.html" id="Activity"><svg class="activity">
@@ -35,16 +35,16 @@
 						<use href="main.svg#github"/>
 					</svg>
 				</a></nav>
-			<div class="P"><a aria-label="Change color scheme" id="theme"><svg class="sun">
+			<div class="x"><a aria-label="Change color scheme" id="theme"><svg class="sun">
 						<use href="main.svg#sun"/>
 					</svg><svg class="moon">
 						<use href="main.svg#moon"/>
 					</svg>
 				</a></div>
 		</header>
-		<nav class="Y"></nav>
-		<article class="W" id="Article">
-			<div class="HB">
+		<nav class="o"></nav>
+		<article class="p" id="Article">
+			<div class="S">
 				<section class="A">
 					<h2>Freja API Overview</h2>
 					<p>This page provides a concise overview of the available APIs, including their purpose, key functionalities, and usage patterns. It serves as a starting point for developers to understand how to integrate and interact with the system effectively.</p>
@@ -310,6 +310,10 @@ displayed item is replaced whenever that translation changes, while the selected
 can adopt it first and style the table through the helpers later.</td>
 							</tr>
 							<tr>
+								<td><code><a href="api/laevatain.component.ARXDialog.html">ARXDialog</a></code></td>
+								<td>A centred modal-style dialog drawn on the owning window&apos;s overlay layer.</td>
+							</tr>
+							<tr>
 								<td><code><a href="api/laevatain.component.ARXTextField.html">ARXTextField</a></code></td>
 								<td>A text field whose contents can follow a Variable. Useful for values which are edited in
 place and also change elsewhere, such as the current name of a folder.</td>
@@ -325,6 +329,10 @@ their own rows can replace a plain list without changing its behaviour.</td>
 pressing, releasing, keyboard focus and the active look and feel all drive it the way they do for
 any other button; the component only paints the Fluent pill and glides the knob between the two
 positions.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.component.ARXToast.html">ARXToast</a></code></td>
+								<td>A transient notice or task progress indicator anchored to a corner of the owner&apos;s window.</td>
 							</tr>
 							<tr>
 								<td><code><a href="api/laevatain.component.ARXButton.html">ARXButton</a></code></td>
@@ -456,6 +464,10 @@ path, so the next build bundles them and a packaged application never needs the 
 								<td>The application entry point.</td>
 							</tr>
 							<tr>
+								<td><code><a href="api/freja.setting.NotificationSettings.html">NotificationSettings</a></code></td>
+								<td>Persisted defaults for toast notifications, edited from the settings page.</td>
+							</tr>
+							<tr>
 								<td><code><a href="api/freja.setting.WindowSettings.html">WindowSettings</a></code></td>
 								<td>Window layout values shared by the library pane and the file manager.</td>
 							</tr>
@@ -558,6 +570,14 @@ duration reported by libmpv.</td>
 						<h4>🛠️ Enum</h4>
 						<table>
 							<tr>
+								<td><code><a href="api/laevatain.component.ARXToast.Display.html">ARXToast.Display</a></code></td>
+								<td>Which display a screen-edge toast is placed on.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.component.ARXToast.Corner.html">ARXToast.Corner</a></code></td>
+								<td>The window corner a toast is pinned to.</td>
+							</tr>
+							<tr>
 								<td><code><a href="api/laevatain.component.ARXButton.Variant.html">ARXButton.Variant</a></code></td>
 								<td>Predefined button roles, each mapped to FlatLaf UI defaults.</td>
 							</tr>
@@ -572,6 +592,10 @@ duration reported by libmpv.</td>
 							<tr>
 								<td><code><a href="api/laevatain.component.ARXPopup.Animation.html">ARXPopup.Animation</a></code></td>
 								<td>The motion used when the popup opens and closes; both patterns fade as they slide.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.component.ARXPopup.Shadow.html">ARXPopup.Shadow</a></code></td>
+								<td>Presets for the soft shadow drawn around the popup.</td>
 							</tr>
 							<tr>
 								<td><code><a href="api/laevatain.component.ARXPopup.Side.html">ARXPopup.Side</a></code></td>
@@ -696,8 +720,8 @@ carry a short id, IntelliJ themes their look and feel class name.</td>
 				</section>
 			</div>
 		</article>
-		<aside class="Z"></aside>
-		<footer class="X">
+		<aside class="t"></aside>
+		<footer class="k">
 			<p>Powered by <a href="https://github.com/teletha/evergarden" target="_">Evergarden</a></p>
 		</footer>
 	</body>

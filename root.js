@@ -168,6 +168,11 @@ const root = {
 			"type": "Class"
 		},
 		{
+			"name": "ARXDialog",
+			"packageName": "laevatain.component",
+			"type": "Class"
+		},
+		{
 			"name": "ARXTextField",
 			"packageName": "laevatain.component",
 			"type": "Class"
@@ -181,6 +186,21 @@ const root = {
 			"name": "ARXToggle",
 			"packageName": "laevatain.component",
 			"type": "Class"
+		},
+		{
+			"name": "ARXToast",
+			"packageName": "laevatain.component",
+			"type": "Class"
+		},
+		{
+			"name": "ARXToast.Display",
+			"packageName": "laevatain.component",
+			"type": "Enum"
+		},
+		{
+			"name": "ARXToast.Corner",
+			"packageName": "laevatain.component",
+			"type": "Enum"
 		},
 		{
 			"name": "ARXButton",
@@ -229,6 +249,11 @@ const root = {
 		},
 		{
 			"name": "ARXPopup.Animation",
+			"packageName": "laevatain.component",
+			"type": "Enum"
+		},
+		{
+			"name": "ARXPopup.Shadow",
 			"packageName": "laevatain.component",
 			"type": "Enum"
 		},
@@ -470,6 +495,11 @@ const root = {
 		{
 			"name": "Freja",
 			"packageName": "freja",
+			"type": "Class"
+		},
+		{
+			"name": "NotificationSettings",
+			"packageName": "freja.setting",
 			"type": "Class"
 		},
 		{
