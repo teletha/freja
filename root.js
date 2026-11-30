@@ -11,10 +11,10 @@ const root = {
 		"laevatain.preference",
 		"freja.util",
 		"freja.mpv",
+		"freja",
 		"freja.showcase",
 		"freja.file",
 		"freja.file.ui",
-		"freja",
 		"freja.setting",
 		"freja.setting.ui",
 		"freja.media.scan",
@@ -40,11 +40,6 @@ const root = {
 		},
 		{
 			"name": "CheckThreadViolationRepaintManager",
-			"packageName": "laevatain.util",
-			"type": "Class"
-		},
-		{
-			"name": "ARXTheme",
 			"packageName": "laevatain.util",
 			"type": "Class"
 		},
@@ -155,6 +150,11 @@ const root = {
 		},
 		{
 			"name": "ARXFileChooser",
+			"packageName": "laevatain.component",
+			"type": "Class"
+		},
+		{
+			"name": "ARXFileChooser.ChooserLocations",
 			"packageName": "laevatain.component",
 			"type": "Class"
 		},
@@ -334,12 +334,12 @@ const root = {
 			"type": "Interface"
 		},
 		{
-			"name": "AppIcon",
+			"name": "Theme",
 			"packageName": "laevatain.preference",
-			"type": "Enum"
+			"type": "Class"
 		},
 		{
-			"name": "Theme",
+			"name": "Theme.Key",
 			"packageName": "laevatain.preference",
 			"type": "Class"
 		},
@@ -394,19 +394,9 @@ const root = {
 			"type": "Class"
 		},
 		{
-			"name": "ChooserLocations",
-			"packageName": "laevatain.preference",
-			"type": "Class"
-		},
-		{
 			"name": "Labeled",
 			"packageName": "laevatain.preference",
 			"type": "Functional"
-		},
-		{
-			"name": "AppIconSettings",
-			"packageName": "laevatain.preference",
-			"type": "Class"
 		},
 		{
 			"name": "AutoFont",
@@ -472,6 +462,11 @@ const root = {
 			"name": "MpvNative.UnavailableException",
 			"packageName": "freja.mpv",
 			"type": "Exception"
+		},
+		{
+			"name": "AppIcon",
+			"packageName": "freja",
+			"type": "Enum"
 		},
 		{
 			"name": "ShowcasePanel",
@@ -590,6 +585,11 @@ const root = {
 		},
 		{
 			"name": "FileTabsSettings",
+			"packageName": "freja.setting",
+			"type": "Class"
+		},
+		{
+			"name": "AppIconSettings",
 			"packageName": "freja.setting",
 			"type": "Class"
 		},

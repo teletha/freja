@@ -19,10 +19,10 @@
 		<link href="https://cdn.jsdelivr.net/npm/ress@4.0.0/dist/ress.min.css" rel="stylesheet"/>
 		<link href="main.css" rel="stylesheet"/>
 	</head>
-	<body class="l">
-		<header class="Q" date="2026-11-30">
-			<h1 class="R"><a href="index.html"><code>Freja</code></a></h1>
-			<nav class="S"><a href="api/main.html" id="API"><svg class="package">
+	<body class="O">
+		<header class="P" date="2026-11-30">
+			<h1 class="X"><a href="index.html"><code>Freja</code></a></h1>
+			<nav class="d"><a href="api/main.html" id="API"><svg class="package">
 						<use href="main.svg#package"/>
 					</svg>
 				</a><a href="doc/changelog.html" id="Activity"><svg class="activity">
@@ -35,16 +35,16 @@
 						<use href="main.svg#github"/>
 					</svg>
 				</a></nav>
-			<div class="T"><a aria-label="Change color scheme" id="theme"><svg class="sun">
+			<div class="e"><a aria-label="Change color scheme" id="theme"><svg class="sun">
 						<use href="main.svg#sun"/>
 					</svg><svg class="moon">
 						<use href="main.svg#moon"/>
 					</svg>
 				</a></div>
 		</header>
-		<nav class="V"></nav>
-		<article class="e" id="Article">
-			<div class="BB">
+		<nav class="R"></nav>
+		<article class="Q" id="Article">
+			<div class="M">
 				<section class="A">
 					<h2>Freja API Overview</h2>
 					<p>This page provides a concise overview of the available APIs, including their purpose, key functionalities, and usage patterns. It serves as a starting point for developers to understand how to integrate and interact with the system effectively.</p>
@@ -208,12 +208,6 @@ call site is seen. Logging rather than throwing keeps an existing violation from
 application.</td>
 							</tr>
 							<tr>
-								<td><code><a href="api/laevatain.util.ARXTheme.html">ARXTheme</a></code></td>
-								<td>The UIManager keys published by the ARX look and feel. The host writes these defaults once in its
-theme setup and the ARX components read them back; keeping the names here avoids string literals
-scattered across the UI code.</td>
-							</tr>
-							<tr>
 								<td><code><a href="api/laevatain.util.Language.html">Language</a></code></td>
 								<td>The localisation bridge for ARX components.</td>
 							</tr>
@@ -307,6 +301,10 @@ translation still reaches an item which is already on screen.</td>
 it closes. Each dialog passes its own key so the positions do not mix.</td>
 							</tr>
 							<tr>
+								<td><code><a href="api/laevatain.component.ARXFileChooser.ChooserLocations.html">ARXFileChooser.ChooserLocations</a></code></td>
+								<td>Remembers the last directory used by each chooser, keyed by the dialog that owns it.</td>
+							</tr>
+							<tr>
 								<td><code><a href="api/laevatain.component.ARXComboBox.html">ARXComboBox</a></code></td>
 								<td>A combo box whose items can follow live translations. Each source string passed to
 #setSources(String...) is translated through I#translate(String, Object...) and the
@@ -396,6 +394,12 @@ the caption stays in sync when the interface language changes.</td>
 								<td>The visual language of the application.</td>
 							</tr>
 							<tr>
+								<td><code><a href="api/laevatain.preference.Theme.Key.html">Theme.Key</a></code></td>
+								<td>UIManager keys published by the ARX look and feel. The host writes these defaults and ARX
+components read them back; keeping the names here avoids
+string literals scattered across the UI code.</td>
+							</tr>
+							<tr>
 								<td><code><a href="api/laevatain.preference.ThemeSettings.html">ThemeSettings</a></code></td>
 								<td>Persisted appearance values, read by Theme.</td>
 							</tr>
@@ -425,14 +429,6 @@ path, so the next build bundles them and a packaged application never needs the 
 							<tr>
 								<td><code><a href="api/laevatain.preference.Preferences.Preference.html">Preferences.Preference</a></code></td>
 								<td>An observable value with a default and optional validation rules.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/laevatain.preference.ChooserLocations.html">ChooserLocations</a></code></td>
-								<td>Remembers the last directory used by each file chooser, keyed by the dialog that owns it.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/laevatain.preference.AppIconSettings.html">AppIconSettings</a></code></td>
-								<td>The persisted window and taskbar icon design.</td>
 							</tr>
 							<tr>
 								<td><code><a href="api/freja.util.AutoFont.html">AutoFont</a></code></td>
@@ -542,6 +538,10 @@ so both the page and its search follow the language picked on the language secti
 							<tr>
 								<td><code><a href="api/freja.setting.FileTabsSettings.html">FileTabsSettings</a></code></td>
 								<td>Persisted pinned folders of the file manager.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/freja.setting.AppIconSettings.html">AppIconSettings</a></code></td>
+								<td>The persisted window and taskbar icon design.</td>
 							</tr>
 							<tr>
 								<td><code><a href="api/freja.media.scan.LibraryScanner.html">LibraryScanner</a></code></td>
@@ -654,7 +654,7 @@ duration reported by libmpv.</td>
 								<td>The side of the anchor on which the popup appears.</td>
 							</tr>
 							<tr>
-								<td><code><a href="api/laevatain.preference.AppIcon.html">AppIcon</a></code></td>
+								<td><code><a href="api/freja.AppIcon.html">AppIcon</a></code></td>
 								<td>The window icons Freja can switch between in the settings page. Each design is an SVG in
 icons/app, rendered by FlatSVGIcon at the exact size the caller asks for. This
 keeps the same vector pipeline as the rest of the interface and lets FlatLaf produce crisp
@@ -772,8 +772,8 @@ carry a short id, IntelliJ themes their look and feel class name.</td>
 				</section>
 			</div>
 		</article>
-		<aside class="j"></aside>
-		<footer class="m">
+		<aside class="S"></aside>
+		<footer class="N">
 			<p>Powered by <a href="https://github.com/teletha/evergarden" target="_">Evergarden</a></p>
 		</footer>
 	</body>
