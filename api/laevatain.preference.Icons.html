@@ -19,10 +19,10 @@
 		<link href="https://cdn.jsdelivr.net/npm/ress@4.0.0/dist/ress.min.css" rel="stylesheet"/>
 		<link href="main.css" rel="stylesheet"/>
 	</head>
-	<body class="o">
-		<header class="p" date="2026-11-30">
-			<h1 class="O"><a href="index.html"><code>Freja</code></a></h1>
-			<nav class="T"><a href="api/main.html" id="API"><svg class="package">
+	<body class="N">
+		<header class="O" date="2026-11-30">
+			<h1 class="BB"><a href="index.html"><code>Freja</code></a></h1>
+			<nav class="CB"><a href="api/main.html" id="API"><svg class="package">
 						<use href="main.svg#package"/>
 					</svg>
 				</a><a href="doc/changelog.html" id="Activity"><svg class="activity">
@@ -35,24 +35,24 @@
 						<use href="main.svg#github"/>
 					</svg>
 				</a></nav>
-			<div class="z"><a aria-label="Change color scheme" id="theme"><svg class="sun">
+			<div class="y"><a aria-label="Change color scheme" id="theme"><svg class="sun">
 						<use href="main.svg#sun"/>
 					</svg><svg class="moon">
 						<use href="main.svg#moon"/>
 					</svg>
 				</a></div>
 		</header>
-		<nav class="k"></nav>
-		<article class="n" id="Article">
-			<section class="DB"><code class="f">laevatain.preference</code>
-				<h2 class="Class V"><code class="w">Icons</code></h2>
-				<div class="P"></div><span class="A"><p>Bundled SVG icons loaded from the classpath. The application stays offline-capable because the
+		<nav class="R"></nav>
+		<article class="P" id="Article">
+			<section class="M"><code class="DB">laevatain.preference</code>
+				<h2 class="Class i"><code class="T">Icons</code></h2>
+				<div class="d"></div><span class="A"><p>Bundled SVG icons loaded from the classpath. The application stays offline-capable because the
 assets are shipped under <code>src/main/resources/icons/mdi</code>. During development, missing icons
 are fetched once from Iconify and cached in the source resource tree and in the compiled class
 path, so the next build bundles them and a packaged application never needs the network.</p></span></section>
-			<section class="DB" id="of(java.lang.String,int,java.awt.Color)">
-				<h2 class="FB"><i class="STATIC PUBLIC"></i><code class="w">of</code><code class="U">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">iconifyName</code>, <code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="y"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
-				<table class="u">
+			<section class="M" id="of(java.lang.String,int,java.awt.Color)">
+				<h2 class="V"><i class="PUBLIC STATIC"></i><code class="T">of</code><code class="v">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">iconifyName</code>, <code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="K"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
+				<table class="LB">
 					<tr class="j">
 						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">iconifyName</code></td>
 						<td><span><p>the icon name, with or without an <code>mdi:</code> prefix</p></span></td>
@@ -65,7 +65,7 @@ path, so the next build bundles them and a packaged application never needs the 
 						<td><code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code></td>
 						<td><span><p>the tint colour (may be a <code><a aria-label="laevatain.preference.Theme" href="api/laevatain.preference.Theme.html">Theme</a></code> dynamic colour)</p></span></td>
 					</tr>
-					<tr class="x">
+					<tr class="L">
 						<td><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></td>
 						<td><span><p>the loaded icon</p></span></td>
 					</tr>
@@ -84,9 +84,9 @@ completes. Invalid names or failed downloads also return the fallback.</li>
 Set <code>-Dfreja.icons.download=false</code> to force offline behaviour and
 <code>-Dfreja.icons.endpoint=...</code> to override the Iconify base URL.
 </span></section>
-			<section class="DB" id="raw(java.lang.String,int)">
-				<h2 class="FB"><i class="STATIC PUBLIC"></i><code class="w">raw</code><code class="U">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">iconifyName</code>, <code>int</code><code class="parameterName">size</code>)</code><i class="y"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
-				<table class="u">
+			<section class="M" id="raw(java.lang.String,int)">
+				<h2 class="V"><i class="PUBLIC STATIC"></i><code class="T">raw</code><code class="v">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">iconifyName</code>, <code>int</code><code class="parameterName">size</code>)</code><i class="K"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
+				<table class="LB">
 					<tr class="j">
 						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">iconifyName</code></td>
 						<td></td>
@@ -95,14 +95,14 @@ Set <code>-Dfreja.icons.download=false</code> to force offline behaviour and
 						<td><code>int</code><code class="parameterName">size</code></td>
 						<td></td>
 					</tr>
-					<tr class="x">
+					<tr class="L">
 						<td><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></td>
 						<td></td>
 					</tr>
 				</table><span class="A"><p>Loads an icon without tinting it, preserving the colours of icon sets such as Material Icon Theme.</p></span></section>
-			<section class="DB" id="nav(java.lang.String,java.awt.Color)">
-				<h2 class="FB"><i class="STATIC PUBLIC"></i><code class="w">nav</code><code class="U">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">iconifyName</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="y"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
-				<table class="u">
+			<section class="M" id="nav(java.lang.String,java.awt.Color)">
+				<h2 class="V"><i class="PUBLIC STATIC"></i><code class="T">nav</code><code class="v">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">iconifyName</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="K"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
+				<table class="LB">
 					<tr class="j">
 						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">iconifyName</code></td>
 						<td><span><p>the icon name, with or without an <code>mdi:</code> prefix</p></span></td>
@@ -111,15 +111,15 @@ Set <code>-Dfreja.icons.download=false</code> to force offline behaviour and
 						<td><code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code></td>
 						<td><span><p>the tint colour</p></span></td>
 					</tr>
-					<tr class="x">
+					<tr class="L">
 						<td><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></td>
 						<td><span><p>the icon at the shared navigation size</p></span></td>
 					</tr>
 				</table><span class="A"><p>An icon for a navigation row, sized from the shared <code>ARX.navIconSize</code> UI default. All
 navigation lists use the same value, so their icons and text columns stay in step.</p></span></section>
-			<section class="DB" id="navLetter(java.lang.String,java.awt.Color)">
-				<h2 class="FB"><i class="STATIC PUBLIC"></i><code class="w">navLetter</code><code class="U">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">text</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="y"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
-				<table class="u">
+			<section class="M" id="navLetter(java.lang.String,java.awt.Color)">
+				<h2 class="V"><i class="PUBLIC STATIC"></i><code class="T">navLetter</code><code class="v">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">text</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="K"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
+				<table class="LB">
 					<tr class="j">
 						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">text</code></td>
 						<td></td>
@@ -128,14 +128,14 @@ navigation lists use the same value, so their icons and text columns stay in ste
 						<td><code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code></td>
 						<td></td>
 					</tr>
-					<tr class="x">
+					<tr class="L">
 						<td><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></td>
 						<td></td>
 					</tr>
 				</table><span class="A"><p>A glyph icon at the shared navigation size, for captions which read better as a letter.</p></span></section>
-			<section class="DB" id="plus(int,java.awt.Color)">
-				<h2 class="FB"><i class="STATIC PUBLIC"></i><code class="w">plus</code><code class="U">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="y"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
-				<table class="u">
+			<section class="M" id="plus(int,java.awt.Color)">
+				<h2 class="V"><i class="PUBLIC STATIC"></i><code class="T">plus</code><code class="v">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="K"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
+				<table class="LB">
 					<tr class="j">
 						<td><code>int</code><code class="parameterName">size</code></td>
 						<td></td>
@@ -144,15 +144,15 @@ navigation lists use the same value, so their icons and text columns stay in ste
 						<td><code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code></td>
 						<td></td>
 					</tr>
-					<tr class="x">
+					<tr class="L">
 						<td><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></td>
 						<td></td>
 					</tr>
 				</table>
 			</section>
-			<section class="DB" id="close(int,java.awt.Color)">
-				<h2 class="FB"><i class="STATIC PUBLIC"></i><code class="w">close</code><code class="U">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="y"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
-				<table class="u">
+			<section class="M" id="close(int,java.awt.Color)">
+				<h2 class="V"><i class="PUBLIC STATIC"></i><code class="T">close</code><code class="v">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="K"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
+				<table class="LB">
 					<tr class="j">
 						<td><code>int</code><code class="parameterName">size</code></td>
 						<td></td>
@@ -161,15 +161,15 @@ navigation lists use the same value, so their icons and text columns stay in ste
 						<td><code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code></td>
 						<td></td>
 					</tr>
-					<tr class="x">
+					<tr class="L">
 						<td><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></td>
 						<td></td>
 					</tr>
 				</table>
 			</section>
-			<section class="DB" id="trash(int,java.awt.Color)">
-				<h2 class="FB"><i class="STATIC PUBLIC"></i><code class="w">trash</code><code class="U">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="y"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
-				<table class="u">
+			<section class="M" id="trash(int,java.awt.Color)">
+				<h2 class="V"><i class="PUBLIC STATIC"></i><code class="T">trash</code><code class="v">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="K"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
+				<table class="LB">
 					<tr class="j">
 						<td><code>int</code><code class="parameterName">size</code></td>
 						<td></td>
@@ -178,14 +178,14 @@ navigation lists use the same value, so their icons and text columns stay in ste
 						<td><code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code></td>
 						<td></td>
 					</tr>
-					<tr class="x">
+					<tr class="L">
 						<td><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></td>
 						<td></td>
 					</tr>
 				</table><span class="A"><p>A trash can, used for operations which remove files from disk.</p></span></section>
-			<section class="DB" id="star(int,java.awt.Color,boolean)">
-				<h2 class="FB"><i class="STATIC PUBLIC"></i><code class="w">star</code><code class="U">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>, <code>boolean</code><code class="parameterName">filled</code>)</code><i class="y"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
-				<table class="u">
+			<section class="M" id="star(int,java.awt.Color,boolean)">
+				<h2 class="V"><i class="PUBLIC STATIC"></i><code class="T">star</code><code class="v">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>, <code>boolean</code><code class="parameterName">filled</code>)</code><i class="K"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
+				<table class="LB">
 					<tr class="j">
 						<td><code>int</code><code class="parameterName">size</code></td>
 						<td></td>
@@ -198,15 +198,15 @@ navigation lists use the same value, so their icons and text columns stay in ste
 						<td><code>boolean</code><code class="parameterName">filled</code></td>
 						<td></td>
 					</tr>
-					<tr class="x">
+					<tr class="L">
 						<td><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></td>
 						<td></td>
 					</tr>
 				</table>
 			</section>
-			<section class="DB" id="folder(int,java.awt.Color)">
-				<h2 class="FB"><i class="STATIC PUBLIC"></i><code class="w">folder</code><code class="U">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="y"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
-				<table class="u">
+			<section class="M" id="folder(int,java.awt.Color)">
+				<h2 class="V"><i class="PUBLIC STATIC"></i><code class="T">folder</code><code class="v">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="K"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
+				<table class="LB">
 					<tr class="j">
 						<td><code>int</code><code class="parameterName">size</code></td>
 						<td></td>
@@ -215,15 +215,15 @@ navigation lists use the same value, so their icons and text columns stay in ste
 						<td><code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code></td>
 						<td></td>
 					</tr>
-					<tr class="x">
+					<tr class="L">
 						<td><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></td>
 						<td></td>
 					</tr>
 				</table>
 			</section>
-			<section class="DB" id="tag(int,java.awt.Color)">
-				<h2 class="FB"><i class="STATIC PUBLIC"></i><code class="w">tag</code><code class="U">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="y"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
-				<table class="u">
+			<section class="M" id="tag(int,java.awt.Color)">
+				<h2 class="V"><i class="PUBLIC STATIC"></i><code class="T">tag</code><code class="v">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="K"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
+				<table class="LB">
 					<tr class="j">
 						<td><code>int</code><code class="parameterName">size</code></td>
 						<td></td>
@@ -232,15 +232,15 @@ navigation lists use the same value, so their icons and text columns stay in ste
 						<td><code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code></td>
 						<td></td>
 					</tr>
-					<tr class="x">
+					<tr class="L">
 						<td><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></td>
 						<td></td>
 					</tr>
 				</table>
 			</section>
-			<section class="DB" id="letter(java.lang.String,int,java.awt.Color)">
-				<h2 class="FB"><i class="STATIC PUBLIC"></i><code class="w">letter</code><code class="U">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">text</code>, <code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="y"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
-				<table class="u">
+			<section class="M" id="letter(java.lang.String,int,java.awt.Color)">
+				<h2 class="V"><i class="PUBLIC STATIC"></i><code class="T">letter</code><code class="v">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">text</code>, <code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="K"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
+				<table class="LB">
 					<tr class="j">
 						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">text</code></td>
 						<td></td>
@@ -253,15 +253,15 @@ navigation lists use the same value, so their icons and text columns stay in ste
 						<td><code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code></td>
 						<td></td>
 					</tr>
-					<tr class="x">
+					<tr class="L">
 						<td><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></td>
 						<td></td>
 					</tr>
 				</table><span class="A"><p>A glyph icon painted with the configured application font, for the cases where a letter reads
 better than an outline: the font row shows an &quot;A&quot; in the very typeface it configures.</p></span></section>
-			<section class="DB" id="contrast(int,java.awt.Color)">
-				<h2 class="FB"><i class="STATIC PUBLIC"></i><code class="w">contrast</code><code class="U">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="y"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
-				<table class="u">
+			<section class="M" id="contrast(int,java.awt.Color)">
+				<h2 class="V"><i class="PUBLIC STATIC"></i><code class="T">contrast</code><code class="v">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="K"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
+				<table class="LB">
 					<tr class="j">
 						<td><code>int</code><code class="parameterName">size</code></td>
 						<td></td>
@@ -270,14 +270,14 @@ better than an outline: the font row shows an &quot;A&quot; in the very typeface
 						<td><code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code></td>
 						<td></td>
 					</tr>
-					<tr class="x">
+					<tr class="L">
 						<td><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></td>
 						<td></td>
 					</tr>
 				</table><span class="A"><p>The theme glyph: an outlined circle with its right half filled, like the contrast symbol.</p></span></section>
-			<section class="DB" id="settings(int,java.awt.Color)">
-				<h2 class="FB"><i class="STATIC PUBLIC"></i><code class="w">settings</code><code class="U">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="y"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
-				<table class="u">
+			<section class="M" id="settings(int,java.awt.Color)">
+				<h2 class="V"><i class="PUBLIC STATIC"></i><code class="T">settings</code><code class="v">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="K"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
+				<table class="LB">
 					<tr class="j">
 						<td><code>int</code><code class="parameterName">size</code></td>
 						<td></td>
@@ -286,15 +286,15 @@ better than an outline: the font row shows an &quot;A&quot; in the very typeface
 						<td><code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code></td>
 						<td></td>
 					</tr>
-					<tr class="x">
+					<tr class="L">
 						<td><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></td>
 						<td></td>
 					</tr>
 				</table>
 			</section>
-			<section class="DB" id="exportSettings(int,java.awt.Color)">
-				<h2 class="FB"><i class="STATIC PUBLIC"></i><code class="w">exportSettings</code><code class="U">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="y"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
-				<table class="u">
+			<section class="M" id="exportSettings(int,java.awt.Color)">
+				<h2 class="V"><i class="PUBLIC STATIC"></i><code class="T">exportSettings</code><code class="v">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="K"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
+				<table class="LB">
 					<tr class="j">
 						<td><code>int</code><code class="parameterName">size</code></td>
 						<td></td>
@@ -303,14 +303,14 @@ better than an outline: the font row shows an &quot;A&quot; in the very typeface
 						<td><code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code></td>
 						<td></td>
 					</tr>
-					<tr class="x">
+					<tr class="L">
 						<td><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></td>
 						<td></td>
 					</tr>
 				</table><span class="A"><p>An arrow leaving a box: write the whole user profile to a file.</p></span></section>
-			<section class="DB" id="importSettings(int,java.awt.Color)">
-				<h2 class="FB"><i class="STATIC PUBLIC"></i><code class="w">importSettings</code><code class="U">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="y"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
-				<table class="u">
+			<section class="M" id="importSettings(int,java.awt.Color)">
+				<h2 class="V"><i class="PUBLIC STATIC"></i><code class="T">importSettings</code><code class="v">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="K"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
+				<table class="LB">
 					<tr class="j">
 						<td><code>int</code><code class="parameterName">size</code></td>
 						<td></td>
@@ -319,14 +319,14 @@ better than an outline: the font row shows an &quot;A&quot; in the very typeface
 						<td><code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code></td>
 						<td></td>
 					</tr>
-					<tr class="x">
+					<tr class="L">
 						<td><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></td>
 						<td></td>
 					</tr>
 				</table><span class="A"><p>An arrow entering a box: restore the whole user profile from a file.</p></span></section>
-			<section class="DB" id="grid(int,java.awt.Color)">
-				<h2 class="FB"><i class="STATIC PUBLIC"></i><code class="w">grid</code><code class="U">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="y"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
-				<table class="u">
+			<section class="M" id="grid(int,java.awt.Color)">
+				<h2 class="V"><i class="PUBLIC STATIC"></i><code class="T">grid</code><code class="v">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="K"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
+				<table class="LB">
 					<tr class="j">
 						<td><code>int</code><code class="parameterName">size</code></td>
 						<td></td>
@@ -335,15 +335,15 @@ better than an outline: the font row shows an &quot;A&quot; in the very typeface
 						<td><code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code></td>
 						<td></td>
 					</tr>
-					<tr class="x">
+					<tr class="L">
 						<td><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></td>
 						<td></td>
 					</tr>
 				</table>
 			</section>
-			<section class="DB" id="clock(int,java.awt.Color)">
-				<h2 class="FB"><i class="STATIC PUBLIC"></i><code class="w">clock</code><code class="U">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="y"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
-				<table class="u">
+			<section class="M" id="clock(int,java.awt.Color)">
+				<h2 class="V"><i class="PUBLIC STATIC"></i><code class="T">clock</code><code class="v">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="K"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
+				<table class="LB">
 					<tr class="j">
 						<td><code>int</code><code class="parameterName">size</code></td>
 						<td></td>
@@ -352,15 +352,15 @@ better than an outline: the font row shows an &quot;A&quot; in the very typeface
 						<td><code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code></td>
 						<td></td>
 					</tr>
-					<tr class="x">
+					<tr class="L">
 						<td><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></td>
 						<td></td>
 					</tr>
 				</table>
 			</section>
-			<section class="DB" id="image(int,java.awt.Color)">
-				<h2 class="FB"><i class="STATIC PUBLIC"></i><code class="w">image</code><code class="U">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="y"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
-				<table class="u">
+			<section class="M" id="image(int,java.awt.Color)">
+				<h2 class="V"><i class="PUBLIC STATIC"></i><code class="T">image</code><code class="v">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="K"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
+				<table class="LB">
 					<tr class="j">
 						<td><code>int</code><code class="parameterName">size</code></td>
 						<td></td>
@@ -369,15 +369,15 @@ better than an outline: the font row shows an &quot;A&quot; in the very typeface
 						<td><code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code></td>
 						<td></td>
 					</tr>
-					<tr class="x">
+					<tr class="L">
 						<td><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></td>
 						<td></td>
 					</tr>
 				</table>
 			</section>
-			<section class="DB" id="search(int,java.awt.Color)">
-				<h2 class="FB"><i class="STATIC PUBLIC"></i><code class="w">search</code><code class="U">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="y"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
-				<table class="u">
+			<section class="M" id="search(int,java.awt.Color)">
+				<h2 class="V"><i class="PUBLIC STATIC"></i><code class="T">search</code><code class="v">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="K"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
+				<table class="LB">
 					<tr class="j">
 						<td><code>int</code><code class="parameterName">size</code></td>
 						<td></td>
@@ -386,15 +386,15 @@ better than an outline: the font row shows an &quot;A&quot; in the very typeface
 						<td><code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code></td>
 						<td></td>
 					</tr>
-					<tr class="x">
+					<tr class="L">
 						<td><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></td>
 						<td></td>
 					</tr>
 				</table>
 			</section>
-			<section class="DB" id="refresh(int,java.awt.Color)">
-				<h2 class="FB"><i class="STATIC PUBLIC"></i><code class="w">refresh</code><code class="U">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="y"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
-				<table class="u">
+			<section class="M" id="refresh(int,java.awt.Color)">
+				<h2 class="V"><i class="PUBLIC STATIC"></i><code class="T">refresh</code><code class="v">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="K"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
+				<table class="LB">
 					<tr class="j">
 						<td><code>int</code><code class="parameterName">size</code></td>
 						<td></td>
@@ -403,15 +403,15 @@ better than an outline: the font row shows an &quot;A&quot; in the very typeface
 						<td><code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code></td>
 						<td></td>
 					</tr>
-					<tr class="x">
+					<tr class="L">
 						<td><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></td>
 						<td></td>
 					</tr>
 				</table>
 			</section>
-			<section class="DB" id="play(int,java.awt.Color)">
-				<h2 class="FB"><i class="STATIC PUBLIC"></i><code class="w">play</code><code class="U">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="y"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
-				<table class="u">
+			<section class="M" id="play(int,java.awt.Color)">
+				<h2 class="V"><i class="PUBLIC STATIC"></i><code class="T">play</code><code class="v">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="K"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
+				<table class="LB">
 					<tr class="j">
 						<td><code>int</code><code class="parameterName">size</code></td>
 						<td></td>
@@ -420,15 +420,15 @@ better than an outline: the font row shows an &quot;A&quot; in the very typeface
 						<td><code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code></td>
 						<td></td>
 					</tr>
-					<tr class="x">
+					<tr class="L">
 						<td><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></td>
 						<td></td>
 					</tr>
 				</table>
 			</section>
-			<section class="DB" id="sun(int,java.awt.Color)">
-				<h2 class="FB"><i class="STATIC PUBLIC"></i><code class="w">sun</code><code class="U">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="y"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
-				<table class="u">
+			<section class="M" id="sun(int,java.awt.Color)">
+				<h2 class="V"><i class="PUBLIC STATIC"></i><code class="T">sun</code><code class="v">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="K"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
+				<table class="LB">
 					<tr class="j">
 						<td><code>int</code><code class="parameterName">size</code></td>
 						<td></td>
@@ -437,15 +437,15 @@ better than an outline: the font row shows an &quot;A&quot; in the very typeface
 						<td><code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code></td>
 						<td></td>
 					</tr>
-					<tr class="x">
+					<tr class="L">
 						<td><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></td>
 						<td></td>
 					</tr>
 				</table>
 			</section>
-			<section class="DB" id="moon(int,java.awt.Color)">
-				<h2 class="FB"><i class="STATIC PUBLIC"></i><code class="w">moon</code><code class="U">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="y"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
-				<table class="u">
+			<section class="M" id="moon(int,java.awt.Color)">
+				<h2 class="V"><i class="PUBLIC STATIC"></i><code class="T">moon</code><code class="v">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="K"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
+				<table class="LB">
 					<tr class="j">
 						<td><code>int</code><code class="parameterName">size</code></td>
 						<td></td>
@@ -454,15 +454,15 @@ better than an outline: the font row shows an &quot;A&quot; in the very typeface
 						<td><code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code></td>
 						<td></td>
 					</tr>
-					<tr class="x">
+					<tr class="L">
 						<td><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></td>
 						<td></td>
 					</tr>
 				</table>
 			</section>
-			<section class="DB" id="pause(int,java.awt.Color)">
-				<h2 class="FB"><i class="STATIC PUBLIC"></i><code class="w">pause</code><code class="U">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="y"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
-				<table class="u">
+			<section class="M" id="pause(int,java.awt.Color)">
+				<h2 class="V"><i class="PUBLIC STATIC"></i><code class="T">pause</code><code class="v">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="K"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
+				<table class="LB">
 					<tr class="j">
 						<td><code>int</code><code class="parameterName">size</code></td>
 						<td></td>
@@ -471,15 +471,15 @@ better than an outline: the font row shows an &quot;A&quot; in the very typeface
 						<td><code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code></td>
 						<td></td>
 					</tr>
-					<tr class="x">
+					<tr class="L">
 						<td><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></td>
 						<td></td>
 					</tr>
 				</table>
 			</section>
-			<section class="DB" id="chevron(int,java.awt.Color,boolean)">
-				<h2 class="FB"><i class="STATIC PUBLIC"></i><code class="w">chevron</code><code class="U">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>, <code>boolean</code><code class="parameterName">left</code>)</code><i class="y"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
-				<table class="u">
+			<section class="M" id="chevron(int,java.awt.Color,boolean)">
+				<h2 class="V"><i class="PUBLIC STATIC"></i><code class="T">chevron</code><code class="v">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>, <code>boolean</code><code class="parameterName">left</code>)</code><i class="K"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
+				<table class="LB">
 					<tr class="j">
 						<td><code>int</code><code class="parameterName">size</code></td>
 						<td></td>
@@ -492,15 +492,15 @@ better than an outline: the font row shows an &quot;A&quot; in the very typeface
 						<td><code>boolean</code><code class="parameterName">left</code></td>
 						<td></td>
 					</tr>
-					<tr class="x">
+					<tr class="L">
 						<td><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></td>
 						<td></td>
 					</tr>
 				</table>
 			</section>
-			<section class="DB" id="check(int,java.awt.Color)">
-				<h2 class="FB"><i class="STATIC PUBLIC"></i><code class="w">check</code><code class="U">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="y"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
-				<table class="u">
+			<section class="M" id="check(int,java.awt.Color)">
+				<h2 class="V"><i class="PUBLIC STATIC"></i><code class="T">check</code><code class="v">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="K"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
+				<table class="LB">
 					<tr class="j">
 						<td><code>int</code><code class="parameterName">size</code></td>
 						<td></td>
@@ -509,15 +509,15 @@ better than an outline: the font row shows an &quot;A&quot; in the very typeface
 						<td><code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code></td>
 						<td></td>
 					</tr>
-					<tr class="x">
+					<tr class="L">
 						<td><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></td>
 						<td></td>
 					</tr>
 				</table>
 			</section>
-			<section class="DB" id="clipboard(int,java.awt.Color)">
-				<h2 class="FB"><i class="STATIC PUBLIC"></i><code class="w">clipboard</code><code class="U">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="y"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
-				<table class="u">
+			<section class="M" id="clipboard(int,java.awt.Color)">
+				<h2 class="V"><i class="PUBLIC STATIC"></i><code class="T">clipboard</code><code class="v">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="K"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
+				<table class="LB">
 					<tr class="j">
 						<td><code>int</code><code class="parameterName">size</code></td>
 						<td></td>
@@ -526,14 +526,14 @@ better than an outline: the font row shows an &quot;A&quot; in the very typeface
 						<td><code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code></td>
 						<td></td>
 					</tr>
-					<tr class="x">
+					<tr class="L">
 						<td><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></td>
 						<td></td>
 					</tr>
 				</table><span class="A"><p>A clipboard page with a clip at the top, used for copying a file path.</p></span></section>
-			<section class="DB" id="pencil(int,java.awt.Color)">
-				<h2 class="FB"><i class="STATIC PUBLIC"></i><code class="w">pencil</code><code class="U">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="y"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
-				<table class="u">
+			<section class="M" id="pencil(int,java.awt.Color)">
+				<h2 class="V"><i class="PUBLIC STATIC"></i><code class="T">pencil</code><code class="v">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="K"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
+				<table class="LB">
 					<tr class="j">
 						<td><code>int</code><code class="parameterName">size</code></td>
 						<td></td>
@@ -542,14 +542,14 @@ better than an outline: the font row shows an &quot;A&quot; in the very typeface
 						<td><code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code></td>
 						<td></td>
 					</tr>
-					<tr class="x">
+					<tr class="L">
 						<td><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></td>
 						<td></td>
 					</tr>
 				</table><span class="A"><p>A pencil with an eraser, used for renaming.</p></span></section>
-			<section class="DB" id="sortName(int,java.awt.Color)">
-				<h2 class="FB"><i class="STATIC PUBLIC"></i><code class="w">sortName</code><code class="U">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="y"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
-				<table class="u">
+			<section class="M" id="sortName(int,java.awt.Color)">
+				<h2 class="V"><i class="PUBLIC STATIC"></i><code class="T">sortName</code><code class="v">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="K"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
+				<table class="LB">
 					<tr class="j">
 						<td><code>int</code><code class="parameterName">size</code></td>
 						<td></td>
@@ -558,14 +558,14 @@ better than an outline: the font row shows an &quot;A&quot; in the very typeface
 						<td><code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code></td>
 						<td></td>
 					</tr>
-					<tr class="x">
+					<tr class="L">
 						<td><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></td>
 						<td></td>
 					</tr>
 				</table><span class="A"><p>An &quot;A -&gt; Z&quot; glyph for sorting by name.</p></span></section>
-			<section class="DB" id="sortNewestFirst(int,java.awt.Color)">
-				<h2 class="FB"><i class="STATIC PUBLIC"></i><code class="w">sortNewestFirst</code><code class="U">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="y"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
-				<table class="u">
+			<section class="M" id="sortNewestFirst(int,java.awt.Color)">
+				<h2 class="V"><i class="PUBLIC STATIC"></i><code class="T">sortNewestFirst</code><code class="v">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="K"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
+				<table class="LB">
 					<tr class="j">
 						<td><code>int</code><code class="parameterName">size</code></td>
 						<td></td>
@@ -574,14 +574,14 @@ better than an outline: the font row shows an &quot;A&quot; in the very typeface
 						<td><code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code></td>
 						<td></td>
 					</tr>
-					<tr class="x">
+					<tr class="L">
 						<td><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></td>
 						<td></td>
 					</tr>
 				</table><span class="A"><p>A clock with an upward arrow: newest photos first.</p></span></section>
-			<section class="DB" id="sortOldestFirst(int,java.awt.Color)">
-				<h2 class="FB"><i class="STATIC PUBLIC"></i><code class="w">sortOldestFirst</code><code class="U">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="y"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
-				<table class="u">
+			<section class="M" id="sortOldestFirst(int,java.awt.Color)">
+				<h2 class="V"><i class="PUBLIC STATIC"></i><code class="T">sortOldestFirst</code><code class="v">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="K"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
+				<table class="LB">
 					<tr class="j">
 						<td><code>int</code><code class="parameterName">size</code></td>
 						<td></td>
@@ -590,14 +590,14 @@ better than an outline: the font row shows an &quot;A&quot; in the very typeface
 						<td><code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code></td>
 						<td></td>
 					</tr>
-					<tr class="x">
+					<tr class="L">
 						<td><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></td>
 						<td></td>
 					</tr>
 				</table><span class="A"><p>A clock with a downward arrow: oldest photos first.</p></span></section>
-			<section class="DB" id="sortBySize(int,java.awt.Color)">
-				<h2 class="FB"><i class="STATIC PUBLIC"></i><code class="w">sortBySize</code><code class="U">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="y"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
-				<table class="u">
+			<section class="M" id="sortBySize(int,java.awt.Color)">
+				<h2 class="V"><i class="PUBLIC STATIC"></i><code class="T">sortBySize</code><code class="v">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="K"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
+				<table class="LB">
 					<tr class="j">
 						<td><code>int</code><code class="parameterName">size</code></td>
 						<td></td>
@@ -606,14 +606,14 @@ better than an outline: the font row shows an &quot;A&quot; in the very typeface
 						<td><code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code></td>
 						<td></td>
 					</tr>
-					<tr class="x">
+					<tr class="L">
 						<td><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></td>
 						<td></td>
 					</tr>
 				</table><span class="A"><p>Three vertical bars of increasing height for sorting by size.</p></span></section>
-			<section class="DB" id="sortOrder(int,java.awt.Color)">
-				<h2 class="FB"><i class="STATIC PUBLIC"></i><code class="w">sortOrder</code><code class="U">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="y"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
-				<table class="u">
+			<section class="M" id="sortOrder(int,java.awt.Color)">
+				<h2 class="V"><i class="PUBLIC STATIC"></i><code class="T">sortOrder</code><code class="v">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="K"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></h2>
+				<table class="LB">
 					<tr class="j">
 						<td><code>int</code><code class="parameterName">size</code></td>
 						<td></td>
@@ -622,14 +622,14 @@ better than an outline: the font row shows an &quot;A&quot; in the very typeface
 						<td><code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code></td>
 						<td></td>
 					</tr>
-					<tr class="x">
+					<tr class="L">
 						<td><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></td>
 						<td></td>
 					</tr>
 				</table><span class="A"><p>Two opposed arrows, used as the heading icon for sort-order submenus.</p></span></section>
-			<section class="DB" id="markSelected(javax.swing.AbstractButton,boolean)">
-				<h2 class="FB"><i class="STATIC PUBLIC"></i><code class="w">markSelected</code><code class="U">(<code><a aria-label="javax.swing.AbstractButton 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/AbstractButton.html">AbstractButton</a></code><code class="parameterName">item</code>, <code>boolean</code><code class="parameterName">selected</code>)</code><i class="y"><code>void</code></i></h2>
-				<table class="u">
+			<section class="M" id="markSelected(javax.swing.AbstractButton,boolean)">
+				<h2 class="V"><i class="PUBLIC STATIC"></i><code class="T">markSelected</code><code class="v">(<code><a aria-label="javax.swing.AbstractButton 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/AbstractButton.html">AbstractButton</a></code><code class="parameterName">item</code>, <code>boolean</code><code class="parameterName">selected</code>)</code><i class="K"><code>void</code></i></h2>
+				<table class="LB">
 					<tr class="j">
 						<td><code><a aria-label="javax.swing.AbstractButton 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/AbstractButton.html">AbstractButton</a></code><code class="parameterName">item</code></td>
 						<td></td>
@@ -642,48 +642,48 @@ better than an outline: the font row shows an &quot;A&quot; in the very typeface
 FlatLaf suppresses the native check/radio mark when a custom icon is set, so the selected row
 is shown with a bold, accent-coloured label instead.</p></span></section>
 		</article>
-		<aside class="r">
-			<div class="h">
-				<h5 class="HB">Static Methods</h5>
+		<aside class="S">
+			<div class="AB">
+				<h5 class="W">Static Methods</h5>
 				<ul>
-					<li class="Z"><i class="STATIC PUBLIC"></i><code><a href="api/laevatain.preference.Icons.html#of(java.lang.String,int,java.awt.Color)">of</a></code><code class="U">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">iconifyName</code>, <code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="v"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
-					<li class="Z"><i class="STATIC PUBLIC"></i><code><a href="api/laevatain.preference.Icons.html#raw(java.lang.String,int)">raw</a></code><code class="U">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">iconifyName</code>, <code>int</code><code class="parameterName">size</code>)</code><i class="v"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
-					<li class="Z"><i class="STATIC PUBLIC"></i><code><a href="api/laevatain.preference.Icons.html#nav(java.lang.String,java.awt.Color)">nav</a></code><code class="U">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">iconifyName</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="v"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
-					<li class="Z"><i class="STATIC PUBLIC"></i><code><a href="api/laevatain.preference.Icons.html#navLetter(java.lang.String,java.awt.Color)">navLetter</a></code><code class="U">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">text</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="v"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
-					<li class="Z"><i class="STATIC PUBLIC"></i><code><a href="api/laevatain.preference.Icons.html#plus(int,java.awt.Color)">plus</a></code><code class="U">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="v"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
-					<li class="Z"><i class="STATIC PUBLIC"></i><code><a href="api/laevatain.preference.Icons.html#close(int,java.awt.Color)">close</a></code><code class="U">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="v"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
-					<li class="Z"><i class="STATIC PUBLIC"></i><code><a href="api/laevatain.preference.Icons.html#trash(int,java.awt.Color)">trash</a></code><code class="U">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="v"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
-					<li class="Z"><i class="STATIC PUBLIC"></i><code><a href="api/laevatain.preference.Icons.html#star(int,java.awt.Color,boolean)">star</a></code><code class="U">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>, <code>boolean</code><code class="parameterName">filled</code>)</code><i class="v"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
-					<li class="Z"><i class="STATIC PUBLIC"></i><code><a href="api/laevatain.preference.Icons.html#folder(int,java.awt.Color)">folder</a></code><code class="U">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="v"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
-					<li class="Z"><i class="STATIC PUBLIC"></i><code><a href="api/laevatain.preference.Icons.html#tag(int,java.awt.Color)">tag</a></code><code class="U">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="v"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
-					<li class="Z"><i class="STATIC PUBLIC"></i><code><a href="api/laevatain.preference.Icons.html#letter(java.lang.String,int,java.awt.Color)">letter</a></code><code class="U">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">text</code>, <code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="v"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
-					<li class="Z"><i class="STATIC PUBLIC"></i><code><a href="api/laevatain.preference.Icons.html#contrast(int,java.awt.Color)">contrast</a></code><code class="U">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="v"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
-					<li class="Z"><i class="STATIC PUBLIC"></i><code><a href="api/laevatain.preference.Icons.html#settings(int,java.awt.Color)">settings</a></code><code class="U">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="v"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
-					<li class="Z"><i class="STATIC PUBLIC"></i><code><a href="api/laevatain.preference.Icons.html#exportSettings(int,java.awt.Color)">exportSettings</a></code><code class="U">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="v"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
-					<li class="Z"><i class="STATIC PUBLIC"></i><code><a href="api/laevatain.preference.Icons.html#importSettings(int,java.awt.Color)">importSettings</a></code><code class="U">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="v"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
-					<li class="Z"><i class="STATIC PUBLIC"></i><code><a href="api/laevatain.preference.Icons.html#grid(int,java.awt.Color)">grid</a></code><code class="U">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="v"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
-					<li class="Z"><i class="STATIC PUBLIC"></i><code><a href="api/laevatain.preference.Icons.html#clock(int,java.awt.Color)">clock</a></code><code class="U">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="v"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
-					<li class="Z"><i class="STATIC PUBLIC"></i><code><a href="api/laevatain.preference.Icons.html#image(int,java.awt.Color)">image</a></code><code class="U">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="v"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
-					<li class="Z"><i class="STATIC PUBLIC"></i><code><a href="api/laevatain.preference.Icons.html#search(int,java.awt.Color)">search</a></code><code class="U">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="v"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
-					<li class="Z"><i class="STATIC PUBLIC"></i><code><a href="api/laevatain.preference.Icons.html#refresh(int,java.awt.Color)">refresh</a></code><code class="U">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="v"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
-					<li class="Z"><i class="STATIC PUBLIC"></i><code><a href="api/laevatain.preference.Icons.html#play(int,java.awt.Color)">play</a></code><code class="U">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="v"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
-					<li class="Z"><i class="STATIC PUBLIC"></i><code><a href="api/laevatain.preference.Icons.html#sun(int,java.awt.Color)">sun</a></code><code class="U">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="v"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
-					<li class="Z"><i class="STATIC PUBLIC"></i><code><a href="api/laevatain.preference.Icons.html#moon(int,java.awt.Color)">moon</a></code><code class="U">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="v"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
-					<li class="Z"><i class="STATIC PUBLIC"></i><code><a href="api/laevatain.preference.Icons.html#pause(int,java.awt.Color)">pause</a></code><code class="U">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="v"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
-					<li class="Z"><i class="STATIC PUBLIC"></i><code><a href="api/laevatain.preference.Icons.html#chevron(int,java.awt.Color,boolean)">chevron</a></code><code class="U">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>, <code>boolean</code><code class="parameterName">left</code>)</code><i class="v"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
-					<li class="Z"><i class="STATIC PUBLIC"></i><code><a href="api/laevatain.preference.Icons.html#check(int,java.awt.Color)">check</a></code><code class="U">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="v"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
-					<li class="Z"><i class="STATIC PUBLIC"></i><code><a href="api/laevatain.preference.Icons.html#clipboard(int,java.awt.Color)">clipboard</a></code><code class="U">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="v"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
-					<li class="Z"><i class="STATIC PUBLIC"></i><code><a href="api/laevatain.preference.Icons.html#pencil(int,java.awt.Color)">pencil</a></code><code class="U">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="v"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
-					<li class="Z"><i class="STATIC PUBLIC"></i><code><a href="api/laevatain.preference.Icons.html#sortName(int,java.awt.Color)">sortName</a></code><code class="U">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="v"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
-					<li class="Z"><i class="STATIC PUBLIC"></i><code><a href="api/laevatain.preference.Icons.html#sortNewestFirst(int,java.awt.Color)">sortNewestFirst</a></code><code class="U">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="v"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
-					<li class="Z"><i class="STATIC PUBLIC"></i><code><a href="api/laevatain.preference.Icons.html#sortOldestFirst(int,java.awt.Color)">sortOldestFirst</a></code><code class="U">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="v"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
-					<li class="Z"><i class="STATIC PUBLIC"></i><code><a href="api/laevatain.preference.Icons.html#sortBySize(int,java.awt.Color)">sortBySize</a></code><code class="U">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="v"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
-					<li class="Z"><i class="STATIC PUBLIC"></i><code><a href="api/laevatain.preference.Icons.html#sortOrder(int,java.awt.Color)">sortOrder</a></code><code class="U">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="v"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
-					<li class="Z"><i class="STATIC PUBLIC"></i><code><a href="api/laevatain.preference.Icons.html#markSelected(javax.swing.AbstractButton,boolean)">markSelected</a></code><code class="U">(<code><a aria-label="javax.swing.AbstractButton 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/AbstractButton.html">AbstractButton</a></code><code class="parameterName">item</code>, <code>boolean</code><code class="parameterName">selected</code>)</code><i class="v"><code>void</code></i></li>
+					<li class="g"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Icons.html#of(java.lang.String,int,java.awt.Color)">of</a></code><code class="v">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">iconifyName</code>, <code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="U"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
+					<li class="g"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Icons.html#raw(java.lang.String,int)">raw</a></code><code class="v">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">iconifyName</code>, <code>int</code><code class="parameterName">size</code>)</code><i class="U"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
+					<li class="g"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Icons.html#nav(java.lang.String,java.awt.Color)">nav</a></code><code class="v">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">iconifyName</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="U"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
+					<li class="g"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Icons.html#navLetter(java.lang.String,java.awt.Color)">navLetter</a></code><code class="v">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">text</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="U"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
+					<li class="g"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Icons.html#plus(int,java.awt.Color)">plus</a></code><code class="v">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="U"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
+					<li class="g"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Icons.html#close(int,java.awt.Color)">close</a></code><code class="v">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="U"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
+					<li class="g"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Icons.html#trash(int,java.awt.Color)">trash</a></code><code class="v">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="U"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
+					<li class="g"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Icons.html#star(int,java.awt.Color,boolean)">star</a></code><code class="v">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>, <code>boolean</code><code class="parameterName">filled</code>)</code><i class="U"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
+					<li class="g"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Icons.html#folder(int,java.awt.Color)">folder</a></code><code class="v">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="U"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
+					<li class="g"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Icons.html#tag(int,java.awt.Color)">tag</a></code><code class="v">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="U"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
+					<li class="g"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Icons.html#letter(java.lang.String,int,java.awt.Color)">letter</a></code><code class="v">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">text</code>, <code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="U"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
+					<li class="g"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Icons.html#contrast(int,java.awt.Color)">contrast</a></code><code class="v">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="U"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
+					<li class="g"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Icons.html#settings(int,java.awt.Color)">settings</a></code><code class="v">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="U"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
+					<li class="g"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Icons.html#exportSettings(int,java.awt.Color)">exportSettings</a></code><code class="v">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="U"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
+					<li class="g"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Icons.html#importSettings(int,java.awt.Color)">importSettings</a></code><code class="v">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="U"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
+					<li class="g"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Icons.html#grid(int,java.awt.Color)">grid</a></code><code class="v">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="U"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
+					<li class="g"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Icons.html#clock(int,java.awt.Color)">clock</a></code><code class="v">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="U"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
+					<li class="g"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Icons.html#image(int,java.awt.Color)">image</a></code><code class="v">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="U"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
+					<li class="g"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Icons.html#search(int,java.awt.Color)">search</a></code><code class="v">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="U"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
+					<li class="g"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Icons.html#refresh(int,java.awt.Color)">refresh</a></code><code class="v">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="U"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
+					<li class="g"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Icons.html#play(int,java.awt.Color)">play</a></code><code class="v">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="U"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
+					<li class="g"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Icons.html#sun(int,java.awt.Color)">sun</a></code><code class="v">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="U"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
+					<li class="g"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Icons.html#moon(int,java.awt.Color)">moon</a></code><code class="v">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="U"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
+					<li class="g"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Icons.html#pause(int,java.awt.Color)">pause</a></code><code class="v">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="U"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
+					<li class="g"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Icons.html#chevron(int,java.awt.Color,boolean)">chevron</a></code><code class="v">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>, <code>boolean</code><code class="parameterName">left</code>)</code><i class="U"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
+					<li class="g"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Icons.html#check(int,java.awt.Color)">check</a></code><code class="v">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="U"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
+					<li class="g"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Icons.html#clipboard(int,java.awt.Color)">clipboard</a></code><code class="v">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="U"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
+					<li class="g"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Icons.html#pencil(int,java.awt.Color)">pencil</a></code><code class="v">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="U"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
+					<li class="g"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Icons.html#sortName(int,java.awt.Color)">sortName</a></code><code class="v">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="U"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
+					<li class="g"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Icons.html#sortNewestFirst(int,java.awt.Color)">sortNewestFirst</a></code><code class="v">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="U"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
+					<li class="g"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Icons.html#sortOldestFirst(int,java.awt.Color)">sortOldestFirst</a></code><code class="v">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="U"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
+					<li class="g"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Icons.html#sortBySize(int,java.awt.Color)">sortBySize</a></code><code class="v">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="U"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
+					<li class="g"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Icons.html#sortOrder(int,java.awt.Color)">sortOrder</a></code><code class="v">(<code>int</code><code class="parameterName">size</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="U"><code><a aria-label="javax.swing.Icon 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></code></i></li>
+					<li class="g"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.preference.Icons.html#markSelected(javax.swing.AbstractButton,boolean)">markSelected</a></code><code class="v">(<code><a aria-label="javax.swing.AbstractButton 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/AbstractButton.html">AbstractButton</a></code><code class="parameterName">item</code>, <code>boolean</code><code class="parameterName">selected</code>)</code><i class="U"><code>void</code></i></li>
 				</ul>
 			</div>
 		</aside>
-		<footer class="q">
+		<footer class="Q">
 			<p>Powered by <a href="https://github.com/teletha/evergarden" target="_">Evergarden</a></p>
 		</footer>
 	</body>

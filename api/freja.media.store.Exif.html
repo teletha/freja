@@ -19,10 +19,10 @@
 		<link href="https://cdn.jsdelivr.net/npm/ress@4.0.0/dist/ress.min.css" rel="stylesheet"/>
 		<link href="main.css" rel="stylesheet"/>
 	</head>
-	<body class="o">
-		<header class="p" date="2026-11-30">
-			<h1 class="O"><a href="index.html"><code>Freja</code></a></h1>
-			<nav class="T"><a href="api/main.html" id="API"><svg class="package">
+	<body class="N">
+		<header class="O" date="2026-11-30">
+			<h1 class="BB"><a href="index.html"><code>Freja</code></a></h1>
+			<nav class="CB"><a href="api/main.html" id="API"><svg class="package">
 						<use href="main.svg#package"/>
 					</svg>
 				</a><a href="doc/changelog.html" id="Activity"><svg class="activity">
@@ -35,58 +35,58 @@
 						<use href="main.svg#github"/>
 					</svg>
 				</a></nav>
-			<div class="z"><a aria-label="Change color scheme" id="theme"><svg class="sun">
+			<div class="y"><a aria-label="Change color scheme" id="theme"><svg class="sun">
 						<use href="main.svg#sun"/>
 					</svg><svg class="moon">
 						<use href="main.svg#moon"/>
 					</svg>
 				</a></div>
 		</header>
-		<nav class="k"></nav>
-		<article class="n" id="Article">
-			<section class="DB"><code class="f">freja.media.store</code>
-				<h2 class="Class V"><code class="w">Exif</code></h2>
-				<div class="P"></div><span class="A"><p>A small, dependency-free reader for the EXIF block of a JPEG file.</p><p>
+		<nav class="R"></nav>
+		<article class="P" id="Article">
+			<section class="M"><code class="DB">freja.media.store</code>
+				<h2 class="Class i"><code class="T">Exif</code></h2>
+				<div class="d"></div><span class="A"><p>A small, dependency-free reader for the EXIF block of a JPEG file.</p><p>
 The application only needs a handful of tags, so this reads the TIFF structure directly instead
 of pulling in a general purpose metadata library. Anything malformed is treated as absent: a
 damaged camera file must never stop the library from being scanned.
 </p></span></section>
-			<section class="DB" id="read(java.nio.file.Path)">
-				<h2 class="FB"><i class="STATIC PUBLIC"></i><code class="w">read</code><code class="U">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">file</code>)</code><i class="y"><code><a aria-label="freja.media.store.Exif.Data" href="api/freja.media.store.Exif.Data.html">Data</a></code></i></h2>
-				<table class="u">
+			<section class="M" id="read(java.nio.file.Path)">
+				<h2 class="V"><i class="PUBLIC STATIC"></i><code class="T">read</code><code class="v">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">file</code>)</code><i class="K"><code><a aria-label="freja.media.store.Exif.Data" href="api/freja.media.store.Exif.Data.html">Data</a></code></i></h2>
+				<table class="LB">
 					<tr class="j">
 						<td><code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">file</code></td>
 						<td><span><p>an image file</p></span></td>
 					</tr>
-					<tr class="x">
+					<tr class="L">
 						<td><code><a aria-label="freja.media.store.Exif.Data" href="api/freja.media.store.Exif.Data.html">Data</a></code></td>
 						<td><span><p>the metadata, or <code><a aria-label="freja.media.store.Exif.Data" href="api/freja.media.store.Exif.Data.html#EMPTY">Data#EMPTY</a></code> when the file is not a JPEG or has no EXIF block</p></span></td>
 					</tr>
 				</table><span class="A"><p>Reads the EXIF block of a file.</p></span></section>
-			<section class="DB" id="read(byte[])">
-				<h2 class="FB"><i class="STATIC PUBLIC"></i><code class="w">read</code><code class="U">(<code array="fix">byte</code><code class="parameterName">data</code>)</code><i class="y"><code><a aria-label="freja.media.store.Exif.Data" href="api/freja.media.store.Exif.Data.html">Data</a></code></i></h2>
-				<table class="u">
+			<section class="M" id="read(byte[])">
+				<h2 class="V"><i class="PUBLIC STATIC"></i><code class="T">read</code><code class="v">(<code array="fix">byte</code><code class="parameterName">data</code>)</code><i class="K"><code><a aria-label="freja.media.store.Exif.Data" href="api/freja.media.store.Exif.Data.html">Data</a></code></i></h2>
+				<table class="LB">
 					<tr class="j">
 						<td><code array="fix">byte</code><code class="parameterName">data</code></td>
 						<td><span><p>a complete JPEG file</p></span></td>
 					</tr>
-					<tr class="x">
+					<tr class="L">
 						<td><code><a aria-label="freja.media.store.Exif.Data" href="api/freja.media.store.Exif.Data.html">Data</a></code></td>
 						<td><span><p>the metadata, or <code><a aria-label="freja.media.store.Exif.Data" href="api/freja.media.store.Exif.Data.html#EMPTY">Data#EMPTY</a></code> when there is no usable EXIF block</p></span></td>
 					</tr>
 				</table><span class="A"><p>Reads the EXIF block from an in-memory JPEG, which is what a scan already has after reading
 the file for decoding. It avoids opening the same file a second time.</p></span></section>
 		</article>
-		<aside class="r">
-			<div class="h">
-				<h5 class="HB">Static Methods</h5>
+		<aside class="S">
+			<div class="AB">
+				<h5 class="W">Static Methods</h5>
 				<ul>
-					<li class="Z"><i class="STATIC PUBLIC"></i><code><a href="api/freja.media.store.Exif.html#read(java.nio.file.Path)">read</a></code><code class="U">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">file</code>)</code><i class="v"><code><a aria-label="freja.media.store.Exif.Data" href="api/freja.media.store.Exif.Data.html">Data</a></code></i></li>
-					<li class="Z"><i class="STATIC PUBLIC"></i><code><a href="api/freja.media.store.Exif.html#read(byte[])">read</a></code><code class="U">(<code array="fix">byte</code><code class="parameterName">data</code>)</code><i class="v"><code><a aria-label="freja.media.store.Exif.Data" href="api/freja.media.store.Exif.Data.html">Data</a></code></i></li>
+					<li class="g"><i class="PUBLIC STATIC"></i><code><a href="api/freja.media.store.Exif.html#read(java.nio.file.Path)">read</a></code><code class="v">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">file</code>)</code><i class="U"><code><a aria-label="freja.media.store.Exif.Data" href="api/freja.media.store.Exif.Data.html">Data</a></code></i></li>
+					<li class="g"><i class="PUBLIC STATIC"></i><code><a href="api/freja.media.store.Exif.html#read(byte[])">read</a></code><code class="v">(<code array="fix">byte</code><code class="parameterName">data</code>)</code><i class="U"><code><a aria-label="freja.media.store.Exif.Data" href="api/freja.media.store.Exif.Data.html">Data</a></code></i></li>
 				</ul>
 			</div>
 		</aside>
-		<footer class="q">
+		<footer class="Q">
 			<p>Powered by <a href="https://github.com/teletha/evergarden" target="_">Evergarden</a></p>
 		</footer>
 	</body>
