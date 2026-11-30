@@ -25,6 +25,9 @@ import java.awt.event.KeyEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.geom.RoundRectangle2D;
+import java.awt.image.BufferedImage;
+import java.awt.image.ConvolveOp;
+import java.awt.image.Kernel;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Supplier;
 
@@ -60,19 +63,32 @@ import com.formdev.flatlaf.util.CubicBezierEasing;
  * "exit" pose (offset by {@link #exitTo(int, int)}, transparent). Opening travels -1 → 0, closing
  * travels toward +1, so enter and exit may use different directions and the motion stays continuous
  * when interrupted. If both offsets are equal, a close issued while still entering simply reverses.
- * The surface is moved by changing its bounds rather than by painting with a
- * translation, so it is never clipped by its own edges while sliding.
+ * The surface is moved by changing its bounds rather than by painting with a translation, so it is
+ * never clipped by its own edges while sliding.
+ * </p>
+ * <p>
+ * Look: a soft Gaussian shadow that falls on all sides (cut out beneath the panel, so translucent
+ * backgrounds stay clean), a hairline outline, and a slight scale-up while fading in. The bounds
+ * given to {@link #bounds(Supplier)} describe the visible panel; the shadow is drawn around it.
  * </p>
  */
 public final class ARXLayer {
 
     private static final AtomicLong IDS = new AtomicLong();
 
+    /** Share of the opening time spent fading in; the rest runs fully opaque. */
+    private static final float FADE_IN_SHARE = 0.4f;
+
+    /**
+     * Share of the closing time, at its end, spent fading out; before that it stays fully opaque.
+     */
+    private static final float FADE_OUT_SHARE = 0.4f;
+
     private static final KeyStroke ESCAPE = KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0);
 
-    /** Presets for the soft edge drawn behind the panel. */
+    /** Presets for the soft shadow around the panel; the number is its reach in pixels. */
     public enum Shadow {
-        NONE(0), SMALL(4), MEDIUM(8), LARGE(12);
+        NONE(0), SMALL(10), MEDIUM(18), LARGE(28);
 
         private final int size;
 
@@ -99,6 +115,10 @@ public final class ARXLayer {
         EASE_OUT(new CubicBezierEasing(0f, 0f, 0.58f, 1f)),
         /** Slow at both ends. */
         EASE_IN_OUT(new CubicBezierEasing(0.42f, 0f, 0.58f, 1f)),
+        /** Fast start and a very long, soft landing; a good modern default for arrivals. */
+        EASE_OUT_QUART(new CubicBezierEasing(0.165f, 0.84f, 0.44f, 1f)),
+        /** Slow start and a brisk finish; a good modern default for departures. */
+        EASE_IN_QUART(new CubicBezierEasing(0.5f, 0f, 0.75f, 0f)),
         /** A more pronounced version of {@link #STANDARD}. */
         EMPHASIZED(new CubicBezierEasing(0.05f, 0.7f, 0.1f, 1f));
 
@@ -125,7 +145,9 @@ public final class ARXLayer {
 
     private int layer = JLayeredPane.POPUP_LAYER;
 
-    private int duration = 250;
+    private int enterDuration = 200;
+
+    private int exitDuration = 140;
 
     private int enterX;
 
@@ -135,13 +157,21 @@ public final class ARXLayer {
 
     private int exitY;
 
-    private int round = 8;
+    private int round = 16;
 
-    private Animator.Interpolator enterEasing = Easing.EASE_OUT.interpolator();
+    private Animator.Interpolator enterEasing = Easing.EASE_OUT_QUART.interpolator();
 
-    private Animator.Interpolator exitEasing = Easing.EASE_OUT.interpolator();
+    private Animator.Interpolator exitEasing = Easing.EASE_IN_QUART.interpolator();
 
-    private Shadow shadow = Shadow.SMALL;
+    private Shadow shadow = Shadow.MEDIUM;
+
+    private float scale = 0.96f;
+
+    private float originX = 0.5f;
+
+    private float originY = 0.5f;
+
+    private Color outline;
 
     private Color background = new Color(24, 24, 24);
 
@@ -156,6 +186,15 @@ public final class ARXLayer {
 
     /** Animation position: -1 = entering pose, 0 = shown, +1 = exit pose. */
     private float slide = -1f;
+
+    /**
+     * Surface opacity, 0..1. It follows its own linear-time curve rather than the slide: text is
+     * only
+     * drawn with sharp sub-pixel (LCD) antialiasing at full opacity, so the fade is squeezed into
+     * the
+     * start of opening and the end of closing, keeping the panel fully opaque for most of its life.
+     */
+    private float opacity;
 
     /** Non-null while the overlay is attached to a window (including the close animation). */
     private Session session;
@@ -184,8 +223,9 @@ public final class ARXLayer {
     // ------------------------------------------------------------------
 
     /**
-     * Supplies the surface bounds in layered-pane coordinates, recomputed on show and resize. When
-     * the supplier is absent or returns {@code null} the content is centered at its preferred size.
+     * Supplies the panel bounds in layered-pane coordinates, recomputed on show and resize. These
+     * are the bounds of the visible rounded panel; the shadow is drawn outside them. When the
+     * supplier is absent or returns {@code null} the content is centered at its preferred size.
      */
     public ARXLayer bounds(Supplier<Rectangle> supplier) {
         bounds = supplier == null ? () -> null : supplier;
@@ -198,9 +238,18 @@ public final class ARXLayer {
         return this;
     }
 
-    /** Sets the open/close animation duration in milliseconds; 0 disables animation. */
+    /** Sets the same open and close animation duration in milliseconds; 0 disables animation. */
     public ARXLayer duration(int milliseconds) {
-        duration = Math.max(0, milliseconds);
+        return duration(milliseconds, milliseconds);
+    }
+
+    /**
+     * Sets separate open and close durations in milliseconds; closing is usually quicker. 0
+     * disables that animation.
+     */
+    public ARXLayer duration(int enter, int exit) {
+        enterDuration = Math.max(0, enter);
+        exitDuration = Math.max(0, exit);
         return this;
     }
 
@@ -257,7 +306,36 @@ public final class ARXLayer {
         return this;
     }
 
-    /** Sets the corner radius of the surface background. */
+    /**
+     * Sets the scale the panel grows from while opening and shrinks to while closing, e.g. 0.96.
+     * 1 disables scaling; values are clamped to [0.5, 1].
+     */
+    public ARXLayer scale(float scale) {
+        this.scale = Math.max(0.5f, Math.min(1f, scale));
+        return this;
+    }
+
+    /**
+     * Sets the point the panel scales around, as fractions of its size: (0.5, 0.5) is the centre,
+     * (0.5, 1) the middle of the bottom edge. Anchoring the scale at the edge nearest the trigger
+     * makes a popup look like it grows out of it.
+     */
+    public ARXLayer scaleOrigin(float x, float y) {
+        originX = Math.max(0f, Math.min(1f, x));
+        originY = Math.max(0f, Math.min(1f, y));
+        return this;
+    }
+
+    /**
+     * Sets the 1px outline colour. {@code null} (the default) derives a faint light or dark outline
+     * from the background; a fully transparent colour removes it.
+     */
+    public ARXLayer outline(Color color) {
+        outline = color;
+        return this;
+    }
+
+    /** Sets the corner rounding of the panel (the arc size, as with FlatLaf's {@code arc}). */
     public ARXLayer round(int pixels) {
         round = Math.max(0, pixels);
         return this;
@@ -346,8 +424,13 @@ public final class ARXLayer {
         cancelAnimation();
 
         float start = slide;
+        float startOpacity = opacity;
+        boolean opening = showing;
+        float targetOpacity = opening ? 1f : 0f;
+        int duration = opening ? enterDuration : exitDuration;
         if (duration == 0 || start == target) {
             slide = target;
+            opacity = targetOpacity;
             refresh();
             settle();
             return;
@@ -357,6 +440,7 @@ public final class ARXLayer {
         // A partial trip only needs part of the time, so scale it by the distance left.
         int time = Math.max(1, Math.round(duration * Math.abs(target - start)));
 
+        long startNanos = System.nanoTime();
         Animator created = new Animator(time, new Animator.TimingTarget() {
             @Override
             public void begin() {
@@ -366,6 +450,12 @@ public final class ARXLayer {
             public void timingEvent(float fraction) {
                 if (token == generation) {
                     slide = start + (target - start) * Math.max(0f, Math.min(1f, fraction));
+
+                    // Opacity runs on plain elapsed time, independent of the easing curve.
+                    float elapsed = Math.min(1f, (System.nanoTime() - startNanos) / (time * 1_000_000f));
+                    float shaped = opening ? Math.min(1f, elapsed / FADE_IN_SHARE)
+                            : Math.max(0f, (elapsed - (1f - FADE_OUT_SHARE)) / FADE_OUT_SHARE);
+                    opacity = startOpacity + (targetOpacity - startOpacity) * shaped;
                     refresh();
                 }
             }
@@ -375,6 +465,7 @@ public final class ARXLayer {
                 if (token == generation) {
                     animator = null;
                     slide = target;
+                    opacity = targetOpacity;
                     refresh();
                     settle();
                 }
@@ -407,6 +498,7 @@ public final class ARXLayer {
         Session old = session;
         session = null;
         slide = -1f;
+        opacity = 0f;
         if (old != null) {
             old.uninstall();
         }
@@ -447,8 +539,14 @@ public final class ARXLayer {
             }
         };
 
-        /** The surface's resting bounds; the animated offset is added on top. */
+        /**
+         * The surface's resting bounds (panel plus shadow margin); the animated offset is added on
+         * top.
+         */
         private Rectangle base = new Rectangle();
+
+        /** The visible panel's resting bounds. */
+        private Rectangle panel = new Rectangle();
 
         private final Component previousFocus;
 
@@ -462,7 +560,7 @@ public final class ARXLayer {
             shield.addMouseListener(new MouseAdapter() {
                 @Override
                 public void mousePressed(MouseEvent event) {
-                    if (outsideClick && !base.contains(event.getPoint())) {
+                    if (outsideClick && !panel.contains(event.getPoint())) {
                         close();
                         event.consume();
                     }
@@ -497,14 +595,14 @@ public final class ARXLayer {
         void layout() {
             Rectangle area = bounds.get();
             if (area == null) {
-                int pad = shadow.size();
                 Dimension size = content.getPreferredSize();
-                int width = size.width + pad;
-                int height = size.height + pad;
-                area = new Rectangle((layeredPane.getWidth() - width) / 2, (layeredPane.getHeight() - height) / 2, width, height);
+                area = new Rectangle((layeredPane.getWidth() - size.width) / 2, (layeredPane
+                        .getHeight() - size.height) / 2, size.width, size.height);
             }
-            base = area;
-            surface.setBounds(area.x, area.y, area.width, area.height);
+            int margin = shadow.size();
+            panel = area;
+            base = new Rectangle(area.x - margin, area.y - margin, area.width + 2 * margin, area.height + 2 * margin);
+            surface.setBounds(base);
             surface.doLayout();
             place();
             shield.setBounds(0, 0, layeredPane.getWidth(), layeredPane.getHeight());
@@ -556,6 +654,23 @@ public final class ARXLayer {
     /** The animated, rounded panel. Painting is done directly so alpha reaches the children too. */
     private final class Surface extends JComponent {
 
+        private BufferedImage shadowImage;
+
+        private int shadowWidth;
+
+        private int shadowHeight;
+
+        private int shadowMargin;
+
+        private int shadowRound;
+
+        private boolean shadowDark;
+
+        private boolean darkBackground() {
+            double luminance = (0.299 * background.getRed() + 0.587 * background.getGreen() + 0.114 * background.getBlue()) / 255d;
+            return luminance < 0.5;
+        }
+
         Surface() {
             setOpaque(false);
             add(content);
@@ -563,19 +678,34 @@ public final class ARXLayer {
 
         @Override
         public void doLayout() {
-            int pad = shadow.size();
-            content.setBounds(0, 0, Math.max(0, getWidth() - pad), Math.max(0, getHeight() - pad));
+            int margin = shadow.size();
+            content.setBounds(margin, margin, Math.max(0, getWidth() - 2 * margin), Math.max(0, getHeight() - 2 * margin));
         }
 
         @Override
         public void paint(Graphics graphics) {
+            float weight = Math.min(1f, Math.abs(slide));
+            float alpha = opacity;
+            if (alpha <= 0f) {
+                return;
+            }
             Graphics2D g = (Graphics2D) graphics.create();
             try {
-                float alpha = 1f - Math.min(1f, Math.abs(slide));
-                if (alpha > 0f) {
+                if (alpha < 1f) {
                     g.setComposite(AlphaComposite.SrcOver.derive(alpha));
-                    super.paint(g);
                 }
+                if (scale < 1f && weight > 0f) {
+                    // Scale around the origin; the surface is only ever scaled down, so it never
+                    // clips.
+                    double factor = 1d - (1d - scale) * weight;
+                    int margin = shadow.size();
+                    double cx = margin + (getWidth() - 2 * margin) * originX;
+                    double cy = margin + (getHeight() - 2 * margin) * originY;
+                    g.translate(cx, cy);
+                    g.scale(factor, factor);
+                    g.translate(-cx, -cy);
+                }
+                super.paint(g);
             } finally {
                 g.dispose();
             }
@@ -583,9 +713,9 @@ public final class ARXLayer {
 
         @Override
         protected void paintComponent(Graphics graphics) {
-            int pad = shadow.size();
-            int width = getWidth() - pad;
-            int height = getHeight() - pad;
+            int margin = shadow.size();
+            int width = getWidth() - 2 * margin;
+            int height = getHeight() - 2 * margin;
             if (width <= 0 || height <= 0) {
                 return;
             }
@@ -593,17 +723,100 @@ public final class ARXLayer {
             Graphics2D g = (Graphics2D) graphics.create();
             try {
                 g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                g.setRenderingHint(RenderingHints.KEY_STROKE_CONTROL, RenderingHints.VALUE_STROKE_PURE);
 
-                g.setColor(new Color(0, 0, 0, 16));
-                for (int offset = pad; offset > 0; offset--) {
-                    g.fill(new RoundRectangle2D.Float(offset, offset, width, height, round, round));
+                if (margin > 0) {
+                    g.drawImage(shadowImage(width, height, margin), 0, 0, null);
                 }
 
                 g.setColor(background);
-                g.fill(new RoundRectangle2D.Float(0, 0, width, height, round, round));
+                g.fill(new RoundRectangle2D.Float(margin, margin, width, height, round, round));
+
+                g.setColor(outlineColor());
+                g.draw(new RoundRectangle2D.Float(margin + 0.5f, margin + 0.5f, width - 1, height - 1, Math.max(0, round - 1), Math
+                        .max(0, round - 1)));
             } finally {
                 g.dispose();
             }
         }
+
+        private Color outlineColor() {
+            if (outline != null) {
+                return outline;
+            }
+            return darkBackground() ? new Color(255, 255, 255, 26) : new Color(0, 0, 0, 26);
+        }
+
+        /** The blurred shadow, rebuilt only when the size or style changes. */
+        private BufferedImage shadowImage(int width, int height, int margin) {
+            if (shadowImage == null || shadowWidth != width || shadowHeight != height || shadowMargin != margin || shadowRound != round || shadowDark != darkBackground()) {
+                shadowDark = darkBackground();
+                shadowImage = createShadow(width, height, margin, round, shadowDark);
+                shadowWidth = width;
+                shadowHeight = height;
+                shadowMargin = margin;
+                shadowRound = round;
+            }
+            return shadowImage;
+        }
+    }
+
+    /**
+     * Renders a two-layer shadow: a wide, faint ambient glow plus a tight, darker contact shadow
+     * just below the edge, which reads as real depth rather than a flat halo. A light panel gets a
+     * gentler shadow than a dark one. The area under the panel is cut out so that a translucent
+     * background is not darkened by its own shadow.
+     */
+    private static BufferedImage createShadow(int width, int height, int margin, int round, boolean dark) {
+        float strength = dark ? 1f : 0.6f;
+
+        BufferedImage image = shadowLayer(width, height, margin, round, margin / 4f, Math.max(1, margin * 3 / 4), Math
+                .round(80 * strength));
+        BufferedImage contact = shadowLayer(width, height, margin, round, Math.max(1f, margin / 8f), Math.max(1, margin / 4), Math
+                .round(70 * strength));
+
+        Graphics2D g = image.createGraphics();
+        try {
+            g.drawImage(contact, 0, 0, null);
+            g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            g.setComposite(AlphaComposite.DstOut);
+            g.setColor(Color.BLACK);
+            g.fill(new RoundRectangle2D.Float(margin, margin, width, height, round, round));
+        } finally {
+            g.dispose();
+        }
+        return image;
+    }
+
+    /** One blurred, downward-shifted silhouette of the panel. */
+    private static BufferedImage shadowLayer(int width, int height, int margin, int round, float offsetY, int radius, int alpha) {
+        BufferedImage image = new BufferedImage(width + 2 * margin, height + 2 * margin, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g = image.createGraphics();
+        try {
+            g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            g.setColor(new Color(0, 0, 0, Math.max(0, Math.min(255, alpha))));
+            g.fill(new RoundRectangle2D.Float(margin, margin + offsetY, width, height, round, round));
+        } finally {
+            g.dispose();
+        }
+        return blur(image, radius);
+    }
+
+    /** Separable Gaussian blur. */
+    private static BufferedImage blur(BufferedImage source, int radius) {
+        int size = radius * 2 + 1;
+        float sigma = Math.max(0.5f, radius / 2f);
+        float[] weights = new float[size];
+        float sum = 0;
+        for (int i = 0; i < size; i++) {
+            float distance = i - radius;
+            weights[i] = (float) Math.exp(-(distance * distance) / (2 * sigma * sigma));
+            sum += weights[i];
+        }
+        for (int i = 0; i < size; i++) {
+            weights[i] /= sum;
+        }
+        BufferedImage horizontal = new ConvolveOp(new Kernel(size, 1, weights), ConvolveOp.EDGE_NO_OP, null).filter(source, null);
+        return new ConvolveOp(new Kernel(1, size, weights), ConvolveOp.EDGE_NO_OP, null).filter(horizontal, null);
     }
 }

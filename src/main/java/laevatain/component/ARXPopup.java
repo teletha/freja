@@ -36,11 +36,10 @@ import raven.modal.option.BorderOption;
  * side it flips to the opposite side if that one fits, and it is finally kept inside the window.
  * </p>
  * <p>
- * Animation, chosen with {@link #animation(Animation)}: {@link Animation#HORIZONTAL} fades in while
- * sliding from the left to its place and fades out while sliding to the right;
- * {@link Animation#DIRECTIONAL} fades in while sliding away from the anchor along the placement
- * side
- * and fades out while sliding back toward it.
+ * Animation, chosen with {@link #animation(Animation)}: {@link Animation#DIRECTIONAL} (the default)
+ * grows out of the anchor, fading in while sliding away from it and scaling up from the edge that
+ * faces it, then shrinks back toward it when closing; {@link Animation#HORIZONTAL} fades in while
+ * sliding from the left to its place and fades out while sliding to the right.
  * </p>
  */
 public final class ARXPopup {
@@ -73,9 +72,11 @@ public final class ARXPopup {
 
     private static final Color BACKGROUND_FALLBACK = new Color(24, 24, 24);
 
-    private static final int TRAVEL = 16;
+    private static final int TRAVEL = 12;
 
-    private static final int SHIFT = 8;
+    private static final int SHIFT = 6;
+
+    private static final float OPACITY = 0.95f;
 
     private final Component owner;
 
@@ -85,7 +86,7 @@ public final class ARXPopup {
 
     private Side side = Side.TOP;
 
-    private Animation animation = Animation.HORIZONTAL;
+    private Animation animation = Animation.DIRECTIONAL;
 
     private int travelX = TRAVEL;
 
@@ -93,9 +94,7 @@ public final class ARXPopup {
 
     private int shift = SHIFT;
 
-    private ARXLayer.Shadow shadow = ARXLayer.Shadow.SMALL;
-
-    private int gap = 5;
+    private int gap = 10;
 
     private int width = -1;
 
@@ -114,8 +113,12 @@ public final class ARXPopup {
         this.owner = owner;
         this.layer = new ARXLayer(owner, content).layer(JLayeredPane.POPUP_LAYER)
                 .bounds(this::bounds)
-                .round(8)
-                .background(ThemedColor.of(BACKGROUND_KEY, BACKGROUND_FALLBACK, 0.7f))
+                .duration(200, 140)
+                .easing(ARXLayer.Easing.EASE_OUT_QUART, ARXLayer.Easing.EASE_IN_QUART)
+                .scale(1)
+                .round(16)
+                .shadow(ARXLayer.Shadow.MEDIUM)
+                .background(ThemedColor.of(BACKGROUND_KEY, BACKGROUND_FALLBACK, OPACITY))
                 .dismissOnOutsideClick(true)
                 .closeOnEscape(true);
         applyAnimation(side);
@@ -171,9 +174,15 @@ public final class ARXPopup {
         return this;
     }
 
-    /** Sets the open/close animation duration in milliseconds. */
+    /** Sets the same open and close duration in milliseconds. */
     public ARXPopup duration(int milliseconds) {
         layer.duration(milliseconds);
+        return this;
+    }
+
+    /** Sets separate open and close durations in milliseconds; closing is usually quicker. */
+    public ARXPopup duration(int enter, int exit) {
+        layer.duration(enter, exit);
         return this;
     }
 
@@ -202,7 +211,7 @@ public final class ARXPopup {
 
     /** Chooses how the popup appears and disappears. */
     public ARXPopup animation(Animation animation) {
-        this.animation = animation == null ? Animation.HORIZONTAL : animation;
+        this.animation = animation == null ? Animation.DIRECTIONAL : animation;
         applyAnimation(side);
         return this;
     }
@@ -228,8 +237,19 @@ public final class ARXPopup {
 
     /** Sets the corner radius and the shadow preset. */
     public ARXPopup border(int round, BorderOption.Shadow shadow) {
-        this.shadow = map(shadow);
-        layer.round(round).shadow(this.shadow);
+        layer.round(round).shadow(map(shadow));
+        return this;
+    }
+
+    /** Sets the scale the popup grows from while opening (e.g. 0.96); 1 disables scaling. */
+    public ARXPopup scale(float scale) {
+        layer.scale(scale);
+        return this;
+    }
+
+    /** Sets the 1px outline colour; {@code null} derives a faint one from the background. */
+    public ARXPopup outline(Color color) {
+        layer.outline(color);
         return this;
     }
 
@@ -261,7 +281,7 @@ public final class ARXPopup {
      */
     private void applyAnimation(Side placed) {
         if (animation == Animation.HORIZONTAL) {
-            layer.enterFrom(-travelX, -travelY).exitTo(travelX, travelY);
+            layer.enterFrom(-travelX, -travelY).exitTo(travelX, travelY).scaleOrigin(0.5f, 0.5f);
             return;
         }
         // Start next to the anchor and move away from it; closing returns the same way.
@@ -274,9 +294,16 @@ public final class ARXPopup {
         case RIGHT -> dx = -shift;
         }
         layer.enterFrom(dx, dy).exitTo(dx, dy);
+        // Grow out of the edge that faces the anchor, like it is attached to it.
+        switch (placed) {
+        case TOP -> layer.scaleOrigin(0.5f, 1f);
+        case BOTTOM -> layer.scaleOrigin(0.5f, 0f);
+        case LEFT -> layer.scaleOrigin(1f, 0.5f);
+        case RIGHT -> layer.scaleOrigin(0f, 0.5f);
+        }
     }
 
-    /** The size of the visible panel, excluding the shadow margin. */
+    /** The size of the visible panel; the shadow is drawn around it by the layer. */
     private Dimension size() {
         Dimension preferred = layer.content().getPreferredSize();
         return new Dimension(width >= 0 ? width : preferred.width, height >= 0 ? height : preferred.height);
@@ -310,9 +337,8 @@ public final class ARXPopup {
         int x = Math.max(0, Math.min(point.x, pane.getWidth() - size.width));
         int y = Math.max(0, Math.min(point.y, pane.getHeight() - size.height));
 
-        // The surface also holds the shadow margin on its right and bottom edges.
-        int margin = shadow.size();
-        return new Rectangle(x, y, size.width + margin, size.height + margin);
+        // The layer draws the shadow outside these bounds.
+        return new Rectangle(x, y, size.width, size.height);
     }
 
     private Point place(Side side, Rectangle anchor, Dimension size) {
