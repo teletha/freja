@@ -518,6 +518,36 @@ const root = {
 			"type": "Class"
 		},
 		{
+			"name": "Preferences",
+			"packageName": "freja.setting",
+			"type": "AbstractClass"
+		},
+		{
+			"name": "Preferences.ComparablePreference",
+			"packageName": "freja.setting",
+			"type": "Class"
+		},
+		{
+			"name": "Preferences.DoublePreference",
+			"packageName": "freja.setting",
+			"type": "Class"
+		},
+		{
+			"name": "Preferences.LongPreference",
+			"packageName": "freja.setting",
+			"type": "Class"
+		},
+		{
+			"name": "Preferences.IntPreference",
+			"packageName": "freja.setting",
+			"type": "Class"
+		},
+		{
+			"name": "Preferences.Preference",
+			"packageName": "freja.setting",
+			"type": "Class"
+		},
+		{
 			"name": "FavoriteFolders",
 			"packageName": "freja.setting",
 			"type": "Class"

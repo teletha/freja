@@ -19,10 +19,10 @@
 		<link href="https://cdn.jsdelivr.net/npm/ress@4.0.0/dist/ress.min.css" rel="stylesheet"/>
 		<link href="main.css" rel="stylesheet"/>
 	</head>
-	<body class="d">
-		<header class="e" date="2026-11-30">
-			<h1 class="t"><a href="index.html"><code>Freja</code></a></h1>
-			<nav class="j"><a href="api/main.html" id="API"><svg class="package">
+	<body class="a">
+		<header class="b" date="2026-11-30">
+			<h1 class="Z"><a href="index.html"><code>Freja</code></a></h1>
+			<nav class="h"><a href="api/main.html" id="API"><svg class="package">
 						<use href="main.svg#package"/>
 					</svg>
 				</a><a href="doc/changelog.html" id="Activity"><svg class="activity">
@@ -35,110 +35,61 @@
 						<use href="main.svg#github"/>
 					</svg>
 				</a></nav>
-			<div class="q"><a aria-label="Change color scheme" id="theme"><svg class="sun">
+			<div class="o"><a aria-label="Change color scheme" id="theme"><svg class="sun">
 						<use href="main.svg#sun"/>
 					</svg><svg class="moon">
 						<use href="main.svg#moon"/>
 					</svg>
 				</a></div>
 		</header>
-		<nav class="J"></nav>
-		<article class="a" id="Article">
-			<section class="JB"><code class="o">freja.setting</code>
-				<h2 class="Class GB"><code class="v">NotificationSettings</code></h2>
-				<div class="IB"></div><span class="A"><p>Persisted defaults for toast notifications, edited from the settings page.</p></span></section>
-			<section class="JB" id="corner()">
-				<h2 class="s"><i class="STATIC PUBLIC"></i><code class="v">corner</code><code class="KB">()</code><i class="O"><code><a aria-label="laevatain.component.ARXToast.Corner" href="api/laevatain.component.ARXToast.Corner.html">Corner</a></code></i></h2>
-				<table class="x">
-					<tr class="y">
-						<td><code><a aria-label="laevatain.component.ARXToast.Corner" href="api/laevatain.component.ARXToast.Corner.html">Corner</a></code></td>
-						<td><span><p>the corner new toasts use, or <code>null</code> for the popup default</p></span></td>
-					</tr>
-				</table>
-			</section>
-			<section class="JB" id="corner(laevatain.component.ARXToast.Corner)">
-				<h2 class="s"><i class="STATIC PUBLIC"></i><code class="v">corner</code><code class="KB">(<code><a aria-label="laevatain.component.ARXToast.Corner" href="api/laevatain.component.ARXToast.Corner.html">Corner</a></code><code class="parameterName">corner</code>)</code><i class="O"><code>void</code></i></h2>
-				<table class="x">
-					<tr class="b">
-						<td><code><a aria-label="laevatain.component.ARXToast.Corner" href="api/laevatain.component.ARXToast.Corner.html">Corner</a></code><code class="parameterName">corner</code></td>
+		<nav class="d"></nav>
+		<article class="c" id="Article">
+			<section class="X"><code class="FB">freja.setting</code>
+				<h2 class="Class BB"><code class="HB">NotificationSettings</code></h2>
+				<div class="u">
+					<ul class="E G">
+						<li><code><a aria-label="freja.setting.Preferences" href="api/freja.setting.Preferences.html">Preferences</a></code></li>
+					</ul>
+					<ul class="E H">
+						<li><code>kiss.Storable<code class="parameters"><code><a aria-label="freja.setting.Preferences" href="api/freja.setting.Preferences.html">Preferences</a></code></code></code></li>
+					</ul>
+				</div><span class="A"><p>Observable defaults for toast notifications, persisted by <code><a aria-label="freja.setting.Preferences" href="api/freja.setting.Preferences.html">Preferences</a></code>.</p></span></section>
+			<section class="X" id="corner">
+				<h2 class="J"><i class="FINAL"><i class="PUBLIC"></i></i><code class="HB">corner</code><i class="V"><code class="return"><a aria-label="freja.setting.Preferences.Preference" href="api/freja.setting.Preferences.Preference.html">Preference</a><code class="parameters"><code><a aria-label="laevatain.component.ARXToast.Corner" href="api/laevatain.component.ARXToast.Corner.html">Corner</a></code></code></code></i></h2><span class="A"><p>The corner new toasts are pinned to.</p></span></section>
+			<section class="X" id="timeoutSeconds">
+				<h2 class="J"><i class="FINAL"><i class="PUBLIC"></i></i><code class="HB">timeoutSeconds</code><i class="V"><code class="return"><a aria-label="freja.setting.Preferences.IntPreference" href="api/freja.setting.Preferences.IntPreference.html">IntPreference</a></code></i></h2><span class="A"><p>Seconds before a notice closes itself; zero keeps it open.</p></span></section>
+			<section class="X" id="max">
+				<h2 class="J"><i class="FINAL"><i class="PUBLIC"></i></i><code class="HB">max</code><i class="V"><code class="return"><a aria-label="freja.setting.Preferences.IntPreference" href="api/freja.setting.Preferences.IntPreference.html">IntPreference</a></code></i></h2><span class="A"><p>Maximum number of simultaneous notices.</p></span></section>
+			<section class="X" id="display">
+				<h2 class="J"><i class="FINAL"><i class="PUBLIC"></i></i><code class="HB">display</code><i class="V"><code class="return"><a aria-label="freja.setting.Preferences.Preference" href="api/freja.setting.Preferences.Preference.html">Preference</a><code class="parameters"><code><a aria-label="laevatain.component.ARXToast.Display" href="api/laevatain.component.ARXToast.Display.html">Display</a></code></code></code></i></h2><span class="A"><p>Which display receives screen-edge notices.</p></span></section>
+			<section class="X" id="get()">
+				<h2 class="J"><i class="STATIC PUBLIC"></i><code class="HB">get</code><code class="l">()</code><i class="V"><code><a aria-label="freja.setting.NotificationSettings" href="api/freja.setting.NotificationSettings.html">NotificationSettings</a></code></i></h2>
+				<table class="z">
+					<tr class="AB">
+						<td><code><a aria-label="freja.setting.NotificationSettings" href="api/freja.setting.NotificationSettings.html">NotificationSettings</a></code></td>
 						<td></td>
 					</tr>
-				</table>
-			</section>
-			<section class="JB" id="timeoutSeconds()">
-				<h2 class="s"><i class="STATIC PUBLIC"></i><code class="v">timeoutSeconds</code><code class="KB">()</code><i class="O"><code>int</code></i></h2>
-				<table class="x">
-					<tr class="y">
-						<td><code>int</code></td>
-						<td><span><p>how long a notice stays visible, in seconds; 0 keeps it until dismissed</p></span></td>
-					</tr>
-				</table>
-			</section>
-			<section class="JB" id="timeoutSeconds(int)">
-				<h2 class="s"><i class="STATIC PUBLIC"></i><code class="v">timeoutSeconds</code><code class="KB">(<code>int</code><code class="parameterName">seconds</code>)</code><i class="O"><code>void</code></i></h2>
-				<table class="x">
-					<tr class="b">
-						<td><code>int</code><code class="parameterName">seconds</code></td>
-						<td></td>
-					</tr>
-				</table>
-			</section>
-			<section class="JB" id="max()">
-				<h2 class="s"><i class="STATIC PUBLIC"></i><code class="v">max</code><code class="KB">()</code><i class="O"><code>int</code></i></h2>
-				<table class="x">
-					<tr class="y">
-						<td><code>int</code></td>
-						<td><span><p>the maximum number of simultaneous notices</p></span></td>
-					</tr>
-				</table>
-			</section>
-			<section class="JB" id="max(int)">
-				<h2 class="s"><i class="STATIC PUBLIC"></i><code class="v">max</code><code class="KB">(<code>int</code><code class="parameterName">count</code>)</code><i class="O"><code>void</code></i></h2>
-				<table class="x">
-					<tr class="b">
-						<td><code>int</code><code class="parameterName">count</code></td>
-						<td></td>
-					</tr>
-				</table>
-			</section>
-			<section class="JB" id="display()">
-				<h2 class="s"><i class="STATIC PUBLIC"></i><code class="v">display</code><code class="KB">()</code><i class="O"><code><a aria-label="laevatain.component.ARXToast.Display" href="api/laevatain.component.ARXToast.Display.html">Display</a></code></i></h2>
-				<table class="x">
-					<tr class="y">
-						<td><code><a aria-label="laevatain.component.ARXToast.Display" href="api/laevatain.component.ARXToast.Display.html">Display</a></code></td>
-						<td><span><p>which display screen-edge notices are placed on</p></span></td>
-					</tr>
-				</table>
-			</section>
-			<section class="JB" id="display(laevatain.component.ARXToast.Display)">
-				<h2 class="s"><i class="STATIC PUBLIC"></i><code class="v">display</code><code class="KB">(<code><a aria-label="laevatain.component.ARXToast.Display" href="api/laevatain.component.ARXToast.Display.html">Display</a></code><code class="parameterName">value</code>)</code><i class="O"><code>void</code></i></h2>
-				<table class="x">
-					<tr class="b">
-						<td><code><a aria-label="laevatain.component.ARXToast.Display" href="api/laevatain.component.ARXToast.Display.html">Display</a></code><code class="parameterName">value</code></td>
-						<td></td>
-					</tr>
-				</table>
-			</section>
-			<section class="JB" id="apply()">
-				<h2 class="s"><i class="STATIC PUBLIC"></i><code class="v">apply</code><code class="KB">()</code><i class="O"><code>void</code></i></h2><span class="A"><p>Publishes the saved values to the toast component.</p></span></section>
+				</table><span class="A"><p>Returns the shared, restored settings instance.</p></span></section>
+			<section class="X" id="apply()">
+				<h2 class="J"><i class="STATIC PUBLIC"></i><code class="HB">apply</code><code class="l">()</code><i class="V"><code>void</code></i></h2><span class="A"><p>Publishes the current settings to the toast component.</p></span></section>
 		</article>
-		<aside class="f">
-			<div class="g">
-				<h5 class="EB">Static Methods</h5>
+		<aside class="e">
+			<div class="O">
+				<h5 class="CB">Fields</h5>
 				<ul>
-					<li class="CB"><i class="STATIC PUBLIC"></i><code><a href="api/freja.setting.NotificationSettings.html#corner()">corner</a></code><code class="KB">()</code><i class="X"><code><a aria-label="laevatain.component.ARXToast.Corner" href="api/laevatain.component.ARXToast.Corner.html">Corner</a></code></i></li>
-					<li class="CB"><i class="STATIC PUBLIC"></i><code><a href="api/freja.setting.NotificationSettings.html#corner(laevatain.component.ARXToast.Corner)">corner</a></code><code class="KB">(<code><a aria-label="laevatain.component.ARXToast.Corner" href="api/laevatain.component.ARXToast.Corner.html">Corner</a></code><code class="parameterName">corner</code>)</code><i class="X"><code>void</code></i></li>
-					<li class="CB"><i class="STATIC PUBLIC"></i><code><a href="api/freja.setting.NotificationSettings.html#timeoutSeconds()">timeoutSeconds</a></code><code class="KB">()</code><i class="X"><code>int</code></i></li>
-					<li class="CB"><i class="STATIC PUBLIC"></i><code><a href="api/freja.setting.NotificationSettings.html#timeoutSeconds(int)">timeoutSeconds</a></code><code class="KB">(<code>int</code><code class="parameterName">seconds</code>)</code><i class="X"><code>void</code></i></li>
-					<li class="CB"><i class="STATIC PUBLIC"></i><code><a href="api/freja.setting.NotificationSettings.html#max()">max</a></code><code class="KB">()</code><i class="X"><code>int</code></i></li>
-					<li class="CB"><i class="STATIC PUBLIC"></i><code><a href="api/freja.setting.NotificationSettings.html#max(int)">max</a></code><code class="KB">(<code>int</code><code class="parameterName">count</code>)</code><i class="X"><code>void</code></i></li>
-					<li class="CB"><i class="STATIC PUBLIC"></i><code><a href="api/freja.setting.NotificationSettings.html#display()">display</a></code><code class="KB">()</code><i class="X"><code><a aria-label="laevatain.component.ARXToast.Display" href="api/laevatain.component.ARXToast.Display.html">Display</a></code></i></li>
-					<li class="CB"><i class="STATIC PUBLIC"></i><code><a href="api/freja.setting.NotificationSettings.html#display(laevatain.component.ARXToast.Display)">display</a></code><code class="KB">(<code><a aria-label="laevatain.component.ARXToast.Display" href="api/laevatain.component.ARXToast.Display.html">Display</a></code><code class="parameterName">value</code>)</code><i class="X"><code>void</code></i></li>
-					<li class="CB"><i class="STATIC PUBLIC"></i><code><a href="api/freja.setting.NotificationSettings.html#apply()">apply</a></code><code class="KB">()</code><i class="X"><code>void</code></i></li>
+					<li class="s"><i class="FINAL"><i class="PUBLIC"></i></i><code><a href="api/freja.setting.NotificationSettings.html#corner">corner</a></code><i class="DB"><code class="return"><a aria-label="freja.setting.Preferences.Preference" href="api/freja.setting.Preferences.Preference.html">Preference</a><code class="parameters"><code><a aria-label="laevatain.component.ARXToast.Corner" href="api/laevatain.component.ARXToast.Corner.html">Corner</a></code></code></code></i></li>
+					<li class="s"><i class="FINAL"><i class="PUBLIC"></i></i><code><a href="api/freja.setting.NotificationSettings.html#timeoutSeconds">timeoutSeconds</a></code><i class="DB"><code class="return"><a aria-label="freja.setting.Preferences.IntPreference" href="api/freja.setting.Preferences.IntPreference.html">IntPreference</a></code></i></li>
+					<li class="s"><i class="FINAL"><i class="PUBLIC"></i></i><code><a href="api/freja.setting.NotificationSettings.html#max">max</a></code><i class="DB"><code class="return"><a aria-label="freja.setting.Preferences.IntPreference" href="api/freja.setting.Preferences.IntPreference.html">IntPreference</a></code></i></li>
+					<li class="s"><i class="FINAL"><i class="PUBLIC"></i></i><code><a href="api/freja.setting.NotificationSettings.html#display">display</a></code><i class="DB"><code class="return"><a aria-label="freja.setting.Preferences.Preference" href="api/freja.setting.Preferences.Preference.html">Preference</a><code class="parameters"><code><a aria-label="laevatain.component.ARXToast.Display" href="api/laevatain.component.ARXToast.Display.html">Display</a></code></code></code></i></li>
+				</ul>
+				<h5 class="CB">Static Methods</h5>
+				<ul>
+					<li class="s"><i class="STATIC PUBLIC"></i><code><a href="api/freja.setting.NotificationSettings.html#get()">get</a></code><code class="l">()</code><i class="DB"><code><a aria-label="freja.setting.NotificationSettings" href="api/freja.setting.NotificationSettings.html">NotificationSettings</a></code></i></li>
+					<li class="s"><i class="STATIC PUBLIC"></i><code><a href="api/freja.setting.NotificationSettings.html#apply()">apply</a></code><code class="l">()</code><i class="DB"><code>void</code></i></li>
 				</ul>
 			</div>
 		</aside>
-		<footer class="P">
+		<footer class="T">
 			<p>Powered by <a href="https://github.com/teletha/evergarden" target="_">Evergarden</a></p>
 		</footer>
 	</body>

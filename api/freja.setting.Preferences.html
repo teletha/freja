@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8"/>
+		<meta content="width=device-width, initial-scale=1" name="viewport"/>
+		<meta content="Explains how to use Freja and its API. " name="description"/>
+		<link href="https://cdn.jsdelivr.net" rel="preconnect"/>
+		<link href="https://fonts.googleapis.com" rel="preconnect"/>
+		<link crossorigin="null" href="https://fonts.gstatic.com" rel="preconnect"/>
+		<link as="style" fetchpriority="high" href="https://fonts.googleapis.com/css2?display=swap&amp;family=Inter" rel="preload"/>
+		<link href="https://fonts.googleapis.com/css2?display=swap&amp;family=Inter" media="print" onload="this.media=&apos;all&apos;" rel="stylesheet"/>
+		<link as="style" fetchpriority="high" href="https://fonts.googleapis.com/css2?display=swap&amp;family=Material+Icons" rel="preload"/>
+		<link href="https://fonts.googleapis.com/css2?display=swap&amp;family=Material+Icons" media="print" onload="this.media=&apos;all&apos;" rel="stylesheet"/>
+		<link as="style" fetchpriority="high" href="https://fonts.googleapis.com/css2?display=swap&amp;family=Vollkorn" rel="preload"/>
+		<link href="https://fonts.googleapis.com/css2?display=swap&amp;family=Vollkorn" media="print" onload="this.media=&apos;all&apos;" rel="stylesheet"/>
+		<title>Freja API</title>
+		<base href="../"/>
+		<script src="mimic.js" type="module"></script>
+		<link href="https://cdn.jsdelivr.net/npm/ress@4.0.0/dist/ress.min.css" rel="stylesheet"/>
+		<link href="main.css" rel="stylesheet"/>
+	</head>
+	<body class="a">
+		<header class="b" date="2026-11-30">
+			<h1 class="Z"><a href="index.html"><code>Freja</code></a></h1>
+			<nav class="h"><a href="api/main.html" id="API"><svg class="package">
+						<use href="main.svg#package"/>
+					</svg>
+				</a><a href="doc/changelog.html" id="Activity"><svg class="activity">
+						<use href="main.svg#activity"/>
+					</svg>
+				</a><a href="https://github.com/teletha/freja/discussions" id="Community" target="_blank"><svg class="user">
+						<use href="main.svg#user"/>
+					</svg>
+				</a><a href="https://github.com/teletha/freja" id="Repository" target="_blank"><svg class="github">
+						<use href="main.svg#github"/>
+					</svg>
+				</a></nav>
+			<div class="o"><a aria-label="Change color scheme" id="theme"><svg class="sun">
+						<use href="main.svg#sun"/>
+					</svg><svg class="moon">
+						<use href="main.svg#moon"/>
+					</svg>
+				</a></div>
+		</header>
+		<nav class="d"></nav>
+		<article class="c" id="Article">
+			<section class="X"><code class="FB">freja.setting</code>
+				<h2 class="AbstractClass BB"><code class="HB">Preferences</code></h2>
+				<div class="u">
+					<ul class="E H">
+						<li><code>kiss.Storable<code class="parameters"><code><a aria-label="freja.setting.Preferences" href="api/freja.setting.Preferences.html">Preferences</a></code></code></code></li>
+					</ul>
+					<ul class="E I">
+						<li><code><a aria-label="freja.setting.NotificationSettings" href="api/freja.setting.NotificationSettings.html">NotificationSettings</a></code></li>
+					</ul>
+				</div><span class="A"><p>A typed, observable settings object persisted as one JSON file per class, following Viewtify&apos;s
+<code>Preferences</code> design. A subclass declares <a aria-label="freja.setting.Preferences" href="api/freja.setting.Preferences.html#initialize(java.lang.Object)">initialized</a> fields;
+each field is a Variable whose changes are saved automatically and can be observed by the
+UI. Unlike <code>java.util.prefs</code>, a new default only has to be changed in one place: a value
+which was never stored stays equal to that default.</p></span></section>
+			<section class="X" id="Preferences()">
+				<h2 class="J"><i class="PUBLIC"></i><code class="HB">Preferences</code><code class="l">()</code></h2>
+			</section>
+			<section class="X" id="initialize(java.lang.Object)">
+				<h2 class="J"><i class="FINAL"><i class="PROTECTED"></i></i><code class="HB">initialize</code><code class="l">(<code>V</code><code class="parameterName">defaultValue</code>)</code><i class="V"><code><a aria-label="freja.setting.Preferences.Preference" href="api/freja.setting.Preferences.Preference.html">Preference</a><code class="parameters"><code>V</code></code></code></i></h2>
+				<table class="z">
+					<tr class="GB">
+						<td><code>V</code></td>
+						<td></td>
+					</tr>
+					<tr class="N">
+						<td><code>V</code><code class="parameterName">defaultValue</code></td>
+						<td></td>
+					</tr>
+					<tr class="AB">
+						<td><code><a aria-label="freja.setting.Preferences.Preference" href="api/freja.setting.Preferences.Preference.html">Preference</a><code class="parameters"><code>V</code></code></code></td>
+						<td></td>
+					</tr>
+				</table><span class="A"><p>Creates a preference with a default value.</p></span></section>
+			<section class="X" id="initialize(java.lang.Object)">
+				<h2 class="J"><i class="FINAL"><i class="PROTECTED"></i></i><code class="HB">initialize</code><code class="l">(<code>C</code><code class="parameterName">defaultValue</code>)</code><i class="V"><code><a aria-label="freja.setting.Preferences.ComparablePreference" href="api/freja.setting.Preferences.ComparablePreference.html">ComparablePreference</a><code class="parameters"><code>C</code></code></code></i></h2>
+				<table class="z">
+					<tr class="GB">
+						<td><code>C</code><code class="extends"><code><a aria-label="java.lang.Comparable 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Comparable.html">Comparable</a><code class="parameters"><code>?</code><code class="super"><code>C</code></code></code></code></code></td>
+						<td></td>
+					</tr>
+					<tr class="N">
+						<td><code>C</code><code class="parameterName">defaultValue</code></td>
+						<td></td>
+					</tr>
+					<tr class="AB">
+						<td><code><a aria-label="freja.setting.Preferences.ComparablePreference" href="api/freja.setting.Preferences.ComparablePreference.html">ComparablePreference</a><code class="parameters"><code>C</code></code></code></td>
+						<td></td>
+					</tr>
+				</table><span class="A"><p>Creates a comparable preference with a default value.</p></span></section>
+			<section class="X" id="initialize(int)">
+				<h2 class="J"><i class="FINAL"><i class="PROTECTED"></i></i><code class="HB">initialize</code><code class="l">(<code>int</code><code class="parameterName">defaultValue</code>)</code><i class="V"><code><a aria-label="freja.setting.Preferences.IntPreference" href="api/freja.setting.Preferences.IntPreference.html">IntPreference</a></code></i></h2>
+				<table class="z">
+					<tr class="N">
+						<td><code>int</code><code class="parameterName">defaultValue</code></td>
+						<td></td>
+					</tr>
+					<tr class="AB">
+						<td><code><a aria-label="freja.setting.Preferences.IntPreference" href="api/freja.setting.Preferences.IntPreference.html">IntPreference</a></code></td>
+						<td></td>
+					</tr>
+				</table><span class="A"><p>Creates an integer preference with a default value.</p></span></section>
+			<section class="X" id="initialize(long)">
+				<h2 class="J"><i class="FINAL"><i class="PROTECTED"></i></i><code class="HB">initialize</code><code class="l">(<code>long</code><code class="parameterName">defaultValue</code>)</code><i class="V"><code><a aria-label="freja.setting.Preferences.LongPreference" href="api/freja.setting.Preferences.LongPreference.html">LongPreference</a></code></i></h2>
+				<table class="z">
+					<tr class="N">
+						<td><code>long</code><code class="parameterName">defaultValue</code></td>
+						<td></td>
+					</tr>
+					<tr class="AB">
+						<td><code><a aria-label="freja.setting.Preferences.LongPreference" href="api/freja.setting.Preferences.LongPreference.html">LongPreference</a></code></td>
+						<td></td>
+					</tr>
+				</table><span class="A"><p>Creates a long preference with a default value.</p></span></section>
+			<section class="X" id="initialize(double)">
+				<h2 class="J"><i class="FINAL"><i class="PROTECTED"></i></i><code class="HB">initialize</code><code class="l">(<code>double</code><code class="parameterName">defaultValue</code>)</code><i class="V"><code><a aria-label="freja.setting.Preferences.DoublePreference" href="api/freja.setting.Preferences.DoublePreference.html">DoublePreference</a></code></i></h2>
+				<table class="z">
+					<tr class="N">
+						<td><code>double</code><code class="parameterName">defaultValue</code></td>
+						<td></td>
+					</tr>
+					<tr class="AB">
+						<td><code><a aria-label="freja.setting.Preferences.DoublePreference" href="api/freja.setting.Preferences.DoublePreference.html">DoublePreference</a></code></td>
+						<td></td>
+					</tr>
+				</table><span class="A"><p>Creates a double preference with a default value.</p></span></section>
+			<section class="X" id="directory()">
+				<h2 class="J"><i class="STATIC PUBLIC"></i><code class="HB">directory</code><code class="l">()</code><i class="V"><code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code></i></h2>
+				<table class="z">
+					<tr class="AB">
+						<td><code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code></td>
+						<td></td>
+					</tr>
+				</table><span class="A"><p>The directory holding the JSON settings files.</p></span></section>
+			<section class="X" id="locate()">
+				<h2 class="J"><i class="OVERRIDE PUBLIC"></i><code class="HB">locate</code><code class="l">()</code><i class="V"><code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code></i></h2>
+				<table class="z">
+					<tr class="AB">
+						<td><code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code></td>
+						<td></td>
+					</tr>
+				</table><span class="A"><p>The file backing this settings class.</p></span></section>
+			<section class="X" id="of(java.lang.Class)">
+				<h2 class="J"><i class="STATIC PUBLIC"></i><code class="HB">of</code><code class="l">(<code><a aria-label="java.lang.Class 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Class.html">Class</a><code class="parameters"><code>P</code></code></code><code class="parameterName">type</code>)</code><i class="V"><code>P</code></i></h2>
+				<table class="z">
+					<tr class="GB">
+						<td><code>P</code><code class="extends"><code><a aria-label="freja.setting.Preferences" href="api/freja.setting.Preferences.html">Preferences</a></code></code></td>
+						<td></td>
+					</tr>
+					<tr class="N">
+						<td><code><a aria-label="java.lang.Class 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Class.html">Class</a><code class="parameters"><code>P</code></code></code><code class="parameterName">type</code></td>
+						<td></td>
+					</tr>
+					<tr class="AB">
+						<td><code>P</code></td>
+						<td></td>
+					</tr>
+				</table><span class="A"><p>Returns the shared instance of the given settings class, restoring it on first access.</p></span></section>
+			<section class="X" id="reload()">
+				<h2 class="J"><i class="STATIC PUBLIC"></i><code class="HB">reload</code><code class="l">()</code><i class="V"><code>void</code></i></h2><span class="A"><p>Reloads every cached settings object from disk.</p></span></section>
+			<section class="X" id="refresh()">
+				<h2 class="J"><i class="PUBLIC"></i><code class="HB">refresh</code><code class="l">()</code><i class="V"><code>void</code></i></h2><span class="A"><p>Restores this object&apos;s settings and re-arms automatic saving.</p></span></section>
+			<section class="X" id="observe()">
+				<h2 class="J"><i class="PUBLIC"></i><code class="HB">observe</code><code class="l">()</code><i class="V"><code>kiss.Signal<code class="parameters"><code><a aria-label="java.lang.Object 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Object.html">Object</a></code></code></code></i></h2>
+				<table class="z">
+					<tr class="AB">
+						<td><code>kiss.Signal<code class="parameters"><code><a aria-label="java.lang.Object 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Object.html">Object</a></code></code></code></td>
+						<td></td>
+					</tr>
+				</table><span class="A"><p>Signals every value change in this settings object.</p></span></section>
+			<section class="X" id="reset()">
+				<h2 class="J"><i class="PUBLIC"></i><code class="HB">reset</code><code class="l">()</code><i class="V"><code>void</code></i></h2><span class="A"><p>Resets every preference to its default value.</p></span></section>
+		</article>
+		<aside class="e">
+			<div class="O">
+				<h5 class="CB">Constructors</h5>
+				<ul>
+					<li class="s"><i class="PUBLIC"></i><code><a href="api/freja.setting.Preferences.html#Preferences()">Preferences</a></code><code class="l">()</code></li>
+				</ul>
+				<h5 class="CB">Static Methods</h5>
+				<ul>
+					<li class="s"><i class="STATIC PUBLIC"></i><code><a href="api/freja.setting.Preferences.html#directory()">directory</a></code><code class="l">()</code><i class="DB"><code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code></i></li>
+					<li class="s"><i class="STATIC PUBLIC"></i><code><a href="api/freja.setting.Preferences.html#of(java.lang.Class)">of</a></code><code class="l">(<code><a aria-label="java.lang.Class 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Class.html">Class</a><code class="parameters"><code>P</code></code></code><code class="parameterName">type</code>)</code><i class="DB"><code>P</code></i></li>
+					<li class="s"><i class="STATIC PUBLIC"></i><code><a href="api/freja.setting.Preferences.html#reload()">reload</a></code><code class="l">()</code><i class="DB"><code>void</code></i></li>
+				</ul>
+				<h5 class="CB">Methods</h5>
+				<ul>
+					<li class="s"><i class="FINAL"><i class="PROTECTED"></i></i><code><a href="api/freja.setting.Preferences.html#initialize(java.lang.Object)">initialize</a></code><code class="l">(<code>V</code><code class="parameterName">defaultValue</code>)</code><i class="DB"><code><a aria-label="freja.setting.Preferences.Preference" href="api/freja.setting.Preferences.Preference.html">Preference</a><code class="parameters"><code>V</code></code></code></i></li>
+					<li class="s"><i class="FINAL"><i class="PROTECTED"></i></i><code><a href="api/freja.setting.Preferences.html#initialize(java.lang.Object)">initialize</a></code><code class="l">(<code>C</code><code class="parameterName">defaultValue</code>)</code><i class="DB"><code><a aria-label="freja.setting.Preferences.ComparablePreference" href="api/freja.setting.Preferences.ComparablePreference.html">ComparablePreference</a><code class="parameters"><code>C</code></code></code></i></li>
+					<li class="s"><i class="FINAL"><i class="PROTECTED"></i></i><code><a href="api/freja.setting.Preferences.html#initialize(int)">initialize</a></code><code class="l">(<code>int</code><code class="parameterName">defaultValue</code>)</code><i class="DB"><code><a aria-label="freja.setting.Preferences.IntPreference" href="api/freja.setting.Preferences.IntPreference.html">IntPreference</a></code></i></li>
+					<li class="s"><i class="FINAL"><i class="PROTECTED"></i></i><code><a href="api/freja.setting.Preferences.html#initialize(long)">initialize</a></code><code class="l">(<code>long</code><code class="parameterName">defaultValue</code>)</code><i class="DB"><code><a aria-label="freja.setting.Preferences.LongPreference" href="api/freja.setting.Preferences.LongPreference.html">LongPreference</a></code></i></li>
+					<li class="s"><i class="FINAL"><i class="PROTECTED"></i></i><code><a href="api/freja.setting.Preferences.html#initialize(double)">initialize</a></code><code class="l">(<code>double</code><code class="parameterName">defaultValue</code>)</code><i class="DB"><code><a aria-label="freja.setting.Preferences.DoublePreference" href="api/freja.setting.Preferences.DoublePreference.html">DoublePreference</a></code></i></li>
+					<li class="s"><i class="OVERRIDE PUBLIC"></i><code><a href="api/freja.setting.Preferences.html#locate()">locate</a></code><code class="l">()</code><i class="DB"><code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code></i></li>
+					<li class="s"><i class="PUBLIC"></i><code><a href="api/freja.setting.Preferences.html#refresh()">refresh</a></code><code class="l">()</code><i class="DB"><code>void</code></i></li>
+					<li class="s"><i class="PUBLIC"></i><code><a href="api/freja.setting.Preferences.html#observe()">observe</a></code><code class="l">()</code><i class="DB"><code>kiss.Signal<code class="parameters"><code><a aria-label="java.lang.Object 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Object.html">Object</a></code></code></code></i></li>
+					<li class="s"><i class="PUBLIC"></i><code><a href="api/freja.setting.Preferences.html#reset()">reset</a></code><code class="l">()</code><i class="DB"><code>void</code></i></li>
+				</ul>
+			</div>
+		</aside>
+		<footer class="T">
+			<p>Powered by <a href="https://github.com/teletha/evergarden" target="_">Evergarden</a></p>
+		</footer>
+	</body>
+	<script src="root.js"></script>
+	<script src="main.js" type="module"></script>
+</html>
