@@ -19,10 +19,10 @@
 		<link href="https://cdn.jsdelivr.net/npm/ress@4.0.0/dist/ress.min.css" rel="stylesheet"/>
 		<link href="main.css" rel="stylesheet"/>
 	</head>
-	<body class="z">
-		<header class="R" date="2026-11-30">
-			<h1 class="S"><a href="index.html"><code>Freja</code></a></h1>
-			<nav class="T"><a href="api/main.html" id="API"><svg class="package">
+	<body class="s">
+		<header class="c" date="2026-11-30">
+			<h1 class="d"><a href="index.html"><code>Freja</code></a></h1>
+			<nav class="e"><a href="api/main.html" id="API"><svg class="package">
 						<use href="main.svg#package"/>
 					</svg>
 				</a><a href="doc/changelog.html" id="Activity"><svg class="activity">
@@ -35,62 +35,62 @@
 						<use href="main.svg#github"/>
 					</svg>
 				</a></nav>
-			<div class="U"><a aria-label="Change color scheme" id="theme"><svg class="sun">
+			<div class="f"><a aria-label="Change color scheme" id="theme"><svg class="sun">
 						<use href="main.svg#sun"/>
 					</svg><svg class="moon">
 						<use href="main.svg#moon"/>
 					</svg>
 				</a></div>
 		</header>
-		<nav class="q"></nav>
-		<article class="AB" id="Article">
-			<section class="v"><code class="HB">freja.util</code>
-				<h2 class="Class d"><code class="V">VideoThumbnailSettings</code></h2>
-				<div class="f"></div><span class="A"><p>The user&apos;s preference for the position from which a video&apos;s catalog thumbnail is taken.</p><p>
+		<nav class="k"></nav>
+		<article class="t" id="Article">
+			<section class="FB"><code class="p">freja.util</code>
+				<h2 class="Class o"><code class="m">VideoThumbnailSettings</code></h2>
+				<div class="DB"></div><span class="A"><p>The user&apos;s preference for the position from which a video&apos;s catalog thumbnail is taken.</p><p>
 The value is a number of seconds from the start of the clip. Zero keeps the very first frame;
 any other value is clamped to the middle of shorter clips so the thumbnail never lands in the
 closing credits. The preference lives under <code>/freja</code>, so
 <code>freja.setting.SettingsBackup</code> includes it in exported profiles.
 </p></span></section>
-			<section class="v" id="DEFAULT_SECONDS">
-				<h2 class="k"><i class="FINAL"><i class="PUBLIC STATIC"></i></i><code class="V">DEFAULT_SECONDS</code><i class="X"><code class="return">int</code></i></h2><span class="A"><p>The thumbnail position used when the user has not chosen one: three minutes in.</p></span></section>
-			<section class="v" id="MIN_SECONDS">
-				<h2 class="k"><i class="FINAL"><i class="PUBLIC STATIC"></i></i><code class="V">MIN_SECONDS</code><i class="X"><code class="return">int</code></i></h2><span class="A"><p>The earliest position; zero asks for the first frame without seeking.</p></span></section>
-			<section class="v" id="MAX_SECONDS">
-				<h2 class="k"><i class="FINAL"><i class="PUBLIC STATIC"></i></i><code class="V">MAX_SECONDS</code><i class="X"><code class="return">int</code></i></h2><span class="A"><p>The latest position the settings control offers.</p></span></section>
-			<section class="v" id="thumbnailSeconds()">
-				<h2 class="k"><i class="PUBLIC STATIC"></i><code class="V">thumbnailSeconds</code><code class="w">()</code><i class="X"><code>int</code></i></h2>
-				<table class="Y">
-					<tr class="N">
+			<section class="FB" id="DEFAULT_SECONDS">
+				<h2 class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="m">DEFAULT_SECONDS</code><i class="q"><code class="return">int</code></i></h2><span class="A"><p>The thumbnail position used when the user has not chosen one: three minutes in.</p></span></section>
+			<section class="FB" id="MIN_SECONDS">
+				<h2 class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="m">MIN_SECONDS</code><i class="q"><code class="return">int</code></i></h2><span class="A"><p>The earliest position; zero asks for the first frame without seeking.</p></span></section>
+			<section class="FB" id="MAX_SECONDS">
+				<h2 class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="m">MAX_SECONDS</code><i class="q"><code class="return">int</code></i></h2><span class="A"><p>The latest position the settings control offers.</p></span></section>
+			<section class="FB" id="thumbnailSeconds()">
+				<h2 class="x"><i class="STATIC PUBLIC"></i><code class="m">thumbnailSeconds</code><code class="IB">()</code><i class="q"><code>int</code></i></h2>
+				<table class="b">
+					<tr class="T">
 						<td><code>int</code></td>
 						<td><span><p>seconds from the start of a video</p></span></td>
 					</tr>
 				</table><span class="A"><p>Returns the configured position, clamped to the supported range.</p></span></section>
-			<section class="v" id="thumbnailSeconds(int)">
-				<h2 class="k"><i class="PUBLIC STATIC"></i><code class="V">thumbnailSeconds</code><code class="w">(<code>int</code><code class="parameterName">seconds</code>)</code><i class="X"><code>void</code></i></h2>
-				<table class="Y">
+			<section class="FB" id="thumbnailSeconds(int)">
+				<h2 class="x"><i class="STATIC PUBLIC"></i><code class="m">thumbnailSeconds</code><code class="IB">(<code>int</code><code class="parameterName">seconds</code>)</code><i class="q"><code>void</code></i></h2>
+				<table class="b">
 					<tr class="r">
 						<td><code>int</code><code class="parameterName">seconds</code></td>
 						<td><span><p>seconds from the start of a video</p></span></td>
 					</tr>
 				</table><span class="A"><p>Remembers the configured position for this and future sessions.</p></span></section>
 		</article>
-		<aside class="J">
-			<div class="y">
-				<h5 class="i">Static Fields</h5>
+		<aside class="u">
+			<div class="JB">
+				<h5 class="J">Static Fields</h5>
 				<ul>
-					<li class="K"><i class="FINAL"><i class="PUBLIC STATIC"></i></i><code><a href="api/freja.util.VideoThumbnailSettings.html#DEFAULT_SECONDS">DEFAULT_SECONDS</a></code><i class="t"><code class="return">int</code></i></li>
-					<li class="K"><i class="FINAL"><i class="PUBLIC STATIC"></i></i><code><a href="api/freja.util.VideoThumbnailSettings.html#MIN_SECONDS">MIN_SECONDS</a></code><i class="t"><code class="return">int</code></i></li>
-					<li class="K"><i class="FINAL"><i class="PUBLIC STATIC"></i></i><code><a href="api/freja.util.VideoThumbnailSettings.html#MAX_SECONDS">MAX_SECONDS</a></code><i class="t"><code class="return">int</code></i></li>
+					<li class="N"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/freja.util.VideoThumbnailSettings.html#DEFAULT_SECONDS">DEFAULT_SECONDS</a></code><i class="AB"><code class="return">int</code></i></li>
+					<li class="N"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/freja.util.VideoThumbnailSettings.html#MIN_SECONDS">MIN_SECONDS</a></code><i class="AB"><code class="return">int</code></i></li>
+					<li class="N"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/freja.util.VideoThumbnailSettings.html#MAX_SECONDS">MAX_SECONDS</a></code><i class="AB"><code class="return">int</code></i></li>
 				</ul>
-				<h5 class="i">Static Methods</h5>
+				<h5 class="J">Static Methods</h5>
 				<ul>
-					<li class="K"><i class="PUBLIC STATIC"></i><code><a href="api/freja.util.VideoThumbnailSettings.html#thumbnailSeconds()">thumbnailSeconds</a></code><code class="w">()</code><i class="t"><code>int</code></i></li>
-					<li class="K"><i class="PUBLIC STATIC"></i><code><a href="api/freja.util.VideoThumbnailSettings.html#thumbnailSeconds(int)">thumbnailSeconds</a></code><code class="w">(<code>int</code><code class="parameterName">seconds</code>)</code><i class="t"><code>void</code></i></li>
+					<li class="N"><i class="STATIC PUBLIC"></i><code><a href="api/freja.util.VideoThumbnailSettings.html#thumbnailSeconds()">thumbnailSeconds</a></code><code class="IB">()</code><i class="AB"><code>int</code></i></li>
+					<li class="N"><i class="STATIC PUBLIC"></i><code><a href="api/freja.util.VideoThumbnailSettings.html#thumbnailSeconds(int)">thumbnailSeconds</a></code><code class="IB">(<code>int</code><code class="parameterName">seconds</code>)</code><i class="AB"><code>void</code></i></li>
 				</ul>
 			</div>
 		</aside>
-		<footer class="BB">
+		<footer class="n">
 			<p>Powered by <a href="https://github.com/teletha/evergarden" target="_">Evergarden</a></p>
 		</footer>
 	</body>

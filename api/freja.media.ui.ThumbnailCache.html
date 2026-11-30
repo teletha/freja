@@ -19,10 +19,10 @@
 		<link href="https://cdn.jsdelivr.net/npm/ress@4.0.0/dist/ress.min.css" rel="stylesheet"/>
 		<link href="main.css" rel="stylesheet"/>
 	</head>
-	<body class="z">
-		<header class="R" date="2026-11-30">
-			<h1 class="S"><a href="index.html"><code>Freja</code></a></h1>
-			<nav class="T"><a href="api/main.html" id="API"><svg class="package">
+	<body class="s">
+		<header class="c" date="2026-11-30">
+			<h1 class="d"><a href="index.html"><code>Freja</code></a></h1>
+			<nav class="e"><a href="api/main.html" id="API"><svg class="package">
 						<use href="main.svg#package"/>
 					</svg>
 				</a><a href="doc/changelog.html" id="Activity"><svg class="activity">
@@ -35,18 +35,18 @@
 						<use href="main.svg#github"/>
 					</svg>
 				</a></nav>
-			<div class="U"><a aria-label="Change color scheme" id="theme"><svg class="sun">
+			<div class="f"><a aria-label="Change color scheme" id="theme"><svg class="sun">
 						<use href="main.svg#sun"/>
 					</svg><svg class="moon">
 						<use href="main.svg#moon"/>
 					</svg>
 				</a></div>
 		</header>
-		<nav class="q"></nav>
-		<article class="AB" id="Article">
-			<section class="v"><code class="HB">freja.media.ui</code>
-				<h2 class="Class d"><code class="V">ThumbnailCache</code></h2>
-				<div class="f">
+		<nav class="k"></nav>
+		<article class="t" id="Article">
+			<section class="FB"><code class="p">freja.media.ui</code>
+				<h2 class="Class o"><code class="m">ThumbnailCache</code></h2>
+				<div class="DB">
 					<ul class="E H">
 						<li><code><a aria-label="java.lang.AutoCloseable 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/AutoCloseable.html">AutoCloseable</a></code></li>
 					</ul>
@@ -54,18 +54,18 @@
 The cache key includes the file modification time, so a photo which is edited on disk gets a
 fresh entry instead of keeping the stale thumbnail.
 </p></span></section>
-			<section class="v" id="ThumbnailCache(freja.media.store.Library)">
-				<h2 class="k"><i class="PUBLIC"></i><code class="V">ThumbnailCache</code><code class="w">(<code><a aria-label="freja.media.store.Library" href="api/freja.media.store.Library.html">Library</a></code><code class="parameterName">library</code>)</code></h2>
-				<table class="Y">
+			<section class="FB" id="ThumbnailCache(freja.media.store.Library)">
+				<h2 class="x"><i class="PUBLIC"></i><code class="m">ThumbnailCache</code><code class="IB">(<code><a aria-label="freja.media.store.Library" href="api/freja.media.store.Library.html">Library</a></code><code class="parameterName">library</code>)</code></h2>
+				<table class="b">
 					<tr class="r">
 						<td><code><a aria-label="freja.media.store.Library" href="api/freja.media.store.Library.html">Library</a></code><code class="parameterName">library</code></td>
 						<td></td>
 					</tr>
 				</table>
 			</section>
-			<section class="v" id="get(long,long)">
-				<h2 class="k"><i class="PUBLIC"></i><code class="V">get</code><code class="w">(<code>long</code><code class="parameterName">photoId</code>, <code>long</code><code class="parameterName">modifiedAt</code>)</code><i class="X"><code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code></i></h2>
-				<table class="Y">
+			<section class="FB" id="get(long,long)">
+				<h2 class="x"><i class="PUBLIC"></i><code class="m">get</code><code class="IB">(<code>long</code><code class="parameterName">photoId</code>, <code>long</code><code class="parameterName">modifiedAt</code>)</code><i class="q"><code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code></i></h2>
+				<table class="b">
 					<tr class="r">
 						<td><code>long</code><code class="parameterName">photoId</code></td>
 						<td><span><p>a photo identifier</p></span></td>
@@ -74,14 +74,14 @@ fresh entry instead of keeping the stale thumbnail.
 						<td><code>long</code><code class="parameterName">modifiedAt</code></td>
 						<td><span><p>the modification time of the source file</p></span></td>
 					</tr>
-					<tr class="N">
+					<tr class="T">
 						<td><code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code></td>
 						<td><span><p>the image, or null while it is loading or absent</p></span></td>
 					</tr>
 				</table><span class="A"><p>Returns a cached thumbnail without blocking.</p></span></section>
-			<section class="v" id="request(long,long,java.lang.Runnable)">
-				<h2 class="k"><i class="PUBLIC"></i><code class="V">request</code><code class="w">(<code>long</code><code class="parameterName">photoId</code>, <code>long</code><code class="parameterName">modifiedAt</code>, <code><a aria-label="java.lang.Runnable 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Runnable.html">Runnable</a></code><code class="parameterName">whenLoaded</code>)</code><i class="X"><code>void</code></i></h2>
-				<table class="Y">
+			<section class="FB" id="request(long,long,java.lang.Runnable)">
+				<h2 class="x"><i class="PUBLIC"></i><code class="m">request</code><code class="IB">(<code>long</code><code class="parameterName">photoId</code>, <code>long</code><code class="parameterName">modifiedAt</code>, <code><a aria-label="java.lang.Runnable 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Runnable.html">Runnable</a></code><code class="parameterName">whenLoaded</code>)</code><i class="q"><code>void</code></i></h2>
+				<table class="b">
 					<tr class="r">
 						<td><code>long</code><code class="parameterName">photoId</code></td>
 						<td><span><p>a photo identifier</p></span></td>
@@ -95,9 +95,9 @@ fresh entry instead of keeping the stale thumbnail.
 						<td><span><p>a callback, may be null</p></span></td>
 					</tr>
 				</table><span class="A"><p>Requests a thumbnail and calls <code>whenLoaded</code> on the event dispatch thread.</p></span></section>
-			<section class="v" id="warm(java.util.List,int)">
-				<h2 class="k"><i class="PUBLIC"></i><code class="V">warm</code><code class="w">(<code><a aria-label="java.util.List 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/List.html">List</a><code class="parameters"><code><a aria-label="freja.media.Photo" href="api/freja.media.Photo.html">Photo</a></code></code></code><code class="parameterName">photos</code>, <code>int</code><code class="parameterName">limit</code>)</code><i class="X"><code>void</code></i></h2>
-				<table class="Y">
+			<section class="FB" id="warm(java.util.List,int)">
+				<h2 class="x"><i class="PUBLIC"></i><code class="m">warm</code><code class="IB">(<code><a aria-label="java.util.List 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/List.html">List</a><code class="parameters"><code><a aria-label="freja.media.Photo" href="api/freja.media.Photo.html">Photo</a></code></code></code><code class="parameterName">photos</code>, <code>int</code><code class="parameterName">limit</code>)</code><i class="q"><code>void</code></i></h2>
+				<table class="b">
 					<tr class="r">
 						<td><code><a aria-label="java.util.List 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/List.html">List</a><code class="parameters"><code><a aria-label="freja.media.Photo" href="api/freja.media.Photo.html">Photo</a></code></code></code><code class="parameterName">photos</code></td>
 						<td><span><p>the photos in display order</p></span></td>
@@ -109,9 +109,9 @@ fresh entry instead of keeping the stale thumbnail.
 				</table><span class="A"><p>Decodes the first thumbnails of a view before the grid paints it. This runs on the refresh
 thread, so the first frame already has images instead of showing empty cells for a moment.
 Only a bounded prefix is warmed: scrolling still loads the rest lazily.</p></span></section>
-			<section class="v" id="warm(java.util.List,int,int)">
-				<h2 class="k"><i class="PUBLIC"></i><code class="V">warm</code><code class="w">(<code><a aria-label="java.util.List 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/List.html">List</a><code class="parameters"><code><a aria-label="freja.media.Photo" href="api/freja.media.Photo.html">Photo</a></code></code></code><code class="parameterName">photos</code>, <code>int</code><code class="parameterName">from</code>, <code>int</code><code class="parameterName">limit</code>)</code><i class="X"><code>void</code></i></h2>
-				<table class="Y">
+			<section class="FB" id="warm(java.util.List,int,int)">
+				<h2 class="x"><i class="PUBLIC"></i><code class="m">warm</code><code class="IB">(<code><a aria-label="java.util.List 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/List.html">List</a><code class="parameters"><code><a aria-label="freja.media.Photo" href="api/freja.media.Photo.html">Photo</a></code></code></code><code class="parameterName">photos</code>, <code>int</code><code class="parameterName">from</code>, <code>int</code><code class="parameterName">limit</code>)</code><i class="q"><code>void</code></i></h2>
+				<table class="b">
 					<tr class="r">
 						<td><code><a aria-label="java.util.List 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/List.html">List</a><code class="parameters"><code><a aria-label="freja.media.Photo" href="api/freja.media.Photo.html">Photo</a></code></code></code><code class="parameterName">photos</code></td>
 						<td><span><p>the photos in display order</p></span></td>
@@ -126,33 +126,33 @@ Only a bounded prefix is warmed: scrolling still loads the rest lazily.</p></spa
 					</tr>
 				</table><span class="A"><p>Same as <code><a aria-label="freja.media.ui.ThumbnailCache" href="api/freja.media.ui.ThumbnailCache.html#warm(java.util.List,int)">#warm(List, int)</a></code> but starts at an arbitrary row, e.g. the folder restored at
 startup which may be far down the list.</p></span></section>
-			<section class="v" id="retryMissing()">
-				<h2 class="k"><i class="PUBLIC"></i><code class="V">retryMissing</code><code class="w">()</code><i class="X"><code>void</code></i></h2><span class="A"><p>Allows thumbnails which were previously absent to be requested again.</p></span></section>
-			<section class="v" id="clear()">
-				<h2 class="k"><i class="PUBLIC"></i><code class="V">clear</code><code class="w">()</code><i class="X"><code>void</code></i></h2><span class="A"><p>Drops every cached image, for example after a re-import.</p></span></section>
-			<section class="v" id="close()">
-				<h2 class="k"><i class="OVERRIDE PUBLIC"></i><code class="V">close</code><code class="w">()</code><i class="X"><code>void</code></i></h2>
+			<section class="FB" id="retryMissing()">
+				<h2 class="x"><i class="PUBLIC"></i><code class="m">retryMissing</code><code class="IB">()</code><i class="q"><code>void</code></i></h2><span class="A"><p>Allows thumbnails which were previously absent to be requested again.</p></span></section>
+			<section class="FB" id="clear()">
+				<h2 class="x"><i class="PUBLIC"></i><code class="m">clear</code><code class="IB">()</code><i class="q"><code>void</code></i></h2><span class="A"><p>Drops every cached image, for example after a re-import.</p></span></section>
+			<section class="FB" id="close()">
+				<h2 class="x"><i class="OVERRIDE PUBLIC"></i><code class="m">close</code><code class="IB">()</code><i class="q"><code>void</code></i></h2>
 			</section>
 		</article>
-		<aside class="J">
-			<div class="y">
-				<h5 class="i">Constructors</h5>
+		<aside class="u">
+			<div class="JB">
+				<h5 class="J">Constructors</h5>
 				<ul>
-					<li class="K"><i class="PUBLIC"></i><code><a href="api/freja.media.ui.ThumbnailCache.html#ThumbnailCache(freja.media.store.Library)">ThumbnailCache</a></code><code class="w">(<code><a aria-label="freja.media.store.Library" href="api/freja.media.store.Library.html">Library</a></code><code class="parameterName">library</code>)</code></li>
+					<li class="N"><i class="PUBLIC"></i><code><a href="api/freja.media.ui.ThumbnailCache.html#ThumbnailCache(freja.media.store.Library)">ThumbnailCache</a></code><code class="IB">(<code><a aria-label="freja.media.store.Library" href="api/freja.media.store.Library.html">Library</a></code><code class="parameterName">library</code>)</code></li>
 				</ul>
-				<h5 class="i">Methods</h5>
+				<h5 class="J">Methods</h5>
 				<ul>
-					<li class="K"><i class="PUBLIC"></i><code><a href="api/freja.media.ui.ThumbnailCache.html#get(long,long)">get</a></code><code class="w">(<code>long</code><code class="parameterName">photoId</code>, <code>long</code><code class="parameterName">modifiedAt</code>)</code><i class="t"><code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code></i></li>
-					<li class="K"><i class="PUBLIC"></i><code><a href="api/freja.media.ui.ThumbnailCache.html#request(long,long,java.lang.Runnable)">request</a></code><code class="w">(<code>long</code><code class="parameterName">photoId</code>, <code>long</code><code class="parameterName">modifiedAt</code>, <code><a aria-label="java.lang.Runnable 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Runnable.html">Runnable</a></code><code class="parameterName">whenLoaded</code>)</code><i class="t"><code>void</code></i></li>
-					<li class="K"><i class="PUBLIC"></i><code><a href="api/freja.media.ui.ThumbnailCache.html#warm(java.util.List,int)">warm</a></code><code class="w">(<code><a aria-label="java.util.List 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/List.html">List</a><code class="parameters"><code><a aria-label="freja.media.Photo" href="api/freja.media.Photo.html">Photo</a></code></code></code><code class="parameterName">photos</code>, <code>int</code><code class="parameterName">limit</code>)</code><i class="t"><code>void</code></i></li>
-					<li class="K"><i class="PUBLIC"></i><code><a href="api/freja.media.ui.ThumbnailCache.html#warm(java.util.List,int,int)">warm</a></code><code class="w">(<code><a aria-label="java.util.List 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/List.html">List</a><code class="parameters"><code><a aria-label="freja.media.Photo" href="api/freja.media.Photo.html">Photo</a></code></code></code><code class="parameterName">photos</code>, <code>int</code><code class="parameterName">from</code>, <code>int</code><code class="parameterName">limit</code>)</code><i class="t"><code>void</code></i></li>
-					<li class="K"><i class="PUBLIC"></i><code><a href="api/freja.media.ui.ThumbnailCache.html#retryMissing()">retryMissing</a></code><code class="w">()</code><i class="t"><code>void</code></i></li>
-					<li class="K"><i class="PUBLIC"></i><code><a href="api/freja.media.ui.ThumbnailCache.html#clear()">clear</a></code><code class="w">()</code><i class="t"><code>void</code></i></li>
-					<li class="K"><i class="OVERRIDE PUBLIC"></i><code><a href="api/freja.media.ui.ThumbnailCache.html#close()">close</a></code><code class="w">()</code><i class="t"><code>void</code></i></li>
+					<li class="N"><i class="PUBLIC"></i><code><a href="api/freja.media.ui.ThumbnailCache.html#get(long,long)">get</a></code><code class="IB">(<code>long</code><code class="parameterName">photoId</code>, <code>long</code><code class="parameterName">modifiedAt</code>)</code><i class="AB"><code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code></i></li>
+					<li class="N"><i class="PUBLIC"></i><code><a href="api/freja.media.ui.ThumbnailCache.html#request(long,long,java.lang.Runnable)">request</a></code><code class="IB">(<code>long</code><code class="parameterName">photoId</code>, <code>long</code><code class="parameterName">modifiedAt</code>, <code><a aria-label="java.lang.Runnable 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Runnable.html">Runnable</a></code><code class="parameterName">whenLoaded</code>)</code><i class="AB"><code>void</code></i></li>
+					<li class="N"><i class="PUBLIC"></i><code><a href="api/freja.media.ui.ThumbnailCache.html#warm(java.util.List,int)">warm</a></code><code class="IB">(<code><a aria-label="java.util.List 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/List.html">List</a><code class="parameters"><code><a aria-label="freja.media.Photo" href="api/freja.media.Photo.html">Photo</a></code></code></code><code class="parameterName">photos</code>, <code>int</code><code class="parameterName">limit</code>)</code><i class="AB"><code>void</code></i></li>
+					<li class="N"><i class="PUBLIC"></i><code><a href="api/freja.media.ui.ThumbnailCache.html#warm(java.util.List,int,int)">warm</a></code><code class="IB">(<code><a aria-label="java.util.List 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/List.html">List</a><code class="parameters"><code><a aria-label="freja.media.Photo" href="api/freja.media.Photo.html">Photo</a></code></code></code><code class="parameterName">photos</code>, <code>int</code><code class="parameterName">from</code>, <code>int</code><code class="parameterName">limit</code>)</code><i class="AB"><code>void</code></i></li>
+					<li class="N"><i class="PUBLIC"></i><code><a href="api/freja.media.ui.ThumbnailCache.html#retryMissing()">retryMissing</a></code><code class="IB">()</code><i class="AB"><code>void</code></i></li>
+					<li class="N"><i class="PUBLIC"></i><code><a href="api/freja.media.ui.ThumbnailCache.html#clear()">clear</a></code><code class="IB">()</code><i class="AB"><code>void</code></i></li>
+					<li class="N"><i class="OVERRIDE PUBLIC"></i><code><a href="api/freja.media.ui.ThumbnailCache.html#close()">close</a></code><code class="IB">()</code><i class="AB"><code>void</code></i></li>
 				</ul>
 			</div>
 		</aside>
-		<footer class="BB">
+		<footer class="n">
 			<p>Powered by <a href="https://github.com/teletha/evergarden" target="_">Evergarden</a></p>
 		</footer>
 	</body>

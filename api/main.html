@@ -19,10 +19,10 @@
 		<link href="https://cdn.jsdelivr.net/npm/ress@4.0.0/dist/ress.min.css" rel="stylesheet"/>
 		<link href="main.css" rel="stylesheet"/>
 	</head>
-	<body class="z">
-		<header class="R" date="2026-11-30">
-			<h1 class="S"><a href="index.html"><code>Freja</code></a></h1>
-			<nav class="T"><a href="api/main.html" id="API"><svg class="package">
+	<body class="s">
+		<header class="c" date="2026-11-30">
+			<h1 class="d"><a href="index.html"><code>Freja</code></a></h1>
+			<nav class="e"><a href="api/main.html" id="API"><svg class="package">
 						<use href="main.svg#package"/>
 					</svg>
 				</a><a href="doc/changelog.html" id="Activity"><svg class="activity">
@@ -35,16 +35,16 @@
 						<use href="main.svg#github"/>
 					</svg>
 				</a></nav>
-			<div class="U"><a aria-label="Change color scheme" id="theme"><svg class="sun">
+			<div class="f"><a aria-label="Change color scheme" id="theme"><svg class="sun">
 						<use href="main.svg#sun"/>
 					</svg><svg class="moon">
 						<use href="main.svg#moon"/>
 					</svg>
 				</a></div>
 		</header>
-		<nav class="q"></nav>
-		<article class="AB" id="Article">
-			<div class="v">
+		<nav class="k"></nav>
+		<article class="t" id="Article">
+			<div class="FB">
 				<section class="A">
 					<h2>Freja API Overview</h2>
 					<p>This page provides a concise overview of the available APIs, including their purpose, key functionalities, and usage patterns. It serves as a starting point for developers to understand how to integrate and interact with the system effectively.</p>
@@ -181,6 +181,10 @@ history and persistence as ordinary folders.</td>
 								<td>Records where a component was declared so FlatInspector can show it while hovering the UI. Call
 #register(Object) at the end of a constructor which owns component fields; the helper
 walks the fields of the owner and labels each component with DeclaringClass#fieldName.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.util.ThemedColor.html">ThemedColor</a></code></td>
+								<td>A colour which resolves a Swing UI-default key every time it is painted.</td>
 							</tr>
 							<tr>
 								<td><code><a href="api/laevatain.util.Colors.html">Colors</a></code></td>
@@ -349,7 +353,7 @@ set the divider and border through the helpers instead of scattered setters.</td
 							</tr>
 							<tr>
 								<td><code><a href="api/laevatain.component.ARXPopup.html">ARXPopup</a></code></td>
-								<td>An animated popup backed by swing-modal-dialog.</td>
+								<td>An animated popup built on ARXLayer.</td>
 							</tr>
 							<tr>
 								<td><code><a href="api/laevatain.component.ARXScrollPane.html">ARXScrollPane</a></code></td>
@@ -681,8 +685,8 @@ carry a short id, IntelliJ themes their look and feel class name.</td>
 				</section>
 			</div>
 		</article>
-		<aside class="J"></aside>
-		<footer class="BB">
+		<aside class="u"></aside>
+		<footer class="n">
 			<p>Powered by <a href="https://github.com/teletha/evergarden" target="_">Evergarden</a></p>
 		</footer>
 	</body>

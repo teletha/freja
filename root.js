@@ -28,6 +28,11 @@ const root = {
 			"type": "Class"
 		},
 		{
+			"name": "ThemedColor",
+			"packageName": "laevatain.util",
+			"type": "Class"
+		},
+		{
 			"name": "Colors",
 			"packageName": "laevatain.util",
 			"type": "Class"

@@ -19,10 +19,10 @@
 		<link href="https://cdn.jsdelivr.net/npm/ress@4.0.0/dist/ress.min.css" rel="stylesheet"/>
 		<link href="main.css" rel="stylesheet"/>
 	</head>
-	<body class="z">
-		<header class="R" date="2026-11-30">
-			<h1 class="S"><a href="index.html"><code>Freja</code></a></h1>
-			<nav class="T"><a href="api/main.html" id="API"><svg class="package">
+	<body class="s">
+		<header class="c" date="2026-11-30">
+			<h1 class="d"><a href="index.html"><code>Freja</code></a></h1>
+			<nav class="e"><a href="api/main.html" id="API"><svg class="package">
 						<use href="main.svg#package"/>
 					</svg>
 				</a><a href="doc/changelog.html" id="Activity"><svg class="activity">
@@ -35,26 +35,30 @@
 						<use href="main.svg#github"/>
 					</svg>
 				</a></nav>
-			<div class="U"><a aria-label="Change color scheme" id="theme"><svg class="sun">
+			<div class="f"><a aria-label="Change color scheme" id="theme"><svg class="sun">
 						<use href="main.svg#sun"/>
 					</svg><svg class="moon">
 						<use href="main.svg#moon"/>
 					</svg>
 				</a></div>
 		</header>
-		<nav class="q"></nav>
-		<article class="AB" id="Article">
-			<section class="v"><code class="HB">laevatain.component</code>
-				<h2 class="Class d"><code class="V">ARXLayer</code></h2>
-				<div class="f"></div><span class="A"><p>A reusable home for lightweight overlays such as popups, toasts and dialogs.</p><p>
-The layer adds a component to the owning window&apos;s <code><a aria-label="javax.swing.JLayeredPane 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/JLayeredPane.html">JLayeredPane</a></code>, animates it in and out,
-and owns every listener it installs. State is a single <code>showing</code> flag: unlike a modal
-dialog there is no external id registry, so a dismissal always leaves the layer able to open
-again. Everything runs on the calling (EDT) thread, so there is no deferred registration race.
+		<nav class="k"></nav>
+		<article class="t" id="Article">
+			<section class="FB"><code class="p">laevatain.component</code>
+				<h2 class="Class o"><code class="m">ARXLayer</code></h2>
+				<div class="DB"></div><span class="A"><p>A reusable home for lightweight overlays such as popups, toasts and dialogs.</p><p>
+The layer hosts a component in the owning window&apos;s <code><a aria-label="javax.swing.JLayeredPane 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/JLayeredPane.html">JLayeredPane</a></code>, animates it in and
+out, and owns every listener and key binding it installs. All of that lives in a per-opening
+<code>Session</code> that is created on <code><a aria-label="laevatain.component.ARXLayer" href="api/laevatain.component.ARXLayer.html#show()">#show()</a></code> and discarded when the overlay is gone, so
+a dismissal always leaves the layer able to open again. Everything runs on the calling (EDT)
+thread.
+</p><p><code><a aria-label="laevatain.component.ARXLayer" href="api/laevatain.component.ARXLayer.html#isShowing()">#isShowing()</a></code> turns <code>false</code> as soon as <code><a aria-label="laevatain.component.ARXLayer" href="api/laevatain.component.ARXLayer.html#close()">#close()</a></code> is called, even while the
+close animation is still running. Calling <code><a aria-label="laevatain.component.ARXLayer" href="api/laevatain.component.ARXLayer.html#show()">#show()</a></code> in that window reverses the animation
+from where it currently is.
 </p></span></section>
-			<section class="v" id="ARXLayer(java.awt.Component,javax.swing.JComponent)">
-				<h2 class="k"><i class="PUBLIC"></i><code class="V">ARXLayer</code><code class="w">(<code><a aria-label="java.awt.Component 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Component.html">Component</a></code><code class="parameterName">owner</code>, <code><a aria-label="javax.swing.JComponent 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/JComponent.html">JComponent</a></code><code class="parameterName">content</code>)</code></h2>
-				<table class="Y">
+			<section class="FB" id="ARXLayer(java.awt.Component,javax.swing.JComponent)">
+				<h2 class="x"><i class="PUBLIC"></i><code class="m">ARXLayer</code><code class="IB">(<code><a aria-label="java.awt.Component 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Component.html">Component</a></code><code class="parameterName">owner</code>, <code><a aria-label="javax.swing.JComponent 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/JComponent.html">JComponent</a></code><code class="parameterName">content</code>)</code></h2>
+				<table class="b">
 					<tr class="r">
 						<td><code><a aria-label="java.awt.Component 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Component.html">Component</a></code><code class="parameterName">owner</code></td>
 						<td><span><p>the component whose window hosts the overlay</p></span></td>
@@ -65,45 +69,46 @@ again. Everything runs on the calling (EDT) thread, so there is no deferred regi
 					</tr>
 				</table>
 			</section>
-			<section class="v" id="bounds(java.util.function.Supplier)">
-				<h2 class="k"><i class="PUBLIC"></i><code class="V">bounds</code><code class="w">(<code><a aria-label="java.util.function.Supplier 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/function/Supplier.html">Supplier</a><code class="parameters"><code><a aria-label="java.awt.Rectangle 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Rectangle.html">Rectangle</a></code></code></code><code class="parameterName">supplier</code>)</code><i class="X"><code><a aria-label="laevatain.component.ARXLayer" href="api/laevatain.component.ARXLayer.html">ARXLayer</a></code></i></h2>
-				<table class="Y">
+			<section class="FB" id="bounds(java.util.function.Supplier)">
+				<h2 class="x"><i class="PUBLIC"></i><code class="m">bounds</code><code class="IB">(<code><a aria-label="java.util.function.Supplier 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/function/Supplier.html">Supplier</a><code class="parameters"><code><a aria-label="java.awt.Rectangle 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Rectangle.html">Rectangle</a></code></code></code><code class="parameterName">supplier</code>)</code><i class="q"><code><a aria-label="laevatain.component.ARXLayer" href="api/laevatain.component.ARXLayer.html">ARXLayer</a></code></i></h2>
+				<table class="b">
 					<tr class="r">
 						<td><code><a aria-label="java.util.function.Supplier 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/function/Supplier.html">Supplier</a><code class="parameters"><code><a aria-label="java.awt.Rectangle 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Rectangle.html">Rectangle</a></code></code></code><code class="parameterName">supplier</code></td>
 						<td></td>
 					</tr>
-					<tr class="N">
+					<tr class="T">
 						<td><code><a aria-label="laevatain.component.ARXLayer" href="api/laevatain.component.ARXLayer.html">ARXLayer</a></code></td>
 						<td></td>
 					</tr>
-				</table><span class="A"><p>Supplies the surface bounds in layered-pane coordinates, recomputed on show and resize.</p></span></section>
-			<section class="v" id="layer(int)">
-				<h2 class="k"><i class="PUBLIC"></i><code class="V">layer</code><code class="w">(<code>int</code><code class="parameterName">layer</code>)</code><i class="X"><code><a aria-label="laevatain.component.ARXLayer" href="api/laevatain.component.ARXLayer.html">ARXLayer</a></code></i></h2>
-				<table class="Y">
+				</table><span class="A"><p>Supplies the surface bounds in layered-pane coordinates, recomputed on show and resize. When
+the supplier is absent or returns <code>null</code> the content is centered at its preferred size.</p></span></section>
+			<section class="FB" id="layer(int)">
+				<h2 class="x"><i class="PUBLIC"></i><code class="m">layer</code><code class="IB">(<code>int</code><code class="parameterName">layer</code>)</code><i class="q"><code><a aria-label="laevatain.component.ARXLayer" href="api/laevatain.component.ARXLayer.html">ARXLayer</a></code></i></h2>
+				<table class="b">
 					<tr class="r">
 						<td><code>int</code><code class="parameterName">layer</code></td>
 						<td></td>
 					</tr>
-					<tr class="N">
+					<tr class="T">
 						<td><code><a aria-label="laevatain.component.ARXLayer" href="api/laevatain.component.ARXLayer.html">ARXLayer</a></code></td>
 						<td></td>
 					</tr>
 				</table><span class="A"><p>Sets the JLayeredPane layer used by the surface (the click shield sits just below it).</p></span></section>
-			<section class="v" id="duration(int)">
-				<h2 class="k"><i class="PUBLIC"></i><code class="V">duration</code><code class="w">(<code>int</code><code class="parameterName">milliseconds</code>)</code><i class="X"><code><a aria-label="laevatain.component.ARXLayer" href="api/laevatain.component.ARXLayer.html">ARXLayer</a></code></i></h2>
-				<table class="Y">
+			<section class="FB" id="duration(int)">
+				<h2 class="x"><i class="PUBLIC"></i><code class="m">duration</code><code class="IB">(<code>int</code><code class="parameterName">milliseconds</code>)</code><i class="q"><code><a aria-label="laevatain.component.ARXLayer" href="api/laevatain.component.ARXLayer.html">ARXLayer</a></code></i></h2>
+				<table class="b">
 					<tr class="r">
 						<td><code>int</code><code class="parameterName">milliseconds</code></td>
 						<td></td>
 					</tr>
-					<tr class="N">
+					<tr class="T">
 						<td><code><a aria-label="laevatain.component.ARXLayer" href="api/laevatain.component.ARXLayer.html">ARXLayer</a></code></td>
 						<td></td>
 					</tr>
 				</table><span class="A"><p>Sets the open/close animation duration in milliseconds; 0 disables animation.</p></span></section>
-			<section class="v" id="animateDistance(int,int)">
-				<h2 class="k"><i class="PUBLIC"></i><code class="V">animateDistance</code><code class="w">(<code>int</code><code class="parameterName">x</code>, <code>int</code><code class="parameterName">y</code>)</code><i class="X"><code><a aria-label="laevatain.component.ARXLayer" href="api/laevatain.component.ARXLayer.html">ARXLayer</a></code></i></h2>
-				<table class="Y">
+			<section class="FB" id="animateDistance(int,int)">
+				<h2 class="x"><i class="PUBLIC"></i><code class="m">animateDistance</code><code class="IB">(<code>int</code><code class="parameterName">x</code>, <code>int</code><code class="parameterName">y</code>)</code><i class="q"><code><a aria-label="laevatain.component.ARXLayer" href="api/laevatain.component.ARXLayer.html">ARXLayer</a></code></i></h2>
+				<table class="b">
 					<tr class="r">
 						<td><code>int</code><code class="parameterName">x</code></td>
 						<td></td>
@@ -112,122 +117,122 @@ again. Everything runs on the calling (EDT) thread, so there is no deferred regi
 						<td><code>int</code><code class="parameterName">y</code></td>
 						<td></td>
 					</tr>
-					<tr class="N">
+					<tr class="T">
 						<td><code><a aria-label="laevatain.component.ARXLayer" href="api/laevatain.component.ARXLayer.html">ARXLayer</a></code></td>
 						<td></td>
 					</tr>
 				</table><span class="A"><p>Sets how far the surface travels while animating.</p></span></section>
-			<section class="v" id="round(int)">
-				<h2 class="k"><i class="PUBLIC"></i><code class="V">round</code><code class="w">(<code>int</code><code class="parameterName">pixels</code>)</code><i class="X"><code><a aria-label="laevatain.component.ARXLayer" href="api/laevatain.component.ARXLayer.html">ARXLayer</a></code></i></h2>
-				<table class="Y">
+			<section class="FB" id="round(int)">
+				<h2 class="x"><i class="PUBLIC"></i><code class="m">round</code><code class="IB">(<code>int</code><code class="parameterName">pixels</code>)</code><i class="q"><code><a aria-label="laevatain.component.ARXLayer" href="api/laevatain.component.ARXLayer.html">ARXLayer</a></code></i></h2>
+				<table class="b">
 					<tr class="r">
 						<td><code>int</code><code class="parameterName">pixels</code></td>
 						<td></td>
 					</tr>
-					<tr class="N">
+					<tr class="T">
 						<td><code><a aria-label="laevatain.component.ARXLayer" href="api/laevatain.component.ARXLayer.html">ARXLayer</a></code></td>
 						<td></td>
 					</tr>
 				</table><span class="A"><p>Sets the corner radius of the surface background.</p></span></section>
-			<section class="v" id="shadow(laevatain.component.ARXLayer.Shadow)">
-				<h2 class="k"><i class="PUBLIC"></i><code class="V">shadow</code><code class="w">(<code><a aria-label="laevatain.component.ARXLayer.Shadow" href="api/laevatain.component.ARXLayer.Shadow.html">Shadow</a></code><code class="parameterName">shadow</code>)</code><i class="X"><code><a aria-label="laevatain.component.ARXLayer" href="api/laevatain.component.ARXLayer.html">ARXLayer</a></code></i></h2>
-				<table class="Y">
+			<section class="FB" id="shadow(laevatain.component.ARXLayer.Shadow)">
+				<h2 class="x"><i class="PUBLIC"></i><code class="m">shadow</code><code class="IB">(<code><a aria-label="laevatain.component.ARXLayer.Shadow" href="api/laevatain.component.ARXLayer.Shadow.html">Shadow</a></code><code class="parameterName">shadow</code>)</code><i class="q"><code><a aria-label="laevatain.component.ARXLayer" href="api/laevatain.component.ARXLayer.html">ARXLayer</a></code></i></h2>
+				<table class="b">
 					<tr class="r">
 						<td><code><a aria-label="laevatain.component.ARXLayer.Shadow" href="api/laevatain.component.ARXLayer.Shadow.html">Shadow</a></code><code class="parameterName">shadow</code></td>
 						<td></td>
 					</tr>
-					<tr class="N">
+					<tr class="T">
 						<td><code><a aria-label="laevatain.component.ARXLayer" href="api/laevatain.component.ARXLayer.html">ARXLayer</a></code></td>
 						<td></td>
 					</tr>
 				</table><span class="A"><p>Sets the shadow preset drawn around the surface.</p></span></section>
-			<section class="v" id="background(java.awt.Color)">
-				<h2 class="k"><i class="PUBLIC"></i><code class="V">background</code><code class="w">(<code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="X"><code><a aria-label="laevatain.component.ARXLayer" href="api/laevatain.component.ARXLayer.html">ARXLayer</a></code></i></h2>
-				<table class="Y">
+			<section class="FB" id="background(java.awt.Color)">
+				<h2 class="x"><i class="PUBLIC"></i><code class="m">background</code><code class="IB">(<code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="q"><code><a aria-label="laevatain.component.ARXLayer" href="api/laevatain.component.ARXLayer.html">ARXLayer</a></code></i></h2>
+				<table class="b">
 					<tr class="r">
 						<td><code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code></td>
 						<td></td>
 					</tr>
-					<tr class="N">
+					<tr class="T">
 						<td><code><a aria-label="laevatain.component.ARXLayer" href="api/laevatain.component.ARXLayer.html">ARXLayer</a></code></td>
 						<td></td>
 					</tr>
 				</table><span class="A"><p>Sets the surface background colour; alpha is honoured for translucent overlays.</p></span></section>
-			<section class="v" id="dismissOnOutsideClick(boolean)">
-				<h2 class="k"><i class="PUBLIC"></i><code class="V">dismissOnOutsideClick</code><code class="w">(<code>boolean</code><code class="parameterName">dismiss</code>)</code><i class="X"><code><a aria-label="laevatain.component.ARXLayer" href="api/laevatain.component.ARXLayer.html">ARXLayer</a></code></i></h2>
-				<table class="Y">
+			<section class="FB" id="dismissOnOutsideClick(boolean)">
+				<h2 class="x"><i class="PUBLIC"></i><code class="m">dismissOnOutsideClick</code><code class="IB">(<code>boolean</code><code class="parameterName">dismiss</code>)</code><i class="q"><code><a aria-label="laevatain.component.ARXLayer" href="api/laevatain.component.ARXLayer.html">ARXLayer</a></code></i></h2>
+				<table class="b">
 					<tr class="r">
 						<td><code>boolean</code><code class="parameterName">dismiss</code></td>
 						<td></td>
 					</tr>
-					<tr class="N">
+					<tr class="T">
 						<td><code><a aria-label="laevatain.component.ARXLayer" href="api/laevatain.component.ARXLayer.html">ARXLayer</a></code></td>
 						<td></td>
 					</tr>
 				</table><span class="A"><p>Sets whether a click outside the surface dismisses the overlay.</p></span></section>
-			<section class="v" id="closeOnEscape(boolean)">
-				<h2 class="k"><i class="PUBLIC"></i><code class="V">closeOnEscape</code><code class="w">(<code>boolean</code><code class="parameterName">close</code>)</code><i class="X"><code><a aria-label="laevatain.component.ARXLayer" href="api/laevatain.component.ARXLayer.html">ARXLayer</a></code></i></h2>
-				<table class="Y">
+			<section class="FB" id="closeOnEscape(boolean)">
+				<h2 class="x"><i class="PUBLIC"></i><code class="m">closeOnEscape</code><code class="IB">(<code>boolean</code><code class="parameterName">close</code>)</code><i class="q"><code><a aria-label="laevatain.component.ARXLayer" href="api/laevatain.component.ARXLayer.html">ARXLayer</a></code></i></h2>
+				<table class="b">
 					<tr class="r">
 						<td><code>boolean</code><code class="parameterName">close</code></td>
 						<td></td>
 					</tr>
-					<tr class="N">
+					<tr class="T">
 						<td><code><a aria-label="laevatain.component.ARXLayer" href="api/laevatain.component.ARXLayer.html">ARXLayer</a></code></td>
 						<td></td>
 					</tr>
 				</table><span class="A"><p>Sets whether Escape dismisses the overlay.</p></span></section>
-			<section class="v" id="show()">
-				<h2 class="k"><i class="PUBLIC"></i><code class="V">show</code><code class="w">()</code><i class="X"><code>void</code></i></h2><span class="A"><p>Shows the overlay, or restarts its animation if it is already open.</p></span></section>
-			<section class="v" id="close()">
-				<h2 class="k"><i class="PUBLIC"></i><code class="V">close</code><code class="w">()</code><i class="X"><code>void</code></i></h2><span class="A"><p>Closes the overlay with its close animation. Safe to call when it is not open.</p></span></section>
-			<section class="v" id="closeImmediately()">
-				<h2 class="k"><i class="PUBLIC"></i><code class="V">closeImmediately</code><code class="w">()</code><i class="X"><code>void</code></i></h2><span class="A"><p>Closes the overlay immediately, without waiting for the animation.</p></span></section>
-			<section class="v" id="isShowing()">
-				<h2 class="k"><i class="PUBLIC"></i><code class="V">isShowing</code><code class="w">()</code><i class="X"><code>boolean</code></i></h2>
-				<table class="Y">
-					<tr class="N">
+			<section class="FB" id="show()">
+				<h2 class="x"><i class="PUBLIC"></i><code class="m">show</code><code class="IB">()</code><i class="q"><code>void</code></i></h2><span class="A"><p>Shows the overlay. Does nothing if it is already open or the owner is not in a window.</p></span></section>
+			<section class="FB" id="close()">
+				<h2 class="x"><i class="PUBLIC"></i><code class="m">close</code><code class="IB">()</code><i class="q"><code>void</code></i></h2><span class="A"><p>Closes the overlay with its close animation. Safe to call when it is not open.</p></span></section>
+			<section class="FB" id="closeImmediately()">
+				<h2 class="x"><i class="PUBLIC"></i><code class="m">closeImmediately</code><code class="IB">()</code><i class="q"><code>void</code></i></h2><span class="A"><p>Closes the overlay immediately, without waiting for the animation.</p></span></section>
+			<section class="FB" id="isShowing()">
+				<h2 class="x"><i class="PUBLIC"></i><code class="m">isShowing</code><code class="IB">()</code><i class="q"><code>boolean</code></i></h2>
+				<table class="b">
+					<tr class="T">
 						<td><code>boolean</code></td>
-						<td><span><p>true while the overlay is open (including its close animation)</p></span></td>
+						<td><span><p>true from <code><a aria-label="laevatain.component.ARXLayer" href="api/laevatain.component.ARXLayer.html#show()">#show()</a></code> until <code><a aria-label="laevatain.component.ARXLayer" href="api/laevatain.component.ARXLayer.html#close()">#close()</a></code> is called</p></span></td>
 					</tr>
 				</table>
 			</section>
-			<section class="v" id="content()">
-				<h2 class="k"><i class="PUBLIC"></i><code class="V">content</code><code class="w">()</code><i class="X"><code><a aria-label="javax.swing.JComponent 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/JComponent.html">JComponent</a></code></i></h2>
-				<table class="Y">
-					<tr class="N">
+			<section class="FB" id="content()">
+				<h2 class="x"><i class="PUBLIC"></i><code class="m">content</code><code class="IB">()</code><i class="q"><code><a aria-label="javax.swing.JComponent 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/JComponent.html">JComponent</a></code></i></h2>
+				<table class="b">
+					<tr class="T">
 						<td><code><a aria-label="javax.swing.JComponent 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/JComponent.html">JComponent</a></code></td>
 						<td><span><p>the content component held by this layer</p></span></td>
 					</tr>
 				</table>
 			</section>
 		</article>
-		<aside class="J">
-			<div class="y">
-				<h5 class="i">Constructors</h5>
+		<aside class="u">
+			<div class="JB">
+				<h5 class="J">Constructors</h5>
 				<ul>
-					<li class="K"><i class="PUBLIC"></i><code><a href="api/laevatain.component.ARXLayer.html#ARXLayer(java.awt.Component,javax.swing.JComponent)">ARXLayer</a></code><code class="w">(<code><a aria-label="java.awt.Component 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Component.html">Component</a></code><code class="parameterName">owner</code>, <code><a aria-label="javax.swing.JComponent 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/JComponent.html">JComponent</a></code><code class="parameterName">content</code>)</code></li>
+					<li class="N"><i class="PUBLIC"></i><code><a href="api/laevatain.component.ARXLayer.html#ARXLayer(java.awt.Component,javax.swing.JComponent)">ARXLayer</a></code><code class="IB">(<code><a aria-label="java.awt.Component 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Component.html">Component</a></code><code class="parameterName">owner</code>, <code><a aria-label="javax.swing.JComponent 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/JComponent.html">JComponent</a></code><code class="parameterName">content</code>)</code></li>
 				</ul>
-				<h5 class="i">Methods</h5>
+				<h5 class="J">Methods</h5>
 				<ul>
-					<li class="K"><i class="PUBLIC"></i><code><a href="api/laevatain.component.ARXLayer.html#bounds(java.util.function.Supplier)">bounds</a></code><code class="w">(<code><a aria-label="java.util.function.Supplier 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/function/Supplier.html">Supplier</a><code class="parameters"><code><a aria-label="java.awt.Rectangle 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Rectangle.html">Rectangle</a></code></code></code><code class="parameterName">supplier</code>)</code><i class="t"><code><a aria-label="laevatain.component.ARXLayer" href="api/laevatain.component.ARXLayer.html">ARXLayer</a></code></i></li>
-					<li class="K"><i class="PUBLIC"></i><code><a href="api/laevatain.component.ARXLayer.html#layer(int)">layer</a></code><code class="w">(<code>int</code><code class="parameterName">layer</code>)</code><i class="t"><code><a aria-label="laevatain.component.ARXLayer" href="api/laevatain.component.ARXLayer.html">ARXLayer</a></code></i></li>
-					<li class="K"><i class="PUBLIC"></i><code><a href="api/laevatain.component.ARXLayer.html#duration(int)">duration</a></code><code class="w">(<code>int</code><code class="parameterName">milliseconds</code>)</code><i class="t"><code><a aria-label="laevatain.component.ARXLayer" href="api/laevatain.component.ARXLayer.html">ARXLayer</a></code></i></li>
-					<li class="K"><i class="PUBLIC"></i><code><a href="api/laevatain.component.ARXLayer.html#animateDistance(int,int)">animateDistance</a></code><code class="w">(<code>int</code><code class="parameterName">x</code>, <code>int</code><code class="parameterName">y</code>)</code><i class="t"><code><a aria-label="laevatain.component.ARXLayer" href="api/laevatain.component.ARXLayer.html">ARXLayer</a></code></i></li>
-					<li class="K"><i class="PUBLIC"></i><code><a href="api/laevatain.component.ARXLayer.html#round(int)">round</a></code><code class="w">(<code>int</code><code class="parameterName">pixels</code>)</code><i class="t"><code><a aria-label="laevatain.component.ARXLayer" href="api/laevatain.component.ARXLayer.html">ARXLayer</a></code></i></li>
-					<li class="K"><i class="PUBLIC"></i><code><a href="api/laevatain.component.ARXLayer.html#shadow(laevatain.component.ARXLayer.Shadow)">shadow</a></code><code class="w">(<code><a aria-label="laevatain.component.ARXLayer.Shadow" href="api/laevatain.component.ARXLayer.Shadow.html">Shadow</a></code><code class="parameterName">shadow</code>)</code><i class="t"><code><a aria-label="laevatain.component.ARXLayer" href="api/laevatain.component.ARXLayer.html">ARXLayer</a></code></i></li>
-					<li class="K"><i class="PUBLIC"></i><code><a href="api/laevatain.component.ARXLayer.html#background(java.awt.Color)">background</a></code><code class="w">(<code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="t"><code><a aria-label="laevatain.component.ARXLayer" href="api/laevatain.component.ARXLayer.html">ARXLayer</a></code></i></li>
-					<li class="K"><i class="PUBLIC"></i><code><a href="api/laevatain.component.ARXLayer.html#dismissOnOutsideClick(boolean)">dismissOnOutsideClick</a></code><code class="w">(<code>boolean</code><code class="parameterName">dismiss</code>)</code><i class="t"><code><a aria-label="laevatain.component.ARXLayer" href="api/laevatain.component.ARXLayer.html">ARXLayer</a></code></i></li>
-					<li class="K"><i class="PUBLIC"></i><code><a href="api/laevatain.component.ARXLayer.html#closeOnEscape(boolean)">closeOnEscape</a></code><code class="w">(<code>boolean</code><code class="parameterName">close</code>)</code><i class="t"><code><a aria-label="laevatain.component.ARXLayer" href="api/laevatain.component.ARXLayer.html">ARXLayer</a></code></i></li>
-					<li class="K"><i class="PUBLIC"></i><code><a href="api/laevatain.component.ARXLayer.html#show()">show</a></code><code class="w">()</code><i class="t"><code>void</code></i></li>
-					<li class="K"><i class="PUBLIC"></i><code><a href="api/laevatain.component.ARXLayer.html#close()">close</a></code><code class="w">()</code><i class="t"><code>void</code></i></li>
-					<li class="K"><i class="PUBLIC"></i><code><a href="api/laevatain.component.ARXLayer.html#closeImmediately()">closeImmediately</a></code><code class="w">()</code><i class="t"><code>void</code></i></li>
-					<li class="K"><i class="PUBLIC"></i><code><a href="api/laevatain.component.ARXLayer.html#isShowing()">isShowing</a></code><code class="w">()</code><i class="t"><code>boolean</code></i></li>
-					<li class="K"><i class="PUBLIC"></i><code><a href="api/laevatain.component.ARXLayer.html#content()">content</a></code><code class="w">()</code><i class="t"><code><a aria-label="javax.swing.JComponent 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/JComponent.html">JComponent</a></code></i></li>
+					<li class="N"><i class="PUBLIC"></i><code><a href="api/laevatain.component.ARXLayer.html#bounds(java.util.function.Supplier)">bounds</a></code><code class="IB">(<code><a aria-label="java.util.function.Supplier 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/function/Supplier.html">Supplier</a><code class="parameters"><code><a aria-label="java.awt.Rectangle 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Rectangle.html">Rectangle</a></code></code></code><code class="parameterName">supplier</code>)</code><i class="AB"><code><a aria-label="laevatain.component.ARXLayer" href="api/laevatain.component.ARXLayer.html">ARXLayer</a></code></i></li>
+					<li class="N"><i class="PUBLIC"></i><code><a href="api/laevatain.component.ARXLayer.html#layer(int)">layer</a></code><code class="IB">(<code>int</code><code class="parameterName">layer</code>)</code><i class="AB"><code><a aria-label="laevatain.component.ARXLayer" href="api/laevatain.component.ARXLayer.html">ARXLayer</a></code></i></li>
+					<li class="N"><i class="PUBLIC"></i><code><a href="api/laevatain.component.ARXLayer.html#duration(int)">duration</a></code><code class="IB">(<code>int</code><code class="parameterName">milliseconds</code>)</code><i class="AB"><code><a aria-label="laevatain.component.ARXLayer" href="api/laevatain.component.ARXLayer.html">ARXLayer</a></code></i></li>
+					<li class="N"><i class="PUBLIC"></i><code><a href="api/laevatain.component.ARXLayer.html#animateDistance(int,int)">animateDistance</a></code><code class="IB">(<code>int</code><code class="parameterName">x</code>, <code>int</code><code class="parameterName">y</code>)</code><i class="AB"><code><a aria-label="laevatain.component.ARXLayer" href="api/laevatain.component.ARXLayer.html">ARXLayer</a></code></i></li>
+					<li class="N"><i class="PUBLIC"></i><code><a href="api/laevatain.component.ARXLayer.html#round(int)">round</a></code><code class="IB">(<code>int</code><code class="parameterName">pixels</code>)</code><i class="AB"><code><a aria-label="laevatain.component.ARXLayer" href="api/laevatain.component.ARXLayer.html">ARXLayer</a></code></i></li>
+					<li class="N"><i class="PUBLIC"></i><code><a href="api/laevatain.component.ARXLayer.html#shadow(laevatain.component.ARXLayer.Shadow)">shadow</a></code><code class="IB">(<code><a aria-label="laevatain.component.ARXLayer.Shadow" href="api/laevatain.component.ARXLayer.Shadow.html">Shadow</a></code><code class="parameterName">shadow</code>)</code><i class="AB"><code><a aria-label="laevatain.component.ARXLayer" href="api/laevatain.component.ARXLayer.html">ARXLayer</a></code></i></li>
+					<li class="N"><i class="PUBLIC"></i><code><a href="api/laevatain.component.ARXLayer.html#background(java.awt.Color)">background</a></code><code class="IB">(<code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="AB"><code><a aria-label="laevatain.component.ARXLayer" href="api/laevatain.component.ARXLayer.html">ARXLayer</a></code></i></li>
+					<li class="N"><i class="PUBLIC"></i><code><a href="api/laevatain.component.ARXLayer.html#dismissOnOutsideClick(boolean)">dismissOnOutsideClick</a></code><code class="IB">(<code>boolean</code><code class="parameterName">dismiss</code>)</code><i class="AB"><code><a aria-label="laevatain.component.ARXLayer" href="api/laevatain.component.ARXLayer.html">ARXLayer</a></code></i></li>
+					<li class="N"><i class="PUBLIC"></i><code><a href="api/laevatain.component.ARXLayer.html#closeOnEscape(boolean)">closeOnEscape</a></code><code class="IB">(<code>boolean</code><code class="parameterName">close</code>)</code><i class="AB"><code><a aria-label="laevatain.component.ARXLayer" href="api/laevatain.component.ARXLayer.html">ARXLayer</a></code></i></li>
+					<li class="N"><i class="PUBLIC"></i><code><a href="api/laevatain.component.ARXLayer.html#show()">show</a></code><code class="IB">()</code><i class="AB"><code>void</code></i></li>
+					<li class="N"><i class="PUBLIC"></i><code><a href="api/laevatain.component.ARXLayer.html#close()">close</a></code><code class="IB">()</code><i class="AB"><code>void</code></i></li>
+					<li class="N"><i class="PUBLIC"></i><code><a href="api/laevatain.component.ARXLayer.html#closeImmediately()">closeImmediately</a></code><code class="IB">()</code><i class="AB"><code>void</code></i></li>
+					<li class="N"><i class="PUBLIC"></i><code><a href="api/laevatain.component.ARXLayer.html#isShowing()">isShowing</a></code><code class="IB">()</code><i class="AB"><code>boolean</code></i></li>
+					<li class="N"><i class="PUBLIC"></i><code><a href="api/laevatain.component.ARXLayer.html#content()">content</a></code><code class="IB">()</code><i class="AB"><code><a aria-label="javax.swing.JComponent 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/JComponent.html">JComponent</a></code></i></li>
 				</ul>
 			</div>
 		</aside>
-		<footer class="BB">
+		<footer class="n">
 			<p>Powered by <a href="https://github.com/teletha/evergarden" target="_">Evergarden</a></p>
 		</footer>
 	</body>

@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8"/>
+		<meta content="width=device-width, initial-scale=1" name="viewport"/>
+		<meta content="Explains how to use Freja and its API. " name="description"/>
+		<link href="https://cdn.jsdelivr.net" rel="preconnect"/>
+		<link href="https://fonts.googleapis.com" rel="preconnect"/>
+		<link crossorigin="null" href="https://fonts.gstatic.com" rel="preconnect"/>
+		<link as="style" fetchpriority="high" href="https://fonts.googleapis.com/css2?display=swap&amp;family=Inter" rel="preload"/>
+		<link href="https://fonts.googleapis.com/css2?display=swap&amp;family=Inter" media="print" onload="this.media=&apos;all&apos;" rel="stylesheet"/>
+		<link as="style" fetchpriority="high" href="https://fonts.googleapis.com/css2?display=swap&amp;family=Material+Icons" rel="preload"/>
+		<link href="https://fonts.googleapis.com/css2?display=swap&amp;family=Material+Icons" media="print" onload="this.media=&apos;all&apos;" rel="stylesheet"/>
+		<link as="style" fetchpriority="high" href="https://fonts.googleapis.com/css2?display=swap&amp;family=Vollkorn" rel="preload"/>
+		<link href="https://fonts.googleapis.com/css2?display=swap&amp;family=Vollkorn" media="print" onload="this.media=&apos;all&apos;" rel="stylesheet"/>
+		<title>Freja API</title>
+		<base href="../"/>
+		<script src="mimic.js" type="module"></script>
+		<link href="https://cdn.jsdelivr.net/npm/ress@4.0.0/dist/ress.min.css" rel="stylesheet"/>
+		<link href="main.css" rel="stylesheet"/>
+	</head>
+	<body class="s">
+		<header class="c" date="2026-11-30">
+			<h1 class="d"><a href="index.html"><code>Freja</code></a></h1>
+			<nav class="e"><a href="api/main.html" id="API"><svg class="package">
+						<use href="main.svg#package"/>
+					</svg>
+				</a><a href="doc/changelog.html" id="Activity"><svg class="activity">
+						<use href="main.svg#activity"/>
+					</svg>
+				</a><a href="https://github.com/teletha/freja/discussions" id="Community" target="_blank"><svg class="user">
+						<use href="main.svg#user"/>
+					</svg>
+				</a><a href="https://github.com/teletha/freja" id="Repository" target="_blank"><svg class="github">
+						<use href="main.svg#github"/>
+					</svg>
+				</a></nav>
+			<div class="f"><a aria-label="Change color scheme" id="theme"><svg class="sun">
+						<use href="main.svg#sun"/>
+					</svg><svg class="moon">
+						<use href="main.svg#moon"/>
+					</svg>
+				</a></div>
+		</header>
+		<nav class="k"></nav>
+		<article class="t" id="Article">
+			<section class="FB"><code class="p">laevatain.util</code>
+				<h2 class="Class o"><code class="m">ThemedColor</code></h2>
+				<div class="DB">
+					<ul class="E G">
+						<li><code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code></li>
+					</ul>
+					<ul class="E H">
+						<li><code><a aria-label="java.awt.Paint 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Paint.html">Paint</a></code></li>
+						<li><code><a aria-label="java.io.Serializable 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/io/Serializable.html">Serializable</a></code></li>
+						<li><code><a aria-label="java.awt.Transparency 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Transparency.html">Transparency</a></code></li>
+					</ul>
+				</div><span class="A"><p>A colour which resolves a Swing UI-default key every time it is painted.</p><p>
+Unlike a plain <code>UIManager.getColor()</code> result this is safe to keep on a component: a runtime
+theme change is picked up on the next repaint without recreating the component. An optional alpha
+is applied on top of the themed colour.
+</p></span></section>
+			<section class="FB" id="of(java.lang.String,java.awt.Color)">
+				<h2 class="x"><i class="STATIC PUBLIC"></i><code class="m">of</code><code class="IB">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">key</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">fallback</code>)</code><i class="q"><code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code></i></h2>
+				<table class="b">
+					<tr class="r">
+						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">key</code></td>
+						<td></td>
+					</tr>
+					<tr class="r">
+						<td><code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">fallback</code></td>
+						<td></td>
+					</tr>
+					<tr class="T">
+						<td><code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code></td>
+						<td><span><p>a colour following <code>key</code>, or <code>fallback</code> when the key is not a colour</p></span></td>
+					</tr>
+				</table>
+			</section>
+			<section class="FB" id="of(java.lang.String,java.awt.Color,float)">
+				<h2 class="x"><i class="STATIC PUBLIC"></i><code class="m">of</code><code class="IB">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">key</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">fallback</code>, <code>float</code><code class="parameterName">alpha</code>)</code><i class="q"><code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code></i></h2>
+				<table class="b">
+					<tr class="r">
+						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">key</code></td>
+						<td></td>
+					</tr>
+					<tr class="r">
+						<td><code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">fallback</code></td>
+						<td></td>
+					</tr>
+					<tr class="r">
+						<td><code>float</code><code class="parameterName">alpha</code></td>
+						<td></td>
+					</tr>
+					<tr class="T">
+						<td><code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code></td>
+						<td><span><p>a colour following <code>key</code> with the given opacity applied</p></span></td>
+					</tr>
+				</table>
+			</section>
+			<section class="FB" id="getRGB()">
+				<h2 class="x"><i class="OVERRIDE PUBLIC"></i><code class="m">getRGB</code><code class="IB">()</code><i class="q"><code>int</code></i></h2>
+				<table class="b">
+					<tr class="T">
+						<td><code>int</code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="FB" id="getRed()">
+				<h2 class="x"><i class="OVERRIDE PUBLIC"></i><code class="m">getRed</code><code class="IB">()</code><i class="q"><code>int</code></i></h2>
+				<table class="b">
+					<tr class="T">
+						<td><code>int</code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="FB" id="getGreen()">
+				<h2 class="x"><i class="OVERRIDE PUBLIC"></i><code class="m">getGreen</code><code class="IB">()</code><i class="q"><code>int</code></i></h2>
+				<table class="b">
+					<tr class="T">
+						<td><code>int</code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="FB" id="getBlue()">
+				<h2 class="x"><i class="OVERRIDE PUBLIC"></i><code class="m">getBlue</code><code class="IB">()</code><i class="q"><code>int</code></i></h2>
+				<table class="b">
+					<tr class="T">
+						<td><code>int</code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="FB" id="getAlpha()">
+				<h2 class="x"><i class="OVERRIDE PUBLIC"></i><code class="m">getAlpha</code><code class="IB">()</code><i class="q"><code>int</code></i></h2>
+				<table class="b">
+					<tr class="T">
+						<td><code>int</code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="FB" id="brighter()">
+				<h2 class="x"><i class="OVERRIDE PUBLIC"></i><code class="m">brighter</code><code class="IB">()</code><i class="q"><code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code></i></h2>
+				<table class="b">
+					<tr class="T">
+						<td><code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="FB" id="darker()">
+				<h2 class="x"><i class="OVERRIDE PUBLIC"></i><code class="m">darker</code><code class="IB">()</code><i class="q"><code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code></i></h2>
+				<table class="b">
+					<tr class="T">
+						<td><code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+		</article>
+		<aside class="u">
+			<div class="JB">
+				<h5 class="J">Static Methods</h5>
+				<ul>
+					<li class="N"><i class="STATIC PUBLIC"></i><code><a href="api/laevatain.util.ThemedColor.html#of(java.lang.String,java.awt.Color)">of</a></code><code class="IB">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">key</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">fallback</code>)</code><i class="AB"><code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code></i></li>
+					<li class="N"><i class="STATIC PUBLIC"></i><code><a href="api/laevatain.util.ThemedColor.html#of(java.lang.String,java.awt.Color,float)">of</a></code><code class="IB">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">key</code>, <code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">fallback</code>, <code>float</code><code class="parameterName">alpha</code>)</code><i class="AB"><code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code></i></li>
+				</ul>
+				<h5 class="J">Methods</h5>
+				<ul>
+					<li class="N"><i class="OVERRIDE PUBLIC"></i><code><a href="api/laevatain.util.ThemedColor.html#getRGB()">getRGB</a></code><code class="IB">()</code><i class="AB"><code>int</code></i></li>
+					<li class="N"><i class="OVERRIDE PUBLIC"></i><code><a href="api/laevatain.util.ThemedColor.html#getRed()">getRed</a></code><code class="IB">()</code><i class="AB"><code>int</code></i></li>
+					<li class="N"><i class="OVERRIDE PUBLIC"></i><code><a href="api/laevatain.util.ThemedColor.html#getGreen()">getGreen</a></code><code class="IB">()</code><i class="AB"><code>int</code></i></li>
+					<li class="N"><i class="OVERRIDE PUBLIC"></i><code><a href="api/laevatain.util.ThemedColor.html#getBlue()">getBlue</a></code><code class="IB">()</code><i class="AB"><code>int</code></i></li>
+					<li class="N"><i class="OVERRIDE PUBLIC"></i><code><a href="api/laevatain.util.ThemedColor.html#getAlpha()">getAlpha</a></code><code class="IB">()</code><i class="AB"><code>int</code></i></li>
+					<li class="N"><i class="OVERRIDE PUBLIC"></i><code><a href="api/laevatain.util.ThemedColor.html#brighter()">brighter</a></code><code class="IB">()</code><i class="AB"><code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code></i></li>
+					<li class="N"><i class="OVERRIDE PUBLIC"></i><code><a href="api/laevatain.util.ThemedColor.html#darker()">darker</a></code><code class="IB">()</code><i class="AB"><code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code></i></li>
+				</ul>
+			</div>
+		</aside>
+		<footer class="n">
+			<p>Powered by <a href="https://github.com/teletha/evergarden" target="_">Evergarden</a></p>
+		</footer>
+	</body>
+	<script src="root.js"></script>
+	<script src="main.js" type="module"></script>
+</html>
