@@ -31,7 +31,6 @@ import javax.swing.JButton;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
-import javax.swing.JPopupMenu;
 import javax.swing.SwingConstants;
 
 import freja.Icons;
@@ -39,6 +38,8 @@ import freja.Theme;
 import freja.mpv.Mpv;
 import laevatain.component.ARXFlexPanel;
 import laevatain.component.ARXLabel;
+import laevatain.component.ARXPopup;
+import raven.modal.option.BorderOption;
 
 /**
  * The transport strip under a video: a seek bar with chapter marks, the playback buttons, volume,
@@ -116,9 +117,9 @@ final class VideoControls extends JPanel {
 
     private final JButton speed = control(speedIcon(1), "再生速度");
 
-    private final JPopupMenu speedMenu = new JPopupMenu();
-
     private final JPanel speedPanel = new JPanel(new GridLayout(0, 1, 0, 2));
+
+    private final ARXPopup speedPopup;
 
     private final JLabel videoTitle = new ARXLabel();
 
@@ -204,17 +205,16 @@ final class VideoControls extends JPanel {
         play.addActionListener(event -> actions.togglePlayback());
         mute.addActionListener(event -> actions.toggleMute());
         subtitle.addActionListener(event -> actions.toggleSubtitle());
-        speed.addActionListener(event -> {
-            Dimension size = speedMenu.getPreferredSize();
-            speedMenu.show(speed, (speed.getWidth() - size.width) / 2, -size.height - 10);
-        });
         speedPanel.setBackground(new Color(24, 24, 24));
-        speedMenu.setBackground(new Color(24, 24, 24));
-        speedMenu.setBorder(BorderFactory.createEmptyBorder(6, 6, 6, 6));
         for (int step = 1; step <= 8; step++) {
             speedPanel.add(speedItem(step * 0.25));
         }
-        speedMenu.add(speedPanel);
+        speedPopup = new ARXPopup(speed, speedPanel)
+                .size(132, 266)
+                .gap(10)
+                .duration(140)
+                .border(8, BorderOption.Shadow.SMALL);
+        speed.addActionListener(event -> speedPopup.show());
         prevSection.addActionListener(event -> actions.moveSection(-1));
         nextSection.addActionListener(event -> actions.moveSection(1));
         rewind10.addActionListener(event -> actions.jump(-10));
