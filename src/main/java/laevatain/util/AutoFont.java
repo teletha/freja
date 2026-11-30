@@ -7,7 +7,7 @@
  *
  *          https://opensource.org/licenses/MIT
  */
-package freja.util;
+package laevatain.util;
 
 import java.awt.Font;
 import java.awt.FontFormatException;
@@ -27,6 +27,7 @@ import java.util.Map;
 import java.util.Set;
 
 import laevatain.preference.Theme;
+import laevatain.preference.ThemeSettings;
 
 /**
  * Selects a Noto Sans face for the active interface language when the user has not chosen a font.
@@ -87,7 +88,7 @@ public final class AutoFont {
     public static String install(String language) {
         registerCached();
 
-        if (!laevatain.preference.ThemeSettings.get().fontFamily.get().isBlank()) {
+        if (!ThemeSettings.get().fontFamily.get().isBlank()) {
             return null; // An explicit choice always wins.
         }
 

@@ -29,7 +29,7 @@ import javax.swing.SwingUtilities;
 import freja.media.scan.LibraryScanner;
 import freja.media.store.Library;
 import freja.setting.NotificationSettings;
-import freja.util.AutoFont;
+import laevatain.util.AutoFont;
 import laevatain.preference.Theme;
 import laevatain.util.CheckThreadViolationRepaintManager;
 import laevatain.util.Language;
