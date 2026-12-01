@@ -19,10 +19,10 @@
 		<link href="https://cdn.jsdelivr.net/npm/ress@4.0.0/dist/ress.min.css" rel="stylesheet"/>
 		<link href="main.css" rel="stylesheet"/>
 	</head>
-	<body class="N">
-		<header class="O" date="2026-11-30">
-			<h1 class="BB"><a href="index.html"><code>Freja</code></a></h1>
-			<nav class="CB"><a href="api/main.html" id="API"><svg class="package">
+	<body class="m">
+		<header class="n" date="2026-12-01">
+			<h1 class="R"><a href="index.html"><code>Freja</code></a></h1>
+			<nav class="e"><a href="api/main.html" id="API"><svg class="package">
 						<use href="main.svg#package"/>
 					</svg>
 				</a><a href="doc/changelog.html" id="Activity"><svg class="activity">
@@ -35,18 +35,18 @@
 						<use href="main.svg#github"/>
 					</svg>
 				</a></nav>
-			<div class="y"><a aria-label="Change color scheme" id="theme"><svg class="sun">
+			<div class="Z"><a aria-label="Change color scheme" id="theme"><svg class="sun">
 						<use href="main.svg#sun"/>
 					</svg><svg class="moon">
 						<use href="main.svg#moon"/>
 					</svg>
 				</a></div>
 		</header>
-		<nav class="R"></nav>
-		<article class="P" id="Article">
-			<section class="M"><code class="DB">laevatain.api</code>
-				<h2 class="Interface i"><code class="T">TextHelper</code><code class="v">&lt;<code>C</code>&gt;</code></h2>
-				<div class="d">
+		<nav class="k"></nav>
+		<article class="f" id="Article">
+			<section class="JB"><code class="x">laevatain.api</code>
+				<h2 class="Interface z"><code class="y">TextHelper</code><code class="IB">&lt;<code>C</code>&gt;</code></h2>
+				<div class="K">
 					<ul class="E F">
 						<li><code>C</code><code class="extends"><code><a aria-label="javax.swing.text.JTextComponent 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/text/JTextComponent.html">JTextComponent</a></code></code><span><p>the concrete text component type returned by every helper, so chains keep the caller&apos;s type</p></span></li>
 					</ul>
@@ -56,67 +56,67 @@
 				</div><span class="A"><p>Fluent helpers for text components: editing, the caret and the wrapping flags of a text area. The
 text-area-only settings check the component type and are no-ops on a plain text field, so every
 <code><a aria-label="javax.swing.text.JTextComponent 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/text/JTextComponent.html">JTextComponent</a></code> can share this interface.</p></span></section>
-			<section class="M" id="editable(boolean)">
-				<h2 class="V"><i class="DEFAULT"><i class="PUBLIC"></i></i><code class="T">editable</code><code class="v">(<code>boolean</code><code class="parameterName">editable</code>)</code><i class="K"><code>C</code></i></h2>
-				<table class="LB">
-					<tr class="j">
+			<section class="JB" id="editable(boolean)">
+				<h2 class="HB"><i class="DEFAULT"><i class="PUBLIC"></i></i><code class="y">editable</code><code class="IB">(<code>boolean</code><code class="parameterName">editable</code>)</code><i class="h"><code>C</code></i></h2>
+				<table class="N">
+					<tr class="J">
 						<td><code>boolean</code><code class="parameterName">editable</code></td>
 						<td><span><p>true to allow editing</p></span></td>
 					</tr>
-					<tr class="L">
+					<tr class="i">
 						<td><code>C</code></td>
 						<td><span><p>this component</p></span></td>
 					</tr>
 				</table><span class="A"><p>Sets whether the text can be edited. Read-only labels and viewers turn this off.</p></span></section>
-			<section class="M" id="caret(javax.swing.text.Caret)">
-				<h2 class="V"><i class="DEFAULT"><i class="PUBLIC"></i></i><code class="T">caret</code><code class="v">(<code><a aria-label="javax.swing.text.Caret 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/text/Caret.html">Caret</a></code><code class="parameterName">caret</code>)</code><i class="K"><code>C</code></i></h2>
-				<table class="LB">
-					<tr class="j">
+			<section class="JB" id="caret(javax.swing.text.Caret)">
+				<h2 class="HB"><i class="DEFAULT"><i class="PUBLIC"></i></i><code class="y">caret</code><code class="IB">(<code><a aria-label="javax.swing.text.Caret 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/text/Caret.html">Caret</a></code><code class="parameterName">caret</code>)</code><i class="h"><code>C</code></i></h2>
+				<table class="N">
+					<tr class="J">
 						<td><code><a aria-label="javax.swing.text.Caret 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/text/Caret.html">Caret</a></code><code class="parameterName">caret</code></td>
 						<td><span><p>the caret to install, or null for none</p></span></td>
 					</tr>
-					<tr class="L">
+					<tr class="i">
 						<td><code>C</code></td>
 						<td><span><p>this component</p></span></td>
 					</tr>
 				</table><span class="A"><p>Replaces the caret. A read-only component can install a caret which never scrolls the viewport.</p></span></section>
-			<section class="M" id="lineWrap(boolean)">
-				<h2 class="V"><i class="DEFAULT"><i class="PUBLIC"></i></i><code class="T">lineWrap</code><code class="v">(<code>boolean</code><code class="parameterName">wrap</code>)</code><i class="K"><code>C</code></i></h2>
-				<table class="LB">
-					<tr class="j">
+			<section class="JB" id="lineWrap(boolean)">
+				<h2 class="HB"><i class="DEFAULT"><i class="PUBLIC"></i></i><code class="y">lineWrap</code><code class="IB">(<code>boolean</code><code class="parameterName">wrap</code>)</code><i class="h"><code>C</code></i></h2>
+				<table class="N">
+					<tr class="J">
 						<td><code>boolean</code><code class="parameterName">wrap</code></td>
 						<td><span><p>true to wrap lines</p></span></td>
 					</tr>
-					<tr class="L">
+					<tr class="i">
 						<td><code>C</code></td>
 						<td><span><p>this component</p></span></td>
 					</tr>
 				</table><span class="A"><p>Enables word wrapping, but only on a <code><a aria-label="javax.swing.JTextArea 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/JTextArea.html">JTextArea</a></code>; other text components ignore it.</p></span></section>
-			<section class="M" id="wrapStyleWord(boolean)">
-				<h2 class="V"><i class="DEFAULT"><i class="PUBLIC"></i></i><code class="T">wrapStyleWord</code><code class="v">(<code>boolean</code><code class="parameterName">wrap</code>)</code><i class="K"><code>C</code></i></h2>
-				<table class="LB">
-					<tr class="j">
+			<section class="JB" id="wrapStyleWord(boolean)">
+				<h2 class="HB"><i class="DEFAULT"><i class="PUBLIC"></i></i><code class="y">wrapStyleWord</code><code class="IB">(<code>boolean</code><code class="parameterName">wrap</code>)</code><i class="h"><code>C</code></i></h2>
+				<table class="N">
+					<tr class="J">
 						<td><code>boolean</code><code class="parameterName">wrap</code></td>
 						<td><span><p>true to wrap at words</p></span></td>
 					</tr>
-					<tr class="L">
+					<tr class="i">
 						<td><code>C</code></td>
 						<td><span><p>this component</p></span></td>
 					</tr>
 				</table><span class="A"><p>Wraps at word boundaries instead of mid-word, but only on a <code><a aria-label="javax.swing.JTextArea 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/JTextArea.html">JTextArea</a></code>.</p></span></section>
 		</article>
-		<aside class="S">
+		<aside class="p">
 			<div class="AB">
-				<h5 class="W">Methods</h5>
+				<h5 class="w">Methods</h5>
 				<ul>
-					<li class="g"><i class="DEFAULT"><i class="PUBLIC"></i></i><code><a href="api/laevatain.api.TextHelper.html#editable(boolean)">editable</a></code><code class="v">(<code>boolean</code><code class="parameterName">editable</code>)</code><i class="U"><code>C</code></i></li>
-					<li class="g"><i class="DEFAULT"><i class="PUBLIC"></i></i><code><a href="api/laevatain.api.TextHelper.html#caret(javax.swing.text.Caret)">caret</a></code><code class="v">(<code><a aria-label="javax.swing.text.Caret 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/text/Caret.html">Caret</a></code><code class="parameterName">caret</code>)</code><i class="U"><code>C</code></i></li>
-					<li class="g"><i class="DEFAULT"><i class="PUBLIC"></i></i><code><a href="api/laevatain.api.TextHelper.html#lineWrap(boolean)">lineWrap</a></code><code class="v">(<code>boolean</code><code class="parameterName">wrap</code>)</code><i class="U"><code>C</code></i></li>
-					<li class="g"><i class="DEFAULT"><i class="PUBLIC"></i></i><code><a href="api/laevatain.api.TextHelper.html#wrapStyleWord(boolean)">wrapStyleWord</a></code><code class="v">(<code>boolean</code><code class="parameterName">wrap</code>)</code><i class="U"><code>C</code></i></li>
+					<li class="g"><i class="DEFAULT"><i class="PUBLIC"></i></i><code><a href="api/laevatain.api.TextHelper.html#editable(boolean)">editable</a></code><code class="IB">(<code>boolean</code><code class="parameterName">editable</code>)</code><i class="L"><code>C</code></i></li>
+					<li class="g"><i class="DEFAULT"><i class="PUBLIC"></i></i><code><a href="api/laevatain.api.TextHelper.html#caret(javax.swing.text.Caret)">caret</a></code><code class="IB">(<code><a aria-label="javax.swing.text.Caret 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/text/Caret.html">Caret</a></code><code class="parameterName">caret</code>)</code><i class="L"><code>C</code></i></li>
+					<li class="g"><i class="DEFAULT"><i class="PUBLIC"></i></i><code><a href="api/laevatain.api.TextHelper.html#lineWrap(boolean)">lineWrap</a></code><code class="IB">(<code>boolean</code><code class="parameterName">wrap</code>)</code><i class="L"><code>C</code></i></li>
+					<li class="g"><i class="DEFAULT"><i class="PUBLIC"></i></i><code><a href="api/laevatain.api.TextHelper.html#wrapStyleWord(boolean)">wrapStyleWord</a></code><code class="IB">(<code>boolean</code><code class="parameterName">wrap</code>)</code><i class="L"><code>C</code></i></li>
 				</ul>
 			</div>
 		</aside>
-		<footer class="Q">
+		<footer class="o">
 			<p>Powered by <a href="https://github.com/teletha/evergarden" target="_">Evergarden</a></p>
 		</footer>
 	</body>

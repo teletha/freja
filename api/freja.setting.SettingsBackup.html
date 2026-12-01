@@ -19,10 +19,10 @@
 		<link href="https://cdn.jsdelivr.net/npm/ress@4.0.0/dist/ress.min.css" rel="stylesheet"/>
 		<link href="main.css" rel="stylesheet"/>
 	</head>
-	<body class="N">
-		<header class="O" date="2026-11-30">
-			<h1 class="BB"><a href="index.html"><code>Freja</code></a></h1>
-			<nav class="CB"><a href="api/main.html" id="API"><svg class="package">
+	<body class="m">
+		<header class="n" date="2026-12-01">
+			<h1 class="R"><a href="index.html"><code>Freja</code></a></h1>
+			<nav class="e"><a href="api/main.html" id="API"><svg class="package">
 						<use href="main.svg#package"/>
 					</svg>
 				</a><a href="doc/changelog.html" id="Activity"><svg class="activity">
@@ -35,55 +35,55 @@
 						<use href="main.svg#github"/>
 					</svg>
 				</a></nav>
-			<div class="y"><a aria-label="Change color scheme" id="theme"><svg class="sun">
+			<div class="Z"><a aria-label="Change color scheme" id="theme"><svg class="sun">
 						<use href="main.svg#sun"/>
 					</svg><svg class="moon">
 						<use href="main.svg#moon"/>
 					</svg>
 				</a></div>
 		</header>
-		<nav class="R"></nav>
-		<article class="P" id="Article">
-			<section class="M"><code class="DB">freja.setting</code>
-				<h2 class="Class i"><code class="T">SettingsBackup</code></h2>
-				<div class="d"></div><span class="A"><p>Bulk export and import of the application&apos;s settings. A backup is a zip holding one JSON file per
+		<nav class="k"></nav>
+		<article class="f" id="Article">
+			<section class="JB"><code class="x">freja.setting</code>
+				<h2 class="Class z"><code class="y">SettingsBackup</code></h2>
+				<div class="K"></div><span class="A"><p>Bulk export and import of the application&apos;s settings. A backup is a zip holding one JSON file per
 <code><a aria-label="laevatain.preference.Preferences" href="api/laevatain.preference.Preferences.html">Preferences</a></code> class under <code>preferences/</code>, plus a format marker. Restoring replaces the
 whole preference directory so stale values from the current machine cannot survive an import.</p></span></section>
-			<section class="M" id="exportTo(java.nio.file.Path)">
-				<h2 class="V"><i class="PUBLIC STATIC"></i><code class="T">exportTo</code><code class="v">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">file</code>)</code><i class="K"><code>void</code></i></h2>
-				<table class="LB">
-					<tr class="j">
+			<section class="JB" id="exportTo(java.nio.file.Path)">
+				<h2 class="HB"><i class="PUBLIC STATIC"></i><code class="y">exportTo</code><code class="IB">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">file</code>)</code><i class="h"><code>void</code></i></h2>
+				<table class="N">
+					<tr class="J">
 						<td><code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">file</code></td>
 						<td></td>
 					</tr>
-					<tr class="e">
+					<tr class="U">
 						<td><code><a aria-label="java.io.IOException 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/io/IOException.html">IOException</a></code></td>
 						<td></td>
 					</tr>
 				</table><span class="A"><p>Writes every application setting to a portable zip file.</p></span></section>
-			<section class="M" id="importFrom(java.nio.file.Path)">
-				<h2 class="V"><i class="PUBLIC STATIC"></i><code class="T">importFrom</code><code class="v">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">file</code>)</code><i class="K"><code>void</code></i></h2>
-				<table class="LB">
-					<tr class="j">
+			<section class="JB" id="importFrom(java.nio.file.Path)">
+				<h2 class="HB"><i class="PUBLIC STATIC"></i><code class="y">importFrom</code><code class="IB">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">file</code>)</code><i class="h"><code>void</code></i></h2>
+				<table class="N">
+					<tr class="J">
 						<td><code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">file</code></td>
 						<td></td>
 					</tr>
-					<tr class="e">
+					<tr class="U">
 						<td><code><a aria-label="java.io.IOException 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/io/IOException.html">IOException</a></code></td>
 						<td></td>
 					</tr>
 				</table><span class="A"><p>Replaces the current settings with the contents of a backup file.</p></span></section>
 		</article>
-		<aside class="S">
+		<aside class="p">
 			<div class="AB">
-				<h5 class="W">Static Methods</h5>
+				<h5 class="w">Static Methods</h5>
 				<ul>
-					<li class="g"><i class="PUBLIC STATIC"></i><code><a href="api/freja.setting.SettingsBackup.html#exportTo(java.nio.file.Path)">exportTo</a></code><code class="v">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">file</code>)</code><i class="U"><code>void</code></i></li>
-					<li class="g"><i class="PUBLIC STATIC"></i><code><a href="api/freja.setting.SettingsBackup.html#importFrom(java.nio.file.Path)">importFrom</a></code><code class="v">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">file</code>)</code><i class="U"><code>void</code></i></li>
+					<li class="g"><i class="PUBLIC STATIC"></i><code><a href="api/freja.setting.SettingsBackup.html#exportTo(java.nio.file.Path)">exportTo</a></code><code class="IB">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">file</code>)</code><i class="L"><code>void</code></i></li>
+					<li class="g"><i class="PUBLIC STATIC"></i><code><a href="api/freja.setting.SettingsBackup.html#importFrom(java.nio.file.Path)">importFrom</a></code><code class="IB">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">file</code>)</code><i class="L"><code>void</code></i></li>
 				</ul>
 			</div>
 		</aside>
-		<footer class="Q">
+		<footer class="o">
 			<p>Powered by <a href="https://github.com/teletha/evergarden" target="_">Evergarden</a></p>
 		</footer>
 	</body>
