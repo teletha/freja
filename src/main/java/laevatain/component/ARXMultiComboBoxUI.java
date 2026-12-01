@@ -30,8 +30,7 @@ final class ARXMultiComboBoxUI extends FlatComboBoxUI {
 
     @Override
     public void paint(java.awt.Graphics g, javax.swing.JComponent c) {
-        // Skip FlatLaf's combo background fill so the card shows through the gaps between pills;
-        // only the arrow button (painted by itself) and the separator are drawn here.
+        super.paint(g, c);
         java.awt.Graphics2D g2 = (java.awt.Graphics2D) g;
         Object[] oldHints = com.formdev.flatlaf.ui.FlatUIUtils.setRenderingHints(g2);
         if (arrowButton != null && arrowButton.isVisible()) {

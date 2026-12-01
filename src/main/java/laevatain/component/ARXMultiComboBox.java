@@ -10,12 +10,15 @@
 package laevatain.component;
 
 import java.awt.BorderLayout;
-import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
 import java.awt.Insets;
+import java.awt.RenderingHints;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.awt.geom.RoundRectangle2D;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -31,8 +34,6 @@ import javax.swing.JPanel;
 import javax.swing.SwingConstants;
 import javax.swing.UIManager;
 import javax.swing.SwingUtilities;
-
-import com.formdev.flatlaf.ui.FlatLineBorder;
 
 import laevatain.preference.Icons;
 import laevatain.preference.Theme;
@@ -229,13 +230,29 @@ public final class ARXMultiComboBox<E> extends JComboBox<E> {
     }
 
     private javax.swing.JComponent createPill(E item) {
-        JPanel pill = new JPanel(new FlowLayout(FlowLayout.LEFT, 4, 0));
-        pill.setOpaque(true);
-        pill.setBackground(Theme.HOVER);
-        pill.setBorder(new FlatLineBorder(new Insets(2, 8, 2, 4), Theme.BORDER, 1, 999));
+        JPanel pill = new JPanel(new FlowLayout(FlowLayout.LEFT, 4, 0)) {
+            @Override
+            protected void paintComponent(Graphics graphics) {
+                super.paintComponent(graphics);
+                Graphics2D g = (Graphics2D) graphics.create();
+                try {
+                    g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                    float arc = Math.min(getWidth(), getHeight()) - 1f;
+                    RoundRectangle2D shape = new RoundRectangle2D.Float(0.5f, 0.5f, getWidth() - 1f, getHeight() - 1f, arc, arc);
+                    g.setColor(Theme.HOVER);
+                    g.fill(shape);
+                    g.setColor(Theme.BORDER);
+                    g.draw(shape);
+                } finally {
+                    g.dispose();
+                }
+            }
+        };
+        pill.setOpaque(false);
+        pill.setBorder(BorderFactory.createEmptyBorder(2, 8, 2, 4));
 
         JLabel label = new JLabel(String.valueOf(item));
-        label.setFont(Theme.font(java.awt.Font.PLAIN, 11));
+        label.setFont(Theme.font(java.awt.Font.PLAIN, 12));
         label.setForeground(Theme.TEXT);
         pill.add(label);
 
