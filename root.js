@@ -189,6 +189,11 @@ const root = {
 			"type": "Class"
 		},
 		{
+			"name": "ARXContextMenu",
+			"packageName": "laevatain.component",
+			"type": "Class"
+		},
+		{
 			"name": "ARXTextField",
 			"packageName": "laevatain.component",
 			"type": "Class"
