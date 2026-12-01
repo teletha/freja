@@ -145,9 +145,9 @@ public final class MainWindow extends JFrame {
 
     private final JLabel statusCount = new ARXLabel().font(Theme.font(Font.PLAIN, 11)).color(Theme.MUTED);
 
-    private final JLabel selectionInfo = new ARXLabel().font(Theme.font(Font.PLAIN, 11))
-            .color(Theme.MUTED)
-            .horizontalAlignment(javax.swing.SwingConstants.CENTER);
+    private final JLabel selectionFileName = new ARXLabel().font(Theme.font(Font.PLAIN, 11)).color(Theme.MUTED);
+
+    private final JLabel selectionInfo = new ARXLabel().font(Theme.font(Font.PLAIN, 11)).color(Theme.MUTED);
 
     private final JProgressBar progress = new JProgressBar();
 
@@ -604,7 +604,14 @@ public final class MainWindow extends JFrame {
         JPanel left = new ARXFlexPanel().gap(0);
         left.add(statusMessage);
         bar.add(left);
-        bar.add(selectionInfo, "growx, pushx");
+        JPanel selection = new ARXPanel(new MigLayout("insets 0, gap 0, alignx center, hideMode 3"));
+        selection.setOpaque(false);
+        selectionFileName.putClientProperty("html.disable", Boolean.TRUE);
+        selectionFileName.setVisible(false);
+        selection.add(selectionFileName, "w 0:pref, shrinkprio 200");
+        selection.add(selectionInfo);
+        // Give the selection the remaining space without letting its text size the main pane.
+        bar.add(selection, "w 0:0:, growx, pushx");
         JPanel right = new ARXFlexPanel().gap(10);
         progress.setPreferredSize(new Dimension(140, 10));
         progress.setVisible(false);
@@ -1892,6 +1899,10 @@ public final class MainWindow extends JFrame {
     /** Shows the selected file's details, or the aggregate of a multi-selection. */
     private void updateSelectionInfo() {
         List<Photo> selected = grid.selectedPhotos();
+        String fileName = selected.size() == 1 ? selected.get(0).fileName() : null;
+        selectionFileName.setText(fileName);
+        selectionFileName.setToolTipText(fileName);
+        selectionFileName.setVisible(fileName != null);
         if (selected.isEmpty()) {
             selectionInfo.setText("");
             return;
@@ -1899,7 +1910,7 @@ public final class MainWindow extends JFrame {
         if (selected.size() == 1) {
             Photo photo = selected.get(0);
             String duration = photo.durationLabel().isEmpty() ? "" : photo.durationLabel() + "  ·  ";
-            selectionInfo.setText(photo.fileName() + "  ·  " + duration + photo.dimensionsLabel() + "  ·  " + photo
+            selectionInfo.setText((fileName == null ? "" : "  ·  ") + duration + photo.dimensionsLabel() + "  ·  " + photo
                     .capturedLabel() + "  ·  " + Photo.formatSize(photo.byteSize()));
         } else {
             long bytes = 0;

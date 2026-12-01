@@ -131,6 +131,8 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
 
     private int scrollTarget;
 
+    private long scrollPhotoId = -1;
+
     private int scrollStartValue;
 
     private long scrollStartTime;
@@ -585,8 +587,8 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
     public void setPhotos(List<Photo> photos, GroupMode grouping, List<Folder> sections, SortOrder viewOrder, boolean perFolderOrder) {
         Set<Long> selectedIds = new HashSet<>();
         for (int index : selectedIndices) {
-            if (index >= 0 && index < photos.size()) {
-                selectedIds.add(photos.get(index).id());
+            if (index >= 0 && index < this.photos.size()) {
+                selectedIds.add(this.photos.get(index).id());
             }
         }
         long leadId = selectedPhoto() == null ? -1 : selectedPhoto().id();
@@ -871,14 +873,6 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
         }
     }
 
-    private void scrollTo(int index) {
-        Rectangle bounds = cellRect(index);
-        if (bounds != null) {
-            bounds.grow(0, 12);
-            animateToVisible(bounds);
-        }
-    }
-
     /**
      * Scrolls to the header of a folder section. Sections at most three positions away in the
      * display order animate; anything further jumps directly.
@@ -1005,7 +999,7 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
         animateTo(bar, bar.getMinimum());
     }
 
-    private void animateToVisible(Rectangle bounds) {
+    private void scrollTo(int index) {
         JScrollPane pane = scrollPane;
         if (pane == null) {
             pane = (JScrollPane) SwingUtilities.getAncestorOfClass(JScrollPane.class, this);
@@ -1014,17 +1008,26 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
             return;
         }
         pane.validate();
+        Rectangle bounds = cellRect(index);
+        if (bounds == null) {
+            return;
+        }
         JScrollBar bar = pane.getVerticalScrollBar();
         Rectangle visible = getVisibleRect();
         int destination = bar.getValue();
+        // Apply the margin only when the cell itself is clipped.
+        int margin = 24;
         if (bounds.y < visible.y) {
-            destination += bounds.y - visible.y - 12;
+            destination += bounds.y - visible.y - margin;
         } else if (bounds.y + bounds.height > visible.y + visible.height) {
-            destination += bounds.y + bounds.height - visible.y - visible.height + 12;
+            destination += bounds.y + bounds.height - visible.y - visible.height + margin;
         }
         int minimum = bar.getMinimum();
         int maximum = Math.max(minimum, bar.getMaximum() - bar.getVisibleAmount());
         scrollBarTo(bar, Math.max(minimum, Math.min(maximum, destination)));
+        if (scrollAnimator != null) {
+            scrollPhotoId = photos.get(index).id();
+        }
     }
 
     private void scrollBarTo(JScrollBar bar, int destination) {
@@ -1036,6 +1039,7 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
         if (bar == null) {
             return;
         }
+        scrollPhotoId = -1;
         int minimum = bar.getMinimum();
         int maximum = Math.max(minimum, bar.getMaximum() - bar.getVisibleAmount());
         int target = Math.max(minimum, Math.min(maximum, destination));
@@ -1071,6 +1075,7 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
     }
 
     private void stopScrollAnimation() {
+        scrollPhotoId = -1;
         if (scrollAnimator != null) {
             scrollAnimator.stop();
             scrollAnimator = null;
@@ -1087,12 +1092,16 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
      * the sidebar selection, to a different folder.
      */
     private void relayoutKeepingFolder() {
-        LayoutRow before = visibleHeader();
+        long photoId = scrollPhotoId;
+        boolean navigatingToFolder = scrollAnimator != null && pinnedFolder >= 0 && photoId < 0;
+        int top = getVisibleRect().y;
+        LayoutRow before = grouping == GroupMode.FOLDER
+                ? navigatingToFolder ? headerFor(Long.toString(pinnedFolder)) : currentFolderHeader(top)
+                : null;
         String key = before == null ? null : before.groupKey();
-        int offset = before == null || scrollAnimator != null ? 0 : getVisibleRect().y - before.y();
+        int offset = before == null || navigatingToFolder ? 0 : top - before.y();
         if (scrollAnimator != null) {
-            // The animation measured its destination against the old rows; settle there instead of
-            // letting the new layout reinterpret the stale pixel target.
+            // Don't reuse a pixel destination measured against the old rows.
             stopScrollAnimation();
         }
         relayout();
@@ -1102,14 +1111,10 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
                 scrollBarToY(after.y() + offset);
             }
         }
-    }
-
-    /** The folder section owning the top of the viewport, or the animation's destination. */
-    private LayoutRow visibleHeader() {
-        if (grouping != GroupMode.FOLDER || rows.isEmpty()) {
-            return null;
+        Photo selected = selectedPhoto();
+        if (photoId >= 0 && selected != null && selected.id() == photoId) {
+            scrollTo(selectedIndex);
         }
-        return currentFolderHeader(scrollAnimator != null ? scrollTarget : getVisibleRect().y);
     }
 
     private void scrollBarToY(int y) {
