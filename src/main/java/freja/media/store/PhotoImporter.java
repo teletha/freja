@@ -48,7 +48,7 @@ public final class PhotoImporter {
      * The largest source file the importer reads into memory. A file above this limit is treated as
      * unusable and skipped, so one absurd file cannot exhaust the heap and take the scan with it.
      */
-    private static final long MAX_SOURCE_BYTES = 256L * 1024 * 1024;
+    private static final int MAX_SOURCE_BYTES = 256 * 1024 * 1024;
 
     /**
      * WebP format for thumbnails, with a lower encoder effort than the default method 4. Thumbnails
@@ -99,15 +99,36 @@ public final class PhotoImporter {
      * @throws IOException when the file cannot be decoded
      */
     public static AnalyzedPhoto analyze(Path file, long modifiedAt) throws IOException {
+        return analyze(file, modifiedAt, -1);
+    }
+
+    /**
+     * Analyzes a file with attributes already read by the scanner.
+     *
+     * @param file an image or video file
+     * @param modifiedAt the modification time, or -1 if unknown
+     * @param size the last observed file size, or -1 to query it
+     * @return the analysis
+     * @throws IOException when the file cannot be decoded
+     */
+    public static AnalyzedPhoto analyze(Path file, long modifiedAt, long size) throws IOException {
         if (freja.util.PathUtil.isVideo(file)) {
             return VideoImporter.analyze(file, modifiedAt);
         }
-        long length = Files.size(file);
+        long length = size < 0 ? Files.size(file) : size;
         if (length > MAX_SOURCE_BYTES) {
             throw new IOException("画像が大きすぎます: " + file.getFileName());
         }
         String name = file.getFileName() == null ? file.toString() : file.getFileName().toString();
-        return analyze(Files.readAllBytes(file), name, modifiedAt);
+        byte[] encoded;
+        try (var input = Files.newInputStream(file)) {
+            // The file may have grown since the directory scan obtained its size.
+            encoded = input.readNBytes(MAX_SOURCE_BYTES + 1);
+        }
+        if (encoded.length > MAX_SOURCE_BYTES) {
+            throw new IOException("画像が大きすぎます: " + name);
+        }
+        return analyze(encoded, name, modifiedAt);
     }
 
     /**

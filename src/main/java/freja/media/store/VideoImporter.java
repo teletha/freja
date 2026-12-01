@@ -12,7 +12,6 @@ package freja.media.store;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Arrays;
 import java.util.Map;
 import java.util.concurrent.Semaphore;
 
@@ -61,11 +60,12 @@ public final class VideoImporter {
             // empty placeholder file and a slow write cannot be read half-finished.
             directory = Files.createTempDirectory("freja-video-");
             Path frame = directory.resolve("frame.png");
-            Path baseline = directory.resolve("baseline.png");
             int width;
             int height;
             long durationMillis;
-            try (Mpv mpv = Mpv.open(Map.of("vo", "null", "audio", "no", "pause", "yes", "config", "no"))) {
+            byte[] encodedFrame;
+            try (Mpv mpv = Mpv.open(Map.of("vo", "null", "audio", "no", "pause", "yes", "config", "no",
+                    "screenshot-png-compression", "1"))) {
                 mpv.load(file);
                 // Track metadata arrives shortly after FILE_LOADED; read it again for a brief window
                 // instead of accepting the first (often empty) property sample.
@@ -90,32 +90,15 @@ public final class VideoImporter {
                 durationMillis = Math.round(duration * 1000);
                 double target = seekTarget(duration, VideoThumbnailSettings.thumbnailSeconds());
                 if (target > 0) {
-                    // time-pos reaches the target before the decoder draws the new frame, so a
-                    // screenshot taken right after the seek still shows the first frame. Keep
-                    // sampling until the image differs from the pre-seek one, then keep that frame.
-                    byte[] before = screenshot(mpv, baseline);
-                    mpv.command("seek", Double.toString(target), "absolute+exact");
-                    long deadline = System.nanoTime() + 3_000_000_000L;
-                    while (System.nanoTime() < deadline) {
-                        try {
-                            Thread.sleep(100);
-                        } catch (InterruptedException e) {
-                            Thread.currentThread().interrupt();
-                            break;
-                        }
-                        if (!Arrays.equals(screenshot(mpv, frame), before)) {
-                            break;
-                        }
-                    }
-                } else {
-                    screenshot(mpv, frame);
+                    mpv.seekForCapture(target);
                 }
+                encodedFrame = mpv.capture(frame);
             } catch (RuntimeException e) {
                 throw new IOException("Cannot decode the video " + file.getFileName(), e);
             }
 
             String name = file.getFileName() == null ? file.toString() : file.getFileName().toString();
-            PhotoImporter.AnalyzedPhoto base = PhotoImporter.analyze(Files.readAllBytes(frame), name, modifiedAt);
+            PhotoImporter.AnalyzedPhoto base = PhotoImporter.analyze(encodedFrame, name, modifiedAt);
             return new PhotoImporter.AnalyzedPhoto(width > 0 ? width : base.width(),
                     height > 0 ? height : base.height(), base.capturedAt(), base.exif(), base.thumbnail(),
                     base.thumbnailWidth(), base.thumbnailHeight(), durationMillis);
@@ -123,7 +106,6 @@ public final class VideoImporter {
             if (directory != null) {
                 try {
                     Files.deleteIfExists(directory.resolve("frame.png"));
-                    Files.deleteIfExists(directory.resolve("baseline.png"));
                     Files.deleteIfExists(directory);
                 } catch (IOException ignored) {
                 }
@@ -146,23 +128,6 @@ public final class VideoImporter {
         // The configured position must not land in the closing credits of a short clip. Half the
         // clip is as far as the thumbnail is ever taken, with a small floor for very short seeks.
         return Math.min(Math.max(0.5, seconds), duration / 2);
-    }
-
-    /**
-     * Captures one frame, retrying until mpv has decoded one.
-     * <p>
-     * {@code screenshot-to-file} fails while the first frame is still being decoded, which is
-     * common right after loading a large video. Retrying turns that transient failure into a
-     * usable frame instead of a placeholder catalog row.
-     * </p>
-     *
-     * @param mpv the player holding the video
-     * @param file where to write the PNG
-     * @return the PNG bytes
-     * @throws IOException when no frame appears within the deadline
-     */
-    private static byte[] screenshot(Mpv mpv, Path file) throws IOException {
-        return mpv.capture(file);
     }
 
     /**

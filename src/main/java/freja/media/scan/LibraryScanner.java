@@ -23,6 +23,7 @@ import java.nio.file.WatchKey;
 import java.nio.file.WatchService;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.time.Duration;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
@@ -31,6 +32,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.Callable;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentLinkedQueue;
@@ -42,6 +44,7 @@ import java.util.concurrent.Future;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.Semaphore;
+import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -109,6 +112,10 @@ public final class LibraryScanner implements AutoCloseable {
      */
     private static final long DIRECTORY_RETRY_SECONDS = Long.getLong("freja.media.scan.directoryRetrySeconds", 300);
 
+    /** Set to 1 to read directory attributes serially. */
+    private static final int ATTRIBUTE_THREADS = Math.clamp(Integer.getInteger("freja.media.scan.attributeThreads",
+            Math.clamp(Runtime.getRuntime().availableProcessors(), 4, 16)), 1, 16);
+
     /** How long a walk waits for a free decode slot before looking whether anything still moves. */
     private static final long IMPORT_WAIT_SECONDS = Long.getLong("freja.media.scan.importWaitSeconds", 5);
 
@@ -134,6 +141,9 @@ public final class LibraryScanner implements AutoCloseable {
 
     /** Walks run separately so a blocked filesystem call can be abandoned with a timeout. */
     private final ExecutorService walkers = Executors.newCachedThreadPool(runnable -> daemon(runnable, "freja-walk"));
+
+    private final ThreadPoolExecutor directoryAttributes = new ThreadPoolExecutor(ATTRIBUTE_THREADS, ATTRIBUTE_THREADS,
+            0, TimeUnit.SECONDS, new ArrayBlockingQueue<>(ATTRIBUTE_THREADS), runnable -> daemon(runnable, "freja-scan-attributes"));
 
     private final ExecutorService coordinator = Executors.newSingleThreadExecutor(runnable -> daemon(runnable, "freja-scan"));
 
@@ -557,13 +567,59 @@ public final class LibraryScanner implements AutoCloseable {
         }
     }
 
-    private Listing listDirectory(Path dir) throws IOException {
+    private Listing listDirectory(Path dir) throws IOException, InterruptedException {
+        List<Path> paths = new ArrayList<>();
         try (DirectoryStream<Path> stream = Files.newDirectoryStream(dir)) {
-            List<Entry> children = new ArrayList<>();
             for (Path child : stream) {
-                children.add(new Entry(child, Files.readAttributes(child, BasicFileAttributes.class)));
+                if (Thread.currentThread().isInterrupted()) {
+                    throw new InterruptedException();
+                }
+                paths.add(child);
             }
-            return new Listing(Files.readAttributes(dir, BasicFileAttributes.class), children);
+        }
+        List<Entry> children = new ArrayList<>(paths.size());
+        if (ATTRIBUTE_THREADS == 1 || paths.size() < 4) {
+            for (Path child : paths) {
+                if (Thread.currentThread().isInterrupted()) {
+                    throw new InterruptedException();
+                }
+                children.add(readEntry(child));
+            }
+        } else {
+            readEntries(paths, children);
+        }
+        return new Listing(Files.readAttributes(dir, BasicFileAttributes.class), children);
+    }
+
+    private static Entry readEntry(Path child) throws IOException {
+        return new Entry(child, Files.readAttributes(child, BasicFileAttributes.class));
+    }
+
+    private void readEntries(List<Path> paths, List<Entry> children) throws IOException, InterruptedException {
+        // Bound outstanding requests while committing results in directory order.
+        var pending = new ArrayDeque<Future<Entry>>();
+        try {
+            for (Path child : paths) {
+                if (pending.size() == ATTRIBUTE_THREADS) {
+                    children.add(pending.getFirst().get());
+                    pending.removeFirst();
+                }
+                pending.addLast(directoryAttributes.submit(() -> readEntry(child)));
+            }
+            while (!pending.isEmpty()) {
+                children.add(pending.getFirst().get());
+                pending.removeFirst();
+            }
+        } catch (ExecutionException e) {
+            if (e.getCause() instanceof IOException failure) {
+                throw failure;
+            }
+            throw new IOException(e.getCause());
+        } finally {
+            if (!pending.isEmpty()) {
+                pending.forEach(request -> request.cancel(true));
+                directoryAttributes.purge();
+            }
         }
     }
 
@@ -582,24 +638,23 @@ public final class LibraryScanner implements AutoCloseable {
             return;
         }
         Listing listing;
-        Future<Listing> first = null;
+        Future<Listing> request = walkers.submit(() -> listDirectory(dir));
         try {
-            first = walkers.submit(() -> listDirectory(dir));
-            listing = first.get(DIRECTORY_TIMEOUT_SECONDS, TimeUnit.SECONDS);
-            directoryFailures.set(0);
-        } catch (TimeoutException e) {
             try {
-                listing = first.get(DIRECTORY_RETRY_SECONDS, TimeUnit.SECONDS);
-            } catch (TimeoutException | ExecutionException | InterruptedException retry) {
-                abandon(dir, visitor, complete, retry);
-                return;
+                listing = request.get(DIRECTORY_TIMEOUT_SECONDS, TimeUnit.SECONDS);
+            } catch (TimeoutException e) {
+                listing = request.get(DIRECTORY_RETRY_SECONDS, TimeUnit.SECONDS);
             }
-        } catch (ExecutionException e) {
+            directoryFailures.set(0);
+        } catch (TimeoutException | ExecutionException e) {
             abandon(dir, visitor, complete, e);
             return;
         } catch (InterruptedException e) {
+            complete.set(false);
             Thread.currentThread().interrupt();
             return;
+        } finally {
+            request.cancel(true);
         }
         visitor.preVisitDirectory(dir, listing.attrs());
         for (Entry entry : listing.children()) {
@@ -1075,7 +1130,7 @@ public final class LibraryScanner implements AutoCloseable {
             }
             PhotoImporter.AnalyzedPhoto analyzed;
             try {
-                analyzed = PhotoImporter.analyze(file, modified);
+                analyzed = PhotoImporter.analyze(file, modified, size);
             } catch (OutOfMemoryError e) {
                 // The heap is already exhausted, so there is no room to build a placeholder. Keep
                 // this file a skip, as before, instead of risking the rest of the scan.
@@ -1092,12 +1147,15 @@ public final class LibraryScanner implements AutoCloseable {
                 analyzed = PathUtil.isVideo(file) ? VideoImporter.failed(file, modified)
                         : PhotoImporter.placeholder(file, modified);
             }
-            BasicFileAttributes after = Files.readAttributes(file, BasicFileAttributes.class);
-            if (after.size() != size || after.lastModifiedTime().toMillis() != modified) {
-                // The file changed while it was being decoded. Try again once it settles.
-                requestImport(folderId, file);
-                return;
+            if (supplied == null) {
+                BasicFileAttributes after = Files.readAttributes(file, BasicFileAttributes.class);
+                if (after.size() != size || after.lastModifiedTime().toMillis() != modified) {
+                    // A watch event can arrive while the file is still being written.
+                    requestImport(folderId, file);
+                    return;
+                }
             }
+            // Full scans keep the listing's stamp; a watch event or the next scan can detect a later change.
             recordSave(folderId, file, size, modified, analyzed, effectiveToken, token);
             imported.incrementAndGet();
             notifyChanged(false);
@@ -1398,6 +1456,7 @@ public final class LibraryScanner implements AutoCloseable {
         coordinator.shutdownNow();
         importers.shutdownNow();
         walkers.shutdownNow();
+        directoryAttributes.shutdownNow();
         // A thread blocked in native filesystem I/O ignores interrupts. Every pool thread is a
         // daemon, so keep the waits short and let the JVM exit even if one is still stuck.
         try {

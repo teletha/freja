@@ -40,6 +40,10 @@ public final class Mpv implements AutoCloseable {
     /** mpv event: playback of the current file ended. */
     public static final int END_FILE = 7;
 
+    private static final int SEEK = 20;
+
+    private static final int PLAYBACK_RESTART = 21;
+
     /** One chapter of the loaded file: its starting second and its optional title. */
     public record Chapter(double time, String title) {
     }
@@ -240,6 +244,36 @@ public final class Mpv implements AutoCloseable {
             awaitFileLoaded(10_000);
         } catch (Throwable e) {
             throw failure("Cannot load " + file, e);
+        }
+    }
+
+    /** Seeks to an exact position and waits for the new frame, even if its pixels haven't changed. */
+    public void seekForCapture(double seconds) throws IOException {
+        command("seek", Double.toString(seconds), "absolute+exact");
+        long deadline = System.nanoTime() + 3_000_000_000L;
+        boolean seeking = false;
+        try {
+            long remaining;
+            while ((remaining = deadline - System.nanoTime()) > 0) {
+                if (Thread.currentThread().isInterrupted()) {
+                    throw new IOException("Interrupted while seeking for an mpv screenshot");
+                }
+                MemorySegment pending = bindings.waitEvent(handle, Math.min(0.1, remaining / 1_000_000_000.0));
+                if (pending == null || pending.equals(MemorySegment.NULL)) {
+                    continue;
+                }
+                int id = pending.reinterpret(MpvBindings.EVENT_LAYOUT.byteSize()).get(JAVA_INT, MpvBindings.EVENT_ID);
+                if (id == SEEK) {
+                    seeking = true;
+                } else if ((id == PLAYBACK_RESTART && seeking) || id == END_FILE) {
+                    return;
+                }
+            }
+            // If there is no restart notification, capture the frame available at the deadline.
+        } catch (IOException e) {
+            throw e;
+        } catch (Throwable e) {
+            throw failure("Cannot wait for mpv to seek", e);
         }
     }
 
