@@ -204,6 +204,10 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
 
     private long request;
 
+    private FileLocation lastTabLocation;
+
+    private Path selectAfterGoingUp;
+
     private JDialog progressDialog;
 
     private JProgressBar progressBar;
@@ -272,16 +276,25 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
             return;
         }
         Path path = folder.path();
-        Path archive = FileBrowser.archiveFile(path);
+        FileBrowser.ArchiveLocation archive = FileBrowser.archiveLocation(path);
+        Path parent = path.getParent();
         if (archive != null) {
-            // Inside a ZIP the parent chain lives in a virtual file system whose root has no
-            // parent. Step out to the archive file itself, so the next "up" leaves the archive.
-            Path parent = path.getParent();
-            tabs.navigate(parent == null || parent.equals(path.getRoot()) ? archive : parent);
-            return;
+            if (path.equals(archive.root())) {
+                goUpFromPath(archive.file());
+            } else {
+                selectAfterGoingUp = Archives.entryPath(archive.file(), archive.entryPath(path));
+                tabs.navigate(archive.root().equals(parent) ? archive.file() : parent);
+            }
+        } else {
+            goUpFromPath(path);
         }
-        if (path.getParent() != null) {
-            tabs.navigate(path.getParent());
+    }
+
+    private void goUpFromPath(Path path) {
+        Path parent = path.getParent();
+        if (parent != null) {
+            selectAfterGoingUp = catalogPath(path);
+            tabs.navigate(parent);
         } else if (isWindowsDriveRoot(path)) {
             tabs.navigate(FileLocation.Home.INSTANCE);
         }
@@ -455,6 +468,15 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         table.setRowSorter(sorter);
         table.getColumnModel().getColumn(0).setMaxWidth(42);
         table.getColumnModel().getColumn(0).setCellRenderer(new IconRenderer());
+        installOpenOnEnter(table, () -> {
+            int row = table.getSelectionModel().getLeadSelectionIndex();
+            if (!table.isRowSelected(row)) {
+                row = table.getSelectedRow();
+            }
+            if (row >= 0) {
+                open(table.convertRowIndexToModel(row));
+            }
+        });
         table.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent event) {
@@ -475,8 +497,8 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         tileList.setVisibleRowCount(-1);
         tileList.setFixedCellWidth(132);
         tileList.setFixedCellHeight(104);
-        installOpenOnDoubleClick(contentList);
-        installOpenOnDoubleClick(tileList);
+        installListOpenActions(contentList);
+        installListOpenActions(tileList);
         installFavoriteMenu(table, event -> {
             int row = table.rowAtPoint(event.getPoint());
             return row < 0 ? null : entries.get(table.convertRowIndexToModel(row));
@@ -545,11 +567,14 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
             // zero drives first and then adding the real cards makes the page lay out twice.
             return;
         }
-        listScroll.setViewportView(home ? homePanel : switch (view) {
+        Component target = home ? homePanel : switch (view) {
         case DETAILS -> table;
         case CONTENT -> contentList;
         case TILES -> tileList;
-        });
+        };
+        if (listScroll.getViewport().getView() != target) {
+            listScroll.setViewportView(target);
+        }
     }
 
     private JList<FileBrowser.Entry> activeList() {
@@ -590,7 +615,24 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         };
     }
 
-    private void installOpenOnDoubleClick(JList<FileBrowser.Entry> list) {
+    private static void installOpenOnEnter(JComponent component, Runnable open) {
+        component.getInputMap(JComponent.WHEN_FOCUSED).put(KeyStroke.getKeyStroke(KeyEvent.VK_ENTER, 0), "openFileEntry");
+        component.getActionMap().put("openFileEntry", new AbstractAction() {
+            @Override
+            public void actionPerformed(ActionEvent event) {
+                open.run();
+            }
+        });
+    }
+
+    private void installListOpenActions(JList<FileBrowser.Entry> list) {
+        installOpenOnEnter(list, () -> {
+            int index = list.getLeadSelectionIndex();
+            FileBrowser.Entry entry = list.isSelectedIndex(index) ? list.getModel().getElementAt(index) : list.getSelectedValue();
+            if (entry != null) {
+                open(entry);
+            }
+        });
         list.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent event) {
@@ -694,25 +736,22 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         }
     }
 
-    /** Maps a virtual archive path to the synthetic path used by the catalog, or leaves it alone. */
+    /** Maps an archive entry to the synthetic path used by the catalog, or leaves it alone. */
     private static Path catalogPath(Path path) {
-        Path archive = FileBrowser.archiveFile(path);
-        Path root = path.getRoot();
-        if (archive == null || root == null) {
-            return path;
-        }
-        return Archives.entryPath(archive, root.relativize(path).toString().replace('\\', '/'));
+        FileBrowser.ArchiveLocation archive = FileBrowser.archiveLocation(path);
+        return archive == null ? path : Archives.entryPath(archive.file(), archive.entryPath(path));
     }
 
     private void tabsChanged() {
+        Path selection = selectAfterGoingUp;
+        selectAfterGoingUp = null;
         tabList.clear();
         for (FileTab tab : tabs.tabs()) {
             Path path = tab.current().path();
-            String full = path == null ? "HOME" : path.toString();
-            ARXNavList.Row row = tabList
-                    .add(tab.id(), tab.displayName(), tab.isHome() ? Icons.of("mdi:home", 16, Theme.MUTED) : Icons.folder(16, Theme.MUTED));
-            row.setTrailing(full.equals(tab.displayName()) ? "" : truncate(full, 28));
-            row.setToolTipText(full);
+            Path parent = path == null ? null : path.getParent();
+            ARXNavList.Row row = tabList.add(tab.id(), tab.displayName(), locationIcon(path));
+            row.setSubtitle(parent == null ? null : parent.toString());
+            row.setToolTipText(path == null ? "HOME" : path.toString());
             String id = tab.id();
             row.addMouseListener(new MouseAdapter() {
                 @Override
@@ -738,7 +777,23 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         for (JButton button : fileActions) {
             button.setEnabled(!home);
         }
-        refresh();
+        FileLocation location = active == null ? null : active.current();
+        boolean focusFiles = location instanceof FileLocation.Folder && !location.equals(lastTabLocation);
+        lastTabLocation = location;
+        refresh(selection);
+        if (focusFiles) {
+            listScroll.getViewport().getView().requestFocusInWindow();
+        }
+    }
+
+    private static Icon locationIcon(Path path) {
+        if (path == null) {
+            return Icons.of("mdi:home", 16, Theme.MUTED);
+        }
+        if (FileBrowser.archiveLocation(path) != null || (PathUtil.isArchive(path) && Files.isRegularFile(path))) {
+            return Icons.of("mdi:zip-box", 16, Theme.MUTED);
+        }
+        return Icons.folder(16, Theme.MUTED);
     }
 
     private List<Path> selectedPaths() {
@@ -915,8 +970,13 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
     }
 
     public void refresh() {
+        refresh(null);
+    }
+
+    private void refresh(Path selection) {
         FileTab active = tabs.active();
         homeReady = false;
+        long id = ++request;
         if (active == null) {
             entries.clear();
             tableModel.fireTableDataChanged();
@@ -927,7 +987,6 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
             return;
         }
         FileLocation location = active.current();
-        long id = ++request;
         long started = System.nanoTime();
         if (location instanceof FileLocation.Home) {
             pathLabel.setText("HOME");
@@ -965,6 +1024,9 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
             }
             tableModel.fireTableDataChanged();
             updateViews();
+            if (selection != null) {
+                selectPreviousFolder(selection);
+            }
             long bytes = 0;
             for (FileBrowser.Entry entry : entries) {
                 bytes += entry.size();
@@ -972,6 +1034,22 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
             status.setText(String.format(Locale.ROOT, "%1$d 項目  ·  %2$s", entries
                     .size(), humanSize(bytes)) + elapsed(started) + (error == null ? "" : "  ·  読み込みに失敗しました"));
         });
+    }
+
+    private void selectPreviousFolder(Path selection) {
+        // An archive may have been reopened in a different virtual file system.
+        for (FileBrowser.Entry entry : entries) {
+            if (selection.equals(catalogPath(entry.path()))) {
+                restoreSelection(List.of(entry.path()));
+                if (view == View.DETAILS) {
+                    table.scrollRectToVisible(table.getCellRect(table.getSelectedRow(), 0, true));
+                } else {
+                    JList<FileBrowser.Entry> list = activeList();
+                    list.ensureIndexIsVisible(list.getSelectedIndex());
+                }
+                return;
+            }
+        }
     }
 
     /** The virtual home: collapsible drive and network sections, styled like Files. */
@@ -1154,7 +1232,12 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
                                                                         "mstsc.exe"}, Icons
                                                                                 .of("mdi:export", 20, Theme.MUTED)), new SystemLink("Windows Update", new String[] {
                                                                                         "ms-settings:windowsupdate"}, Icons
-                                                                                                .refresh(20, Theme.MUTED)));
+                                                                                        .refresh(20, Theme.MUTED)));
+        links = new ArrayList<>(links);
+        links.add(new SystemLink("外部ディスプレイ", new String[] {"DisplaySwitch.exe", "/external"},
+                Icons.of("mdi:monitor", 20, Theme.MUTED)));
+        links.add(new SystemLink("画面を拡張", new String[] {"DisplaySwitch.exe", "/extend"},
+                Icons.of("mdi:monitor-multiple", 20, Theme.MUTED)));
         for (SystemLink link : links) {
             items.add(linkTile(link.name(), link.icon(), () -> launch(link.command())));
         }

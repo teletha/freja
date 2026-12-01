@@ -156,6 +156,8 @@ public final class ARXNavList extends JPanel implements ComponentHelper<ARXNavLi
 
         private final TruncatedLabel label;
 
+        private final TruncatedLabel subtitle = new TruncatedLabel(null);
+
         private final ARXTextBinding titleBinding = new ARXTextBinding();
 
         private final ARXTextBinding tipBinding = new ARXTextBinding();
@@ -187,7 +189,11 @@ public final class ARXNavList extends JPanel implements ComponentHelper<ARXNavLi
             label = new TruncatedLabel(text);
             label.setFont(rowFont());
             label.setForeground(textColor());
-            add(label, "growx, pushx");
+            add(label, "split 2, flowy, growx, pushx, gapbottom 0");
+            subtitle.setFont(annotationFont());
+            subtitle.setForeground(mutedColor());
+            subtitle.setVisible(false);
+            add(subtitle, "growx, gaptop 0, hidemode 2");
             trailing.setFont(annotationFont());
             trailing.setForeground(mutedColor());
             trailing.setHorizontalAlignment(SwingConstants.RIGHT);
@@ -219,6 +225,12 @@ public final class ARXNavList extends JPanel implements ComponentHelper<ARXNavLi
                 setTitle((String) null);
             }
             titleBinding.bind(text, this::setTitle);
+        }
+
+        /** Sets the muted line below the title. Null or empty hides it. */
+        public void setSubtitle(String text) {
+            subtitle.setText(text);
+            subtitle.setVisible(text != null && !text.isEmpty());
         }
 
         /** Sets the right-aligned annotation, typically a count. Null or empty hides it. */

@@ -188,15 +188,13 @@ public final class FileTabs {
         StringBuilder saved = new StringBuilder();
         for (FileTab tab : tabs) {
             FileLocation current = tab.current();
-            Path archivePath = current.path() == null ? null : FileBrowser.archiveFile(current.path());
-            Path root = current.path() == null ? null : current.path().getRoot();
-            String entry = archivePath == null || root == null ? ""
-                    : root.relativize(current.path()).toString().replace('\\', '/');
+            FileBrowser.ArchiveLocation archive = current.path() == null ? null : FileBrowser.archiveLocation(current.path());
+            String entry = archive == null ? "" : archive.entryPath(current.path());
             saved.append(tab.isHome() ? "@home" : tab.root()).append('\t')
                     .append(tab.displayName() == null ? "" : tab.displayName()).append('\t')
                     .append(tab.customName()).append('\t')
                     .append(current.key() == null ? "" : current.key()).append('\t')
-                    .append(archivePath == null ? "" : archivePath).append('\t')
+                    .append(archive == null ? "" : archive.file()).append('\t')
                     .append(entry).append('\n');
         }
         settings.tabs.set(saved.toString());
@@ -205,11 +203,12 @@ public final class FileTabs {
     /** Restores a remembered location, reopening an archive when the tab was inside one. */
     private static FileLocation restore(String current, String archiveKey, String entryKey) {
         FileLocation location = FileLocation.from(current);
-        if (archiveKey == null || archiveKey.isBlank() || entryKey == null || entryKey.isBlank()) {
+        if (archiveKey == null || archiveKey.isBlank()) {
             return location;
         }
         try {
-            return FileLocation.folder(FileBrowser.restoreArchive(Path.of(archiveKey), entryKey));
+            Path archive = Path.of(archiveKey);
+            return FileLocation.folder(entryKey == null || entryKey.isBlank() ? archive : FileBrowser.restoreArchive(archive, entryKey));
         } catch (RuntimeException e) {
             // The archive may have moved or been deleted; keep the plain path rather than fail.
             return location;

@@ -29,6 +29,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.WeakHashMap;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
@@ -63,30 +64,58 @@ public final class FileBrowser {
 
     private static final Pattern NETWORK_LINE = Pattern.compile("^\\s*\\S+\\s+([A-Za-z]:)\\s+(\\\\\\\\[^\\s]+)");
 
-    /**
-     * Psychopath exposes ZIP entries as paths of an in-memory file system. Remember which archive
-     * opened each file system so navigation can step out of it even at its root, where
-     * {@link Path#getParent()} is null.
-     */
-    private static final Map<FileSystem, Path> ARCHIVE_FILES = Collections.synchronizedMap(new WeakHashMap<>());
+    // Psychopath mounts ZIPs but extracts 7z and RAR into directories on the default file system.
+    private static final Map<FileSystem, Path> MOUNTED_ARCHIVES = Collections.synchronizedMap(new WeakHashMap<>());
 
-    /** @return the archive file behind a virtual path, or null for an ordinary file system path */
-    public static Path archiveFile(Path path) {
+    private static final Map<Path, ArchiveLocation> EXTRACTED_ARCHIVES = new ConcurrentHashMap<>();
+
+    public record ArchiveLocation(Path file, Path root) {
+
+        public String entryPath(Path path) {
+            return root.relativize(path).toString().replace('\\', '/');
+        }
+    }
+
+    /** The archive containing this path, or null for an ordinary path. */
+    public static ArchiveLocation archiveLocation(Path path) {
         FileSystem fileSystem = path.getFileSystem();
-        return fileSystem.equals(FileSystems.getDefault()) ? null : ARCHIVE_FILES.get(fileSystem);
+        if (!fileSystem.equals(FileSystems.getDefault())) {
+            Path archive = MOUNTED_ARCHIVES.get(fileSystem);
+            return archive == null ? null : new ArchiveLocation(archive, path.getRoot());
+        }
+        if (!EXTRACTED_ARCHIVES.isEmpty()) {
+            for (Path directory = path.toAbsolutePath().normalize(); directory != null; directory = directory.getParent()) {
+                ArchiveLocation archive = EXTRACTED_ARCHIVES.get(directory);
+                if (archive != null) {
+                    return archive;
+                }
+            }
+        }
+        return null;
+    }
+
+    private static Directory openArchive(Path file) {
+        Directory archive = Locator.file(file).asArchiveDirectory();
+        Path root = archive.asJavaPath().toAbsolutePath().normalize();
+        Path source = file.toAbsolutePath().normalize();
+        if (root.getFileSystem().equals(FileSystems.getDefault())) {
+            EXTRACTED_ARCHIVES.put(root, new ArchiveLocation(source, root));
+        } else {
+            MOUNTED_ARCHIVES.put(root.getFileSystem(), source);
+        }
+        return archive;
     }
 
     /**
-     * Reopens an archive's virtual file system and resolves a remembered entry path, so a tab which
-     * was inside an archive can be restored after a restart.
+     * Reopens an archive and resolves a remembered entry path so a tab inside it can be restored
+     * after a restart.
      *
      * @param archive the archive file
      * @param entryPath the path of the entry inside the archive
-     * @return the path in the reopened virtual file system
+     * @return the path under the mounted or extracted archive root
      */
     public static Path restoreArchive(Path archive, String entryPath) {
-        Path root = Locator.file(archive).asArchiveDirectory().asJavaPath();
-        ARCHIVE_FILES.put(root.getFileSystem(), archive.toAbsolutePath().normalize());
+        Path root = openArchive(archive).asJavaPath();
         String relative = entryPath.replace('\\', '/');
         while (relative.startsWith("/")) {
             relative = relative.substring(1);
@@ -129,12 +158,7 @@ public final class FileBrowser {
                     entries.addAll(toEntries(paths));
                 } else if (Files.isRegularFile(directory) && Archives.isArchive(directory)) {
                     try {
-                        // ZIP is handled by psychopath, including its virtual directories.
-                        Directory archive = Locator.file(directory).asArchiveDirectory();
-                        FileSystem fileSystem = archive.asJavaPath().getFileSystem();
-                        if (!fileSystem.equals(FileSystems.getDefault())) {
-                            ARCHIVE_FILES.put(fileSystem, directory.toAbsolutePath().normalize());
-                        }
+                        Directory archive = openArchive(directory);
                         for (Location location : archive.children().toList()) {
                             entries.add(toEntry(location));
                         }
