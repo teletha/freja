@@ -184,8 +184,6 @@ final class VideoViewer implements ViewerContent {
                     prefetchCreated = Mpv.openRender(Map.of("audio", "no", "config", "no", "pause", "yes",
                             "osc", "no", "hr-seek", "no"));
                     prefetchCreated.load(requested.path());
-                    prefetchPlayer = prefetchCreated;
-                    prefetchAll(length);
                 } catch (Throwable ignored) {
                     if (prefetchCreated != null) {
                         prefetchCreated.close();
@@ -236,7 +234,11 @@ final class VideoViewer implements ViewerContent {
                 controls.subtitleVisible(false);
                 controls.speed(parseSeconds(result.property("speed")));
                 chapters = result.chapters();
-                controls.chapters(chapters, parseSeconds(result.property("duration")));
+                double duration = parseSeconds(result.property("duration"));
+                controls.chapters(chapters, duration);
+                if (prefetchResult != null) {
+                    prefetchAll(duration);
+                }
                 progress.start();
                 updateProgress();
                 host.showOverlay();
@@ -504,11 +506,19 @@ final class VideoViewer implements ViewerContent {
         return capture(player);
     }
 
+    static int previewInterval(double duration) {
+        if (duration <= 30 * 60) {
+            return 15;
+        }
+        return duration <= 60 * 60 ? 30 : 60;
+    }
+
     /**
-     * Generates all fifteen-second thumbnails once, in order, on a separate player. Seeking
+     * Generates all seek thumbnails once, in order, on a separate player. Seeking
      * forwards through the video is far cheaper than jumping to each hovered position on demand.
      */
     private void prefetchAll(double duration) {
+        int interval = previewInterval(duration);
         long request = prefetchRequest.incrementAndGet();
         prefetcher.execute(() -> {
             try {
@@ -525,7 +535,7 @@ final class VideoViewer implements ViewerContent {
                     player.load(previewSource);
                     prefetchPlayer = player;
                 }
-                for (long time = 0; time <= (long) duration; time += 15) {
+                for (long time = 0; time <= (long) duration; time += interval) {
                     if (closed || request != prefetchRequest.get()) {
                         return;
                     }

@@ -135,6 +135,8 @@ final class VideoControls extends JPanel {
 
     private double duration;
 
+    private int previewInterval = VideoViewer.previewInterval(0);
+
     /** Whole second currently shown in the seek preview, or -1 when the pointer is away. */
     private long previewSecond = -1;
 
@@ -270,6 +272,7 @@ final class VideoControls extends JPanel {
      */
     void chapters(List<Mpv.Chapter> chapters, double duration) {
         this.duration = duration;
+        previewInterval = VideoViewer.previewInterval(duration);
         if (duration <= 0) {
             seek.marks(List.of());
             return;
@@ -358,7 +361,7 @@ final class VideoControls extends JPanel {
         actions.seekCommit(seek.value() / 1000);
     }
 
-    /** Tracks the whole second under the pointer and asks the viewer for its still frame. */
+    /** Requests the generated thumbnail for the interval under the pointer. */
     private void hoverSeek(double fraction) {
         if (fraction < 0) {
             seekHovering = false;
@@ -370,8 +373,7 @@ final class VideoControls extends JPanel {
         }
         seekHovering = true;
         actions.controlsHover(true);
-        // One still per fifteen seconds is enough for a hover preview.
-        long second = (long) Math.floor(duration * fraction / 15) * 15;
+        long second = (long) (duration * fraction / previewInterval) * previewInterval;
         if (second != previewSecond) {
             previewSecond = second;
             seek.preview(null);

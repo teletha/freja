@@ -417,6 +417,7 @@ public final class Theme {
         UIManager.put("Component.arc", 10);
         UIManager.put("Button.arc", 10);
         UIManager.put("TextComponent.arc", 10);
+        UIManager.put("TitlePane.iconSize", new Dimension(20, 20));
         UIManager.put("ScrollBar.width", 8);
         UIManager.put("ScrollBar.thumbArc", 999);
         UIManager.put("ScrollBar.showButtons", false);
