@@ -1513,10 +1513,10 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
     /** The icon that represents each sort order in the grid header popup. */
     private static Icon sortIcon(SortOrder order) {
         return switch (order) {
-        case NAME -> Icons.sortName(14, Theme.MUTED);
-        case DATE_NEWEST -> Icons.sortNewestFirst(14, Theme.MUTED);
-        case DATE_OLDEST -> Icons.sortOldestFirst(14, Theme.MUTED);
-        case SIZE -> Icons.sortBySize(14, Theme.MUTED);
+        case NAME -> Icons.sortName();
+        case DATE_NEWEST -> Icons.sortNewestFirst();
+        case DATE_OLDEST -> Icons.sortOldestFirst();
+        case SIZE -> Icons.sortBySize();
         };
     }
 

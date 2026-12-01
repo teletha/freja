@@ -67,7 +67,7 @@ public final class TagPicker extends JPanel implements ComponentHelper<TagPicker
     private final Set<String> selected = new LinkedHashSet<>();
     private final List<Entry> entries = new ArrayList<>();
     private final JTextField search = new ARXTextField()
-            .clientProperty(FlatClientProperties.TEXT_FIELD_LEADING_ICON, Icons.search(14, Theme.MUTED))
+            .clientProperty(FlatClientProperties.TEXT_FIELD_LEADING_ICON, Icons.search())
             .clientProperty(FlatClientProperties.TEXT_FIELD_SHOW_CLEAR_BUTTON, true)
             .clientProperty(FlatClientProperties.PLACEHOLDER_TEXT, "ラベルを検索・新規作成…")
             .font(Theme.font(Font.PLAIN, 13))

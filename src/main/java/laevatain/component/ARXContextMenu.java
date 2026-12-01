@@ -462,9 +462,9 @@ public final class ARXContextMenu extends JPopupMenu {
             ARXPopup popup = new ARXPopup(owner, () -> holder).hostMenu(depth)
                     .border(12, ARXPopup.Shadow.SMALL)
                     .backgroundOpacity(0.9f)
-                    .duration(220, 140)
+                    .duration(280, 140)
                     .animation(ARXPopup.Animation.HORIZONTAL)
-                    .animateDistance(16, 0);
+                    .animateDistance(20, 0);
             return new Popup() {
                 private boolean opaque;
 

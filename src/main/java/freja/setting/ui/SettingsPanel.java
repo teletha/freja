@@ -172,8 +172,8 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
     /** Two compact buttons beside the search field: write the whole profile out, or restore one. */
     private void backupActions() {
         JPanel actions = new ARXFlexPanel().gap(4).spacer();
-        actions.add(iconButton(Icons.exportSettings(15, Theme.MUTED), "Export settings", this::exportSettings));
-        actions.add(iconButton(Icons.importSettings(15, Theme.MUTED), "Import settings", this::importSettings));
+        actions.add(iconButton(Icons.exportSettings(), "Export settings", this::exportSettings));
+        actions.add(iconButton(Icons.importSettings(), "Import settings", this::importSettings));
         pane.searchAccessory(actions);
     }
 
@@ -255,7 +255,7 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
             themeTiles.put(theme.id(), tile);
         }
         ARXSettingsPane.Section section = pane.addSection(APPEARANCE, ARXSettingsPane.Text.of("Appearance"), ARXSettingsPane.Text
-                .of("Choose how the application is coloured."), Icons.nav("bxs:color", Theme.MUTED));
+                .of("Choose how the application is coloured."), Icons.of("bxs:color"));
         // The window icon is selected here and applied at once; the preview makes each design
         // recognisable even before it is chosen.
         ARXComboBox<AppIcon> appIcons = new ARXComboBox<>(AppIcon.values());
@@ -319,7 +319,7 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
         themeGrid.setOpaque(false);
         JPanel gridPanel = new ARXFlexPanel().vertical().gap(8);
         gridPanel.setOpaque(false);
-        moreButton = new ARXButton("Show all themes", Icons.chevron(14, Theme.MUTED, false), ARXButton.Variant.SECONDARY, () -> {
+        moreButton = new ARXButton("Show all themes", Icons.chevron(), ARXButton.Variant.SECONDARY, () -> {
             expanded = !expanded;
             showThemes();
         });
@@ -359,7 +359,7 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
             themeGrid.add(tile);
         }
         moreButton.setText(I.translate(expanded ? "Show suggested themes" : "Show all themes"));
-        moreButton.setIcon(Icons.chevron(14, Theme.MUTED, expanded));
+        moreButton.setIcon(Icons.chevron(expanded));
         themeCount.setText(String.format(Language.locale(), "%1$d / %2$d", visible.size(), themeTiles.size()));
         themeGrid.revalidate();
         themeGrid.repaint();
@@ -419,7 +419,7 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
                 .folder(15, Theme.MUTED), ARXButton.Variant.SECONDARY, listener::onManageFolders);
         manage.setFont(Theme.font(Font.PLAIN, 12));
         ARXSettingsPane.Section section = pane.addSection(DATA_SCAN, ARXSettingsPane.Text.of("Data scan"), ARXSettingsPane.Text
-                .of("Choose how the library scans and indexes images."), Icons.nav("refresh", Theme.MUTED));
+                .of("Choose how the library scans and indexes images."), Icons.refresh());
         List<ARXSettingsPane.Row> rows = new ArrayList<>();
         rows.addAll(PreferenceControls.rows(ArchiveSettings.get()));
         rows.addAll(PreferenceControls.rows(VideoThumbnailSettings.get()));
@@ -434,7 +434,7 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
         ARXButton test = new ARXButton(I.translate("Send test notification"), Icons
                 .of("mdi:bell", 14, Theme.MUTED), ARXButton.Variant.SECONDARY, this::showTestNotification);
         PreferenceControls
-                .addTo(pane, NOTIFICATIONS, Icons.nav("bell", Theme.MUTED), NotificationSettings.get(), ARXSettingsPane
+                .addTo(pane, NOTIFICATIONS, Icons.of("mdi:bell"), NotificationSettings.get(), ARXSettingsPane
                         .row(ARXSettingsPane.Text.of("Test notification"), ARXSettingsPane.Text
                                 .of("Show a notice with the current settings."), test)
                         .keywords("test", "notice", "notification", "preview"));
@@ -481,7 +481,7 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
                 .row(ARXSettingsPane.Text.of("Preview"), ARXSettingsPane.Text.of("How the current settings look"), sample)
                 .keywords("preview", "sample", "specimen");
         ARXSettingsPane.Section section = pane.addSection(FONTS, ARXSettingsPane.Text.of("Fonts"), ARXSettingsPane.Text
-                .of("Adjust the typeface and its base size."), Icons.navLetter("A", Theme.MUTED));
+                .of("Adjust the typeface and its base size."), Icons.letter("A"));
         List<ARXSettingsPane.Row> rows = new ArrayList<>();
         rows.add(ARXSettingsPane.row(ARXSettingsPane.Text.of("Font family"), ARXSettingsPane.Text.of("Typeface to use"), family)
                 .keywords("font", "typeface", "family"));
@@ -503,7 +503,7 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
     private void filesSection() {
         FileSettings settings = FileSettings.get();
         ARXSettingsPane.Section section = pane.addSection(FILES, ARXSettingsPane.Text.of("File management"), ARXSettingsPane.Text
-                .of("Choose which items appear in the file manager list."), Icons.nav("folder", Theme.MUTED));
+                .of("Choose which items appear in the file manager list."), Icons.folder());
         PreferenceControls.addRows(section, settings);
         settings.hideHidden.observe().to(value -> listener.onHiddenFilesChanged());
     }
@@ -544,7 +544,7 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
                 .refresh(14, Theme.ACCENT_DARK), ARXButton.Variant.TINTED, freja.Freja::restart);
         restart.setFont(Theme.font(Font.PLAIN, 12));
         ARXSettingsPane.Section section = pane.addSection(SYSTEM, ARXSettingsPane.Text.of("System"), ARXSettingsPane.Text
-                .of("Check for updates, view application details or restart Freja."), Icons.nav("cog", Theme.MUTED));
+                .of("Check for updates, view application details or restart Freja."), Icons.settings());
         List<ARXSettingsPane.Row> rows = new ArrayList<>();
         rows.add(ARXSettingsPane
                 .row(ARXSettingsPane.Text.of("Check for updates at startup"), ARXSettingsPane.Text

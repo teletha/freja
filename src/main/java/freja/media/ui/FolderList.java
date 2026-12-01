@@ -74,7 +74,7 @@ public final class FolderList extends JList<Folder> implements ComponentHelper<F
      */
     private static final int ROW_WIDTH = 1;
     private final Model model = new Model();
-    private final Icon folderIcon = Icons.nav("folder", Theme.MUTED);
+    private final Icon folderIcon = Icons.folder();
     private final Cell cell = new Cell();
     private Consumer<Folder> onSelect = folder -> {
     };

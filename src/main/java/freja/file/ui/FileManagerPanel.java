@@ -195,13 +195,13 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
 
     private final ARXList<FileBrowser.Entry> tileList = new ARXList<>(entryListModel);
 
-    private final ARXButton back = toolbarButton(Icons.chevron(15, Theme.MUTED, true), "戻る (B)", this::goBack);
+    private final ARXButton back = toolbarButton(Icons.chevron(true), "戻る (B)", this::goBack);
 
-    private final ARXButton forward = toolbarButton(Icons.chevron(15, Theme.MUTED, false), "進む (N)", this::goForward);
+    private final ARXButton forward = toolbarButton(Icons.chevron(), "進む (N)", this::goForward);
 
-    private final ARXButton up = toolbarButton(Icons.of("mdi:arrow-up", 15, Theme.MUTED), "上に移動 (A)", this::goUp);
+    private final ARXButton up = toolbarButton(Icons.of("mdi:arrow-up"), "上に移動 (A)", this::goUp);
 
-    private final ARXButton reload = toolbarButton(Icons.refresh(15, Theme.MUTED), "再読み込み", this::refresh);
+    private final ARXButton reload = toolbarButton(Icons.refresh(), "再読み込み", this::refresh);
 
     private final JLabel pathLabel = new ARXLabel().font(Theme.font(Font.PLAIN, 12)).color(Theme.MUTED);
 
@@ -330,7 +330,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
     /** The vertical tab strip on the left: pinned folders, not a directory tree. */
     private JPanel tabPane() {
         ARXSectionListPanel panel = new ARXSectionListPanel("フォルダ", tabList
-                .scrolled(), new Command(Icons.plus(14, Theme.MUTED), "フォルダをタブに追加", this::addTab)).padding(16, 16, 8, 16);
+                .scrolled(), new Command(Icons.plus(), "フォルダをタブに追加", this::addTab)).padding(16, 16, 8, 16);
         panel.scroll().setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
         installEmptyAreaDoubleClick(panel.scroll());
         // ARXSectionListPanel is non-opaque by default, so its colour would never be painted and
@@ -452,12 +452,12 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
 
         bar.add(Box.createHorizontalStrut(12));
         fileActions = List.of(
-                toolbarButton(Icons.of("mdi:content-copy", 15, Theme.MUTED), "選択した項目をコピー", () -> transfer(false)),
-                toolbarButton(Icons.of("mdi:export", 15, Theme.MUTED), "選択した項目を移動", () -> transfer(true)),
-                toolbarButton(Icons.pencil(15, Theme.MUTED), "名前を変更", this::renameSelected),
-                toolbarButton(Icons.trash(15, Theme.MUTED), "削除", this::deleteSelected),
-                toolbarButton(Icons.of("mdi:zip-box", 15, Theme.MUTED), "ZIPに圧縮", this::packSelected),
-                toolbarButton(Icons.of("mdi:import", 15, Theme.MUTED), "ここに解凍", this::extractSelected));
+                toolbarButton(Icons.clipboard(), "選択した項目をコピー", () -> transfer(false)),
+                toolbarButton(Icons.of("mdi:export"), "選択した項目を移動", () -> transfer(true)),
+                toolbarButton(Icons.pencil(), "名前を変更", this::renameSelected),
+                toolbarButton(Icons.trash(), "削除", this::deleteSelected),
+                toolbarButton(Icons.of("mdi:zip-box"), "ZIPに圧縮", this::packSelected),
+                toolbarButton(Icons.of("mdi:import"), "ここに解凍", this::extractSelected));
         for (JButton button : fileActions) {
             bar.add(button);
         }

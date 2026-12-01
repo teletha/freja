@@ -105,13 +105,13 @@ public final class ScanFoldersDialog extends JDialog {
         registeredList.setCellRenderer(new RegisteredRenderer());
         registeredList.setFixedCellHeight(30);
         JPopupMenu actions = ARXContextMenu.of(m -> {
-            m.menu(I.translate("Scan now"), Icons.refresh(14, Theme.MUTED)).action(() -> {
+            m.menu(I.translate("Scan now"), Icons.refresh()).action(() -> {
                 List<Long> ids = selectedFolderIds();
                 if (!ids.isEmpty()) {
                     listener.onScanFolders(ids);
                 }
             });
-            m.menu(I.translate("Toggle watching"), Icons.check(14, Theme.MUTED)).action(() -> {
+            m.menu(I.translate("Toggle watching"), Icons.check()).action(() -> {
                 for (int index : registeredList.getSelectedIndices()) {
                     Folder folder = registeredModel.get(index);
                     if (folder != null) {
@@ -169,7 +169,7 @@ public final class ScanFoldersDialog extends JDialog {
         ARXFlexPanel buttons = new ARXFlexPanel().gap(6);
         // The footer row spans the dialog, so the buttons claim the trailing edge.
         buttons.spacer();
-        JButton add = new ARXButton("フォルダを追加…", Icons.plus(14, Theme.MUTED), ARXButton.Variant.SECONDARY, this::addFolders)
+        JButton add = new ARXButton("フォルダを追加…", Icons.plus(), ARXButton.Variant.SECONDARY, this::addFolders)
                 .font(Theme.font(Font.PLAIN, 12)).focusable(true);
         add.setToolTipText("システムのダイアログで複数のフォルダを選んで監視対象に追加します");
         JButton close = new ARXButton("閉じる", null, ARXButton.Variant.SECONDARY, this::dispose).focusable(true);

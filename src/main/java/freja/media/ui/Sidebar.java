@@ -116,9 +116,9 @@ public final class Sidebar extends JPanel implements ComponentHelper<Sidebar> {
         // The captions are written in English; each row binds its own live translation, so a
         // language change reaches them without a restart and without ARXLang callbacks here.
         library.setSection(I.translate("Library"));
-        library.add("ALL", I.translate("All photos"), Icons.nav("view-grid", Theme.MUTED));
-        library.add("FAVORITES", I.translate("Favorites"), Icons.nav("star", Theme.MUTED));
-        library.add("RECENT", I.translate("Recent photos"), Icons.nav("clock", Theme.MUTED));
+        library.add("ALL", I.translate("All photos"), Icons.grid());
+        library.add("FAVORITES", I.translate("Favorites"), Icons.star());
+        library.add("RECENT", I.translate("Recent photos"), Icons.clock());
         library.setOnSelect(key -> select(Mode.valueOf(key), -1));
         // A vertical flex column hands a child only what it asked for and centres the sliver, so the
         // list goes into a stretching holder: the rows then span the sidebar instead of parking on
@@ -134,7 +134,7 @@ public final class Sidebar extends JPanel implements ComponentHelper<Sidebar> {
         Command[] actions = {
                 new Command(I.translate("Tags").get(), Icons.tag(13, Theme.MUTED),
                         I.translate("Manage tags").get(), () -> listener.onManageTags()),
-                new Command(Icons.plus(14, Theme.MUTED),
+                new Command(Icons.plus(),
                         I.translate("Manage watched folders").get(), () -> listener.onAddFolder())
         };
         ARXLabel empty = new ARXLabel(I.translate("No folders are registered"));
@@ -225,7 +225,7 @@ public final class Sidebar extends JPanel implements ComponentHelper<Sidebar> {
         List<Folder> selected = folders.selectedFolders();
         List<Folder> targets = selected.size() > 1 && selected.contains(folder) ? selected : List.of(folder);
         return ARXContextMenu.of(m -> {
-            m.menu(I.translate("Sort order"), Icons.sortOrder(14, Theme.MUTED), sub -> {
+            m.menu(I.translate("Sort order"), Icons.sortOrder(), sub -> {
                 for (SortOrder sort : SortOrder.values()) {
                     boolean current = sort == folder.sort();
                     sub.radio(sortLabel(sort), sortIcon(sort)).selected(current)
@@ -233,16 +233,16 @@ public final class Sidebar extends JPanel implements ComponentHelper<Sidebar> {
                 }
             });
             m.separator();
-            m.menu(I.translate("Rename"), Icons.pencil(14, Theme.MUTED)).action(() -> listener.onRenameFolder(folder.id()));
-            m.menu(I.translate("Edit tags…"), Icons.tag(14, Theme.MUTED)).action(() -> listener.onEditFolderTags(folder.id()));
-            m.menu(I.translate("Rescan"), Icons.refresh(14, Theme.MUTED)).action(() -> {
+            m.menu(I.translate("Rename"), Icons.pencil()).action(() -> listener.onRenameFolder(folder.id()));
+            m.menu(I.translate("Edit tags…"), Icons.tag()).action(() -> listener.onEditFolderTags(folder.id()));
+            m.menu(I.translate("Rescan"), Icons.refresh()).action(() -> {
                 for (Folder target : targets) {
                     listener.onRescanFolder(target.id());
                 }
             });
-            m.menu(I.translate("Open in Explorer"), Icons.folder(14, Theme.MUTED)).action(() -> listener.onRevealFolder(folder.id()));
+            m.menu(I.translate("Open in Explorer"), Icons.folder()).action(() -> listener.onRevealFolder(folder.id()));
             m.separator();
-            m.menu(I.translate("Remove from library"), Icons.close(14, Theme.MUTED))
+            m.menu(I.translate("Remove from library"), Icons.close())
                     .action(() -> listener.onRemoveFolders(targets.stream().map(Folder::id).toList()));
             m.menu(I.translate("Delete from disk"), Icons.trash(14, Theme.DANGER))
                     .action(() -> listener.onDeleteFolderFromDisk(targets.stream().map(Folder::id).toList()));
@@ -260,10 +260,10 @@ public final class Sidebar extends JPanel implements ComponentHelper<Sidebar> {
     /** The icon that represents each sort order in menus. */
     private static Icon sortIcon(SortOrder order) {
         return switch (order) {
-        case NAME -> Icons.sortName(14, Theme.MUTED);
-        case DATE_NEWEST -> Icons.sortNewestFirst(14, Theme.MUTED);
-        case DATE_OLDEST -> Icons.sortOldestFirst(14, Theme.MUTED);
-        case SIZE -> Icons.sortBySize(14, Theme.MUTED);
+        case NAME -> Icons.sortName();
+        case DATE_NEWEST -> Icons.sortNewestFirst();
+        case DATE_OLDEST -> Icons.sortOldestFirst();
+        case SIZE -> Icons.sortBySize();
         };
     }
     /** A menu item whose English caption is translated on the way in. */

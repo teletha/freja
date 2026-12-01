@@ -87,7 +87,7 @@ public final class PreferenceControls {
 
     /** Same as {@link #addTo(ARXSettingsPane.Section, Preferences)}, with extra rows in the same card. */
     public static void addTo(ARXSettingsPane.Section section, Preferences preferences, ARXSettingsPane.Row... extra) {
-        ARXButton resetAll = new ARXButton((String) null, Icons.refresh(14, Theme.MUTED), ARXButton.Variant.SECONDARY, preferences::reset);
+        ARXButton resetAll = new ARXButton((String) null, Icons.refresh(), ARXButton.Variant.SECONDARY, preferences::reset);
         resetAll.setToolTipText(I.translate("Reset all defaults"));
         resetAll.setPreferredSize(new Dimension(30, 30));
         section.accessory(resetAll);
@@ -134,7 +134,7 @@ public final class PreferenceControls {
         JPopupMenu menu = ARXContextMenu.of(m -> {
             m.menu(defaultText(preference.defaultValue())).disableWhen(true);
             m.separator();
-            m.menu(I.translate("Reset to default"), Icons.refresh(14, Theme.MUTED))
+            m.menu(I.translate("Reset to default"), Icons.refresh())
                     .disableWhen(() -> Objects.equals(preference.get(), preference.defaultValue()))
                     .action(preference::reset);
         });

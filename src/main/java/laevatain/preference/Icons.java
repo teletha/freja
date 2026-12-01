@@ -58,6 +58,8 @@ import com.formdev.flatlaf.util.UIScale;
  */
 public final class Icons {
 
+    private static final int DEFAULT_SIZE = 14;
+
     private static final Logger LOG = Logger.getLogger(Icons.class.getName());
 
     private static final String ICONIFY = "https://api.iconify.design/";
@@ -140,6 +142,11 @@ public final class Icons {
      */
     public static Icon of(String iconifyName, int size, Color color) {
         return load(iconifyName, size, color);
+    }
+
+    /** Loads an icon at the default size in {@link Theme#MUTED}. */
+    public static Icon of(String iconifyName) {
+        return of(iconifyName, DEFAULT_SIZE, Theme.MUTED);
     }
 
     /** Loads an icon without tinting it, preserving the colours of icon sets such as Material Icon Theme. */
@@ -419,8 +426,16 @@ public final class Icons {
         return of("mdi:plus", size, color);
     }
 
+    public static Icon plus() {
+        return plus(DEFAULT_SIZE, Theme.MUTED);
+    }
+
     public static Icon close(int size, Color color) {
         return of("mdi:close", size, color);
+    }
+
+    public static Icon close() {
+        return close(DEFAULT_SIZE, Theme.MUTED);
     }
 
     /** A trash can, used for operations which remove files from disk. */
@@ -428,16 +443,41 @@ public final class Icons {
         return of("mdi:trash-can", size, color);
     }
 
+    public static Icon trash() {
+        return trash(DEFAULT_SIZE, Theme.MUTED);
+    }
+
     public static Icon star(int size, Color color, boolean filled) {
         return of(filled ? "mdi:star" : "mdi:star-outline", size, color);
+    }
+
+    public static Icon star(boolean filled) {
+        return star(DEFAULT_SIZE, Theme.MUTED, filled);
+    }
+
+    /** A filled star at the default size and colour. */
+    public static Icon star() {
+        return star(true);
     }
 
     public static Icon folder(int size, Color color) {
         return of("mdi:folder", size, color);
     }
 
+    public static Icon folder() {
+        return folder(DEFAULT_SIZE, Theme.MUTED);
+    }
+
     public static Icon tag(int size, Color color) {
         return of("mdi:tag", size, color);
+    }
+
+    public static Icon tag() {
+        return tag(DEFAULT_SIZE, Theme.MUTED);
+    }
+
+    public static Icon letter(String text) {
+        return letter(text, DEFAULT_SIZE, Theme.MUTED);
     }
 
     /**
@@ -485,8 +525,16 @@ public final class Icons {
         return of("mdi:contrast-circle", size, color);
     }
 
+    public static Icon contrast() {
+        return contrast(DEFAULT_SIZE, Theme.MUTED);
+    }
+
     public static Icon settings(int size, Color color) {
         return of("mdi:cog", size, color);
+    }
+
+    public static Icon settings() {
+        return settings(DEFAULT_SIZE, Theme.MUTED);
     }
 
     /** An arrow leaving a box: write the whole user profile to a file. */
@@ -494,54 +542,110 @@ public final class Icons {
         return of("mdi:export", size, color);
     }
 
+    public static Icon exportSettings() {
+        return exportSettings(DEFAULT_SIZE, Theme.MUTED);
+    }
+
     /** An arrow entering a box: restore the whole user profile from a file. */
     public static Icon importSettings(int size, Color color) {
         return of("mdi:import", size, color);
+    }
+
+    public static Icon importSettings() {
+        return importSettings(DEFAULT_SIZE, Theme.MUTED);
     }
 
     public static Icon grid(int size, Color color) {
         return of("mdi:view-grid", size, color);
     }
 
+    public static Icon grid() {
+        return grid(DEFAULT_SIZE, Theme.MUTED);
+    }
+
     public static Icon clock(int size, Color color) {
         return of("mdi:clock", size, color);
+    }
+
+    public static Icon clock() {
+        return clock(DEFAULT_SIZE, Theme.MUTED);
     }
 
     public static Icon image(int size, Color color) {
         return of("mdi:image", size, color);
     }
 
+    public static Icon image() {
+        return image(DEFAULT_SIZE, Theme.MUTED);
+    }
+
     public static Icon search(int size, Color color) {
         return of("mdi:magnify", size, color);
+    }
+
+    public static Icon search() {
+        return search(DEFAULT_SIZE, Theme.MUTED);
     }
 
     public static Icon refresh(int size, Color color) {
         return of("mdi:refresh", size, color);
     }
 
+    public static Icon refresh() {
+        return refresh(DEFAULT_SIZE, Theme.MUTED);
+    }
+
     public static Icon play(int size, Color color) {
         return of("mdi:play", size, color);
     }
 
+    public static Icon play() {
+        return play(DEFAULT_SIZE, Theme.MUTED);
+    }
 
     public static Icon sun(int size, Color color) {
         return of("mdi:weather-sunny", size, color);
+    }
+
+    public static Icon sun() {
+        return sun(DEFAULT_SIZE, Theme.MUTED);
     }
 
     public static Icon moon(int size, Color color) {
         return of("mdi:weather-night", size, color);
     }
 
+    public static Icon moon() {
+        return moon(DEFAULT_SIZE, Theme.MUTED);
+    }
+
     public static Icon pause(int size, Color color) {
         return of("mdi:pause", size, color);
+    }
+
+    public static Icon pause() {
+        return pause(DEFAULT_SIZE, Theme.MUTED);
     }
 
     public static Icon chevron(int size, Color color, boolean left) {
         return of(left ? "mdi:chevron-left" : "mdi:chevron-right", size, color);
     }
 
+    public static Icon chevron(boolean left) {
+        return chevron(DEFAULT_SIZE, Theme.MUTED, left);
+    }
+
+    /** A right-pointing chevron at the default size and colour. */
+    public static Icon chevron() {
+        return chevron(false);
+    }
+
     public static Icon check(int size, Color color) {
         return of("mdi:check", size, color);
+    }
+
+    public static Icon check() {
+        return check(DEFAULT_SIZE, Theme.MUTED);
     }
 
     /** A clipboard page with a clip at the top, used for copying a file path. */
@@ -549,9 +653,17 @@ public final class Icons {
         return of("mdi:content-copy", size, color);
     }
 
+    public static Icon clipboard() {
+        return clipboard(DEFAULT_SIZE, Theme.MUTED);
+    }
+
     /** A pencil with an eraser, used for renaming. */
     public static Icon pencil(int size, Color color) {
         return of("mdi:pencil", size, color);
+    }
+
+    public static Icon pencil() {
+        return pencil(DEFAULT_SIZE, Theme.MUTED);
     }
 
     /** An "A -> Z" glyph for sorting by name. */
@@ -559,9 +671,17 @@ public final class Icons {
         return of("mdi:sort-alphabetical-ascending", size, color);
     }
 
+    public static Icon sortName() {
+        return sortName(DEFAULT_SIZE, Theme.MUTED);
+    }
+
     /** A clock with an upward arrow: newest photos first. */
     public static Icon sortNewestFirst(int size, Color color) {
         return of("mdi:sort-calendar-descending", size, color);
+    }
+
+    public static Icon sortNewestFirst() {
+        return sortNewestFirst(DEFAULT_SIZE, Theme.MUTED);
     }
 
     /** A clock with a downward arrow: oldest photos first. */
@@ -569,14 +689,26 @@ public final class Icons {
         return of("mdi:sort-calendar-ascending", size, color);
     }
 
+    public static Icon sortOldestFirst() {
+        return sortOldestFirst(DEFAULT_SIZE, Theme.MUTED);
+    }
+
     /** Three vertical bars of increasing height for sorting by size. */
     public static Icon sortBySize(int size, Color color) {
         return of("mdi:sort-numeric-ascending", size, color);
     }
 
+    public static Icon sortBySize() {
+        return sortBySize(DEFAULT_SIZE, Theme.MUTED);
+    }
+
     /** Two opposed arrows, used as the heading icon for sort-order submenus. */
     public static Icon sortOrder(int size, Color color) {
         return of("mdi:sort", size, color);
+    }
+
+    public static Icon sortOrder() {
+        return sortOrder(DEFAULT_SIZE, Theme.MUTED);
     }
 
     /**

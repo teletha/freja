@@ -67,7 +67,7 @@ public final class TagManager extends JDialog {
     private final TagTableModel model = new TagTableModel();
     private final JTable table = new ARXTable(model);
     private final JTextField search = new ARXTextField()
-            .clientProperty(FlatClientProperties.TEXT_FIELD_LEADING_ICON, Icons.search(14, Theme.MUTED))
+            .clientProperty(FlatClientProperties.TEXT_FIELD_LEADING_ICON, Icons.search())
             .clientProperty(FlatClientProperties.TEXT_FIELD_SHOW_CLEAR_BUTTON, true)
             .clientProperty(FlatClientProperties.PLACEHOLDER_TEXT, "タグを検索")
             .font(Theme.font(Font.PLAIN, 13)).maximumSize(Integer.MAX_VALUE, 34);
@@ -152,10 +152,10 @@ public final class TagManager extends JDialog {
         add(body, "grow, push");
         ARXFlexPanel footer = new ARXFlexPanel().gap(0).padding(12, 0, 0, 0);
         ARXFlexPanel buttons = new ARXFlexPanel().gap(8);
-        JButton links = secondary("タグの結びつけ", Icons.tag(14, Theme.MUTED),
+        JButton links = secondary("タグの結びつけ", Icons.tag(),
                 () -> new TagLinkEditor(this, tasks, this::changed).setVisible(true));
-        JButton smart = secondary("スマートタグを適用", Icons.refresh(14, Theme.MUTED), this::applySmartTags);
-        JButton replace = secondary("一括改名", Icons.tag(14, Theme.MUTED), this::bulkRename);
+        JButton smart = secondary("スマートタグを適用", Icons.refresh(), this::applySmartTags);
+        JButton replace = secondary("一括改名", Icons.tag(), this::bulkRename);
         JButton delete = secondary("削除", Icons.close(13, Theme.DANGER), this::deleteSelected);
         JButton close = secondary("閉じる", null, this::dispose);
         buttons.add(links);

@@ -9,8 +9,6 @@
  */
 package freja;
 
-import freja.AppIcon;
-
 import java.awt.CardLayout;
 import java.awt.Cursor;
 import java.awt.Desktop;
@@ -87,8 +85,8 @@ import freja.media.ui.ThumbnailCache;
 import freja.media.ui.ViewerListener;
 import freja.media.ui.ViewerWindow;
 import freja.setting.WindowSettings;
-import freja.showcase.ShowcasePanel;
 import freja.setting.ui.SettingsPanel;
+import freja.showcase.ShowcasePanel;
 import freja.util.PathUtil;
 import imagify.Imagify;
 import kiss.I;
@@ -103,8 +101,8 @@ import laevatain.component.ARXMenu;
 import laevatain.component.ARXMenuItem;
 import laevatain.component.ARXPanel;
 import laevatain.component.ARXScrollPane;
-import laevatain.component.ARXSplitPane;
 import laevatain.component.ARXSearchField;
+import laevatain.component.ARXSplitPane;
 import laevatain.preference.Icons;
 import laevatain.preference.Preferences;
 import laevatain.preference.Theme;
@@ -143,14 +141,12 @@ public final class MainWindow extends JFrame {
 
     private final JSlider zoom = new JSlider(120, 220, 170);
 
-    private final JLabel statusMessage = new ARXLabel("準備完了")
-            .font(Theme.font(Font.PLAIN, 11)).color(Theme.MUTED);
+    private final JLabel statusMessage = new ARXLabel("準備完了").font(Theme.font(Font.PLAIN, 11)).color(Theme.MUTED);
 
-    private final JLabel statusCount = new ARXLabel()
-            .font(Theme.font(Font.PLAIN, 11)).color(Theme.MUTED);
+    private final JLabel statusCount = new ARXLabel().font(Theme.font(Font.PLAIN, 11)).color(Theme.MUTED);
 
-    private final JLabel selectionInfo = new ARXLabel()
-            .font(Theme.font(Font.PLAIN, 11)).color(Theme.MUTED)
+    private final JLabel selectionInfo = new ARXLabel().font(Theme.font(Font.PLAIN, 11))
+            .color(Theme.MUTED)
             .horizontalAlignment(javax.swing.SwingConstants.CENTER);
 
     private final JProgressBar progress = new JProgressBar();
@@ -159,8 +155,7 @@ public final class MainWindow extends JFrame {
 
     private final JPanel center = new ARXPanel(centerCards);
 
-    private final JLabel welcomePath = new ARXLabel()
-            .font(Theme.font(Font.PLAIN, 10)).color(Theme.FAINT).alignmentX(CENTER_ALIGNMENT);
+    private final JLabel welcomePath = new ARXLabel().font(Theme.font(Font.PLAIN, 10)).color(Theme.FAINT).alignmentX(CENTER_ALIGNMENT);
 
     private final ARXCheckBoxMenuItem darkModeItem = new ARXCheckBoxMenuItem("ダークモード", Theme.isDark());
 
@@ -466,7 +461,8 @@ public final class MainWindow extends JFrame {
         activityButtons.add(new ActivityButton("viewer", Icons.grid(20, Theme.MUTED), "写真ライブラリ", () -> switchPane("viewer")));
         activityButtons.add(new ActivityButton("files", Icons.folder(20, Theme.MUTED), "ファイル", () -> switchPane("files")));
         activityButtons.add(new ActivityButton("settings", Icons.settings(20, Theme.MUTED), "設定", () -> switchPane("settings")));
-        activityButtons.add(new ActivityButton("showcase", Icons.of("mdi:monitor", 20, Theme.MUTED), "UI ショーケース", () -> switchPane("showcase")));
+        activityButtons
+                .add(new ActivityButton("showcase", Icons.of("mdi:monitor", 20, Theme.MUTED), "UI ショーケース", () -> switchPane("showcase")));
         for (ActivityButton button : activityButtons) {
             bar.add(button);
         }
@@ -563,7 +559,7 @@ public final class MainWindow extends JFrame {
         add.setFont(Theme.font(Font.PLAIN, 12));
         bar.add(add);
         bar.add(Box.createHorizontalStrut(6));
-        ARXButton rescan = new ARXButton("再スキャン", Icons.refresh(15, Theme.MUTED), ARXButton.Variant.SECONDARY, () -> {
+        ARXButton rescan = new ARXButton("再スキャン", Icons.refresh(), ARXButton.Variant.SECONDARY, () -> {
             scanner.scanAll();
             statusMessage.setText("再スキャンを開始しました");
         });
@@ -573,12 +569,12 @@ public final class MainWindow extends JFrame {
         bar.add(Box.createHorizontalStrut(14));
         bar.add(search);
         bar.add(Box.createHorizontalStrut(6));
-        tagFilterButton = new ARXButton("タグ", Icons.tag(14, Theme.MUTED), ARXButton.Variant.SECONDARY, this::showTagFilter);
+        tagFilterButton = new ARXButton("タグ", Icons.tag(), ARXButton.Variant.SECONDARY, this::showTagFilter);
         tagFilterButton.setFont(Theme.font(Font.PLAIN, 12));
         tagFilterButton.setToolTipText("タグで絞り込む");
         bar.add(tagFilterButton);
         bar.add(Box.createHorizontalStrut(6));
-        videoFilterButton = new ARXButton("動画", Icons.play(14, Theme.MUTED), ARXButton.Variant.SECONDARY, this::toggleVideosOnly);
+        videoFilterButton = new ARXButton("動画", Icons.play(), ARXButton.Variant.SECONDARY, this::toggleVideosOnly);
         videoFilterButton.setFont(Theme.font(Font.PLAIN, 12));
         videoFilterButton.setToolTipText("動画だけを表示する");
         updateVideoFilterButton();
@@ -1348,15 +1344,13 @@ public final class MainWindow extends JFrame {
         List<Photo> targets = selected.size() > 1 && selected.contains(photo) ? selected : List.of(photo);
         int count = targets.size();
         JPopupMenu menu = ARXContextMenu.of(m -> {
-            m.menu(photoMenuLabel("Open", count), Icons.image(14, Theme.MUTED))
-                    .action(() -> openViewer(photo, targets));
-            m.menu(photoMenuLabel(photo.favorite() ? "Remove from favorites" : "Add to favorites", count),
-                    Icons.star(14, Theme.GOLD, photo.favorite())).action(() -> setFavorites(targets, !photo.favorite()));
+            m.menu(text("Open", count), Icons.image()).action(() -> openViewer(photo, targets));
+            m.menu(text(photo.favorite() ? "Remove from favorites" : "Add to favorites", count), Icons.star(14, Theme.GOLD, photo.favorite()))
+                    .action(() -> setFavorites(targets, !photo.favorite()));
             m.separator();
-            m.menu(I.translate("Open in Explorer"), Icons.folder(14, Theme.MUTED)).action(() -> reveal(photo.origin()));
-            m.menu(photoMenuLabel("Copy path", count), Icons.clipboard(14, Theme.MUTED))
-                    .action(() -> copyPaths(targets));
-            m.menu(photoMenuLabel("Reload", count), Icons.refresh(14, Theme.MUTED)).action(() -> {
+            m.menu(I.translate("Open in Explorer"), Icons.folder()).action(() -> reveal(photo.origin()));
+            m.menu(text("Copy path", count), Icons.clipboard()).action(() -> copyPaths(targets));
+            m.menu(text("Reload", count), Icons.refresh()).action(() -> {
                 cache.clear();
                 // scanner.reimport() writes to the catalog (invalidate/ensureFolder).
                 tasks.execute(() -> {
@@ -1366,16 +1360,15 @@ public final class MainWindow extends JFrame {
                 }, () -> statusMessage.setText(targets.size() + " 枚を再読み込みしています…"));
             });
             m.separator();
-            m.menu(photoMenuLabel("Remove from library", count), Icons.close(14, Theme.MUTED))
-                    .action(() -> removeFromLibrary(targets));
-            m.menu(photoMenuLabel("Delete from disk", count), Icons.trash(14, Theme.DANGER))
+            m.menu(text("Remove from library", count), Icons.close()).action(() -> removeFromLibrary(targets));
+            m.menu(text("Delete from disk", count), Icons.trash(14, Theme.DANGER))
                     .disableWhen(targets.stream().anyMatch(Photo::archived))
                     .action(() -> deleteFromDisk(targets));
         });
         menu.show(grid, point.x, point.y);
     }
 
-    private static Variable<String> photoMenuLabel(String caption, int count) {
+    private static Variable<String> text(String caption, int count) {
         return count > 1 ? I.translate(caption + " ({0} photos)", count) : I.translate(caption);
     }
 
@@ -1628,7 +1621,7 @@ public final class MainWindow extends JFrame {
         JPanel panel = new ARXPanel(new MigLayout("insets 12 12 10 12, gap 0, hideMode 3"));
         panel.setBackground(Theme.SURFACE);
         panel.setPreferredSize(new Dimension(300, 360));
-        ARXSearchField filter = new ARXSearchField("タグを検索", Icons.search(14, Theme.MUTED));
+        ARXSearchField filter = new ARXSearchField("タグを検索", Icons.search());
         panel.add(filter, "dock north, growx, gapbottom 10");
         JPanel list = new ARXPanel(new MigLayout("insets 0, gap 0, flowy, fillx, hideMode 3"));
         list.setOpaque(false);
@@ -2002,8 +1995,7 @@ public final class MainWindow extends JFrame {
         int y = settings.windowY.get();
         // The saved position may live on any display, not just the primary one: pick the screen
         // that holds most of the former window instead of comparing against the primary's bounds.
-        GraphicsDevice device = x == Integer.MIN_VALUE || y == Integer.MIN_VALUE
-                ? null
+        GraphicsDevice device = x == Integer.MIN_VALUE || y == Integer.MIN_VALUE ? null
                 : screenShowing(new Rectangle(x, y, savedWidth, savedHeight));
         Rectangle screen = usableBounds(device);
         int width = Math.min(savedWidth, Math.max(980, screen.width - 40));

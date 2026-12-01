@@ -164,8 +164,8 @@ public final class ShowcasePanel extends JPanel {
         column.add(variants, "wrap");
 
         JPanel icons = transparent(new MigLayout("insets 0, gap 8, wrap 3", "[grow,fill,sg icon][grow,fill,sg icon][grow,fill,sg icon]"));
-        icons.add(button("追加", Icons.plus(14, Theme.MUTED), ARXButton.Variant.SECONDARY));
-        icons.add(button("更新", Icons.refresh(14, Theme.MUTED), ARXButton.Variant.SECONDARY));
+        icons.add(button("追加", Icons.plus(), ARXButton.Variant.SECONDARY));
+        icons.add(button("更新", Icons.refresh(), ARXButton.Variant.SECONDARY));
         icons.add(button("削除", Icons.trash(14, Theme.DANGER), ARXButton.Variant.DANGER));
         column.add(icons, "growx");
         return column;
@@ -179,7 +179,7 @@ public final class ShowcasePanel extends JPanel {
         form.add(fieldLabel("テキスト"));
         form.add(text, "growx, wmin 0, wrap");
 
-        ARXSearchField search = new ARXSearchField("検索キーワード", Icons.search(14, Theme.MUTED));
+        ARXSearchField search = new ARXSearchField("検索キーワード", Icons.search());
         search.onAction(() -> report("検索: " + search.getText()));
         form.add(fieldLabel("検索"));
         form.add(search, "growx, wmin 0, wrap");
@@ -261,7 +261,7 @@ public final class ShowcasePanel extends JPanel {
             }
         });
 
-        ARXSearchField search = new ARXSearchField("名前・種類を検索", Icons.search(14, Theme.MUTED));
+        ARXSearchField search = new ARXSearchField("名前・種類を検索", Icons.search());
         ARXLabel count = fieldLabel(model.getRowCount() + " 件");
         search.onTextChanged(() -> {
             String query = search.getText().strip();
@@ -303,9 +303,9 @@ public final class ShowcasePanel extends JPanel {
     private JComponent fileChooserDemo() {
         JPanel column = transparent(new MigLayout("insets 0, gap 8, wrap 1", "[grow,fill]"));
         ARXWrapLabel result = wrapped("選択されていません", Theme.font(Font.PLAIN, 12), Theme.MUTED);
-        column.add(new ARXButton("ファイルを選ぶ", Icons.image(14, Theme.MUTED), ARXButton.Variant.SECONDARY,
+        column.add(new ARXButton("ファイルを選ぶ", Icons.image(), ARXButton.Variant.SECONDARY,
                 () -> chooseFile(ARXFileChooser.FILES_ONLY, result)));
-        column.add(new ARXButton("フォルダを選ぶ", Icons.folder(14, Theme.MUTED), ARXButton.Variant.SECONDARY,
+        column.add(new ARXButton("フォルダを選ぶ", Icons.folder(), ARXButton.Variant.SECONDARY,
                 () -> chooseFile(ARXFileChooser.DIRECTORIES_ONLY, result)));
         column.add(result, "wmin 0");
         return column;
@@ -361,18 +361,18 @@ public final class ShowcasePanel extends JPanel {
 
     private JComponent contextMenu() {
         JPopupMenu menu = ARXContextMenu.of(m -> {
-            m.menu(I.translate("Open"), Icons.folder(14, Theme.MUTED)).action(() -> report("コンテキストメニュー: 開く"));
-            m.menu(I.translate("Copy"), Icons.of("mdi:content-copy", 14, Theme.MUTED))
+            m.menu(I.translate("Open"), Icons.folder()).action(() -> report("コンテキストメニュー: 開く"));
+            m.menu(I.translate("Copy"), Icons.clipboard())
                     .action(() -> report("コンテキストメニュー: コピー"));
             m.separator();
-            m.menu(I.translate("Sort"), Icons.sortOrder(14, Theme.MUTED), sub -> {
+            m.menu(I.translate("Sort"), Icons.sortOrder(), sub -> {
                 for (String order : new String[] {"By name", "By date", "By size"}) {
                     var label = I.translate(order);
                     sub.radio(label).selected(order.equals("By name")).action(() -> report("並べ替え: " + label.get()));
                 }
             });
             m.separator();
-            m.menu(I.translate("Disabled item"), Icons.close(14, Theme.MUTED)).disableWhen(true);
+            m.menu(I.translate("Disabled item"), Icons.close()).disableWhen(true);
             m.menu(I.translate("Delete"), Icons.trash(14, Theme.DANGER)).action(() -> report("コンテキストメニュー: 削除"));
         });
 
