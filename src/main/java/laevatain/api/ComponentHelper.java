@@ -23,5 +23,5 @@ import javax.swing.JComponent;
  * @param <C> the concrete component type returned by every helper, so chains keep the caller's type
  */
 public interface ComponentHelper<C extends JComponent>
-        extends LayoutHelper<C>, StyleHelper<C>, DisableHelper<C>, SizeHelper<C>, InteractionHelper<C>, ContainerHelper<C>, ActionHelper<C> {
+        extends LayoutHelper<C>, StyleHelper<C>, DisableHelper<C>, SizeHelper<C>, InteractionHelper<C>, ContainerHelper<C>, ActionHelper<C>, ContextMenuHelper<C> {
 }

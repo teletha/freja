@@ -61,7 +61,6 @@ import freja.media.Folder;
 import freja.media.Photo;
 import freja.media.PhotoFilter.SortOrder;
 import laevatain.api.ComponentHelper;
-import laevatain.component.ARXCheckBoxMenuItem;
 import laevatain.component.ARXContextMenu;
 import laevatain.preference.Icons;
 import laevatain.preference.Theme;
@@ -1498,18 +1497,16 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
 
     /** Opens the sort-order chooser for a header's sort label, marking the order it shows. */
     private void showSortMenu(SortHit hit, Point point) {
-        JPopupMenu menu = new ARXContextMenu();
-        for (SortOrder option : SortOrder.values()) {
-            boolean selected = option == hit.order();
-            ARXCheckBoxMenuItem item = new ARXCheckBoxMenuItem(option.label(), sortIcon(option), selected);
-            Icons.markSelected(item, selected);
-            item.addActionListener(event -> {
-                if (option != hit.order()) {
-                    onSortOrder.onSortOrder(hit.folderId(), option);
-                }
-            });
-            menu.add(item);
-        }
+        JPopupMenu menu = ARXContextMenu.of(m -> {
+            for (SortOrder option : SortOrder.values()) {
+                SortOrder chosen = option;
+                m.check(Sidebar.sortLabel(chosen), sortIcon(chosen)).selected(chosen == hit.order()).action(() -> {
+                    if (chosen != hit.order()) {
+                        onSortOrder.onSortOrder(hit.folderId(), chosen);
+                    }
+                });
+            }
+        });
         menu.show(this, point.x, point.y);
     }
 

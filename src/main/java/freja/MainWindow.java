@@ -91,6 +91,8 @@ import freja.showcase.ShowcasePanel;
 import freja.setting.ui.SettingsPanel;
 import freja.util.PathUtil;
 import imagify.Imagify;
+import kiss.I;
+import kiss.Variable;
 import laevatain.component.ARXButton;
 import laevatain.component.ARXCheckBox;
 import laevatain.component.ARXCheckBoxMenuItem;
@@ -1344,42 +1346,37 @@ public final class MainWindow extends JFrame {
     private void showPhotoMenu(Photo photo, java.awt.Point point) {
         List<Photo> selected = grid.selectedPhotos();
         List<Photo> targets = selected.size() > 1 && selected.contains(photo) ? selected : List.of(photo);
-        String suffix = targets.size() > 1 ? " (" + targets.size() + "枚)" : "";
-        JPopupMenu menu = new ARXContextMenu();
-        JMenuItem open = new ARXMenuItem("開く" + suffix, Icons.image(14, Theme.MUTED));
-        open.addActionListener(event -> openViewer(photo, targets));
-        menu.add(open);
-        JMenuItem favorite = new ARXMenuItem((photo.favorite() ? "お気に入りから外す" : "お気に入りに追加") + suffix, Icons
-                .star(14, Theme.GOLD, photo.favorite()));
-        favorite.addActionListener(event -> setFavorites(targets, !photo.favorite()));
-        menu.add(favorite);
-        menu.addSeparator();
-        JMenuItem reveal = new ARXMenuItem("エクスプローラーで表示", Icons.folder(14, Theme.MUTED));
-        reveal.addActionListener(event -> reveal(photo.origin()));
-        menu.add(reveal);
-        JMenuItem copyPath = new ARXMenuItem("パスをコピー" + suffix, Icons.clipboard(14, Theme.MUTED));
-        copyPath.addActionListener(event -> copyPaths(targets));
-        menu.add(copyPath);
-        JMenuItem reimport = new ARXMenuItem("再読み込み" + suffix, Icons.refresh(14, Theme.MUTED));
-        reimport.addActionListener(event -> {
-            cache.clear();
-            // scanner.reimport() writes to the catalog (invalidate/ensureFolder).
-            tasks.execute(() -> {
-                for (Photo target : targets) {
-                    scanner.reimport(target);
-                }
-            }, () -> statusMessage.setText(targets.size() + " 枚を再読み込みしています…"));
+        int count = targets.size();
+        JPopupMenu menu = ARXContextMenu.of(m -> {
+            m.menu(photoMenuLabel("Open", count), Icons.image(14, Theme.MUTED))
+                    .action(() -> openViewer(photo, targets));
+            m.menu(photoMenuLabel(photo.favorite() ? "Remove from favorites" : "Add to favorites", count),
+                    Icons.star(14, Theme.GOLD, photo.favorite())).action(() -> setFavorites(targets, !photo.favorite()));
+            m.separator();
+            m.menu(I.translate("Open in Explorer"), Icons.folder(14, Theme.MUTED)).action(() -> reveal(photo.origin()));
+            m.menu(photoMenuLabel("Copy path", count), Icons.clipboard(14, Theme.MUTED))
+                    .action(() -> copyPaths(targets));
+            m.menu(photoMenuLabel("Reload", count), Icons.refresh(14, Theme.MUTED)).action(() -> {
+                cache.clear();
+                // scanner.reimport() writes to the catalog (invalidate/ensureFolder).
+                tasks.execute(() -> {
+                    for (Photo target : targets) {
+                        scanner.reimport(target);
+                    }
+                }, () -> statusMessage.setText(targets.size() + " 枚を再読み込みしています…"));
+            });
+            m.separator();
+            m.menu(photoMenuLabel("Remove from library", count), Icons.close(14, Theme.MUTED))
+                    .action(() -> removeFromLibrary(targets));
+            m.menu(photoMenuLabel("Delete from disk", count), Icons.trash(14, Theme.DANGER))
+                    .disableWhen(targets.stream().anyMatch(Photo::archived))
+                    .action(() -> deleteFromDisk(targets));
         });
-        menu.add(reimport);
-        menu.addSeparator();
-        JMenuItem remove = new ARXMenuItem("ライブラリから削除" + suffix, Icons.close(14, Theme.MUTED));
-        remove.addActionListener(event -> removeFromLibrary(targets));
-        menu.add(remove);
-        JMenuItem deleteFromDisk = new ARXMenuItem("ディスクから削除" + suffix, Icons.trash(14, Theme.DANGER));
-        deleteFromDisk.setEnabled(targets.stream().noneMatch(Photo::archived));
-        deleteFromDisk.addActionListener(event -> deleteFromDisk(targets));
-        menu.add(deleteFromDisk);
         menu.show(grid, point.x, point.y);
+    }
+
+    private static Variable<String> photoMenuLabel(String caption, int count) {
+        return count > 1 ? I.translate(caption + " ({0} photos)", count) : I.translate(caption);
     }
 
     /** Removes catalog entries only; the files on disk are left alone. */

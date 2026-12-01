@@ -86,6 +86,7 @@ import freja.setting.FavoriteFolders;
 import freja.setting.WindowSettings;
 import freja.util.FileIcons;
 import freja.util.PathUtil;
+import kiss.I;
 import laevatain.api.ComponentHelper;
 import laevatain.command.Command;
 import laevatain.component.ARXButton;
@@ -95,8 +96,6 @@ import laevatain.component.ARXFileChooser;
 import laevatain.component.ARXFlexPanel;
 import laevatain.component.ARXLabel;
 import laevatain.component.ARXList;
-import laevatain.component.ARXMenu;
-import laevatain.component.ARXMenuItem;
 import laevatain.component.ARXScrollPane;
 import laevatain.component.ARXSplitPane;
 import laevatain.component.ARXTable;
@@ -372,47 +371,33 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
     }
 
     private JPopupMenu tabMenu(String key) {
-        JPopupMenu menu = new ARXContextMenu();
-        ARXMenuItem add = new ARXMenuItem("フォルダをタブに追加");
-        add.addActionListener(e -> addTab());
-        menu.add(add);
         int index = indexOfTab(key);
-        if (index < 0) {
-            return menu;
-        }
-        menu.addSeparator();
-        Path folder = tabs.tabs().get(index).current().path();
-        if (folder != null) {
-            ARXMenuItem favorite = new ARXMenuItem(FavoriteFolders.contains(folder) ? "お気に入りから削除" : "お気に入りに追加");
-            favorite.addActionListener(e -> {
-                FavoriteFolders.toggle(folder);
-                buildHome();
-            });
-            menu.add(favorite);
-            menu.addSeparator();
-        }
-        ARXMenuItem rename = new ARXMenuItem("タブ名を変更");
-        rename.addActionListener(e -> {
-            String name = JOptionPane.showInputDialog(this, "タブ名", tabs.tabs().get(index).displayName());
-            if (name != null) {
-                tabs.rename(index, name);
+        return ARXContextMenu.of(m -> {
+            m.menu(I.translate("Add folder tab")).action(this::addTab);
+            if (index < 0) {
+                return;
             }
+            m.separator();
+            Path folder = tabs.tabs().get(index).current().path();
+            if (folder != null) {
+                m.menu(I.translate(FavoriteFolders.contains(folder) ? "Remove from favorites" : "Add to favorites")).action(() -> {
+                    FavoriteFolders.toggle(folder);
+                    buildHome();
+                });
+                m.separator();
+            }
+            m.menu(I.translate("Rename tab")).action(() -> {
+                String name = JOptionPane.showInputDialog(this, I.translate("Tab name").get(), tabs.tabs().get(index).displayName());
+                if (name != null) {
+                    tabs.rename(index, name);
+                }
+            });
+            m.menu(I.translate("Duplicate tab")).action(() -> tabs.duplicate(index));
+            m.menu(I.translate("Move up")).disableWhen(index <= 0).action(() -> tabs.move(index, index - 1));
+            m.menu(I.translate("Move down")).disableWhen(index >= tabs.tabs().size() - 1).action(() -> tabs.move(index, index + 1));
+            m.separator();
+            m.menu(I.translate("Remove tab")).action(() -> tabs.remove(index));
         });
-        ARXMenuItem duplicate = new ARXMenuItem("タブを複製");
-        duplicate.addActionListener(e -> tabs.duplicate(index));
-        ARXMenuItem moveUp = new ARXMenuItem("上へ移動");
-        moveUp.addActionListener(e -> tabs.move(index, index - 1));
-        ARXMenuItem moveDown = new ARXMenuItem("下へ移動");
-        moveDown.addActionListener(e -> tabs.move(index, index + 1));
-        ARXMenuItem remove = new ARXMenuItem("タブを削除");
-        remove.addActionListener(e -> tabs.remove(index));
-        menu.add(rename);
-        menu.add(duplicate);
-        menu.add(moveUp);
-        menu.add(moveDown);
-        menu.addSeparator();
-        menu.add(remove);
-        return menu;
     }
 
     private int indexOfTab(String key) {
@@ -689,13 +674,13 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         if (entry == null) {
             return;
         }
-        JPopupMenu menu = new ARXContextMenu();
-        ARXMenuItem favorite = new ARXMenuItem(FavoriteFolders.contains(entry.path()) ? "お気に入りから削除" : "お気に入りに追加");
-        favorite.addActionListener(e -> {
-            FavoriteFolders.toggle(entry.path());
-            buildHome();
+        JPopupMenu menu = ARXContextMenu.of(m -> {
+            m.menu(I.translate(FavoriteFolders.contains(entry.path()) ? "Remove from favorites" : "Add to favorites"))
+                    .action(() -> {
+                        FavoriteFolders.toggle(entry.path());
+                        buildHome();
+                    });
         });
-        menu.add(favorite);
         menu.show(event.getComponent(), event.getX(), event.getY());
     }
 
@@ -1155,32 +1140,29 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
     }
 
     private void showFavoriteMenu(MouseEvent event, Path folder) {
-        JPopupMenu menu = new ARXContextMenu();
-        JMenu keys = new ARXMenu("ショートカットキー");
         int assigned = FavoriteFolders.shortcut(folder);
-        for (int key = 0; key <= 9; key++) {
-            int digit = key;
-            ARXMenuItem item = new ARXMenuItem(assigned == key ? key + "  ✓" : String.valueOf(key));
-            item.addActionListener(e -> {
-                FavoriteFolders.shortcut(folder, digit);
+        JPopupMenu menu = ARXContextMenu.of(m -> {
+            m.menu(I.translate("Shortcut keys"), sub -> {
+                for (int key = 0; key <= 9; key++) {
+                    int digit = key;
+                    sub.radio(assigned == key ? key + "  ✓" : String.valueOf(key))
+                            .selected(assigned == key)
+                            .action(() -> {
+                                FavoriteFolders.shortcut(folder, digit);
+                                buildHome();
+                            });
+                }
+                sub.radio(I.translate("None")).selected(assigned < 0).action(() -> {
+                    FavoriteFolders.shortcut(folder, -1);
+                    buildHome();
+                });
+            });
+            m.separator();
+            m.menu(I.translate("Remove from favorites")).action(() -> {
+                FavoriteFolders.remove(folder);
                 buildHome();
             });
-            keys.add(item);
-        }
-        ARXMenuItem none = new ARXMenuItem("なし");
-        none.addActionListener(e -> {
-            FavoriteFolders.shortcut(folder, -1);
-            buildHome();
         });
-        keys.add(none);
-        menu.add(keys);
-        menu.addSeparator();
-        ARXMenuItem remove = new ARXMenuItem("お気に入りから削除");
-        remove.addActionListener(e -> {
-            FavoriteFolders.remove(folder);
-            buildHome();
-        });
-        menu.add(remove);
         menu.show(event.getComponent(), event.getX(), event.getY());
     }
 

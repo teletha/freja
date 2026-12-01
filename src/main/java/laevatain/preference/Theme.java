@@ -64,19 +64,14 @@ public final class Theme {
 
     private static final Color LIGHT_BACKGROUND = new Color(0xF4F6FA);
 
-    private static final Palette LIGHT = new Palette(
-            LIGHT_BACKGROUND, Color.WHITE, LIGHT_BACKGROUND, new Color(0xD6DEEA), // surfaces
+    private static final Palette LIGHT = new Palette(LIGHT_BACKGROUND, Color.WHITE, LIGHT_BACKGROUND, new Color(0xD6DEEA), // surfaces
             new Color(0x192437), new Color(0x4E5D73), new Color(0x606E84), // text
             new Color(0x2859CB), new Color(0xDCE7FF), new Color(0x2049A7), // accent
-            new Color(0x8C5808), new Color(0xB62F43), new Color(0xE3E9F3),
-            new Color(0x0E0F11), new Color(0x1B1D20)); // neutral image viewer
+            new Color(0x8C5808), new Color(0xB62F43), new Color(0xE3E9F3), new Color(0x0E0F11), new Color(0x1B1D20)); // neutral
+                                                                                                                      // image
+                                                                                                                      // viewer
 
-    private static final Palette DARK = new Palette(
-            new Color(0x151922), new Color(0x222834), new Color(0x1A1F2A), new Color(0x394352),
-            new Color(0xEDF1F7), new Color(0xB0BBCE), new Color(0x9AA8BF),
-            new Color(0x9AB8FF), new Color(0x303F64), new Color(0xC1D2FF),
-            new Color(0xF3C36B), new Color(0xFF95A3), new Color(0x2D3544),
-            new Color(0x0E0F11), new Color(0x1B1D20));
+    private static final Palette DARK = new Palette(new Color(0x151922), new Color(0x222834), new Color(0x1A1F2A), new Color(0x394352), new Color(0xEDF1F7), new Color(0xB0BBCE), new Color(0x9AA8BF), new Color(0x9AB8FF), new Color(0x303F64), new Color(0xC1D2FF), new Color(0xF3C36B), new Color(0xFF95A3), new Color(0x2D3544), new Color(0x0E0F11), new Color(0x1B1D20));
 
     private static final Color LIGHT_BUTTON_HOVER = new Color(0xC9DAFA);
 
@@ -462,10 +457,8 @@ public final class Theme {
         UIManager.put("CheckBoxMenuItem.margin", menuMargin);
         UIManager.put("RadioButtonMenuItem.margin", menuMargin);
         UIManager.put("Menu.margin", menuMargin);
-        // FlatLaf rolls menu items over with the strong accent selection colour, which swallows the
-        // small tinted icons. Use the neutral hover wash from the palette instead and keep the
-        // normal foreground so labels and icons stay equally readable in light and dark themes.
-        Color menuHover = translucent(HOVER, 0.65f);
+        // Keep the contrasting hover shade at the same opacity as the popup background.
+        Color menuHover = tint(mix(uiColor("PopupMenu.background", SURFACE), TEXT, 0.18), Math.round(255 * 0.65f));
         UIManager.put("MenuItem.selectionBackground", menuHover);
         UIManager.put("MenuItem.selectionForeground", TEXT);
         UIManager.put("Menu.selectionBackground", menuHover);
@@ -504,40 +497,25 @@ public final class Theme {
     private static void applyBuiltinColors(UIDefaults defaults, Palette p, Color primary, Color primaryHover) {
         Color controlBorder = mix(p.border, p.faint, 0.18);
         Color tableDivider = mix(p.surface, p.border, 0.55);
-        putColors(defaults, p.background, "Panel.background", "Viewport.background", "ScrollPane.background",
-                "MenuBar.background", "TitlePane.background", "TitlePane.inactiveBackground", "ScrollBar.track");
-        putColors(defaults, p.surface, "TextField.background", "FormattedTextField.background", "PasswordField.background",
-                "TextArea.background", "ComboBox.background", "ComboBox.buttonBackground", "ComboBox.buttonEditableBackground",
-                "Spinner.background", "Spinner.buttonBackground", "List.background", "Table.background",
-                "Tree.background", "Tree.textBackground", "PopupMenu.background", "OptionPane.background", "ToolTip.background");
+        putColors(defaults, p.background, "Panel.background", "Viewport.background", "ScrollPane.background", "MenuBar.background", "TitlePane.background", "TitlePane.inactiveBackground", "ScrollBar.track");
+        putColors(defaults, p.surface, "TextField.background", "FormattedTextField.background", "PasswordField.background", "TextArea.background", "ComboBox.background", "ComboBox.buttonBackground", "ComboBox.buttonEditableBackground", "Spinner.background", "Spinner.buttonBackground", "List.background", "Table.background", "Tree.background", "Tree.textBackground", "PopupMenu.background", "OptionPane.background", "ToolTip.background");
         putColors(defaults, p == LIGHT ? new Color(0xEFF3F9) : p.surface, "Button.background");
         putColors(defaults, p.sidebar, "TableHeader.background");
-        putColors(defaults, p.text, "Label.foreground", "Button.foreground", "TextField.foreground",
-                "FormattedTextField.foreground", "PasswordField.foreground", "TextArea.foreground",
-                "ComboBox.foreground", "Spinner.foreground", "List.foreground", "Table.foreground", "TableHeader.foreground",
-                "Tree.foreground", "Tree.textForeground", "CheckBox.foreground", "RadioButton.foreground",
-                "Menu.foreground", "MenuItem.foreground", "CheckBoxMenuItem.foreground", "RadioButtonMenuItem.foreground",
-                "TitlePane.foreground", "ToolTip.foreground", "OptionPane.messageForeground");
-        putColors(defaults, p.muted, "TextField.placeholderForeground", "TitlePane.inactiveForeground",
-                "ComboBox.buttonArrowColor", "Spinner.buttonArrowColor");
+        putColors(defaults, p.text, "Label.foreground", "Button.foreground", "TextField.foreground", "FormattedTextField.foreground", "PasswordField.foreground", "TextArea.foreground", "ComboBox.foreground", "Spinner.foreground", "List.foreground", "Table.foreground", "TableHeader.foreground", "Tree.foreground", "Tree.textForeground", "CheckBox.foreground", "RadioButton.foreground", "Menu.foreground", "MenuItem.foreground", "CheckBoxMenuItem.foreground", "RadioButtonMenuItem.foreground", "TitlePane.foreground", "ToolTip.foreground", "OptionPane.messageForeground");
+        putColors(defaults, p.muted, "TextField.placeholderForeground", "TitlePane.inactiveForeground", "ComboBox.buttonArrowColor", "Spinner.buttonArrowColor");
         putColors(defaults, p.border, "PopupMenu.borderColor", "Separator.foreground");
         putColors(defaults, tableDivider, "Table.gridColor", "TableHeader.separatorColor", "TableHeader.bottomSeparatorColor");
-        putColors(defaults, controlBorder, "Component.borderColor", "Button.borderColor",
-                "ComboBox.buttonSeparatorColor", "Spinner.buttonSeparatorColor");
+        putColors(defaults, controlBorder, "Component.borderColor", "Button.borderColor", "ComboBox.buttonSeparatorColor", "Spinner.buttonSeparatorColor");
         putColors(defaults, p.faint, "CheckBox.icon.borderColor", "ScrollBar.thumb");
         putColors(defaults, p.muted, "ScrollBar.hoverThumbColor", "ScrollBar.pressedThumbColor");
-        putColors(defaults, p.accent, "Component.accentColor", "Component.linkColor", "Component.focusedBorderColor",
-                "Button.focusedBorderColor", "Button.hoverBorderColor");
+        putColors(defaults, p.accent, "Component.accentColor", "Component.linkColor", "Component.focusedBorderColor", "Button.focusedBorderColor", "Button.hoverBorderColor");
         putColors(defaults, p.danger, "Component.error.borderColor", "Component.error.focusedBorderColor");
         putColors(defaults, buttonHover(p), "Button.hoverBackground");
         putColors(defaults, p.hover, "Button.focusedBackground", "ProgressBar.background");
-        putColors(defaults, p.accentSoft, "Button.pressedBackground", "Button.toolbar.pressedBackground",
-                "Button.toolbar.selectedBackground", "Button.selectedBackground");
+        putColors(defaults, p.accentSoft, "Button.pressedBackground", "Button.toolbar.pressedBackground", "Button.toolbar.selectedBackground", "Button.selectedBackground");
         putColors(defaults, p.text, "ProgressBar.selectionBackground");
-        putColors(defaults, primary, "Button.default.background", "Button.default.borderColor", "ProgressBar.foreground",
-                "CheckBox.icon.selectedBackground", "CheckBox.icon.selectedBorderColor");
-        putColors(defaults, primaryHover, "Button.default.hoverBackground", "Button.default.focusedBackground",
-                "Button.default.pressedBackground", "Button.default.hoverBorderColor", "Button.default.focusedBorderColor");
+        putColors(defaults, primary, "Button.default.background", "Button.default.borderColor", "ProgressBar.foreground", "CheckBox.icon.selectedBackground", "CheckBox.icon.selectedBorderColor");
+        putColors(defaults, primaryHover, "Button.default.hoverBackground", "Button.default.focusedBackground", "Button.default.pressedBackground", "Button.default.hoverBorderColor", "Button.default.focusedBorderColor");
         putColors(defaults, Color.WHITE, "Button.default.foreground", "CheckBox.icon.checkmarkColor", "ProgressBar.selectionForeground");
         for (String control : List.of("List", "Table", "Tree")) {
             putColors(defaults, p.accentSoft, control + ".selectionBackground");
@@ -695,10 +673,6 @@ public final class Theme {
         return new Color((int) Math.round(first.getRed() * (1 - value) + second.getRed() * value), (int) Math
                 .round(first.getGreen() * (1 - value) + second.getGreen() * value), (int) Math
                         .round(first.getBlue() * (1 - value) + second.getBlue() * value));
-    }
-
-    private static Color translucent(Color color, float alpha) {
-        return new Color(color.getRed(), color.getGreen(), color.getBlue(), Math.round(255 * alpha));
     }
 
     /** Darkens a light base slightly and lightens a dark one, keeping its hue and saturation. */

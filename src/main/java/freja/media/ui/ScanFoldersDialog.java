@@ -36,6 +36,7 @@ import com.formdev.flatlaf.util.SystemFileChooser;
 
 import freja.media.Folder;
 import freja.util.PathUtil;
+import kiss.I;
 import laevatain.component.ARXButton;
 import laevatain.component.ARXCheckBox;
 import laevatain.component.ARXContextMenu;
@@ -43,7 +44,6 @@ import laevatain.component.ARXFileChooser;
 import laevatain.component.ARXFlexPanel;
 import laevatain.component.ARXLabel;
 import laevatain.component.ARXList;
-import laevatain.component.ARXMenuItem;
 import laevatain.component.ARXScrollPane;
 import laevatain.preference.Icons;
 import laevatain.preference.Theme;
@@ -104,33 +104,28 @@ public final class ScanFoldersDialog extends JDialog {
         registeredList.setForeground(Theme.TEXT);
         registeredList.setCellRenderer(new RegisteredRenderer());
         registeredList.setFixedCellHeight(30);
-        JPopupMenu actions = new ARXContextMenu();
-        ARXMenuItem scanNow = new ARXMenuItem("今すぐスキャン", Icons.refresh(14, Theme.MUTED));
-        scanNow.addActionListener(event -> {
-            List<Long> ids = selectedFolderIds();
-            if (!ids.isEmpty()) {
-                listener.onScanFolders(ids);
-            }
-        });
-        ARXMenuItem toggle = new ARXMenuItem("監視を切り替え", Icons.check(14, Theme.MUTED));
-        toggle.addActionListener(event -> {
-            for (int index : registeredList.getSelectedIndices()) {
-                Folder folder = registeredModel.get(index);
-                if (folder != null) {
-                    listener.onScanEnabled(folder.id(), !folder.scanEnabled());
+        JPopupMenu actions = ARXContextMenu.of(m -> {
+            m.menu(I.translate("Scan now"), Icons.refresh(14, Theme.MUTED)).action(() -> {
+                List<Long> ids = selectedFolderIds();
+                if (!ids.isEmpty()) {
+                    listener.onScanFolders(ids);
                 }
-            }
+            });
+            m.menu(I.translate("Toggle watching"), Icons.check(14, Theme.MUTED)).action(() -> {
+                for (int index : registeredList.getSelectedIndices()) {
+                    Folder folder = registeredModel.get(index);
+                    if (folder != null) {
+                        listener.onScanEnabled(folder.id(), !folder.scanEnabled());
+                    }
+                }
+            });
+            m.menu(I.translate("Remove from library"), Icons.close(14, Theme.DANGER)).action(() -> {
+                List<Long> ids = selectedFolderIds();
+                if (!ids.isEmpty()) {
+                    listener.onRemoveFolders(ids);
+                }
+            });
         });
-        ARXMenuItem remove = new ARXMenuItem("ライブラリから削除", Icons.close(14, Theme.DANGER));
-        remove.addActionListener(event -> {
-            List<Long> ids = selectedFolderIds();
-            if (!ids.isEmpty()) {
-                listener.onRemoveFolders(ids);
-            }
-        });
-        actions.add(scanNow);
-        actions.add(toggle);
-        actions.add(remove);
         registeredList.setComponentPopupMenu(actions);
         registeredList.addMouseListener(new java.awt.event.MouseAdapter() {
             @Override

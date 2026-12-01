@@ -27,7 +27,6 @@ import java.util.List;
 import java.util.regex.Pattern;
 
 import javax.swing.BorderFactory;
-import javax.swing.ButtonGroup;
 import javax.swing.Icon;
 import javax.swing.JComponent;
 import javax.swing.JMenu;
@@ -45,6 +44,7 @@ import javax.swing.SwingWorker;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.TableRowSorter;
 
+import kiss.I;
 import laevatain.component.ARXButton;
 import laevatain.component.ARXCheckBox;
 import laevatain.component.ARXComboBox;
@@ -53,11 +53,9 @@ import laevatain.component.ARXDialog;
 import laevatain.component.ARXFileChooser;
 import laevatain.component.ARXLabel;
 import laevatain.component.ARXList;
-import laevatain.component.ARXMenu;
 import laevatain.component.ARXMenuItem;
 import laevatain.component.ARXMultiComboBox;
 import laevatain.component.ARXPopup;
-import laevatain.component.ARXRadioButtonMenuItem;
 import laevatain.component.ARXScrollPane;
 import laevatain.component.ARXSearchField;
 import laevatain.component.ARXSplitPane;
@@ -362,27 +360,21 @@ public final class ShowcasePanel extends JPanel {
     }
 
     private JComponent contextMenu() {
-        JPopupMenu menu = new ARXContextMenu();
-        menu.add(menuItem("開く", Icons.folder(14, Theme.MUTED), () -> report("コンテキストメニュー: 開く")));
-        menu.add(menuItem("コピー", Icons.of("mdi:content-copy", 14, Theme.MUTED), () -> report("コンテキストメニュー: コピー")));
-        menu.addSeparator();
-
-        JMenu sort = new ARXMenu("並べ替え");
-        sort.setIcon(Icons.sortOrder(14, Theme.MUTED));
-        ButtonGroup group = new ButtonGroup();
-        for (String order : new String[] {"名前順", "日付順", "サイズ順"}) {
-            ARXRadioButtonMenuItem item = new ARXRadioButtonMenuItem(order, order.equals("名前順"));
-            item.addActionListener(event -> report("並べ替え: " + order));
-            group.add(item);
-            sort.add(item);
-        }
-        menu.add(sort);
-        menu.addSeparator();
-
-        ARXMenuItem disabled = new ARXMenuItem("無効な項目", Icons.close(14, Theme.MUTED));
-        disabled.setEnabled(false);
-        menu.add(disabled);
-        menu.add(menuItem("削除", Icons.trash(14, Theme.DANGER), () -> report("コンテキストメニュー: 削除")));
+        JPopupMenu menu = ARXContextMenu.of(m -> {
+            m.menu(I.translate("Open"), Icons.folder(14, Theme.MUTED)).action(() -> report("コンテキストメニュー: 開く"));
+            m.menu(I.translate("Copy"), Icons.of("mdi:content-copy", 14, Theme.MUTED))
+                    .action(() -> report("コンテキストメニュー: コピー"));
+            m.separator();
+            m.menu(I.translate("Sort"), Icons.sortOrder(14, Theme.MUTED), sub -> {
+                for (String order : new String[] {"By name", "By date", "By size"}) {
+                    var label = I.translate(order);
+                    sub.radio(label).selected(order.equals("By name")).action(() -> report("並べ替え: " + label.get()));
+                }
+            });
+            m.separator();
+            m.menu(I.translate("Disabled item"), Icons.close(14, Theme.MUTED)).disableWhen(true);
+            m.menu(I.translate("Delete"), Icons.trash(14, Theme.DANGER)).action(() -> report("コンテキストメニュー: 削除"));
+        });
 
         ARXButton trigger = new ARXButton("ここを右クリック", null, ARXButton.Variant.SECONDARY, () -> report("左クリックです。右クリックでメニューが開きます"));
         trigger.addMouseListener(new MouseAdapter() {

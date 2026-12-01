@@ -14,7 +14,6 @@ import java.awt.Font;
 import java.util.List;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
-import javax.swing.ButtonGroup;
 import javax.swing.Icon;
 import javax.swing.JLabel;
 import javax.swing.JMenu;
@@ -32,10 +31,8 @@ import laevatain.command.Command;
 import laevatain.component.ARXContextMenu;
 import laevatain.component.ARXFlexPanel;
 import laevatain.component.ARXLabel;
-import laevatain.component.ARXMenu;
 import laevatain.component.ARXMenuItem;
 import laevatain.component.ARXPanel;
-import laevatain.component.ARXRadioButtonMenuItem;
 import laevatain.component.ARXScrollPane;
 import laevatain.composite.ARXNavList;
 import laevatain.composite.ARXSectionListPanel;
@@ -227,44 +224,32 @@ public final class Sidebar extends JPanel implements ComponentHelper<Sidebar> {
         // A right-click on a row which is part of a multi-selection applies to the whole selection.
         List<Folder> selected = folders.selectedFolders();
         List<Folder> targets = selected.size() > 1 && selected.contains(folder) ? selected : List.of(folder);
-        // The menu is rebuilt on every popup, so a snapshot of the translation is enough here.
-        JPopupMenu menu = new ARXContextMenu();
-        menu.add(sortMenu(folder));
-        menu.addSeparator();
-        menu.add(item("Rename", Icons.pencil(14, Theme.MUTED), () -> listener.onRenameFolder(folder.id())));
-        menu.add(item("Edit tags…", Icons.tag(14, Theme.MUTED), () -> listener.onEditFolderTags(folder.id())));
-        menu.add(item("Rescan", Icons.refresh(14, Theme.MUTED), () -> {
-            for (Folder target : targets) {
-                listener.onRescanFolder(target.id());
-            }
-        }));
-        menu.add(item("Open in Explorer", Icons.folder(14, Theme.MUTED), () -> listener.onRevealFolder(folder.id())));
-        menu.addSeparator();
-        menu.add(item("Remove from library", Icons.close(14, Theme.MUTED),
-                () -> listener.onRemoveFolders(targets.stream().map(Folder::id).toList())));
-        menu.add(item("Delete from disk", Icons.trash(14, Theme.DANGER),
-                () -> listener.onDeleteFolderFromDisk(targets.stream().map(Folder::id).toList())));
-        return menu;
+        return ARXContextMenu.of(m -> {
+            m.menu(I.translate("Sort order"), Icons.sortOrder(14, Theme.MUTED), sub -> {
+                for (SortOrder sort : SortOrder.values()) {
+                    boolean current = sort == folder.sort();
+                    sub.radio(sortLabel(sort), sortIcon(sort)).selected(current)
+                            .action(() -> listener.onSortFolder(folder.id(), sort));
+                }
+            });
+            m.separator();
+            m.menu(I.translate("Rename"), Icons.pencil(14, Theme.MUTED)).action(() -> listener.onRenameFolder(folder.id()));
+            m.menu(I.translate("Edit tags…"), Icons.tag(14, Theme.MUTED)).action(() -> listener.onEditFolderTags(folder.id()));
+            m.menu(I.translate("Rescan"), Icons.refresh(14, Theme.MUTED)).action(() -> {
+                for (Folder target : targets) {
+                    listener.onRescanFolder(target.id());
+                }
+            });
+            m.menu(I.translate("Open in Explorer"), Icons.folder(14, Theme.MUTED)).action(() -> listener.onRevealFolder(folder.id()));
+            m.separator();
+            m.menu(I.translate("Remove from library"), Icons.close(14, Theme.MUTED))
+                    .action(() -> listener.onRemoveFolders(targets.stream().map(Folder::id).toList()));
+            m.menu(I.translate("Delete from disk"), Icons.trash(14, Theme.DANGER))
+                    .action(() -> listener.onDeleteFolderFromDisk(targets.stream().map(Folder::id).toList()));
+        });
     }
-    private JMenu sortMenu(Folder folder) {
-        JMenu menu = new ARXMenu(I.translate("Sort order"));
-        menu.setIcon(Icons.sortOrder(14, Theme.MUTED));
-        ButtonGroup group = new ButtonGroup();
-        for (SortOrder sort : SortOrder.values()) {
-            boolean selected = sort == folder.sort();
-            ARXRadioButtonMenuItem item = new ARXRadioButtonMenuItem(label(sort), sortIcon(sort), selected);
-            Icons.markSelected(item, selected);
-            item.addActionListener(event -> listener.onSortFolder(folder.id(), sort));
-            group.add(item);
-            menu.add(item);
-        }
-        return menu;
-    }
-    /**
-     * The sort entries in the current language. The model keeps its own labels because the toolbar
-     * still shows them untranslated; this mapping is what the sidebar menu offers.
-     */
-    private static kiss.Variable<String> label(SortOrder order) {
+    /** The shared captions for sort options in the library menus. */
+    static kiss.Variable<String> sortLabel(SortOrder order) {
         return I.translate(switch (order) {
         case NAME -> "By name";
         case DATE_NEWEST -> "Newest first";

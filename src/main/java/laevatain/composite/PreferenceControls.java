@@ -34,7 +34,6 @@ import laevatain.component.ARXButton;
 import laevatain.component.ARXComboBox;
 import laevatain.component.ARXContextMenu;
 import laevatain.component.ARXLabel;
-import laevatain.component.ARXMenuItem;
 import laevatain.component.ARXSpinner;
 import laevatain.component.ARXTextField;
 import laevatain.component.ARXToggle;
@@ -132,33 +131,27 @@ public final class PreferenceControls {
 
     /** Installs a right-click menu on the row and every control inside it. */
     private static void installMenu(Component component, Preference<?> preference) {
-        JPopupMenu menu = new ARXContextMenu();
-        ARXMenuItem defaultValue = new ARXMenuItem(defaultText(preference.defaultValue()));
-        defaultValue.setEnabled(false);
-        ARXMenuItem reset = new ARXMenuItem(I.translate("Reset to default"), Icons.refresh(14, Theme.MUTED));
-        reset.addActionListener(event -> preference.reset());
-        menu.add(defaultValue);
-        menu.addSeparator();
-        menu.add(reset);
+        JPopupMenu menu = ARXContextMenu.of(m -> {
+            m.menu(defaultText(preference.defaultValue())).disableWhen(true);
+            m.separator();
+            m.menu(I.translate("Reset to default"), Icons.refresh(14, Theme.MUTED))
+                    .disableWhen(() -> Objects.equals(preference.get(), preference.defaultValue()))
+                    .action(preference::reset);
+        });
 
         MouseAdapter listener = new MouseAdapter() {
             @Override
             public void mousePressed(MouseEvent event) {
                 if (event.isPopupTrigger()) {
-                    show(event, reset);
+                    menu.show(event.getComponent(), event.getX(), event.getY());
                 }
             }
 
             @Override
             public void mouseReleased(MouseEvent event) {
                 if (event.isPopupTrigger()) {
-                    show(event, reset);
+                    menu.show(event.getComponent(), event.getX(), event.getY());
                 }
-            }
-
-            private void show(MouseEvent event, ARXMenuItem item) {
-                item.setEnabled(!Objects.equals(preference.get(), preference.defaultValue()));
-                menu.show(event.getComponent(), event.getX(), event.getY());
             }
         };
         component.addMouseListener(listener);
