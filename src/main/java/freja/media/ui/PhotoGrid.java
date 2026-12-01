@@ -62,6 +62,7 @@ import freja.media.Photo;
 import freja.media.PhotoFilter.SortOrder;
 import laevatain.api.ComponentHelper;
 import laevatain.component.ARXCheckBoxMenuItem;
+import laevatain.component.ARXContextMenu;
 import laevatain.preference.Icons;
 import laevatain.preference.Theme;
 import laevatain.util.InspectorSupport;
@@ -1288,8 +1289,11 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
             g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
             g.setColor(getBackground());
             g.fillRect(0, 0, getWidth(), getHeight());
-            tagHits.clear();
-            sortHits.clear();
+            boolean interactivePaint = !isPaintingForPrint();
+            if (interactivePaint) {
+                tagHits.clear();
+                sortHits.clear();
+            }
             if (rows.isEmpty()) {
                 // A refresh has not answered yet, or folders are registered but still empty: both
                 // are quiet states, not "there is nothing in this library".
@@ -1303,7 +1307,9 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
                 clip = new Rectangle(0, 0, getWidth(), getHeight());
             }
             int top = getVisibleRect().y;
-            updateSticky(top);
+            if (interactivePaint) {
+                updateSticky(top);
+            }
             for (LayoutRow row : rows) {
                 if (row.y() + row.height() < clip.y || row.y() > clip.y + clip.height) {
                     continue;
@@ -1485,12 +1491,14 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
         }
         // The whole metadata line is the click target, not just the visible chips: this keeps the
         // "+ タグ" affordance clickable even when there is not enough room to draw every chip.
-        tagHits.add(new TagHit(folderKey, new Rectangle(x, chipY, available, chipHeight)));
+        if (!isPaintingForPrint()) {
+            tagHits.add(new TagHit(folderKey, new Rectangle(x, chipY, available, chipHeight)));
+        }
     }
 
     /** Opens the sort-order chooser for a header's sort label, marking the order it shows. */
     private void showSortMenu(SortHit hit, Point point) {
-        JPopupMenu menu = new JPopupMenu();
+        JPopupMenu menu = new ARXContextMenu();
         for (SortOrder option : SortOrder.values()) {
             boolean selected = option == hit.order();
             ARXCheckBoxMenuItem item = new ARXCheckBoxMenuItem(option.label(), sortIcon(option), selected);
@@ -1701,14 +1709,18 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
                 g.setColor(Theme.MUTED);
                 g.fillPolygon(new int[] {arrowX, arrowX + SELECT_CHEVRON, arrowX + SELECT_CHEVRON / 2}, new int[] {arrowY, arrowY,
                         arrowY + 4}, 3);
-                sortHits.add(new SortHit(folderIdOf(row), row.order(), new Rectangle(metaX, boxY, control, 20)));
+                if (!isPaintingForPrint()) {
+                    sortHits.add(new SortHit(folderIdOf(row), row.order(), new Rectangle(metaX, boxY, control, 20)));
+                }
                 metaX += control + 10;
             } else {
                 // Too little room for the box: draw the bare truncated label, still clickable.
                 String shown = truncate(sortLabel(row.order()), orderMetrics, room);
                 int width = orderMetrics.stringWidth(shown);
                 text.paint(g, shown, orderFont, Theme.TEXT, metaX, metaBaseline);
-                sortHits.add(new SortHit(folderIdOf(row), row.order(), new Rectangle(metaX - 2, metaBaseline - 13, width + 4, 20)));
+                if (!isPaintingForPrint()) {
+                    sortHits.add(new SortHit(folderIdOf(row), row.order(), new Rectangle(metaX - 2, metaBaseline - 13, width + 4, 20)));
+                }
                 metaX += Math.min(orderMetrics.stringWidth(sortLabel(row.order())), room) + 10;
             }
         }

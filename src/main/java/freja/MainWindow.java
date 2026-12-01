@@ -94,6 +94,7 @@ import imagify.Imagify;
 import laevatain.component.ARXButton;
 import laevatain.component.ARXCheckBox;
 import laevatain.component.ARXCheckBoxMenuItem;
+import laevatain.component.ARXContextMenu;
 import laevatain.component.ARXFlexPanel;
 import laevatain.component.ARXLabel;
 import laevatain.component.ARXMenu;
@@ -1344,7 +1345,7 @@ public final class MainWindow extends JFrame {
         List<Photo> selected = grid.selectedPhotos();
         List<Photo> targets = selected.size() > 1 && selected.contains(photo) ? selected : List.of(photo);
         String suffix = targets.size() > 1 ? " (" + targets.size() + "枚)" : "";
-        JPopupMenu menu = new JPopupMenu();
+        JPopupMenu menu = new ARXContextMenu();
         JMenuItem open = new ARXMenuItem("開く" + suffix, Icons.image(14, Theme.MUTED));
         open.addActionListener(event -> openViewer(photo, targets));
         menu.add(open);
@@ -1626,7 +1627,7 @@ public final class MainWindow extends JFrame {
     }
 
     private void showTagFilterPopup(List<freja.media.Tag> tags) {
-        JPopupMenu popup = new JPopupMenu();
+        JPopupMenu popup = new ARXContextMenu();
         JPanel panel = new ARXPanel(new MigLayout("insets 12 12 10 12, gap 0, hideMode 3"));
         panel.setBackground(Theme.SURFACE);
         panel.setPreferredSize(new Dimension(300, 360));

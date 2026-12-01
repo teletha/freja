@@ -100,6 +100,8 @@ public final class ARXPopup {
 
     private Component anchor;
 
+    private Point ownerPoint;
+
     private Side side = Side.TOP;
 
     private Animation animation = Animation.DIRECTIONAL;
@@ -168,6 +170,20 @@ public final class ARXPopup {
 
     /** Shows the popup next to its anchor, on the opposite side when the chosen one has no room. */
     public void show() {
+        ownerPoint = null;
+        showPositioned();
+    }
+
+    /** Opens at a point in the owner's coordinates, keeping the popup inside its window. */
+    public void showAt(int x, int y) {
+        ownerPoint = new Point(x, y);
+        showPositioned();
+    }
+
+    private void showPositioned() {
+        if (layer != null && layer.isShowing()) {
+            layer.relayout();
+        }
         ensureLayer().show();
     }
 
@@ -297,6 +313,11 @@ public final class ARXPopup {
         return configure(l -> l.background(color));
     }
 
+    /** Swing menus handle dismissal and keyboard focus through their own selection manager. */
+    ARXPopup hostMenu(int depth) {
+        return configure(l -> l.layer(JLayeredPane.POPUP_LAYER + depth).blocking(false).focusOnShow(false).closeOnEscape(false));
+    }
+
     /** Sets whether an outside click dismisses the popup. */
     public ARXPopup dismissOnOutsideClick(boolean dismiss) {
         return configure(l -> l.dismissOnOutsideClick(dismiss));
@@ -365,8 +386,19 @@ public final class ARXPopup {
             return null;
         }
         JLayeredPane pane = root.getLayeredPane();
-        Component target = anchor != null ? anchor : owner;
         Dimension size = size();
+        if (ownerPoint != null) {
+            Point point = SwingUtilities.convertPoint(owner, ownerPoint, pane);
+            int width = Math.min(size.width, pane.getWidth());
+            int height = Math.min(size.height, pane.getHeight());
+            int x = point.x + width <= pane.getWidth() ? point.x : point.x - width;
+            boolean below = point.y + height <= pane.getHeight();
+            int y = below ? point.y : point.y - height;
+            applyAnimationTo(layer, below ? Side.BOTTOM : Side.TOP);
+            return new Rectangle(Math.max(0, Math.min(x, pane.getWidth() - width)), Math
+                    .max(0, Math.min(y, pane.getHeight() - height)), width, height);
+        }
+        Component target = anchor != null ? anchor : owner;
         Rectangle area = SwingUtilities.convertRectangle(target, new Rectangle(target.getSize()), pane);
 
         Side placed = side;

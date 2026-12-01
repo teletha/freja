@@ -38,6 +38,7 @@ import freja.media.Folder;
 import freja.util.PathUtil;
 import laevatain.component.ARXButton;
 import laevatain.component.ARXCheckBox;
+import laevatain.component.ARXContextMenu;
 import laevatain.component.ARXFileChooser;
 import laevatain.component.ARXFlexPanel;
 import laevatain.component.ARXLabel;
@@ -103,7 +104,7 @@ public final class ScanFoldersDialog extends JDialog {
         registeredList.setForeground(Theme.TEXT);
         registeredList.setCellRenderer(new RegisteredRenderer());
         registeredList.setFixedCellHeight(30);
-        JPopupMenu actions = new JPopupMenu();
+        JPopupMenu actions = new ARXContextMenu();
         ARXMenuItem scanNow = new ARXMenuItem("今すぐスキャン", Icons.refresh(14, Theme.MUTED));
         scanNow.addActionListener(event -> {
             List<Long> ids = selectedFolderIds();

@@ -43,6 +43,7 @@ import freja.media.Tag;
 import freja.media.store.LibraryTasks;
 
 import laevatain.api.ComponentHelper;
+import laevatain.component.ARXContextMenu;
 import laevatain.component.ARXFlexPanel;
 import laevatain.component.ARXLabel;
 import laevatain.component.ARXScrollPane;
@@ -158,7 +159,7 @@ public final class TagPicker extends JPanel implements ComponentHelper<TagPicker
     }
     /** Shows the picker anchored at the given point in the invoker's coordinate space. */
     public static void show(java.awt.Component invoker, int x, int y, LibraryTasks tasks, long folderId, Runnable onChange) {
-        JPopupMenu popup = new JPopupMenu();
+        JPopupMenu popup = new ARXContextMenu();
         TagPicker picker = new TagPicker(SwingUtilities.getWindowAncestor(invoker), tasks, folderId,
                 onChange, () -> popup.setVisible(false));
         popup.add(picker);

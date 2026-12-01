@@ -31,6 +31,7 @@ import javax.swing.JButton;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
+import javax.swing.JToggleButton;
 import javax.swing.SwingConstants;
 
 import freja.mpv.Mpv;
@@ -81,6 +82,8 @@ final class VideoControls extends JPanel {
         void toggleSubtitle();
 
         void speedChanged(double value);
+
+        void loopChanged(boolean enabled);
     }
 
     private static final Icon PLAY = Icons.of("material-symbols-light:play-arrow-rounded", 22, Color.WHITE);
@@ -123,6 +126,8 @@ final class VideoControls extends JPanel {
     private final JButton subtitle = control(subtitleIcon(false), "字幕の表示");
 
     private final JButton speed = control(speedIcon(1), "再生速度");
+
+    private final JToggleButton loop = loopControl();
 
     /** Created with the popup on first use; null until the speed menu is actually opened. */
     private JPanel speedPanel;
@@ -192,6 +197,7 @@ final class VideoControls extends JPanel {
         rowCentre.add(rewind10);
         rowCentre.add(play);
         rowCentre.add(speed);
+        rowCentre.add(loop);
         rowCentre.add(forward10);
         rowCentre.add(nextChapter);
         rowCentre.add(nextSection);
@@ -230,6 +236,7 @@ final class VideoControls extends JPanel {
                 .duration(140)
                 .border(8, ARXPopup.Shadow.SMALL);
         speed.addActionListener(event -> speedPopup.show());
+        loop.addActionListener(event -> actions.loopChanged(loop.isSelected()));
         prevSection.addActionListener(event -> actions.moveSection(-1));
         nextSection.addActionListener(event -> actions.moveSection(1));
         rewind10.addActionListener(event -> actions.jump(-10));
@@ -320,6 +327,15 @@ final class VideoControls extends JPanel {
         }
     }
 
+    void loop(boolean enabled) {
+        if (loop.isSelected() != enabled) {
+            loop.setSelected(enabled);
+            loop.setIcon(loopIcon(enabled));
+            loop.setToolTipText(enabled ? "ループ再生を解除" : "ループ再生");
+            loop.repaint();
+        }
+    }
+
     /** Clears the strip when no video is loaded. */
     void reset() {
         duration = 0;
@@ -333,6 +349,7 @@ final class VideoControls extends JPanel {
         paused = true;
         play.setIcon(PLAY);
         play.setToolTipText("再生");
+        loop(false);
     }
 
     /** Whether the user is holding the seek or volume knob. */
@@ -461,6 +478,74 @@ final class VideoControls extends JPanel {
             speedPopup.close();
         });
         return item;
+    }
+
+    private static Icon loopIcon(boolean enabled) {
+        return Icons.refresh(16, enabled ? SPEED_ACTIVE : Color.WHITE);
+    }
+
+    private static JToggleButton loopControl() {
+        Dimension size = new Dimension(38, 38);
+        JToggleButton button = new JToggleButton(loopIcon(false)) {
+            @Override
+            public Dimension getPreferredSize() {
+                return new Dimension(size);
+            }
+
+            @Override
+            public Dimension getMinimumSize() {
+                return new Dimension(size);
+            }
+
+            @Override
+            public Dimension getMaximumSize() {
+                return new Dimension(size);
+            }
+
+            @Override
+            protected void paintComponent(Graphics graphics) {
+                Graphics2D g = (Graphics2D) graphics.create();
+                try {
+                    g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                    int diameter = Math.min(getWidth(), getHeight());
+                    int left = (getWidth() - diameter) / 2;
+                    int top = (getHeight() - diameter) / 2;
+                    boolean rollover = getModel().isRollover();
+                    g.setColor(isSelected() ? new Color(0x3E, 0xA6, 0xFF, 110)
+                            : getModel().isPressed() ? new Color(255, 255, 255, 130)
+                                    : rollover ? new Color(255, 255, 255, 90) : new Color(255, 255, 255, 30));
+                    g.fillOval(left, top, diameter, diameter);
+                    if (rollover) {
+                        g.setColor(new Color(255, 255, 255, 160));
+                        g.setStroke(new java.awt.BasicStroke(1.5f));
+                        g.drawOval(left + 1, top + 1, diameter - 2, diameter - 2);
+                    }
+                } finally {
+                    g.dispose();
+                }
+                super.paintComponent(graphics);
+            }
+        };
+        button.setToolTipText("ループ再生");
+        button.setForeground(Color.WHITE);
+        button.setFocusPainted(false);
+        button.setBorderPainted(false);
+        button.setContentAreaFilled(false);
+        button.setOpaque(false);
+        button.setRolloverEnabled(true);
+        button.setCursor(java.awt.Cursor.getPredefinedCursor(java.awt.Cursor.HAND_CURSOR));
+        button.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseEntered(MouseEvent event) {
+                button.repaint();
+            }
+
+            @Override
+            public void mouseExited(MouseEvent event) {
+                button.repaint();
+            }
+        });
+        return button;
     }
 
     private static JButton control(Icon icon, String tooltip) {

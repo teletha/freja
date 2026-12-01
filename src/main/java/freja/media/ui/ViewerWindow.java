@@ -499,6 +499,9 @@ public final class ViewerWindow extends JDialog implements ViewerHost {
 
     /** A single click toggles video playback; a double click closes the viewer. */
     private void handleScreenClick(MouseEvent event) {
+        if (!SwingUtilities.isLeftMouseButton(event)) {
+            return;
+        }
         if (event.getClickCount() >= 2) {
             clickTimer.stop();
             dispose();

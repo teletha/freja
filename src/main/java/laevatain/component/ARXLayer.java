@@ -647,20 +647,21 @@ public final class ARXLayer {
             layeredPane.addComponentListener(resizeListener);
 
             InputMap inputs = root.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW);
-            previousBinding = inputs.get(ESCAPE);
-            inputs.put(ESCAPE, actionKey);
-            root.getActionMap().put(actionKey, new AbstractAction() {
-                @Override
-                public boolean isEnabled() {
-                    // A disabled action leaves the key event unconsumed for others.
-                    return closeOnEscape;
-                }
+            previousBinding = closeOnEscape ? inputs.get(ESCAPE) : null;
+            if (closeOnEscape) {
+                inputs.put(ESCAPE, actionKey);
+                root.getActionMap().put(actionKey, new AbstractAction() {
+                    @Override
+                    public boolean isEnabled() {
+                        return closeOnEscape;
+                    }
 
-                @Override
-                public void actionPerformed(ActionEvent event) {
-                    close();
-                }
-            });
+                    @Override
+                    public void actionPerformed(ActionEvent event) {
+                        close();
+                    }
+                });
+            }
 
             previousFocus = KeyboardFocusManager.getCurrentKeyboardFocusManager().getFocusOwner();
             if (focusOnShow) {
@@ -697,7 +698,7 @@ public final class ARXLayer {
 
         void uninstall() {
             Component focus = KeyboardFocusManager.getCurrentKeyboardFocusManager().getFocusOwner();
-            boolean restoreFocus = focus != null && SwingUtilities.isDescendingFrom(focus, content);
+            boolean restoreFocus = focusOnShow && focus != null && SwingUtilities.isDescendingFrom(focus, content);
 
             layeredPane.removeComponentListener(resizeListener);
             surface.remove(content); // leave the content reusable
@@ -756,6 +757,16 @@ public final class ARXLayer {
 
         Color paintedBackground() {
             return background;
+        }
+
+        @Override
+        protected boolean isPaintingOrigin() {
+            return slide != 0f || opacity < 1f;
+        }
+
+        @Override
+        public boolean contains(int x, int y) {
+            return (showing || blocking) && super.contains(x, y);
         }
 
         @Override

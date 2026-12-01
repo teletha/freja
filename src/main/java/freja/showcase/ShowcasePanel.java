@@ -48,6 +48,7 @@ import javax.swing.table.TableRowSorter;
 import laevatain.component.ARXButton;
 import laevatain.component.ARXCheckBox;
 import laevatain.component.ARXComboBox;
+import laevatain.component.ARXContextMenu;
 import laevatain.component.ARXDialog;
 import laevatain.component.ARXFileChooser;
 import laevatain.component.ARXLabel;
@@ -361,7 +362,7 @@ public final class ShowcasePanel extends JPanel {
     }
 
     private JComponent contextMenu() {
-        JPopupMenu menu = new JPopupMenu();
+        JPopupMenu menu = new ARXContextMenu();
         menu.add(menuItem("開く", Icons.folder(14, Theme.MUTED), () -> report("コンテキストメニュー: 開く")));
         menu.add(menuItem("コピー", Icons.of("mdi:content-copy", 14, Theme.MUTED), () -> report("コンテキストメニュー: コピー")));
         menu.addSeparator();

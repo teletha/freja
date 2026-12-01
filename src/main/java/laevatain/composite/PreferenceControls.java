@@ -32,6 +32,7 @@ import kiss.Variable;
 import laevatain.ARXTextBinding;
 import laevatain.component.ARXButton;
 import laevatain.component.ARXComboBox;
+import laevatain.component.ARXContextMenu;
 import laevatain.component.ARXLabel;
 import laevatain.component.ARXMenuItem;
 import laevatain.component.ARXSpinner;
@@ -131,7 +132,7 @@ public final class PreferenceControls {
 
     /** Installs a right-click menu on the row and every control inside it. */
     private static void installMenu(Component component, Preference<?> preference) {
-        JPopupMenu menu = new JPopupMenu();
+        JPopupMenu menu = new ARXContextMenu();
         ARXMenuItem defaultValue = new ARXMenuItem(defaultText(preference.defaultValue()));
         defaultValue.setEnabled(false);
         ARXMenuItem reset = new ARXMenuItem(I.translate("Reset to default"), Icons.refresh(14, Theme.MUTED));

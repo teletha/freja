@@ -29,6 +29,7 @@ import kiss.I;
 import laevatain.ARXTextBinding;
 import laevatain.api.ComponentHelper;
 import laevatain.command.Command;
+import laevatain.component.ARXContextMenu;
 import laevatain.component.ARXFlexPanel;
 import laevatain.component.ARXLabel;
 import laevatain.component.ARXMenu;
@@ -227,7 +228,7 @@ public final class Sidebar extends JPanel implements ComponentHelper<Sidebar> {
         List<Folder> selected = folders.selectedFolders();
         List<Folder> targets = selected.size() > 1 && selected.contains(folder) ? selected : List.of(folder);
         // The menu is rebuilt on every popup, so a snapshot of the translation is enough here.
-        JPopupMenu menu = new JPopupMenu();
+        JPopupMenu menu = new ARXContextMenu();
         menu.add(sortMenu(folder));
         menu.addSeparator();
         menu.add(item("Rename", Icons.pencil(14, Theme.MUTED), () -> listener.onRenameFolder(folder.id())));

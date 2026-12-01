@@ -233,6 +233,7 @@ final class VideoViewer implements ViewerContent {
                 controls.muted("yes".equals(result.property("mute")));
                 controls.subtitleVisible(false);
                 controls.speed(parseSeconds(result.property("speed")));
+                controls.loop("inf".equals(result.property("loop-file")));
                 chapters = result.chapters();
                 double duration = parseSeconds(result.property("duration"));
                 controls.chapters(chapters, duration);
@@ -416,6 +417,20 @@ final class VideoViewer implements ViewerContent {
         current.set("speed", Double.toString(value));
         controls.speed(value);
         host.toast(speedLabel(value) + "x");
+    }
+
+    private void setLoop(boolean enabled) {
+        Mpv current = player;
+        if (current == null) {
+            return;
+        }
+        try {
+            current.set("loop-file", enabled ? "inf" : "no");
+            controls.loop(enabled);
+            host.toast(enabled ? "ループ再生 オン" : "ループ再生 オフ");
+        } catch (RuntimeException e) {
+            host.toast("ループ再生を切り替えられません");
+        }
     }
 
     private void updateProgress() {
@@ -684,6 +699,11 @@ final class VideoViewer implements ViewerContent {
         @Override
         public void speedChanged(double value) {
             VideoViewer.this.setSpeed(value);
+        }
+
+        @Override
+        public void loopChanged(boolean enabled) {
+            VideoViewer.this.setLoop(enabled);
         }
     }
 }

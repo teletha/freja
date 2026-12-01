@@ -19,8 +19,10 @@ import java.awt.Font;
 import java.awt.FontMetrics;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
+import java.awt.Point;
 import java.awt.Rectangle;
 import java.awt.RenderingHints;
+import java.awt.dnd.DragSource;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
 import java.awt.event.MouseAdapter;
@@ -31,6 +33,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Function;
 
@@ -42,7 +45,9 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JPopupMenu;
 import javax.swing.JScrollPane;
+import javax.swing.JViewport;
 import javax.swing.SwingConstants;
+import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
 
 import com.formdev.flatlaf.util.UIScale;
@@ -294,6 +299,13 @@ public final class ARXNavList extends JPanel implements ComponentHelper<ARXNavLi
 
     private final Map<String, Row> rows = new LinkedHashMap<>();
 
+    private BiConsumer<String, Integer> onReorder;
+
+    private DropPosition dropPosition;
+
+    private record DropPosition(int index, int y) {
+    }
+
     /** Rows taken out of the list by a search, still remembered in {@link #rows}. */
     private final Set<Row> hidden = new java.util.HashSet<>();
 
@@ -330,19 +342,34 @@ public final class ARXNavList extends JPanel implements ComponentHelper<ARXNavLi
     /** Appends a row and returns it, so counts and tooltips can be set afterwards. */
     public Row add(String key, String text, Icon icon) {
         Row row = new Row(key, text, icon);
-        row.addMouseListener(new MouseAdapter() {
-            // Selecting on the press, like a list does, is deliberate: the synthesised click event
-            // is dropped whenever the pointer drifts a few pixels while pressing, which made rows
-            // feel dead.
+        MouseAdapter pointer = new MouseAdapter() {
+            private Point press;
+
+            private boolean dragging;
+
             @Override
             public void mousePressed(MouseEvent event) {
                 maybeShowMenu(row, event);
-                // Selecting on the press, like a list does, is deliberate: the synthesised click
-                // event is dropped whenever the pointer drifts a few pixels while pressing, which
-                // made rows feel dead. Taking the focus keeps the arrow keys alive afterwards.
                 if (event.getButton() == MouseEvent.BUTTON1 && !event.isPopupTrigger()) {
                     row.requestFocusInWindow();
-                    select(key, true);
+                    // Reorderable lists wait to see whether the press becomes a drag.
+                    if (onReorder != null) {
+                        press = event.getPoint();
+                        row.setAutoscrolls(true);
+                    } else {
+                        select(key, true);
+                    }
+                }
+            }
+
+            @Override
+            public void mouseDragged(MouseEvent event) {
+                if (press == null || row.getParent() != ARXNavList.this) {
+                    return;
+                }
+                dragging |= press.distance(event.getPoint()) >= DragSource.getDragThreshold();
+                if (dragging) {
+                    updateDropPosition(findDropPosition(row, event.getPoint(), true));
                 }
             }
 
@@ -359,8 +386,32 @@ public final class ARXNavList extends JPanel implements ComponentHelper<ARXNavLi
             @Override
             public void mouseReleased(MouseEvent event) {
                 maybeShowMenu(row, event);
+                if (press == null || event.getButton() != MouseEvent.BUTTON1) {
+                    return;
+                }
+                press = null;
+                row.setAutoscrolls(false);
+                if (dragging) {
+                    dragging = false;
+                    DropPosition target = findDropPosition(row, event.getPoint(), false);
+                    updateDropPosition(null);
+                    if (onReorder != null && target != null && rows.get(key) == row) {
+                        onReorder.accept(key, target.index());
+                        SwingUtilities.invokeLater(() -> {
+                            Row moved = rows.get(key);
+                            if (moved != null && moved.isShowing()) {
+                                reveal(key);
+                                moved.requestFocusInWindow();
+                            }
+                        });
+                    }
+                } else if (rows.get(key) == row && row.contains(event.getPoint())) {
+                    select(key, true);
+                }
             }
-        });
+        };
+        row.addMouseListener(pointer);
+        row.addMouseMotionListener(pointer);
         row.addKeyListener(new KeyAdapter() {
             @Override
             public void keyPressed(KeyEvent event) {
@@ -388,6 +439,7 @@ public final class ARXNavList extends JPanel implements ComponentHelper<ARXNavLi
 
     /** Removes every row. The section label, listeners and menu provider survive. */
     public void clear() {
+        updateDropPosition(null);
         rows.clear();
         refreshOrder();
     }
@@ -544,6 +596,71 @@ public final class ARXNavList extends JPanel implements ComponentHelper<ARXNavLi
     public void setOnSelect(Consumer<String> handler) {
         onSelect = handler == null ? key -> {
         } : handler;
+    }
+
+    /** Enables drag-to-reorder and reports the row key and its final index after the move. */
+    public void setOnReorder(BiConsumer<String, Integer> handler) {
+        onReorder = handler;
+    }
+
+    private DropPosition findDropPosition(Row source, Point pointer, boolean autoscroll) {
+        if (source.getParent() != this) {
+            return null;
+        }
+        Point point = SwingUtilities.convertPoint(source, pointer, this);
+        JViewport viewport = (JViewport) SwingUtilities.getAncestorOfClass(JViewport.class, this);
+        if (viewport != null) {
+            Point inViewport = SwingUtilities.convertPoint(this, point, viewport);
+            if (!viewport.contains(inViewport)) {
+                return null;
+            }
+            if (autoscroll) {
+                int height = viewport.getHeight();
+                int edge = Math.min(16, height / 2);
+                if (inViewport.y < edge || inViewport.y >= height - edge) {
+                    int offset = inViewport.y < edge ? -edge : edge;
+                    scrollRectToVisible(new Rectangle(point.x, point.y + offset, 1, 1));
+                    point = SwingUtilities.convertPoint(viewport, inViewport, this);
+                }
+            }
+        } else if (!contains(point)) {
+            return null;
+        }
+        if (point.x < 0 || point.x >= getWidth()) {
+            return null;
+        }
+
+        int from = keys().indexOf(source.key());
+        int slot = 0;
+        int line = 0;
+        for (Row row : rows.values()) {
+            if (row.getParent() == this) {
+                if (point.y < row.getY() + row.getHeight() / 2) {
+                    line = row.getY();
+                    break;
+                }
+                line = row.getY() + row.getHeight();
+            }
+            slot++;
+        }
+        int index = slot > from ? slot - 1 : slot;
+        return from == index ? null : new DropPosition(index, Math.min(line, getHeight() - 2));
+    }
+
+    private void updateDropPosition(DropPosition position) {
+        if (!java.util.Objects.equals(position, dropPosition)) {
+            dropPosition = position;
+            repaint();
+        }
+    }
+
+    @Override
+    protected void paintChildren(Graphics graphics) {
+        super.paintChildren(graphics);
+        if (dropPosition != null) {
+            graphics.setColor(color("Component.accentColor", TEXT, new Color(0x2E6BE6)));
+            graphics.fillRect(0, dropPosition.y(), getWidth(), 2);
+        }
     }
 
     /**

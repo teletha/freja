@@ -11,19 +11,21 @@ package laevatain.component;
 
 import java.awt.Component;
 import java.awt.Dimension;
+import java.awt.KeyboardFocusManager;
 import java.awt.event.MouseWheelEvent;
 
+import javax.swing.JScrollPane;
 import javax.swing.JSpinner;
 import javax.swing.SpinnerNumberModel;
+import javax.swing.SwingUtilities;
 
 import laevatain.api.ComponentHelper;
 import laevatain.preference.Theme;
 import laevatain.util.InspectorSupport;
 
 /**
- * A numeric spinner with a fluent range/step API and mouse-wheel support. Rotating the wheel over
- * the spinner, including its text editor, steps the value by the configured amount; the event is
- * consumed so an enclosing scroll pane does not scroll at the same time.
+ * A numeric spinner with a fluent range/step API. The wheel steps the value only while the spinner
+ * or its editor has focus; otherwise it scrolls the enclosing pane.
  */
 public final class ARXSpinner extends JSpinner implements ComponentHelper<ARXSpinner> {
 
@@ -139,7 +141,13 @@ public final class ARXSpinner extends JSpinner implements ComponentHelper<ARXSpi
     }
 
     private void rotate(MouseWheelEvent event) {
-        if (!isEnabled()) {
+        Component focus = KeyboardFocusManager.getCurrentKeyboardFocusManager().getFocusOwner();
+        if (!isEnabled() || focus == null || !SwingUtilities.isDescendingFrom(focus, this)) {
+            JScrollPane scroll = (JScrollPane) SwingUtilities.getAncestorOfClass(JScrollPane.class, this);
+            if (scroll != null) {
+                scroll.dispatchEvent(SwingUtilities.convertMouseEvent(event.getComponent(), event, scroll));
+                event.consume();
+            }
             return;
         }
         int rotations = event.getWheelRotation();
@@ -157,8 +165,7 @@ public final class ARXSpinner extends JSpinner implements ComponentHelper<ARXSpi
         if (!Double.isInfinite(maximum.doubleValue())) {
             next = Math.min(next, maximum.doubleValue());
         }
-        Number updated = current instanceof Long ? (long) Math.round(next)
-                : current instanceof Double || current instanceof Float ? next : (int) Math.round(next);
+        Number updated = coerce(next);
         if (!updated.equals(current)) {
             model.setValue(updated);
         }

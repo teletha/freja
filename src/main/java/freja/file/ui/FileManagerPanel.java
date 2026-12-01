@@ -90,6 +90,7 @@ import laevatain.api.ComponentHelper;
 import laevatain.command.Command;
 import laevatain.component.ARXButton;
 import laevatain.component.ARXComboBox;
+import laevatain.component.ARXContextMenu;
 import laevatain.component.ARXFileChooser;
 import laevatain.component.ARXFlexPanel;
 import laevatain.component.ARXLabel;
@@ -346,6 +347,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
             }
         });
         tabList.setMenu(row -> tabMenu(row.key()));
+        tabList.setOnReorder((key, index) -> tabs.move(indexOfTab(key), index));
         return panel;
     }
 
@@ -370,7 +372,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
     }
 
     private JPopupMenu tabMenu(String key) {
-        JPopupMenu menu = new JPopupMenu();
+        JPopupMenu menu = new ARXContextMenu();
         ARXMenuItem add = new ARXMenuItem("フォルダをタブに追加");
         add.addActionListener(e -> addTab());
         menu.add(add);
@@ -687,7 +689,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         if (entry == null) {
             return;
         }
-        JPopupMenu menu = new JPopupMenu();
+        JPopupMenu menu = new ARXContextMenu();
         ARXMenuItem favorite = new ARXMenuItem(FavoriteFolders.contains(entry.path()) ? "お気に入りから削除" : "お気に入りに追加");
         favorite.addActionListener(e -> {
             FavoriteFolders.toggle(entry.path());
@@ -1153,7 +1155,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
     }
 
     private void showFavoriteMenu(MouseEvent event, Path folder) {
-        JPopupMenu menu = new JPopupMenu();
+        JPopupMenu menu = new ARXContextMenu();
         JMenu keys = new ARXMenu("ショートカットキー");
         int assigned = FavoriteFolders.shortcut(folder);
         for (int key = 0; key <= 9; key++) {

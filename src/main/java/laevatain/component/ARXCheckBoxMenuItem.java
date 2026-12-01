@@ -9,8 +9,13 @@
  */
 package laevatain.component;
 
+import java.awt.Graphics;
+import java.awt.Insets;
+
 import javax.swing.Icon;
 import javax.swing.JCheckBoxMenuItem;
+
+import com.formdev.flatlaf.FlatClientProperties;
 
 import kiss.Variable;
 import laevatain.ARXTextBinding;
@@ -22,6 +27,8 @@ public final class ARXCheckBoxMenuItem extends JCheckBoxMenuItem implements Comp
 
     private final ARXTextBinding textBinding = new ARXTextBinding();
 
+    private Icon trailingCheck;
+
     public ARXCheckBoxMenuItem(String text, boolean selected) {
         this(text, null, selected);
     }
@@ -29,6 +36,40 @@ public final class ARXCheckBoxMenuItem extends JCheckBoxMenuItem implements Comp
     public ARXCheckBoxMenuItem(String text, Icon icon, boolean selected) {
         super(text, icon, selected);
         InspectorSupport.register(this);
+    }
+
+    /** Displays a trailing check mark when selected, independently of the leading icon. */
+    public ARXCheckBoxMenuItem(String text, Icon icon, Icon check, boolean selected) {
+        this(text, icon, selected);
+        trailingCheck = check;
+        // FlatLaf normally indicates selection of an icon item with a fill behind the icon.
+        putClientProperty(FlatClientProperties.STYLE, "checkBackground: #00000000");
+    }
+
+    @Override
+    public Insets getInsets() {
+        return reserveCheckSpace(super.getInsets());
+    }
+
+    @Override
+    public Insets getInsets(Insets insets) {
+        return reserveCheckSpace(super.getInsets(insets));
+    }
+
+    private Insets reserveCheckSpace(Insets insets) {
+        if (trailingCheck != null) {
+            insets.right += trailingCheck.getIconWidth() + getIconTextGap();
+        }
+        return insets;
+    }
+
+    @Override
+    protected void paintComponent(Graphics graphics) {
+        super.paintComponent(graphics);
+        if (trailingCheck != null && isSelected()) {
+            int x = getWidth() - getInsets().right + getIconTextGap();
+            trailingCheck.paintIcon(this, graphics, x, (getHeight() - trailingCheck.getIconHeight()) / 2);
+        }
     }
 
     public ARXCheckBoxMenuItem(Variable<String> text, boolean selected) {

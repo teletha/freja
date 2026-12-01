@@ -465,13 +465,14 @@ public final class Theme {
         // FlatLaf rolls menu items over with the strong accent selection colour, which swallows the
         // small tinted icons. Use the neutral hover wash from the palette instead and keep the
         // normal foreground so labels and icons stay equally readable in light and dark themes.
-        UIManager.put("MenuItem.selectionBackground", HOVER);
+        Color menuHover = translucent(HOVER, 0.65f);
+        UIManager.put("MenuItem.selectionBackground", menuHover);
         UIManager.put("MenuItem.selectionForeground", TEXT);
-        UIManager.put("Menu.selectionBackground", HOVER);
+        UIManager.put("Menu.selectionBackground", menuHover);
         UIManager.put("Menu.selectionForeground", TEXT);
-        UIManager.put("CheckBoxMenuItem.selectionBackground", HOVER);
+        UIManager.put("CheckBoxMenuItem.selectionBackground", menuHover);
         UIManager.put("CheckBoxMenuItem.selectionForeground", TEXT);
-        UIManager.put("RadioButtonMenuItem.selectionBackground", HOVER);
+        UIManager.put("RadioButtonMenuItem.selectionBackground", menuHover);
         UIManager.put("RadioButtonMenuItem.selectionForeground", TEXT);
         // The ARX components read their palette and type scale from these keys instead of
         // importing this class, so laevatain stays reusable outside Freja while still following
@@ -694,6 +695,10 @@ public final class Theme {
         return new Color((int) Math.round(first.getRed() * (1 - value) + second.getRed() * value), (int) Math
                 .round(first.getGreen() * (1 - value) + second.getGreen() * value), (int) Math
                         .round(first.getBlue() * (1 - value) + second.getBlue() * value));
+    }
+
+    private static Color translucent(Color color, float alpha) {
+        return new Color(color.getRed(), color.getGreen(), color.getBlue(), Math.round(255 * alpha));
     }
 
     /** Darkens a light base slightly and lightens a dark one, keeping its hue and saturation. */
