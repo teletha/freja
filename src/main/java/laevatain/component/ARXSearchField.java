@@ -12,6 +12,7 @@ package laevatain.component;
 import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Component;
+import java.awt.Dimension;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
@@ -131,6 +132,20 @@ public final class ARXSearchField extends JTextField implements ComponentHelper<
             }
         });
         InspectorSupport.register(this);
+    }
+
+    /**
+     * Uses the button height by default so the field lines up with the controls around it. An
+     * explicit size set by the caller still wins.
+     */
+    @Override
+    public Dimension getPreferredSize() {
+        return ARXButton.withButtonHeight(super.getPreferredSize(), isPreferredSizeSet(), getFont());
+    }
+
+    @Override
+    public Dimension getMinimumSize() {
+        return ARXButton.withButtonHeight(super.getMinimumSize(), isMinimumSizeSet(), getFont());
     }
 
     /** A small magnifier tinted with the theme's muted text colour, used when no icon is supplied. */

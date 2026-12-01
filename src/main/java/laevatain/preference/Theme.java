@@ -419,6 +419,9 @@ public final class Theme {
         UIManager.put(Key.BUTTON_SELECTED_BACKGROUND, SELECTION);
         UIManager.put(Key.BUTTON_SELECTED_HOVER_BACKGROUND, SELECTION);
         UIManager.put(Key.BUTTON_SELECTED_FOREGROUND, TEXT);
+        // Buttons and the controls aligned with them share one padding. A real Insets instance is
+        // required here: UIManager.getInsets() ignores a plain string and leaves no value to read.
+        UIManager.put(Key.BUTTON_PADDING, new Insets(7, 6, 7, 6));
         UIManager.put("Component.selectionBackground", ACCENT_SOFT);
         UIManager.put("Component.selectionForeground", TEXT);
         UIManager.put("defaultFont", font(Font.PLAIN, 13));
@@ -694,6 +697,9 @@ public final class Theme {
         public static final String FONT_SECTION = "ARX.font.section";
 
         public static final String NAV_ICON_SIZE = "ARX.navIconSize";
+
+        /** The Insets shared by ARX buttons and the controls aligned to their height. */
+        public static final String BUTTON_PADDING = "ARXButton.padding";
 
         public static final String BUTTON_HOVER_BACKGROUND = "ARXButton.hoverBackground";
 

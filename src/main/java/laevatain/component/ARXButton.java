@@ -14,13 +14,17 @@ import static laevatain.preference.Theme.Key.*;
 import java.awt.Color;
 import java.awt.Container;
 import java.awt.Dimension;
+import java.awt.Font;
+import java.awt.FontMetrics;
 import java.awt.Insets;
+import java.awt.Toolkit;
 
 import javax.swing.Icon;
 import javax.swing.JButton;
 import javax.swing.UIManager;
 
 import com.formdev.flatlaf.ui.FlatLineBorder;
+import com.formdev.flatlaf.util.UIScale;
 
 import kiss.Disposable;
 import kiss.Variable;
@@ -40,8 +44,6 @@ public class ARXButton extends JButton implements ComponentHelper<ARXButton>, Bu
     public enum Variant {
         PRIMARY, SECONDARY, TINTED, DANGER
     }
-
-    private static final Insets PADDING = new Insets(6, 6, 6, 6);
 
     /** Large enough that FlatLaf always clamps it to half the button height. */
     private static final int PILL_ARC = 999;
@@ -171,6 +173,33 @@ public class ARXButton extends JButton implements ComponentHelper<ARXButton>, Bu
         return size;
     }
 
+    /**
+     * The height an ARX button with the given font prefers under the current look and feel. Sibling
+     * controls which sit beside buttons use this to share their vertical rhythm without pinning a
+     * pixel height that would break when the font or theme changes. The active theme must publish
+     * its padding under {@code BUTTON_PADDING}.
+     */
+    static int preferredHeight(Font font) {
+        FontMetrics metrics = Toolkit.getDefaultToolkit().getFontMetrics(font);
+        Insets padding = UIManager.getInsets(BUTTON_PADDING);
+        // FlatLineBorder scales its insets with the display scale, so do the same here.
+        return metrics.getHeight() + UIScale.scale(padding.top) + UIScale.scale(padding.bottom);
+    }
+
+    /**
+     * Gives a sibling control this button's height, unless the caller pinned an explicit size.
+     *
+     * @param size the sibling's own preferred or minimum size
+     * @param explicit whether the caller set that size explicitly
+     * @param font the font the sibling renders with
+     */
+    static Dimension withButtonHeight(Dimension size, boolean explicit, Font font) {
+        if (!explicit) {
+            size.height = preferredHeight(font);
+        }
+        return size;
+    }
+
     /** Whether this button is in its active state, painted with the soft accent fill. */
     @Override
     public boolean isSelected() {
@@ -229,8 +258,10 @@ public class ARXButton extends JButton implements ComponentHelper<ARXButton>, Bu
         Color background = background();
         Color foreground = foreground();
         background(background).color(foreground);
-        // A zero-width flat line border supplies the arc FlatLaf paints the background with.
-        border(new FlatLineBorder(PADDING, background, 0, arc >= 0 ? arc : UIManager.getInt("Button.arc")));
+        // A zero-width flat line border supplies the arc FlatLaf paints the background with. The
+        // active theme is expected to publish its padding under BUTTON_PADDING.
+        border(new FlatLineBorder(UIManager.getInsets(BUTTON_PADDING), background, 0,
+                arc >= 0 ? arc : UIManager.getInt("Button.arc")));
     }
 
     @Override

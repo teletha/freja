@@ -9,6 +9,7 @@
  */
 package laevatain.component;
 
+import java.awt.Dimension;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -99,5 +100,19 @@ public final class ARXComboBox<E> extends JComboBox<E> implements ComponentHelpe
         }
         subscriptions.clear();
         super.removeAllItems();
+    }
+
+    /**
+     * Uses the button height by default so a select box lines up with the buttons around it. An
+     * explicit size set by the caller still wins.
+     */
+    @Override
+    public Dimension getPreferredSize() {
+        return ARXButton.withButtonHeight(super.getPreferredSize(), isPreferredSizeSet(), getFont());
+    }
+
+    @Override
+    public Dimension getMinimumSize() {
+        return ARXButton.withButtonHeight(super.getMinimumSize(), isMinimumSizeSet(), getFont());
     }
 }

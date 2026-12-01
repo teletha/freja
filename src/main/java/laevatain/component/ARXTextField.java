@@ -9,6 +9,8 @@
  */
 package laevatain.component;
 
+import java.awt.Dimension;
+
 import javax.swing.JTextField;
 
 import kiss.Variable;
@@ -54,6 +56,20 @@ public final class ARXTextField extends JTextField implements ComponentHelper<AR
         super(ARXTextBinding.get(text), columns);
         setText(text);
         InspectorSupport.register(this);
+    }
+
+    /**
+     * Uses the button height by default so the field lines up with the controls around it. An
+     * explicit size set by the caller still wins.
+     */
+    @Override
+    public Dimension getPreferredSize() {
+        return ARXButton.withButtonHeight(super.getPreferredSize(), isPreferredSizeSet(), getFont());
+    }
+
+    @Override
+    public Dimension getMinimumSize() {
+        return ARXButton.withButtonHeight(super.getMinimumSize(), isMinimumSizeSet(), getFont());
     }
 
     /** Binds the field contents to a live value; passing null clears the field. */

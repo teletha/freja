@@ -104,7 +104,7 @@ public final class ShowcasePanel extends JPanel {
                 "[33%,fill][33%,fill][33%,fill]"));
         body.setBackground(Theme.BACKGROUND);
 
-        body.add(new Card("ボタン", "バリエーションと無効状態", buttons()), "grow, aligny top");
+        body.add(new Card("ボタン", "バリエーション・アイコン付き・無効状態", buttons()), "grow, aligny top");
         body.add(new Card("入力", "テキスト・検索・選択", inputs()), "grow, aligny top");
         body.add(new Card("スイッチ", "オン／オフの切り替え", switches()), "grow, aligny top, wrap");
         body.add(new Card("タイポグラフィ", "文字の階層とアイコン付きラベル", typography()), "grow, aligny top");
@@ -134,15 +134,25 @@ public final class ShowcasePanel extends JPanel {
     // ------------------------------------------------------------------
 
     private JComponent buttons() {
-        JPanel row = transparent(new MigLayout("insets 0, gap 8, wrap 2", "[grow,fill,sg btn][grow,fill,sg btn]"));
-        row.add(button("プライマリ", ARXButton.Variant.PRIMARY));
-        row.add(button("セカンダリ", ARXButton.Variant.SECONDARY));
-        row.add(button("ティント", ARXButton.Variant.TINTED));
-        row.add(button("デンジャー", ARXButton.Variant.DANGER));
+        JPanel column = transparent(new MigLayout("insets 0, gap 10", "[grow,fill]"));
+
+        JPanel variants = transparent(new MigLayout("insets 0, gap 8, wrap 2", "[grow,fill,sg btn][grow,fill,sg btn]"));
+        variants.add(button("プライマリ", ARXButton.Variant.PRIMARY));
+        variants.add(button("セカンダリ", ARXButton.Variant.SECONDARY));
+        variants.add(button("ティント", ARXButton.Variant.TINTED));
+        variants.add(button("デンジャー", ARXButton.Variant.DANGER));
         ARXButton disabled = button("無効", ARXButton.Variant.PRIMARY);
         disabled.setEnabled(false);
-        row.add(disabled);
-        return row;
+        variants.add(disabled);
+        column.add(variants, "wrap");
+
+        JPanel icons = transparent(new MigLayout("insets 0, gap 8, wrap 3",
+                "[grow,fill,sg icon][grow,fill,sg icon][grow,fill,sg icon]"));
+        icons.add(button("追加", Icons.plus(14, Theme.MUTED), ARXButton.Variant.SECONDARY));
+        icons.add(button("更新", Icons.refresh(14, Theme.MUTED), ARXButton.Variant.SECONDARY));
+        icons.add(button("削除", Icons.trash(14, Theme.DANGER), ARXButton.Variant.DANGER));
+        column.add(icons, "growx");
+        return column;
     }
 
     private JComponent inputs() {
@@ -323,34 +333,30 @@ public final class ShowcasePanel extends JPanel {
         JPanel column = transparent(new MigLayout("insets 0, gap 10", "[grow,fill]"));
         ARXComboBox<ARXToast.Corner> corner = new ARXComboBox<>(ARXToast.Corner.values());
         corner.setSelectedItem(ARXToast.Corner.BOTTOM_RIGHT);
-        column.add(corner, "wrap");
-
         ARXSpinner seconds = new ARXSpinner(3).range(0, 60);
         ARXSpinner maximum = new ARXSpinner(5).range(1, 10);
-        ARXComboBox<ARXToast.Display> display = new ARXComboBox<>(ARXToast.Display.values());
-        display.setSelectedItem(ARXToast.Display.WINDOW);
-        JPanel options = transparent(new MigLayout("insets 0, gap 8, wrap 2", "[grow,fill][]"));
-        options.add(label("表示時間 (秒・0で固定)", Theme.font(Font.PLAIN, 12), Theme.MUTED));
+        JPanel options = transparent(new MigLayout("insets 0, gap 8, wrap 2", "[][grow,fill]"));
+        options.add(fieldLabel("表示位置"));
+        options.add(corner);
+        options.add(fieldLabel("表示時間 (秒・0で固定)"));
         options.add(seconds);
-        options.add(label("通知の上限", Theme.font(Font.PLAIN, 12), Theme.MUTED));
+        options.add(fieldLabel("通知の上限"));
         options.add(maximum);
-        options.add(label("画面端のディスプレイ", Theme.font(Font.PLAIN, 12), Theme.MUTED));
-        options.add(display);
         column.add(options, "wrap");
 
-        JPanel actions = transparent(new MigLayout("insets 0, gap 8, wrap 2", "[][]"));
+        JPanel actions = transparent(new MigLayout("insets 0, gap 8",
+                "[grow,fill,sg toast][grow,fill,sg toast][grow,fill,sg toast]"));
         actions.add(new ARXButton("通知", null, ARXButton.Variant.SECONDARY, () -> {
             ARXToast.setMaxToasts(maximum.intValue());
             showNotice((ARXToast.Corner) corner.getSelectedItem(), seconds(seconds));
         }));
-        actions.add(new ARXButton("進捗タスク", null, ARXButton.Variant.PRIMARY,
+        actions.add(new ARXButton("進捗タスク", null, ARXButton.Variant.SECONDARY,
                 () -> showProgress((ARXToast.Corner) corner.getSelectedItem())));
-        actions.add(new ARXButton("画面端", null, ARXButton.Variant.TINTED, () -> {
+        actions.add(new ARXButton("画面端", null, ARXButton.Variant.SECONDARY, () -> {
             ARXToast.setMaxToasts(maximum.intValue());
-            showScreenNotice((ARXToast.Corner) corner.getSelectedItem(), seconds(seconds),
-                    (ARXToast.Display) display.getSelectedItem());
+            showScreenNotice((ARXToast.Corner) corner.getSelectedItem(), seconds(seconds));
         }));
-        column.add(actions);
+        column.add(actions, "growx");
         return column;
     }
 
@@ -364,10 +370,9 @@ public final class ShowcasePanel extends JPanel {
                 .show("お知らせ", "これはトースト通知です。", Icons.check(14, Theme.ACCENT));
     }
 
-    private void showScreenNotice(ARXToast.Corner corner, int timeout, ARXToast.Display display) {
+    private void showScreenNotice(ARXToast.Corner corner, int timeout) {
         new ARXToast(this, corner == null ? ARXToast.Corner.BOTTOM_RIGHT : corner)
                 .screen()
-                .display(display)
                 .timeout(timeout)
                 .show("画面端の通知", "アプリの外、ディスプレイの端に表示します。",
                         Icons.check(14, Theme.ACCENT));
@@ -397,7 +402,11 @@ public final class ShowcasePanel extends JPanel {
     // ------------------------------------------------------------------
 
     private ARXButton button(String text, ARXButton.Variant variant) {
-        return new ARXButton(text, null, variant, () -> report(text + " ボタンを押しました"));
+        return button(text, null, variant);
+    }
+
+    private ARXButton button(String text, Icon icon, ARXButton.Variant variant) {
+        return new ARXButton(text, icon, variant, () -> report(text + " ボタンを押しました"));
     }
 
     private JMenuItem menuItem(String text, Icon icon, Runnable action) {

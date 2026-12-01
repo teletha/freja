@@ -10,6 +10,7 @@
 package laevatain.component;
 
 import java.awt.Component;
+import java.awt.Dimension;
 import java.awt.event.MouseWheelEvent;
 
 import javax.swing.JSpinner;
@@ -48,6 +49,20 @@ public final class ARXSpinner extends JSpinner implements ComponentHelper<ARXSpi
 
     private SpinnerNumberModel numbers() {
         return (SpinnerNumberModel) getModel();
+    }
+
+    /**
+     * Uses the button height by default so the spinner lines up with the controls around it. An
+     * explicit size set by the caller still wins.
+     */
+    @Override
+    public Dimension getPreferredSize() {
+        return ARXButton.withButtonHeight(super.getPreferredSize(), isPreferredSizeSet(), getFont());
+    }
+
+    @Override
+    public Dimension getMinimumSize() {
+        return ARXButton.withButtonHeight(super.getMinimumSize(), isMinimumSizeSet(), getFont());
     }
 
     /** Coerces a bound to the value's numeric type, so Integer and Long models never compare mixed types. */
