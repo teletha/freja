@@ -15,22 +15,19 @@ import java.awt.Color;
 import java.awt.Container;
 import java.awt.Dimension;
 import java.awt.Font;
-import java.awt.FontMetrics;
-import java.awt.Insets;
-import java.awt.Toolkit;
 
 import javax.swing.Icon;
 import javax.swing.JButton;
 import javax.swing.UIManager;
 
 import com.formdev.flatlaf.ui.FlatLineBorder;
-import com.formdev.flatlaf.util.UIScale;
 
 import kiss.Disposable;
 import kiss.Variable;
 import laevatain.ARXTextBinding;
 import laevatain.api.ButtonHelper;
 import laevatain.api.ComponentHelper;
+import laevatain.preference.Theme;
 import laevatain.util.InspectorSupport;
 
 /**
@@ -174,19 +171,6 @@ public class ARXButton extends JButton implements ComponentHelper<ARXButton>, Bu
     }
 
     /**
-     * The height an ARX button with the given font prefers under the current look and feel. Sibling
-     * controls which sit beside buttons use this to share their vertical rhythm without pinning a
-     * pixel height that would break when the font or theme changes. The active theme must publish
-     * its padding under {@code BUTTON_PADDING}.
-     */
-    static int preferredHeight(Font font) {
-        FontMetrics metrics = Toolkit.getDefaultToolkit().getFontMetrics(font);
-        Insets padding = UIManager.getInsets(BUTTON_PADDING);
-        // FlatLineBorder scales its insets with the display scale, so do the same here.
-        return metrics.getHeight() + UIScale.scale(padding.top) + UIScale.scale(padding.bottom);
-    }
-
-    /**
      * Gives a sibling control this button's height, unless the caller pinned an explicit size.
      *
      * @param size the sibling's own preferred or minimum size
@@ -195,7 +179,7 @@ public class ARXButton extends JButton implements ComponentHelper<ARXButton>, Bu
      */
     static Dimension withButtonHeight(Dimension size, boolean explicit, Font font) {
         if (!explicit) {
-            size.height = preferredHeight(font);
+            size.height = Theme.buttonHeight(font);
         }
         return size;
     }

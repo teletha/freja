@@ -11,8 +11,10 @@ package laevatain.preference;
 
 import java.awt.Color;
 import java.awt.Font;
+import java.awt.FontMetrics;
 import java.awt.GraphicsEnvironment;
 import java.awt.Insets;
+import java.awt.Toolkit;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
@@ -28,6 +30,7 @@ import javax.swing.UIManager;
 import com.formdev.flatlaf.FlatDarkLaf;
 import com.formdev.flatlaf.FlatLaf;
 import com.formdev.flatlaf.FlatLightLaf;
+import com.formdev.flatlaf.util.UIScale;
 
 /**
  * The visual language of the application.
@@ -480,6 +483,19 @@ public final class Theme {
     public static Font font(int style, int size) {
         int scaled = Math.max(8, Math.round(size * (float) fontSize / BASE_FONT_SIZE));
         return new Font(fontFamily, style, scaled);
+    }
+
+    /**
+     * The height an ARX button with the given font prefers under the active theme. Sibling controls
+     * use this to share the button's vertical rhythm without pinning a pixel height that would
+     * break when the font or theme changes. The active theme must publish its padding under
+     * {@link Key#BUTTON_PADDING}.
+     */
+    public static int buttonHeight(Font font) {
+        FontMetrics metrics = Toolkit.getDefaultToolkit().getFontMetrics(font);
+        Insets padding = UIManager.getInsets(Key.BUTTON_PADDING);
+        // FlatLineBorder scales its insets with the display scale, so do the same here.
+        return metrics.getHeight() + UIScale.scale(padding.top) + UIScale.scale(padding.bottom);
     }
 
     /** Returns the configured font family. */
