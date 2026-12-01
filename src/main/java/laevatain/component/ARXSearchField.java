@@ -37,6 +37,7 @@ import com.formdev.flatlaf.FlatClientProperties;
 import kiss.Variable;
 import laevatain.ARXTextBinding;
 import laevatain.api.ComponentHelper;
+import laevatain.preference.Theme;
 import laevatain.util.InspectorSupport;
 
 /**
@@ -140,12 +141,12 @@ public final class ARXSearchField extends JTextField implements ComponentHelper<
      */
     @Override
     public Dimension getPreferredSize() {
-        return ARXButton.withButtonHeight(super.getPreferredSize(), isPreferredSizeSet(), getFont());
+        return Theme.withButtonHeight(super.getPreferredSize(), isPreferredSizeSet(), getFont());
     }
 
     @Override
     public Dimension getMinimumSize() {
-        return ARXButton.withButtonHeight(super.getMinimumSize(), isMinimumSizeSet(), getFont());
+        return Theme.withButtonHeight(super.getMinimumSize(), isMinimumSizeSet(), getFont());
     }
 
     /** A small magnifier tinted with the theme's muted text colour, used when no icon is supplied. */

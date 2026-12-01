@@ -10,6 +10,7 @@
 package laevatain.preference;
 
 import java.awt.Color;
+import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.FontMetrics;
 import java.awt.GraphicsEnvironment;
@@ -496,6 +497,20 @@ public final class Theme {
         Insets padding = UIManager.getInsets(Key.BUTTON_PADDING);
         // FlatLineBorder scales its insets with the display scale, so do the same here.
         return metrics.getHeight() + UIScale.scale(padding.top) + UIScale.scale(padding.bottom);
+    }
+
+    /**
+     * Gives a control this button's height, unless the caller pinned an explicit size.
+     *
+     * @param size the control's own preferred or minimum size
+     * @param explicit whether the caller set that size explicitly
+     * @param font the font the control renders with
+     */
+    public static Dimension withButtonHeight(Dimension size, boolean explicit, Font font) {
+        if (!explicit) {
+            size.height = buttonHeight(font);
+        }
+        return size;
     }
 
     /** Returns the configured font family. */

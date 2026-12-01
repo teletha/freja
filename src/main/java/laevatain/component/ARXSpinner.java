@@ -17,6 +17,7 @@ import javax.swing.JSpinner;
 import javax.swing.SpinnerNumberModel;
 
 import laevatain.api.ComponentHelper;
+import laevatain.preference.Theme;
 import laevatain.util.InspectorSupport;
 
 /**
@@ -57,12 +58,12 @@ public final class ARXSpinner extends JSpinner implements ComponentHelper<ARXSpi
      */
     @Override
     public Dimension getPreferredSize() {
-        return ARXButton.withButtonHeight(super.getPreferredSize(), isPreferredSizeSet(), getFont());
+        return Theme.withButtonHeight(super.getPreferredSize(), isPreferredSizeSet(), getFont());
     }
 
     @Override
     public Dimension getMinimumSize() {
-        return ARXButton.withButtonHeight(super.getMinimumSize(), isMinimumSizeSet(), getFont());
+        return Theme.withButtonHeight(super.getMinimumSize(), isMinimumSizeSet(), getFont());
     }
 
     /** Coerces a bound to the value's numeric type, so Integer and Long models never compare mixed types. */

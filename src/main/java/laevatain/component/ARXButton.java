@@ -14,7 +14,6 @@ import static laevatain.preference.Theme.Key.*;
 import java.awt.Color;
 import java.awt.Container;
 import java.awt.Dimension;
-import java.awt.Font;
 
 import javax.swing.Icon;
 import javax.swing.JButton;
@@ -27,7 +26,6 @@ import kiss.Variable;
 import laevatain.ARXTextBinding;
 import laevatain.api.ButtonHelper;
 import laevatain.api.ComponentHelper;
-import laevatain.preference.Theme;
 import laevatain.util.InspectorSupport;
 
 /**
@@ -166,20 +164,6 @@ public class ARXButton extends JButton implements ComponentHelper<ARXButton>, Bu
     private Dimension withMinWidth(Dimension size) {
         if (minWidth > size.width) {
             size.width = minWidth;
-        }
-        return size;
-    }
-
-    /**
-     * Gives a sibling control this button's height, unless the caller pinned an explicit size.
-     *
-     * @param size the sibling's own preferred or minimum size
-     * @param explicit whether the caller set that size explicitly
-     * @param font the font the sibling renders with
-     */
-    static Dimension withButtonHeight(Dimension size, boolean explicit, Font font) {
-        if (!explicit) {
-            size.height = Theme.buttonHeight(font);
         }
         return size;
     }

@@ -16,6 +16,7 @@ import javax.swing.JTextField;
 import kiss.Variable;
 import laevatain.ARXTextBinding;
 import laevatain.api.ComponentHelper;
+import laevatain.preference.Theme;
 import laevatain.util.InspectorSupport;
 
 /**
@@ -64,12 +65,12 @@ public final class ARXTextField extends JTextField implements ComponentHelper<AR
      */
     @Override
     public Dimension getPreferredSize() {
-        return ARXButton.withButtonHeight(super.getPreferredSize(), isPreferredSizeSet(), getFont());
+        return Theme.withButtonHeight(super.getPreferredSize(), isPreferredSizeSet(), getFont());
     }
 
     @Override
     public Dimension getMinimumSize() {
-        return ARXButton.withButtonHeight(super.getMinimumSize(), isMinimumSizeSet(), getFont());
+        return Theme.withButtonHeight(super.getMinimumSize(), isMinimumSizeSet(), getFont());
     }
 
     /** Binds the field contents to a live value; passing null clears the field. */
