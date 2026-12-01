@@ -9,25 +9,46 @@
  */
 package laevatain.component;
 
+import java.awt.BorderLayout;
+import java.awt.Color;
 import java.awt.Dimension;
+import java.awt.FlowLayout;
+import java.awt.Insets;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.function.Consumer;
 
+import javax.swing.ComboBoxEditor;
+import javax.swing.BorderFactory;
 import javax.swing.DefaultComboBoxModel;
+import javax.swing.JButton;
 import javax.swing.JComboBox;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.SwingConstants;
+import javax.swing.UIManager;
+import javax.swing.SwingUtilities;
 
+import com.formdev.flatlaf.ui.FlatLineBorder;
+
+import laevatain.preference.Icons;
 import laevatain.preference.Theme;
 
 /**
  * A combo box that lets the user select several items at once. Uses FlatLaf's combo styling (border,
  * arrow button, hover/pressed) and an animated {@link ARXPopup} drop-down with click-to-toggle
- * selection.
+ * selection. Selected items are shown as removable pills inside the combo.
  */
 public final class ARXMultiComboBox<E> extends JComboBox<E> {
 
     private final List<E> selected = new ArrayList<>();
+
+    private final JPanel pillPanel;
+
+    private final ComboBoxEditor editor;
 
     private Consumer<List<E>> selectionListener;
 
@@ -40,7 +61,45 @@ public final class ARXMultiComboBox<E> extends JComboBox<E> {
         DefaultComboBoxModel<E> model = new DefaultComboBoxModel<>();
         items.forEach(model::addElement);
         setModel(model);
+
+        pillPanel = new JPanel();
+        pillPanel.setLayout(new javax.swing.BoxLayout(pillPanel, javax.swing.BoxLayout.X_AXIS));
+        pillPanel.setOpaque(false);
+        pillPanel.setBorder(BorderFactory.createEmptyBorder(4, 8, 4, 8));
+
+        editor = new ComboBoxEditor() {
+            @Override
+            public java.awt.Component getEditorComponent() {
+                return pillPanel;
+            }
+
+            @Override
+            public Object getItem() {
+                return null;
+            }
+
+            @Override
+            public void setItem(Object anObject) {
+                // Selection is managed by the drop-down; nothing to do here.
+            }
+
+            @Override
+            public void selectAll() {
+            }
+
+            @Override
+            public void addActionListener(ActionListener l) {
+            }
+
+            @Override
+            public void removeActionListener(ActionListener l) {
+            }
+        };
+        setEditor(editor);
+        setEditable(true);
         setUI(new ARXMultiComboBoxUI());
+
+        rebuildPills();
     }
 
     /** Called by the drop-down when its selection changes. */
@@ -49,7 +108,7 @@ public final class ARXMultiComboBox<E> extends JComboBox<E> {
         for (Object value : values) {
             selected.add((E) value);
         }
-        repaint();
+        rebuildPills();
         if (selectionListener != null) {
             selectionListener.accept(List.copyOf(selected));
         }
@@ -75,29 +134,18 @@ public final class ARXMultiComboBox<E> extends JComboBox<E> {
     }
 
     @Override
-    public Dimension getPreferredSize() {
-        Dimension size = super.getPreferredSize();
-        java.awt.Font font = getFont();
-        if (font == null) {
-            font = javax.swing.UIManager.getFont("ComboBox.font");
+    public void updateUI() {
+        if (getUI() == null) {
+            super.updateUI();
+            return;
         }
-        if (font != null) {
-            size.height = Theme.buttonHeight(font);
+        super.updateUI();
+        if (!(getUI() instanceof ARXMultiComboBoxUI)) {
+            setUI(new ARXMultiComboBoxUI());
         }
-        return size;
-    }
-
-    @Override
-    public Dimension getMinimumSize() {
-        Dimension size = super.getMinimumSize();
-        java.awt.Font font = getFont();
-        if (font == null) {
-            font = javax.swing.UIManager.getFont("ComboBox.font");
+        if (pillPanel != null) {
+            rebuildPills();
         }
-        if (font != null) {
-            size.height = Theme.buttonHeight(font);
-        }
-        return size;
     }
 
     public void showPopup() {
@@ -112,31 +160,116 @@ public final class ARXMultiComboBox<E> extends JComboBox<E> {
         return super.isPopupVisible();
     }
 
-    /**
-     * The combo's value area shows the selected items joined together (or "未選択" when empty).
-     */
     @Override
     public Object getSelectedItem() {
-        if (selected.isEmpty()) {
-            return "未選択";
-        }
-        StringBuilder builder = new StringBuilder();
-        for (int i = 0; i < selected.size(); i++) {
-            if (i > 0) {
-                builder.append(", ");
-            }
-            builder.append(selected.get(i));
-            if (i == 2 && selected.size() > 3) {
-                builder.append(" 他").append(selected.size() - 3).append("件");
-                break;
-            }
-        }
-        return builder.toString();
+        // Keep the combo's value area empty; pills render the selection instead.
+        return null;
     }
 
-    /** Prevents the combo from collapsing to a single selection via keyboard navigation. */
     @Override
     public void setSelectedItem(Object anObject) {
         // Intentionally ignored: selection is tracked by the drop-down.
+    }
+
+    @Override
+    public Dimension getPreferredSize() {
+        Dimension size = super.getPreferredSize();
+        java.awt.Font font = getFont();
+        if (font == null) {
+            font = UIManager.getFont("ComboBox.font");
+        }
+        if (font != null) {
+            size.height = Theme.buttonHeight(font);
+        }
+        if (size.width < 160) {
+            size.width = 160;
+        }
+        return size;
+    }
+
+    @Override
+    public Dimension getMinimumSize() {
+        Dimension size = super.getMinimumSize();
+        java.awt.Font font = getFont();
+        if (font == null) {
+            font = UIManager.getFont("ComboBox.font");
+        }
+        if (font != null) {
+            size.height = Theme.buttonHeight(font);
+        }
+        return size;
+    }
+
+    private void rebuildPills() {
+        pillPanel.removeAll();
+        if (selected.isEmpty()) {
+            JLabel placeholder = new JLabel("未選択");
+            placeholder.setFont(Theme.font(java.awt.Font.PLAIN, 13));
+            placeholder.setForeground(Theme.MUTED);
+            placeholder.setAlignmentY(java.awt.Component.CENTER_ALIGNMENT);
+            pillPanel.add(placeholder);
+        } else {
+            for (int i = 0; i < selected.size(); i++) {
+                if (i > 0) {
+                    pillPanel.add(javax.swing.Box.createHorizontalStrut(4));
+                }
+                javax.swing.JComponent pill = createPill(selected.get(i));
+                pill.setAlignmentY(java.awt.Component.CENTER_ALIGNMENT);
+                pillPanel.add(pill);
+            }
+        }
+        pillPanel.revalidate();
+        pillPanel.repaint();
+        revalidate();
+        repaint();
+        SwingUtilities.invokeLater(() -> {
+            pillPanel.doLayout();
+            pillPanel.repaint();
+        });
+    }
+
+    private javax.swing.JComponent createPill(E item) {
+        JPanel pill = new JPanel(new FlowLayout(FlowLayout.LEFT, 4, 0));
+        pill.setOpaque(true);
+        pill.setBackground(Theme.HOVER);
+        pill.setBorder(new FlatLineBorder(new Insets(2, 8, 2, 4), Theme.BORDER, 1, 999));
+
+        JLabel label = new JLabel(String.valueOf(item));
+        label.setFont(Theme.font(java.awt.Font.PLAIN, 11));
+        label.setForeground(Theme.TEXT);
+        pill.add(label);
+
+        JButton remove = new JButton();
+        remove.setIcon(Icons.close(10, Theme.MUTED));
+        remove.setMargin(new Insets(0, 0, 0, 0));
+        remove.setBorderPainted(false);
+        remove.setContentAreaFilled(false);
+        remove.setFocusPainted(false);
+        remove.setRolloverEnabled(true);
+        remove.addActionListener(e -> {
+            selected.remove(item);
+            // Sync the drop-down selection.
+            ARXMultiComboPopup popup = (ARXMultiComboPopup) ((ARXMultiComboBoxUI) getUI()).getComboPopup();
+            javax.swing.JList<?> list = popup.getList();
+            int idx = -1;
+            for (int i = 0; i < list.getModel().getSize(); i++) {
+                if (java.util.Objects.equals(list.getModel().getElementAt(i), item)) {
+                    idx = i;
+                    break;
+                }
+            }
+            if (idx >= 0) {
+                list.removeSelectionInterval(idx, idx);
+            }
+            rebuildPills();
+            if (selectionListener != null) {
+                selectionListener.accept(List.copyOf(selected));
+            }
+        });
+        pill.add(remove);
+
+        pill.setMaximumSize(pill.getPreferredSize());
+        pill.setAlignmentY(java.awt.Component.CENTER_ALIGNMENT);
+        return pill;
     }
 }

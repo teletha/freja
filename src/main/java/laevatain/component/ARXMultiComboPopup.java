@@ -204,20 +204,22 @@ final class ARXMultiComboPopup implements ComboPopup {
 
     @Override
     public void show() {
+        // Capture the combo's tracked selection FIRST: setModel/clearSelection below notify the
+        // combo and would otherwise wipe it before we get a chance to restore it.
+        java.util.List<Object> current = (combo instanceof ARXMultiComboBox)
+                ? new java.util.ArrayList<>(((ARXMultiComboBox<?>) combo).getSelectedItems())
+                : new java.util.ArrayList<>();
         if (!combo.isEnabled() || !combo.isShowing()) {
             return;
         }
         list.setModel(combo.getModel());
         renderer.delegate(combo.getRenderer() == null ? new javax.swing.DefaultListCellRenderer() : combo.getRenderer());
         list.setFont(combo.getFont());
-        // Reflect the combo's tracked selection.
         list.clearSelection();
-        if (combo instanceof ARXMultiComboBox) {
-            for (Object value : ((ARXMultiComboBox<?>) combo).getSelectedItems()) {
-                for (int i = 0; i < list.getModel().getSize(); i++) {
-                    if (java.util.Objects.equals(list.getModel().getElementAt(i), value)) {
-                        list.addSelectionInterval(i, i);
-                    }
+        for (Object value : current) {
+            for (int i = 0; i < list.getModel().getSize(); i++) {
+                if (java.util.Objects.equals(list.getModel().getElementAt(i), value)) {
+                    list.addSelectionInterval(i, i);
                 }
             }
         }
