@@ -171,7 +171,16 @@ public final class ShowcasePanel extends JPanel {
         ARXComboBox<String> combo = new ARXComboBox<>(new String[] {"one", "two", "three"});
         combo.addActionListener(event -> report("コンボボックス: " + combo.getSelectedItem()));
         form.add(fieldLabel("選択"));
-        form.add(combo, "growx, wmin 0");
+        form.add(combo, "growx, wmin 0, wrap");
+
+        String[] many = new String[30];
+        for (int i = 0; i < many.length; i++) {
+            many[i] = "アイテム " + (i + 1);
+        }
+        ARXComboBox<String> manyCombo = new ARXComboBox<>(many);
+        manyCombo.addActionListener(event -> report("多数の選択: " + manyCombo.getSelectedItem()));
+        form.add(fieldLabel("多数の選択"));
+        form.add(manyCombo, "growx, wmin 0");
         return form;
     }
 

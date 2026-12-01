@@ -22,6 +22,7 @@ import kiss.I;
 import kiss.Variable;
 import laevatain.ARXTextBinding;
 import laevatain.api.ComponentHelper;
+import laevatain.preference.Theme;
 import laevatain.util.InspectorSupport;
 
 /**
@@ -41,17 +42,34 @@ public final class ARXComboBox<E> extends JComboBox<E> implements ComponentHelpe
 
     public ARXComboBox() {
         super();
+        useARXPopup();
         InspectorSupport.register(this);
     }
 
     public ARXComboBox(E[] items) {
         super(items);
+        useARXPopup();
         InspectorSupport.register(this);
     }
 
     public ARXComboBox(ComboBoxModel<E> model) {
         super(model);
+        useARXPopup();
         InspectorSupport.register(this);
+    }
+
+    /** Replaces the native drop-down with the animated {@link ARXPopup} based one. */
+    private void useARXPopup() {
+        setUI(new ARXComboBoxUI());
+    }
+
+    /** A look-and-feel change reinstalls the native UI, so put ours back. */
+    @Override
+    public void updateUI() {
+        super.updateUI();
+        if (!(ui instanceof ARXComboBoxUI)) {
+            useARXPopup();
+        }
     }
 
     /**
@@ -108,11 +126,11 @@ public final class ARXComboBox<E> extends JComboBox<E> implements ComponentHelpe
      */
     @Override
     public Dimension getPreferredSize() {
-        return ARXButton.withButtonHeight(super.getPreferredSize(), isPreferredSizeSet(), getFont());
+        return Theme.withButtonHeight(super.getPreferredSize(), isPreferredSizeSet(), getFont());
     }
 
     @Override
     public Dimension getMinimumSize() {
-        return ARXButton.withButtonHeight(super.getMinimumSize(), isMinimumSizeSet(), getFont());
+        return Theme.withButtonHeight(super.getMinimumSize(), isMinimumSizeSet(), getFont());
     }
 }
