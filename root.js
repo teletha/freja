@@ -194,6 +194,11 @@ const root = {
 			"type": "Class"
 		},
 		{
+			"name": "ARXMultiComboBox",
+			"packageName": "laevatain.component",
+			"type": "Class"
+		},
+		{
 			"name": "ARXToggle",
 			"packageName": "laevatain.component",
 			"type": "Class"
