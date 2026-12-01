@@ -21,20 +21,19 @@ import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
-import javax.swing.JTextArea;
 import javax.swing.KeyStroke;
 import javax.swing.ScrollPaneConstants;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
-import com.formdev.flatlaf.FlatClientProperties;
-
 import freja.media.Photo;
 
 import laevatain.api.ComponentHelper;
+import laevatain.component.ARXButton;
 import laevatain.component.ARXFlexPanel;
 import laevatain.component.ARXLabel;
 import laevatain.component.ARXPanel;
 import laevatain.component.ARXScrollPane;
+import laevatain.component.ARXTextArea;
 import laevatain.preference.Icons;
 import laevatain.preference.Theme;
 import laevatain.util.InspectorSupport;
@@ -62,10 +61,12 @@ public final class PhotoInspector extends JPanel implements ComponentHelper<Phot
     private final JLabel cameraValue = infoValue();
     private final JLabel lensValue = infoValue();
     private final JLabel exposureValue = infoValue();
-    private final JTextArea caption = new JTextArea();
-    private final JButton saveCaption = new JButton("保存");
-    private final JButton favorite = new JButton("お気に入り");
-    private final JButton open = new JButton("開く");
+    private final ARXTextArea caption = new ARXTextArea(3, 0).wrapWords();
+    private final JButton saveCaption = new ARXButton("保存", null, ARXButton.Variant.SECONDARY, this::commitCaption)
+            .font(Theme.font(Font.PLAIN, 11)).focusable(true);
+    private final JButton favorite = new ARXButton("お気に入り", null, ARXButton.Variant.SECONDARY, this::toggleFavorite)
+            .font(Theme.font(Font.PLAIN, 12)).focusable(true);
+    private final JButton open;
     private final JButton[] stars = new JButton[5];
     private Photo photo;
     private Listener listener = new Listener() {
@@ -99,16 +100,12 @@ public final class PhotoInspector extends JPanel implements ComponentHelper<Phot
         ARXFlexPanel actions = new ARXFlexPanel().gap(6);
         actions.setOpaque(false);
         actions.setAlignmentX(LEFT_ALIGNMENT);
-        open.putClientProperty(FlatClientProperties.STYLE, "background:#2E6BE6; foreground:#FFFFFF; borderWidth:0; hoverBackground:#1F52B8; pressedBackground:#1A459B");
-        open.setFont(Theme.font(Font.BOLD, 12));
-        open.addActionListener(event -> {
+        open = new ARXButton("開く", null, ARXButton.Variant.PRIMARY, () -> {
             if (photo != null) {
                 listener.onOpen(photo);
             }
-        });
+        }).font(Theme.font(Font.BOLD, 12)).focusable(true);
         actions.add(open);
-        favorite.setFont(Theme.font(Font.PLAIN, 12));
-        favorite.addActionListener(event -> toggleFavorite());
         actions.add(favorite);
         body.stretch(actions);
         body.add(Box.createVerticalStrut(10));
@@ -150,13 +147,10 @@ public final class PhotoInspector extends JPanel implements ComponentHelper<Phot
         captionLabel.setAlignmentX(LEFT_ALIGNMENT);
         body.add(captionLabel);
         body.add(Box.createVerticalStrut(5));
-        caption.setLineWrap(true);
-        caption.setWrapStyleWord(true);
         caption.setFont(Theme.font(Font.PLAIN, 12));
         caption.setForeground(Theme.TEXT);
         caption.setBackground(Theme.BACKGROUND);
         caption.setBorder(BorderFactory.createEmptyBorder(7, 8, 7, 8));
-        caption.setRows(3);
         caption.setAlignmentX(LEFT_ALIGNMENT);
         caption.setMaximumSize(new Dimension(Integer.MAX_VALUE, 90));
         caption.addFocusListener(new FocusAdapter() {
@@ -176,10 +170,8 @@ public final class PhotoInspector extends JPanel implements ComponentHelper<Phot
         });
         body.stretch(caption);
         body.add(Box.createVerticalStrut(6));
-        saveCaption.setFont(Theme.font(Font.PLAIN, 11));
         saveCaption.setEnabled(false);
         saveCaption.setAlignmentX(LEFT_ALIGNMENT);
-        saveCaption.addActionListener(event -> commitCaption());
         body.add(saveCaption);
         body.add(Box.createVerticalStrut(12));
         ARXFlexPanel footer = new ARXFlexPanel().gap(0);

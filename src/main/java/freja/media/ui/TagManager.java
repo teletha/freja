@@ -33,7 +33,6 @@ import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
-import javax.swing.JTextArea;
 import javax.swing.JTextField;
 import javax.swing.KeyStroke;
 import javax.swing.ListSelectionModel;
@@ -46,11 +45,13 @@ import com.formdev.flatlaf.FlatClientProperties;
 
 import freja.media.Tag;
 import freja.media.store.LibraryTasks;
+import laevatain.component.ARXButton;
 import laevatain.component.ARXFlexPanel;
 import laevatain.component.ARXLabel;
 import laevatain.component.ARXPanel;
 import laevatain.component.ARXScrollPane;
 import laevatain.component.ARXTable;
+import laevatain.component.ARXTextArea;
 import laevatain.component.ARXTextField;
 import laevatain.preference.Icons;
 import laevatain.preference.Theme;
@@ -234,7 +235,7 @@ public final class TagManager extends JDialog {
         }
         JTextField from = new ARXTextField();
         JTextField to = new ARXTextField();
-        JTextArea preview = new JTextArea(6, 34);
+        ARXTextArea preview = new ARXTextArea(6, 34);
         preview.setEditable(false);
         preview.setFont(Theme.font(Font.PLAIN, 12));
         preview.setBackground(Theme.SURFACE);
@@ -321,28 +322,10 @@ public final class TagManager extends JDialog {
         return label;
     }
     private JButton primary(String text, javax.swing.Icon icon, Runnable action) {
-        JButton button = new JButton(text, icon);
-        button.setFont(Theme.font(Font.BOLD, 12));
-        button.setForeground(Color.WHITE);
-        button.setBackground(Theme.ACCENT);
-        button.setOpaque(true);
-        button.setContentAreaFilled(true);
-        button.setBorderPainted(false);
-        button.setFocusPainted(false);
-        button.setBorder(BorderFactory.createEmptyBorder(7, 12, 7, 12));
-        button.addActionListener(event -> action.run());
-        return button;
+        return new ARXButton(text, icon, ARXButton.Variant.PRIMARY, action).font(Theme.font(Font.BOLD, 12)).focusable(true);
     }
     private JButton secondary(String text, javax.swing.Icon icon, Runnable action) {
-        JButton button = new JButton(text, icon);
-        button.setFont(Theme.font(Font.PLAIN, 12));
-        button.setForeground(Theme.TEXT);
-        button.setOpaque(false);
-        button.setContentAreaFilled(false);
-        button.setFocusPainted(false);
-        button.setBorder(BorderFactory.createEmptyBorder(7, 10, 7, 10));
-        button.addActionListener(event -> action.run());
-        return button;
+        return new ARXButton(text, icon, ARXButton.Variant.SECONDARY, action).font(Theme.font(Font.PLAIN, 12)).focusable(true);
     }
     private final class TagRenderer extends DefaultTableCellRenderer {
         @Override

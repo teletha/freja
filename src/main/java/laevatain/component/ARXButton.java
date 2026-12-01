@@ -14,11 +14,14 @@ import static laevatain.preference.Theme.Key.*;
 import java.awt.Color;
 import java.awt.Container;
 import java.awt.Dimension;
+import java.awt.event.HierarchyEvent;
 
 import javax.swing.Icon;
 import javax.swing.JButton;
+import javax.swing.JComponent;
 import javax.swing.UIManager;
 
+import com.formdev.flatlaf.ui.FlatButtonUI;
 import com.formdev.flatlaf.ui.FlatLineBorder;
 
 import kiss.Disposable;
@@ -26,12 +29,11 @@ import kiss.Variable;
 import laevatain.ARXTextBinding;
 import laevatain.api.ButtonHelper;
 import laevatain.api.ComponentHelper;
+import laevatain.preference.Theme;
 import laevatain.util.InspectorSupport;
 
 /**
- * A reusable FlatLaf button with a flat look, rounded corners and a hover style. All colours and
- * the
- * corner radius come from the active FlatLaf theme, so the button follows runtime theme changes.
+ * A reusable FlatLaf button with rounded corners and fills adapted to the surrounding surface.
  */
 public class ARXButton extends JButton implements ComponentHelper<ARXButton>, ButtonHelper<ARXButton> {
 
@@ -45,6 +47,12 @@ public class ARXButton extends JButton implements ComponentHelper<ARXButton>, Bu
 
     /** A comfortable width so a short label still reads as a pill rather than a tiny capsule. */
     private static final int PILL_MIN_WIDTH = 88;
+
+    private static final double RESTING_CONTRAST = 1.5;
+
+    private static final double HOVER_CONTRAST = 1.8;
+
+    private static final double TEXT_CONTRAST = 4.5;
 
     private final Variant variant;
 
@@ -71,9 +79,7 @@ public class ARXButton extends JButton implements ComponentHelper<ARXButton>, Bu
      * @param action invoked on click
      */
     public ARXButton(String text, Icon icon, Variant variant, Runnable action) {
-        // Secondary buttons have no resting fill of their own: they merge into the surrounding
-        // panel and only paint FlatLaf's hover colour while the pointer is over them.
-        this(text, icon, variant, action, variant == Variant.SECONDARY);
+        this(text, icon, variant, action, false);
         InspectorSupport.register(this);
     }
 
@@ -84,9 +90,7 @@ public class ARXButton extends JButton implements ComponentHelper<ARXButton>, Bu
      * @param action invoked on click
      */
     public ARXButton(Variable<String> text, Icon icon, Variant variant, Runnable action) {
-        // Secondary buttons have no resting fill of their own: they merge into the surrounding
-        // panel and only paint FlatLaf's hover colour while the pointer is over them.
-        this(text, icon, variant, action, variant == Variant.SECONDARY);
+        this(text, icon, variant, action, false);
         InspectorSupport.register(this);
     }
 
@@ -109,12 +113,18 @@ public class ARXButton extends JButton implements ComponentHelper<ARXButton>, Bu
         this.variant = variant;
         this.blendWithParent = blendWithParent;
         focusable(false).opaque(true).contentAreaFilled(true).borderPainted(true);
+        handCursor();
         onAction(action).onEntered(event -> {
             hovering = true;
             applyStyle();
         }).onExited(event -> {
             hovering = false;
             applyStyle();
+        });
+        addHierarchyListener(event -> {
+            if ((event.getChangeFlags() & HierarchyEvent.PARENT_CHANGED) != 0) {
+                applyStyle();
+            }
         });
         applyStyle();
         InspectorSupport.register(this);
@@ -216,6 +226,9 @@ public class ARXButton extends JButton implements ComponentHelper<ARXButton>, Bu
     @Override
     public void updateUI() {
         super.updateUI();
+        if (getUI() instanceof FlatButtonUI) {
+            setUI(new PaletteButtonUI());
+        }
         // The superclass constructor calls updateUI() before 'variant' is assigned.
         if (variant != null) {
             applyStyle();
@@ -223,12 +236,12 @@ public class ARXButton extends JButton implements ComponentHelper<ARXButton>, Bu
     }
 
     private void applyStyle() {
-        Color background = background();
-        Color foreground = foreground();
-        background(background).color(foreground);
+        Color surface = enclosingBackground();
+        Color fill = fillAgainst(surface);
+        background(fill).color(readableForeground(foreground(), fill));
         // A zero-width flat line border supplies the arc FlatLaf paints the background with. The
         // active theme is expected to publish its padding under BUTTON_PADDING.
-        border(new FlatLineBorder(UIManager.getInsets(BUTTON_PADDING), background, 0,
+        border(new FlatLineBorder(UIManager.getInsets(BUTTON_PADDING), fill, 0,
                 arc >= 0 ? arc : UIManager.getInt("Button.arc")));
     }
 
@@ -240,34 +253,36 @@ public class ARXButton extends JButton implements ComponentHelper<ARXButton>, Bu
         }
     }
 
-    private Color background() {
-        if (selected) {
-            return color(hovering ? BUTTON_SELECTED_HOVER_BACKGROUND : BUTTON_SELECTED_BACKGROUND, BUTTON_TINTED_BACKGROUND);
+    private Color fillAgainst(Color surface) {
+        if (blendWithParent && !selected && !hovering) {
+            return surface;
         }
-        if (blendWithParent && !hovering) {
-            return enclosingBackground();
+        double minimum = hovering ? HOVER_CONTRAST : RESTING_CONTRAST;
+        Color fill = backgroundForSurface(themedFill(surface, hovering), surface, minimum);
+        if (hovering) {
+            Color resting = blendWithParent && !selected ? surface : backgroundForSurface(themedFill(surface, false), surface, RESTING_CONTRAST);
+            if (contrast(fill, resting) < 1.12) {
+                return backgroundForSurface(Theme.mix(resting, highContrastNeutral(resting), 0.15), surface, minimum);
+            }
+        }
+        return fill;
+    }
+
+    private Color themedFill(Color surface, boolean hover) {
+        if (selected) {
+            return color(hover ? BUTTON_SELECTED_HOVER_BACKGROUND : BUTTON_SELECTED_BACKGROUND, BUTTON_TINTED_BACKGROUND);
         }
         if (variant == Variant.PRIMARY) {
-            return color(hovering ? "Button.defaultHoverBackground" : "Button.defaultBackground", "Button.background");
+            return color(hover ? "Button.defaultHoverBackground" : "Button.defaultBackground", "Button.background");
         }
         if (variant == Variant.TINTED) {
-            // A soft accent fill: visible as an action, but far lighter than a solid primary.
-            return color(hovering ? BUTTON_TINTED_HOVER_BACKGROUND : BUTTON_TINTED_BACKGROUND, "Button.background");
+            return color(hover ? BUTTON_TINTED_HOVER_BACKGROUND : BUTTON_TINTED_BACKGROUND, "Button.background");
         }
-        if (variant == Variant.TINTED) {
-            // A soft accent fill: prominent without the weight of a solid primary button.
-            return color(hovering ? BUTTON_TINTED_HOVER_BACKGROUND : BUTTON_TINTED_BACKGROUND, "Button.background");
-        }
-        if (hovering && blendWithParent) {
-            // Use the shared hover shade supplied by the active theme; fall back to deriving one
-            // from the enclosing panel when the key is absent.
+        if (blendWithParent) {
             Color themed = UIManager.getColor(BUTTON_HOVER_BACKGROUND);
-            return themed != null ? themed : derivedHover(enclosingBackground());
+            return hover && themed != null ? themed : surface;
         }
-        if (hovering) {
-            return color("Button.hoverBackground", "Button.background");
-        }
-        return color("Button.background", "Button.background");
+        return color(hover ? "Button.hoverBackground" : "Button.background", "Button.background");
     }
 
     private Color foreground() {
@@ -286,7 +301,7 @@ public class ARXButton extends JButton implements ComponentHelper<ARXButton>, Bu
         return color(hovering ? "Button.hoverForeground" : "Button.foreground", "Button.foreground");
     }
 
-    /** Finds the first opaque ancestor so a flat button can visually merge into its panel. */
+    /** Finds the surface visible through any transparent layout panels. */
     private Color enclosingBackground() {
         for (Container parent = getParent(); parent != null; parent = parent.getParent()) {
             if (parent.isOpaque() && parent.getBackground() != null) {
@@ -296,18 +311,73 @@ public class ARXButton extends JButton implements ComponentHelper<ARXButton>, Bu
         return color("Panel.background", "Button.background");
     }
 
-    /** Darkens a light base slightly and lightens a dark one, keeping its hue and saturation. */
-    private static Color derivedHover(Color base) {
-        float[] hsb = Color.RGBtoHSB(base.getRed(), base.getGreen(), base.getBlue(), null);
-        float brightness = (base.getRed() * 0.299f + base.getGreen() * 0.587f + base.getBlue() * 0.114f) / 255f;
-        float delta = brightness > 0.5f ? -0.06f : 0.12f;
-        float value = Math.max(0f, Math.min(1f, hsb[2] + delta));
-        Color derived = new Color(Color.HSBtoRGB(hsb[0], hsb[1], value));
-        return new Color(derived.getRed(), derived.getGreen(), derived.getBlue(), base.getAlpha());
+    /** Keeps the theme hue where possible, correcting only fills that merge with the surface. */
+    private static Color backgroundForSurface(Color fill, Color surface, double minimum) {
+        Color adjusted = new Color(fill.getRGB());
+        if (contrast(adjusted, surface) < minimum) {
+            Color neutral = highContrastNeutral(surface);
+            for (int step = 1; step <= 20 && contrast(adjusted, surface) < minimum; step++) {
+                adjusted = Theme.mix(fill, neutral, step / 20.0);
+            }
+        }
+        return adjusted;
+    }
+
+    private static Color readableForeground(Color preferred, Color fill) {
+        return contrast(preferred, fill) >= TEXT_CONTRAST ? preferred : highContrastNeutral(fill);
+    }
+
+    private static Color highContrastNeutral(Color color) {
+        return contrast(Color.BLACK, color) >= contrast(Color.WHITE, color) ? Color.BLACK : Color.WHITE;
+    }
+
+    private static double contrast(Color first, Color second) {
+        double firstLight = luminance(first) + 0.05;
+        double secondLight = luminance(second) + 0.05;
+        return Math.max(firstLight, secondLight) / Math.min(firstLight, secondLight);
+    }
+
+    private static double luminance(Color color) {
+        return 0.2126 * linear(color.getRed()) + 0.7152 * linear(color.getGreen()) + 0.0722 * linear(color.getBlue());
+    }
+
+    private static double linear(int channel) {
+        double srgb = channel / 255.0;
+        return srgb <= 0.04045 ? srgb / 12.92 : Math.pow((srgb + 0.055) / 1.055, 2.4);
+    }
+
+    /** FlatLaf otherwise substitutes its own hover and selected fills when painting. */
+    private static final class PaletteButtonUI extends FlatButtonUI {
+
+        private PaletteButtonUI() {
+            super(false);
+        }
+
+        @Override
+        protected Color getBackground(JComponent component) {
+            if (!component.isEnabled()) {
+                return super.getBackground(component);
+            }
+            ARXButton button = (ARXButton) component;
+            Color fill = button.getBackground();
+            return button.getModel().isPressed() ? Theme.mix(fill, button.getForeground(), 0.12) : fill;
+        }
+
+        @Override
+        protected Color getForeground(JComponent component) {
+            if (!component.isEnabled()) {
+                return super.getForeground(component);
+            }
+            Color text = component.getForeground();
+            return ((ARXButton) component).getModel().isPressed() ? readableForeground(text, getBackground(component)) : text;
+        }
     }
 
     private static Color color(String key, String fallbackKey) {
         Color value = UIManager.getColor(key);
-        return value != null ? value : UIManager.getColor(fallbackKey);
+        if (value == null) {
+            value = UIManager.getColor(fallbackKey);
+        }
+        return value != null ? value : ("Button.foreground".equals(fallbackKey) ? Color.BLACK : Color.WHITE);
     }
 }

@@ -49,11 +49,9 @@ import javax.swing.InputMap;
 import javax.swing.JButton;
 import javax.swing.JComponent;
 import javax.swing.JDialog;
-import javax.swing.JFileChooser;
 import javax.swing.JLabel;
 import javax.swing.JList;
 import javax.swing.JMenu;
-import javax.swing.JMenuItem;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JPopupMenu;
@@ -69,12 +67,13 @@ import javax.swing.Scrollable;
 import javax.swing.SortOrder;
 import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
-import javax.swing.filechooser.FileNameExtensionFilter;
 import javax.swing.filechooser.FileSystemView;
 import javax.swing.table.AbstractTableModel;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.TableRowSorter;
 import javax.swing.text.JTextComponent;
+
+import com.formdev.flatlaf.util.SystemFileChooser.FileNameExtensionFilter;
 
 import freja.file.FileBrowser;
 import freja.file.FileLocation;
@@ -88,10 +87,14 @@ import freja.util.FileIcons;
 import freja.util.PathUtil;
 import laevatain.api.ComponentHelper;
 import laevatain.command.Command;
+import laevatain.component.ARXButton;
 import laevatain.component.ARXComboBox;
+import laevatain.component.ARXFileChooser;
 import laevatain.component.ARXFlexPanel;
 import laevatain.component.ARXLabel;
 import laevatain.component.ARXList;
+import laevatain.component.ARXMenu;
+import laevatain.component.ARXMenuItem;
 import laevatain.component.ARXScrollPane;
 import laevatain.component.ARXSplitPane;
 import laevatain.component.ARXTable;
@@ -187,13 +190,13 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
 
     private final ARXList<FileBrowser.Entry> tileList = new ARXList<>(entryListModel);
 
-    private final JButton back = new JButton(Icons.chevron(15, Theme.MUTED, true));
+    private final ARXButton back = toolbarButton(Icons.chevron(15, Theme.MUTED, true), "戻る (B)", this::goBack);
 
-    private final JButton forward = new JButton(Icons.chevron(15, Theme.MUTED, false));
+    private final ARXButton forward = toolbarButton(Icons.chevron(15, Theme.MUTED, false), "進む (N)", this::goForward);
 
-    private final JButton up = new JButton(Icons.of("mdi:arrow-up", 15, Theme.MUTED));
+    private final ARXButton up = toolbarButton(Icons.of("mdi:arrow-up", 15, Theme.MUTED), "上に移動 (A)", this::goUp);
 
-    private final JButton reload = new JButton(Icons.refresh(15, Theme.MUTED));
+    private final ARXButton reload = toolbarButton(Icons.refresh(15, Theme.MUTED), "再読み込み", this::refresh);
 
     private final JLabel pathLabel = new ARXLabel().font(Theme.font(Font.PLAIN, 12)).color(Theme.MUTED);
 
@@ -342,7 +345,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
 
     private JPopupMenu tabMenu(String key) {
         JPopupMenu menu = new JPopupMenu();
-        JMenuItem add = new JMenuItem("フォルダをタブに追加");
+        ARXMenuItem add = new ARXMenuItem("フォルダをタブに追加");
         add.addActionListener(e -> addTab());
         menu.add(add);
         int index = indexOfTab(key);
@@ -352,7 +355,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         menu.addSeparator();
         Path folder = tabs.tabs().get(index).current().path();
         if (folder != null) {
-            JMenuItem favorite = new JMenuItem(FavoriteFolders.contains(folder) ? "お気に入りから削除" : "お気に入りに追加");
+            ARXMenuItem favorite = new ARXMenuItem(FavoriteFolders.contains(folder) ? "お気に入りから削除" : "お気に入りに追加");
             favorite.addActionListener(e -> {
                 FavoriteFolders.toggle(folder);
                 buildHome();
@@ -360,20 +363,20 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
             menu.add(favorite);
             menu.addSeparator();
         }
-        JMenuItem rename = new JMenuItem("タブ名を変更");
+        ARXMenuItem rename = new ARXMenuItem("タブ名を変更");
         rename.addActionListener(e -> {
             String name = JOptionPane.showInputDialog(this, "タブ名", tabs.tabs().get(index).displayName());
             if (name != null) {
                 tabs.rename(index, name);
             }
         });
-        JMenuItem duplicate = new JMenuItem("タブを複製");
+        ARXMenuItem duplicate = new ARXMenuItem("タブを複製");
         duplicate.addActionListener(e -> tabs.duplicate(index));
-        JMenuItem moveUp = new JMenuItem("上へ移動");
+        ARXMenuItem moveUp = new ARXMenuItem("上へ移動");
         moveUp.addActionListener(e -> tabs.move(index, index - 1));
-        JMenuItem moveDown = new JMenuItem("下へ移動");
+        ARXMenuItem moveDown = new ARXMenuItem("下へ移動");
         moveDown.addActionListener(e -> tabs.move(index, index + 1));
-        JMenuItem remove = new JMenuItem("タブを削除");
+        ARXMenuItem remove = new ARXMenuItem("タブを削除");
         remove.addActionListener(e -> tabs.remove(index));
         menu.add(rename);
         menu.add(duplicate);
@@ -399,12 +402,18 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
     }
 
     private void addTab() {
-        JFileChooser chooser = new JFileChooser();
-        chooser.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);
+        ARXFileChooser chooser = new ARXFileChooser("fileManagerAddTab");
+        chooser.setFileSelectionMode(ARXFileChooser.DIRECTORIES_ONLY);
         chooser.setDialogTitle("フォルダを選択");
-        if (chooser.showOpenDialog(this) == JFileChooser.APPROVE_OPTION) {
+        if (chooser.showOpenDialog(this) == ARXFileChooser.APPROVE_OPTION) {
             tabs.add(chooser.getSelectedFile().toPath());
         }
+    }
+
+    private static ARXButton toolbarButton(Icon icon, String tooltip, Runnable action) {
+        ARXButton button = new ARXButton((String) null, icon, ARXButton.Variant.SECONDARY, action);
+        button.setToolTipText(tooltip);
+        return button;
     }
 
     /** The right side: navigation bar and the detailed file table. */
@@ -413,17 +422,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         panel.setOpaque(true);
         JPanel bar = new ARXFlexPanel().gap(6).padding(6).background(Theme.SURFACE);
         bar.setOpaque(true);
-        back.setToolTipText("戻る (B)");
-        forward.setToolTipText("進む (N)");
-        up.setToolTipText("上に移動 (A)");
-        back.addActionListener(event -> goBack());
-        forward.addActionListener(event -> goForward());
-        up.addActionListener(event -> goUp());
-        reload.addActionListener(event -> refresh());
         for (JButton button : List.of(back, forward, up, reload)) {
-            button.setBorder(javax.swing.BorderFactory.createEmptyBorder(4, 6, 4, 6));
-            button.setContentAreaFilled(false);
-            button.setFocusable(false);
             bar.add(button);
         }
         bar.add(pathLabel);
@@ -436,30 +435,15 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         bar.add(Box.createHorizontalStrut(12));
         bar.add(views);
 
-        JButton copy = new JButton(Icons.of("mdi:content-copy", 15, Theme.MUTED));
-        copy.setToolTipText("選択した項目をコピー");
-        copy.addActionListener(event -> transfer(false));
-        JButton move = new JButton(Icons.of("mdi:export", 15, Theme.MUTED));
-        move.setToolTipText("選択した項目を移動");
-        move.addActionListener(event -> transfer(true));
-        JButton rename = new JButton(Icons.pencil(15, Theme.MUTED));
-        rename.setToolTipText("名前を変更");
-        rename.addActionListener(event -> renameSelected());
-        JButton delete = new JButton(Icons.trash(15, Theme.MUTED));
-        delete.setToolTipText("削除");
-        delete.addActionListener(event -> deleteSelected());
-        JButton pack = new JButton(Icons.of("mdi:zip-box", 15, Theme.MUTED));
-        pack.setToolTipText("ZIPに圧縮");
-        pack.addActionListener(event -> packSelected());
-        JButton unpack = new JButton(Icons.of("mdi:import", 15, Theme.MUTED));
-        unpack.setToolTipText("ここに解凍");
-        unpack.addActionListener(event -> extractSelected());
         bar.add(Box.createHorizontalStrut(12));
-        fileActions = List.of(copy, move, rename, delete, pack, unpack);
+        fileActions = List.of(
+                toolbarButton(Icons.of("mdi:content-copy", 15, Theme.MUTED), "選択した項目をコピー", () -> transfer(false)),
+                toolbarButton(Icons.of("mdi:export", 15, Theme.MUTED), "選択した項目を移動", () -> transfer(true)),
+                toolbarButton(Icons.pencil(15, Theme.MUTED), "名前を変更", this::renameSelected),
+                toolbarButton(Icons.trash(15, Theme.MUTED), "削除", this::deleteSelected),
+                toolbarButton(Icons.of("mdi:zip-box", 15, Theme.MUTED), "ZIPに圧縮", this::packSelected),
+                toolbarButton(Icons.of("mdi:import", 15, Theme.MUTED), "ここに解凍", this::extractSelected));
         for (JButton button : fileActions) {
-            button.setBorder(javax.swing.BorderFactory.createEmptyBorder(4, 6, 4, 6));
-            button.setContentAreaFilled(false);
-            button.setFocusable(false);
             bar.add(button);
         }
         homePanel = homePane();
@@ -644,7 +628,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
             return;
         }
         JPopupMenu menu = new JPopupMenu();
-        JMenuItem favorite = new JMenuItem(FavoriteFolders.contains(entry.path()) ? "お気に入りから削除" : "お気に入りに追加");
+        ARXMenuItem favorite = new ARXMenuItem(FavoriteFolders.contains(entry.path()) ? "お気に入りから削除" : "お気に入りに追加");
         favorite.addActionListener(e -> {
             FavoriteFolders.toggle(entry.path());
             buildHome();
@@ -776,10 +760,10 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
     }
 
     private Path chooseTarget() {
-        JFileChooser chooser = new JFileChooser();
-        chooser.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);
+        ARXFileChooser chooser = new ARXFileChooser("fileManagerTarget");
+        chooser.setFileSelectionMode(ARXFileChooser.DIRECTORIES_ONLY);
         chooser.setDialogTitle("移動先フォルダを選択");
-        return chooser.showOpenDialog(this) == JFileChooser.APPROVE_OPTION ? chooser.getSelectedFile().toPath() : null;
+        return chooser.showOpenDialog(this) == ARXFileChooser.APPROVE_OPTION ? chooser.getSelectedFile().toPath() : null;
     }
 
     private boolean confirmReplace(Path target) {
@@ -849,10 +833,10 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         if (sources.isEmpty()) {
             return;
         }
-        JFileChooser chooser = new JFileChooser();
+        ARXFileChooser chooser = new ARXFileChooser("fileManagerZip");
         chooser.setDialogTitle("ZIPファイルを保存");
         chooser.setFileFilter(new FileNameExtensionFilter("ZIPアーカイブ", "zip"));
-        if (chooser.showSaveDialog(this) != JFileChooser.APPROVE_OPTION) {
+        if (chooser.showSaveDialog(this) != ARXFileChooser.APPROVE_OPTION) {
             return;
         }
         Path archive = chooser.getSelectedFile().toPath();
@@ -1075,18 +1059,18 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
 
     private void showFavoriteMenu(MouseEvent event, Path folder) {
         JPopupMenu menu = new JPopupMenu();
-        JMenu keys = new JMenu("ショートカットキー");
+        JMenu keys = new ARXMenu("ショートカットキー");
         int assigned = FavoriteFolders.shortcut(folder);
         for (int key = 0; key <= 9; key++) {
             int digit = key;
-            JMenuItem item = new JMenuItem(assigned == key ? key + "  ✓" : String.valueOf(key));
+            ARXMenuItem item = new ARXMenuItem(assigned == key ? key + "  ✓" : String.valueOf(key));
             item.addActionListener(e -> {
                 FavoriteFolders.shortcut(folder, digit);
                 buildHome();
             });
             keys.add(item);
         }
-        JMenuItem none = new JMenuItem("なし");
+        ARXMenuItem none = new ARXMenuItem("なし");
         none.addActionListener(e -> {
             FavoriteFolders.shortcut(folder, -1);
             buildHome();
@@ -1094,7 +1078,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         keys.add(none);
         menu.add(keys);
         menu.addSeparator();
-        JMenuItem remove = new JMenuItem("お気に入りから削除");
+        ARXMenuItem remove = new ARXMenuItem("お気に入りから削除");
         remove.addActionListener(e -> {
             FavoriteFolders.remove(folder);
             buildHome();

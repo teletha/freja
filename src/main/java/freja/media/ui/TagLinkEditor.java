@@ -28,6 +28,7 @@ import javax.swing.ListSelectionModel;
 
 import freja.media.Tag;
 import freja.media.store.LibraryTasks;
+import laevatain.component.ARXButton;
 import laevatain.component.ARXCheckBox;
 import laevatain.component.ARXFlexPanel;
 import laevatain.component.ARXLabel;
@@ -106,21 +107,10 @@ final class TagLinkEditor extends JDialog {
         add(center, "grow, push");
         reverse.setFont(Theme.font(Font.PLAIN, 11));
         reverse.setForeground(Theme.MUTED);
-        JButton save = new JButton("保存", Icons.check(14, Color.WHITE));
-        save.setFont(Theme.font(Font.BOLD, 12));
-        save.setForeground(Color.WHITE);
-        save.setBackground(Theme.ACCENT);
-        save.setOpaque(true);
-        save.setContentAreaFilled(true);
-        save.setBorderPainted(false);
-        save.setFocusPainted(false);
-        save.addActionListener(event -> save());
-        JButton close = new JButton("閉じる");
-        close.setFont(Theme.font(Font.PLAIN, 12));
-        close.setOpaque(false);
-        close.setContentAreaFilled(false);
-        close.setFocusPainted(false);
-        close.addActionListener(event -> dispose());
+        JButton save = new ARXButton("保存", Icons.check(14, Color.WHITE), ARXButton.Variant.PRIMARY, this::save)
+                .font(Theme.font(Font.BOLD, 12)).focusable(true);
+        JButton close = new ARXButton("閉じる", null, ARXButton.Variant.SECONDARY, this::dispose)
+                .font(Theme.font(Font.PLAIN, 12)).focusable(true);
         ARXFlexPanel footer = new ARXFlexPanel().gap(0).padding(12, 0, 0, 0);
         footer.add(reverse);
         ARXFlexPanel actions = new ARXFlexPanel().gap(8);

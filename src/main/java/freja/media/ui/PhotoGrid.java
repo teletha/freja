@@ -45,7 +45,6 @@ import java.util.function.Consumer;
 import javax.swing.AbstractAction;
 import javax.swing.BorderFactory;
 import javax.swing.Icon;
-import javax.swing.JCheckBoxMenuItem;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JPopupMenu;
@@ -62,6 +61,7 @@ import freja.media.Folder;
 import freja.media.Photo;
 import freja.media.PhotoFilter.SortOrder;
 import laevatain.api.ComponentHelper;
+import laevatain.component.ARXCheckBoxMenuItem;
 import laevatain.preference.Icons;
 import laevatain.preference.Theme;
 import laevatain.util.InspectorSupport;
@@ -1493,7 +1493,7 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
         JPopupMenu menu = new JPopupMenu();
         for (SortOrder option : SortOrder.values()) {
             boolean selected = option == hit.order();
-            JCheckBoxMenuItem item = new JCheckBoxMenuItem(option.label(), sortIcon(option), selected);
+            ARXCheckBoxMenuItem item = new ARXCheckBoxMenuItem(option.label(), sortIcon(option), selected);
             Icons.markSelected(item, selected);
             item.addActionListener(event -> {
                 if (option != hit.order()) {

@@ -28,7 +28,6 @@ import javax.swing.JDialog;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JList;
-import javax.swing.JMenuItem;
 import javax.swing.JPanel;
 import javax.swing.JPopupMenu;
 import javax.swing.JScrollPane;
@@ -37,11 +36,13 @@ import com.formdev.flatlaf.util.SystemFileChooser;
 
 import freja.media.Folder;
 import freja.util.PathUtil;
+import laevatain.component.ARXButton;
 import laevatain.component.ARXCheckBox;
 import laevatain.component.ARXFileChooser;
 import laevatain.component.ARXFlexPanel;
 import laevatain.component.ARXLabel;
 import laevatain.component.ARXList;
+import laevatain.component.ARXMenuItem;
 import laevatain.component.ARXScrollPane;
 import laevatain.preference.Icons;
 import laevatain.preference.Theme;
@@ -103,14 +104,14 @@ public final class ScanFoldersDialog extends JDialog {
         registeredList.setCellRenderer(new RegisteredRenderer());
         registeredList.setFixedCellHeight(30);
         JPopupMenu actions = new JPopupMenu();
-        JMenuItem scanNow = new JMenuItem("今すぐスキャン", Icons.refresh(14, Theme.MUTED));
+        ARXMenuItem scanNow = new ARXMenuItem("今すぐスキャン", Icons.refresh(14, Theme.MUTED));
         scanNow.addActionListener(event -> {
             List<Long> ids = selectedFolderIds();
             if (!ids.isEmpty()) {
                 listener.onScanFolders(ids);
             }
         });
-        JMenuItem toggle = new JMenuItem("監視を切り替え", Icons.check(14, Theme.MUTED));
+        ARXMenuItem toggle = new ARXMenuItem("監視を切り替え", Icons.check(14, Theme.MUTED));
         toggle.addActionListener(event -> {
             for (int index : registeredList.getSelectedIndices()) {
                 Folder folder = registeredModel.get(index);
@@ -119,7 +120,7 @@ public final class ScanFoldersDialog extends JDialog {
                 }
             }
         });
-        JMenuItem remove = new JMenuItem("ライブラリから削除", Icons.close(14, Theme.DANGER));
+        ARXMenuItem remove = new ARXMenuItem("ライブラリから削除", Icons.close(14, Theme.DANGER));
         remove.addActionListener(event -> {
             List<Long> ids = selectedFolderIds();
             if (!ids.isEmpty()) {
@@ -172,20 +173,13 @@ public final class ScanFoldersDialog extends JDialog {
         ARXFlexPanel buttons = new ARXFlexPanel().gap(6);
         // The footer row spans the dialog, so the buttons claim the trailing edge.
         buttons.spacer();
-        JButton add = new JButton("フォルダを追加…", Icons.plus(14, Theme.MUTED));
-        add.setFont(Theme.font(Font.PLAIN, 12));
+        JButton add = new ARXButton("フォルダを追加…", Icons.plus(14, Theme.MUTED), ARXButton.Variant.SECONDARY, this::addFolders)
+                .font(Theme.font(Font.PLAIN, 12)).focusable(true);
         add.setToolTipText("システムのダイアログで複数のフォルダを選んで監視対象に追加します");
-        add.addActionListener(event -> addFolders());
-        JButton close = new JButton("閉じる");
-        close.addActionListener(event -> dispose());
-        JButton clear = new JButton("すべてクリア");
-        clear.setFont(Theme.font(Font.PLAIN, 12));
-        clear.setForeground(Theme.DANGER);
-        clear.setOpaque(false);
-        clear.setContentAreaFilled(false);
-        clear.setFocusPainted(false);
+        JButton close = new ARXButton("閉じる", null, ARXButton.Variant.SECONDARY, this::dispose).focusable(true);
+        JButton clear = new ARXButton("すべてクリア", null, ARXButton.Variant.DANGER, () -> listener.onClearFolders())
+                .font(Theme.font(Font.PLAIN, 12)).focusable(true);
         clear.setToolTipText("監視フォルダとライブラリの写真データをすべて削除します");
-        clear.addActionListener(event -> listener.onClearFolders());
         buttons.add(clear);
         buttons.add(add);
         buttons.add(close);

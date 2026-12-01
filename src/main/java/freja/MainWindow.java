@@ -47,7 +47,6 @@ import javax.swing.AbstractAction;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.JCheckBox;
-import javax.swing.JCheckBoxMenuItem;
 import javax.swing.JComponent;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
@@ -94,8 +93,11 @@ import freja.util.PathUtil;
 import imagify.Imagify;
 import laevatain.component.ARXButton;
 import laevatain.component.ARXCheckBox;
+import laevatain.component.ARXCheckBoxMenuItem;
 import laevatain.component.ARXFlexPanel;
 import laevatain.component.ARXLabel;
+import laevatain.component.ARXMenu;
+import laevatain.component.ARXMenuItem;
 import laevatain.component.ARXPanel;
 import laevatain.component.ARXScrollPane;
 import laevatain.component.ARXSearchField;
@@ -156,9 +158,9 @@ public final class MainWindow extends JFrame {
     private final JLabel welcomePath = new ARXLabel()
             .font(Theme.font(Font.PLAIN, 10)).color(Theme.FAINT).alignmentX(CENTER_ALIGNMENT);
 
-    private final JCheckBoxMenuItem darkModeItem = new JCheckBoxMenuItem("ダークモード", Theme.isDark());
+    private final ARXCheckBoxMenuItem darkModeItem = new ARXCheckBoxMenuItem("ダークモード", Theme.isDark());
 
-    private final JCheckBoxMenuItem inspectorItem = new JCheckBoxMenuItem("インスペクター", true);
+    private final ARXCheckBoxMenuItem inspectorItem = new ARXCheckBoxMenuItem("インスペクター", true);
 
     private ScanFoldersDialog scanFoldersDialog;
 
@@ -644,14 +646,14 @@ public final class MainWindow extends JFrame {
 
     private JMenuBar menuBar() {
         JMenuBar bar = new JMenuBar();
-        JMenu file = new JMenu("ファイル");
+        JMenu file = new ARXMenu("ファイル");
         file.add(menuItem("監視フォルダ…", "control O", this::openScanFolders));
         file.add(menuItem("再スキャン", "F5", () -> scanner.scanAll()));
         file.add(menuItem("設定…", null, () -> switchPane("settings")));
         file.addSeparator();
         file.add(menuItem("終了", "control Q", this::shutdown));
         bar.add(file);
-        JMenu view = new JMenu("表示");
+        JMenu view = new ARXMenu("表示");
         view.add(menuItem("すべての写真", "control 1", () -> selectMode(Sidebar.Mode.ALL, -1)));
         view.add(menuItem("お気に入り", "control 2", () -> selectMode(Sidebar.Mode.FAVORITES, -1)));
         view.add(menuItem("最近の写真", "control 3", () -> selectMode(Sidebar.Mode.RECENT, -1)));
@@ -670,14 +672,14 @@ public final class MainWindow extends JFrame {
         darkModeItem.addActionListener(event -> setDarkMode(darkModeItem.isSelected()));
         view.add(darkModeItem);
         bar.add(view);
-        JMenu help = new JMenu("ヘルプ");
+        JMenu help = new ARXMenu("ヘルプ");
         help.add(menuItem("Freja について", null, this::about));
         bar.add(help);
         return bar;
     }
 
     private JMenuItem menuItem(String text, String accelerator, Runnable action) {
-        JMenuItem item = new JMenuItem(text);
+        JMenuItem item = new ARXMenuItem(text);
         if (accelerator != null) {
             item.setAccelerator(KeyStroke.getKeyStroke(accelerator));
         }
@@ -1331,21 +1333,21 @@ public final class MainWindow extends JFrame {
         List<Photo> targets = selected.size() > 1 && selected.contains(photo) ? selected : List.of(photo);
         String suffix = targets.size() > 1 ? " (" + targets.size() + "枚)" : "";
         JPopupMenu menu = new JPopupMenu();
-        JMenuItem open = new JMenuItem("開く" + suffix, Icons.image(14, Theme.MUTED));
+        JMenuItem open = new ARXMenuItem("開く" + suffix, Icons.image(14, Theme.MUTED));
         open.addActionListener(event -> openViewer(photo, targets));
         menu.add(open);
-        JMenuItem favorite = new JMenuItem((photo.favorite() ? "お気に入りから外す" : "お気に入りに追加") + suffix, Icons
+        JMenuItem favorite = new ARXMenuItem((photo.favorite() ? "お気に入りから外す" : "お気に入りに追加") + suffix, Icons
                 .star(14, Theme.GOLD, photo.favorite()));
         favorite.addActionListener(event -> setFavorites(targets, !photo.favorite()));
         menu.add(favorite);
         menu.addSeparator();
-        JMenuItem reveal = new JMenuItem("エクスプローラーで表示", Icons.folder(14, Theme.MUTED));
+        JMenuItem reveal = new ARXMenuItem("エクスプローラーで表示", Icons.folder(14, Theme.MUTED));
         reveal.addActionListener(event -> reveal(photo.origin()));
         menu.add(reveal);
-        JMenuItem copyPath = new JMenuItem("パスをコピー" + suffix, Icons.clipboard(14, Theme.MUTED));
+        JMenuItem copyPath = new ARXMenuItem("パスをコピー" + suffix, Icons.clipboard(14, Theme.MUTED));
         copyPath.addActionListener(event -> copyPaths(targets));
         menu.add(copyPath);
-        JMenuItem reimport = new JMenuItem("再読み込み" + suffix, Icons.refresh(14, Theme.MUTED));
+        JMenuItem reimport = new ARXMenuItem("再読み込み" + suffix, Icons.refresh(14, Theme.MUTED));
         reimport.addActionListener(event -> {
             cache.clear();
             // scanner.reimport() writes to the catalog (invalidate/ensureFolder).
@@ -1357,10 +1359,10 @@ public final class MainWindow extends JFrame {
         });
         menu.add(reimport);
         menu.addSeparator();
-        JMenuItem remove = new JMenuItem("ライブラリから削除" + suffix, Icons.close(14, Theme.MUTED));
+        JMenuItem remove = new ARXMenuItem("ライブラリから削除" + suffix, Icons.close(14, Theme.MUTED));
         remove.addActionListener(event -> removeFromLibrary(targets));
         menu.add(remove);
-        JMenuItem deleteFromDisk = new JMenuItem("ディスクから削除" + suffix, Icons.trash(14, Theme.DANGER));
+        JMenuItem deleteFromDisk = new ARXMenuItem("ディスクから削除" + suffix, Icons.trash(14, Theme.DANGER));
         deleteFromDisk.setEnabled(targets.stream().noneMatch(Photo::archived));
         deleteFromDisk.addActionListener(event -> deleteFromDisk(targets));
         menu.add(deleteFromDisk);

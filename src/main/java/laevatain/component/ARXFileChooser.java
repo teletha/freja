@@ -65,8 +65,11 @@ public final class ARXFileChooser extends SystemFileChooser {
 
     private int remember(int result) {
         File[] selected = result == APPROVE_OPTION ? getSelectedFiles() : null;
-        File location = selected != null && selected.length > 0 ? selected[0] : getCurrentDirectory();
-        ChooserLocations.remember(key, location);
+        File location = null;
+        if (result == APPROVE_OPTION) {
+            location = selected != null && selected.length > 0 ? selected[0] : getSelectedFile();
+        }
+        ChooserLocations.remember(key, location == null ? getCurrentDirectory() : location);
         return result;
     }
 
