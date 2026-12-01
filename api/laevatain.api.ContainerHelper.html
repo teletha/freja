@@ -19,10 +19,10 @@
 		<link href="https://cdn.jsdelivr.net/npm/ress@4.0.0/dist/ress.min.css" rel="stylesheet"/>
 		<link href="main.css" rel="stylesheet"/>
 	</head>
-	<body class="IB">
-		<header class="u" date="2026-12-01">
-			<h1 class="W"><a href="index.html"><code>Freja</code></a></h1>
-			<nav class="Z"><a href="api/main.html" id="API"><svg class="package">
+	<body class="w">
+		<header class="p" date="2026-12-01">
+			<h1 class="q"><a href="index.html"><code>Freja</code></a></h1>
+			<nav class="r"><a href="api/main.html" id="API"><svg class="package">
 						<use href="main.svg#package"/>
 					</svg>
 				</a><a href="doc/changelog.html" id="Activity"><svg class="activity">
@@ -35,18 +35,18 @@
 						<use href="main.svg#github"/>
 					</svg>
 				</a></nav>
-			<div class="v"><a aria-label="Change color scheme" id="theme"><svg class="sun">
+			<div class="X"><a aria-label="Change color scheme" id="theme"><svg class="sun">
 						<use href="main.svg#sun"/>
 					</svg><svg class="moon">
 						<use href="main.svg#moon"/>
 					</svg>
 				</a></div>
 		</header>
-		<nav class="JB"></nav>
-		<article class="AB" id="Article">
-			<section class="J"><code class="z">laevatain.api</code>
-				<h2 class="Interface EB"><code class="DB">ContainerHelper</code><code class="c">&lt;<code>C</code>&gt;</code></h2>
-				<div class="f">
+		<nav class="K"></nav>
+		<article class="j" id="Article">
+			<section class="N"><code class="U">laevatain.api</code>
+				<h2 class="Interface a"><code class="KB">ContainerHelper</code><code class="s">&lt;<code>C</code>&gt;</code></h2>
+				<div class="h">
 					<ul class="E F">
 						<li><code>C</code><code class="extends"><code><a aria-label="java.awt.Container 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Container.html">Container</a></code></code><span><p>the concrete container type returned by every helper, so chains keep the caller&apos;s type</p></span></li>
 					</ul>
@@ -55,6 +55,7 @@
 						<li><code><a aria-label="laevatain.component.ARXCheckBox" href="api/laevatain.component.ARXCheckBox.html">ARXCheckBox</a></code></li>
 						<li><code><a aria-label="laevatain.component.ARXCheckBoxMenuItem" href="api/laevatain.component.ARXCheckBoxMenuItem.html">ARXCheckBoxMenuItem</a></code></li>
 						<li><code><a aria-label="laevatain.component.ARXComboBox" href="api/laevatain.component.ARXComboBox.html">ARXComboBox</a><code class="parameters"><code>E</code></code></code></li>
+						<li><code><a aria-label="laevatain.component.ARXDivider" href="api/laevatain.component.ARXDivider.html">ARXDivider</a></code></li>
 						<li><code><a aria-label="laevatain.component.ARXFlexPanel" href="api/laevatain.component.ARXFlexPanel.html">ARXFlexPanel</a></code></li>
 						<li><code><a aria-label="laevatain.component.ARXLabel" href="api/laevatain.component.ARXLabel.html">ARXLabel</a></code></li>
 						<li><code><a aria-label="laevatain.component.ARXList" href="api/laevatain.component.ARXList.html">ARXList</a><code class="parameters"><code>E</code></code></code></li>
@@ -95,37 +96,37 @@ Swing&apos;s <code>add</code> methods return void and a class method always wins
 so they cannot be turned into fluent methods under the same name. These helpers use distinct
 names for the chainable variants instead.
 </p></span></section>
-			<section class="J" id="children(java.awt.Component...)">
-				<h2 class="Q"><i class="DEFAULT"><i class="PUBLIC"></i></i><code class="DB">children</code><code class="c">(<code array="var"><a aria-label="java.awt.Component 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Component.html">Component</a></code><code class="parameterName">components</code>)</code><i class="M"><code>C</code></i></h2>
-				<table class="U">
-					<tr class="o">
+			<section class="N" id="children(java.awt.Component...)">
+				<h2 class="y"><i class="DEFAULT"><i class="PUBLIC"></i></i><code class="KB">children</code><code class="s">(<code array="var"><a aria-label="java.awt.Component 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Component.html">Component</a></code><code class="parameterName">components</code>)</code><i class="R"><code>C</code></i></h2>
+				<table class="i">
+					<tr class="J">
 						<td><code array="var"><a aria-label="java.awt.Component 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Component.html">Component</a></code><code class="parameterName">components</code></td>
 						<td><span><p>the children to add</p></span></td>
 					</tr>
-					<tr class="BB">
+					<tr class="CB">
 						<td><code>C</code></td>
 						<td><span><p>this container</p></span></td>
 					</tr>
 				</table><span class="A"><p>Adds components in order, e.g. the rows assembled by a panel constructor.</p></span></section>
-			<section class="J" id="removeChildren()">
-				<h2 class="Q"><i class="DEFAULT"><i class="PUBLIC"></i></i><code class="DB">removeChildren</code><code class="c">()</code><i class="M"><code>C</code></i></h2>
-				<table class="U">
-					<tr class="BB">
+			<section class="N" id="removeChildren()">
+				<h2 class="y"><i class="DEFAULT"><i class="PUBLIC"></i></i><code class="KB">removeChildren</code><code class="s">()</code><i class="R"><code>C</code></i></h2>
+				<table class="i">
+					<tr class="CB">
 						<td><code>C</code></td>
 						<td><span><p>this container</p></span></td>
 					</tr>
 				</table><span class="A"><p>Removes every child. A panel which rebuilds its content calls this before adding new rows.</p></span></section>
 		</article>
-		<aside class="t">
-			<div class="d">
-				<h5 class="X">Methods</h5>
+		<aside class="x">
+			<div class="t">
+				<h5 class="l">Methods</h5>
 				<ul>
-					<li class="HB"><i class="DEFAULT"><i class="PUBLIC"></i></i><code><a href="api/laevatain.api.ContainerHelper.html#children(java.awt.Component...)">children</a></code><code class="c">(<code array="var"><a aria-label="java.awt.Component 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Component.html">Component</a></code><code class="parameterName">components</code>)</code><i class="K"><code>C</code></i></li>
-					<li class="HB"><i class="DEFAULT"><i class="PUBLIC"></i></i><code><a href="api/laevatain.api.ContainerHelper.html#removeChildren()">removeChildren</a></code><code class="c">()</code><i class="K"><code>C</code></i></li>
+					<li class="m"><i class="DEFAULT"><i class="PUBLIC"></i></i><code><a href="api/laevatain.api.ContainerHelper.html#children(java.awt.Component...)">children</a></code><code class="s">(<code array="var"><a aria-label="java.awt.Component 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Component.html">Component</a></code><code class="parameterName">components</code>)</code><i class="FB"><code>C</code></i></li>
+					<li class="m"><i class="DEFAULT"><i class="PUBLIC"></i></i><code><a href="api/laevatain.api.ContainerHelper.html#removeChildren()">removeChildren</a></code><code class="s">()</code><i class="FB"><code>C</code></i></li>
 				</ul>
 			</div>
 		</aside>
-		<footer class="n">
+		<footer class="L">
 			<p>Powered by <a href="https://github.com/teletha/evergarden" target="_">Evergarden</a></p>
 		</footer>
 	</body>

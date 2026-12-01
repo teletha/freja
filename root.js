@@ -154,6 +154,11 @@ const root = {
 			"type": "Class"
 		},
 		{
+			"name": "ARXDivider",
+			"packageName": "laevatain.component",
+			"type": "Class"
+		},
+		{
 			"name": "ARXFileChooser",
 			"packageName": "laevatain.component",
 			"type": "Class"
@@ -497,6 +502,11 @@ const root = {
 			"name": "FileBrowser.Callback",
 			"packageName": "freja.file",
 			"type": "Functional"
+		},
+		{
+			"name": "FileBrowser.ArchiveLocation",
+			"packageName": "freja.file",
+			"type": "Record"
 		},
 		{
 			"name": "FileBrowser.Entry",

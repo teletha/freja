@@ -19,10 +19,10 @@
 		<link href="https://cdn.jsdelivr.net/npm/ress@4.0.0/dist/ress.min.css" rel="stylesheet"/>
 		<link href="main.css" rel="stylesheet"/>
 	</head>
-	<body class="IB">
-		<header class="u" date="2026-12-01">
-			<h1 class="W"><a href="index.html"><code>Freja</code></a></h1>
-			<nav class="Z"><a href="api/main.html" id="API"><svg class="package">
+	<body class="w">
+		<header class="p" date="2026-12-01">
+			<h1 class="q"><a href="index.html"><code>Freja</code></a></h1>
+			<nav class="r"><a href="api/main.html" id="API"><svg class="package">
 						<use href="main.svg#package"/>
 					</svg>
 				</a><a href="doc/changelog.html" id="Activity"><svg class="activity">
@@ -35,18 +35,18 @@
 						<use href="main.svg#github"/>
 					</svg>
 				</a></nav>
-			<div class="v"><a aria-label="Change color scheme" id="theme"><svg class="sun">
+			<div class="X"><a aria-label="Change color scheme" id="theme"><svg class="sun">
 						<use href="main.svg#sun"/>
 					</svg><svg class="moon">
 						<use href="main.svg#moon"/>
 					</svg>
 				</a></div>
 		</header>
-		<nav class="JB"></nav>
-		<article class="AB" id="Article">
-			<section class="J"><code class="z">laevatain.api</code>
-				<h2 class="Interface EB"><code class="DB">InteractionHelper</code><code class="c">&lt;<code>C</code>&gt;</code></h2>
-				<div class="f">
+		<nav class="K"></nav>
+		<article class="j" id="Article">
+			<section class="N"><code class="U">laevatain.api</code>
+				<h2 class="Interface a"><code class="KB">InteractionHelper</code><code class="s">&lt;<code>C</code>&gt;</code></h2>
+				<div class="h">
 					<ul class="E F">
 						<li><code>C</code><code class="extends"><code><a aria-label="javax.swing.JComponent 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/JComponent.html">JComponent</a></code></code><span><p>the concrete component type returned by every helper, so chains keep the caller&apos;s type</p></span></li>
 					</ul>
@@ -55,6 +55,7 @@
 						<li><code><a aria-label="laevatain.component.ARXCheckBox" href="api/laevatain.component.ARXCheckBox.html">ARXCheckBox</a></code></li>
 						<li><code><a aria-label="laevatain.component.ARXCheckBoxMenuItem" href="api/laevatain.component.ARXCheckBoxMenuItem.html">ARXCheckBoxMenuItem</a></code></li>
 						<li><code><a aria-label="laevatain.component.ARXComboBox" href="api/laevatain.component.ARXComboBox.html">ARXComboBox</a><code class="parameters"><code>E</code></code></code></li>
+						<li><code><a aria-label="laevatain.component.ARXDivider" href="api/laevatain.component.ARXDivider.html">ARXDivider</a></code></li>
 						<li><code><a aria-label="laevatain.component.ARXFlexPanel" href="api/laevatain.component.ARXFlexPanel.html">ARXFlexPanel</a></code></li>
 						<li><code><a aria-label="laevatain.component.ARXLabel" href="api/laevatain.component.ARXLabel.html">ARXLabel</a></code></li>
 						<li><code><a aria-label="laevatain.component.ARXList" href="api/laevatain.component.ARXList.html">ARXList</a><code class="parameters"><code>E</code></code></code></li>
@@ -91,95 +92,95 @@
 				</div><span class="A"><p>Fluent helpers for the small interaction settings every control needs: pointer shape, tooltip,
 keyboard focus and a component name. Keeping them in one interface lets a constructor describe a
 control in a single expression instead of scattering setters through the body.</p></span></section>
-			<section class="J" id="clientProperty(java.lang.Object,java.lang.Object)">
-				<h2 class="Q"><i class="DEFAULT"><i class="PUBLIC"></i></i><code class="DB">clientProperty</code><code class="c">(<code><a aria-label="java.lang.Object 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Object.html">Object</a></code><code class="parameterName">key</code>, <code><a aria-label="java.lang.Object 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Object.html">Object</a></code><code class="parameterName">value</code>)</code><i class="M"><code>C</code></i></h2>
-				<table class="U">
-					<tr class="o">
+			<section class="N" id="clientProperty(java.lang.Object,java.lang.Object)">
+				<h2 class="y"><i class="DEFAULT"><i class="PUBLIC"></i></i><code class="KB">clientProperty</code><code class="s">(<code><a aria-label="java.lang.Object 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Object.html">Object</a></code><code class="parameterName">key</code>, <code><a aria-label="java.lang.Object 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Object.html">Object</a></code><code class="parameterName">value</code>)</code><i class="R"><code>C</code></i></h2>
+				<table class="i">
+					<tr class="J">
 						<td><code><a aria-label="java.lang.Object 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Object.html">Object</a></code><code class="parameterName">key</code></td>
 						<td><span><p>the property key</p></span></td>
 					</tr>
-					<tr class="o">
+					<tr class="J">
 						<td><code><a aria-label="java.lang.Object 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Object.html">Object</a></code><code class="parameterName">value</code></td>
 						<td><span><p>the property value, or null to clear it</p></span></td>
 					</tr>
-					<tr class="BB">
+					<tr class="CB">
 						<td><code>C</code></td>
 						<td><span><p>this component</p></span></td>
 					</tr>
 				</table><span class="A"><p>Sets a client property, e.g. a FlatLaf styling key. Keeping this in the chain lets a field
 initializer describe all of its static settings in one expression.</p></span></section>
-			<section class="J" id="cursor(java.awt.Cursor)">
-				<h2 class="Q"><i class="DEFAULT"><i class="PUBLIC"></i></i><code class="DB">cursor</code><code class="c">(<code><a aria-label="java.awt.Cursor 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Cursor.html">Cursor</a></code><code class="parameterName">cursor</code>)</code><i class="M"><code>C</code></i></h2>
-				<table class="U">
-					<tr class="o">
+			<section class="N" id="cursor(java.awt.Cursor)">
+				<h2 class="y"><i class="DEFAULT"><i class="PUBLIC"></i></i><code class="KB">cursor</code><code class="s">(<code><a aria-label="java.awt.Cursor 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Cursor.html">Cursor</a></code><code class="parameterName">cursor</code>)</code><i class="R"><code>C</code></i></h2>
+				<table class="i">
+					<tr class="J">
 						<td><code><a aria-label="java.awt.Cursor 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Cursor.html">Cursor</a></code><code class="parameterName">cursor</code></td>
 						<td><span><p>the cursor to show over this component</p></span></td>
 					</tr>
-					<tr class="BB">
+					<tr class="CB">
 						<td><code>C</code></td>
 						<td><span><p>this component</p></span></td>
 					</tr>
 				</table><span class="A"><p>Sets the pointer shape. Null restores the parent&apos;s cursor.</p></span></section>
-			<section class="J" id="handCursor()">
-				<h2 class="Q"><i class="DEFAULT"><i class="PUBLIC"></i></i><code class="DB">handCursor</code><code class="c">()</code><i class="M"><code>C</code></i></h2>
-				<table class="U">
-					<tr class="BB">
+			<section class="N" id="handCursor()">
+				<h2 class="y"><i class="DEFAULT"><i class="PUBLIC"></i></i><code class="KB">handCursor</code><code class="s">()</code><i class="R"><code>C</code></i></h2>
+				<table class="i">
+					<tr class="CB">
 						<td><code>C</code></td>
 						<td><span><p>this component</p></span></td>
 					</tr>
 				</table><span class="A"><p>Shows the hand pointer used by clickable rows and buttons.</p></span></section>
-			<section class="J" id="tooltip(java.lang.String)">
-				<h2 class="Q"><i class="DEFAULT"><i class="PUBLIC"></i></i><code class="DB">tooltip</code><code class="c">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">text</code>)</code><i class="M"><code>C</code></i></h2>
-				<table class="U">
-					<tr class="o">
+			<section class="N" id="tooltip(java.lang.String)">
+				<h2 class="y"><i class="DEFAULT"><i class="PUBLIC"></i></i><code class="KB">tooltip</code><code class="s">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">text</code>)</code><i class="R"><code>C</code></i></h2>
+				<table class="i">
+					<tr class="J">
 						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">text</code></td>
 						<td><span><p>the tooltip, or null for none</p></span></td>
 					</tr>
-					<tr class="BB">
+					<tr class="CB">
 						<td><code>C</code></td>
 						<td><span><p>this component</p></span></td>
 					</tr>
 				</table><span class="A"><p>Sets the tooltip text. Null removes the tooltip and unregisters its timer.</p></span></section>
-			<section class="J" id="focusable(boolean)">
-				<h2 class="Q"><i class="DEFAULT"><i class="PUBLIC"></i></i><code class="DB">focusable</code><code class="c">(<code>boolean</code><code class="parameterName">focusable</code>)</code><i class="M"><code>C</code></i></h2>
-				<table class="U">
-					<tr class="o">
+			<section class="N" id="focusable(boolean)">
+				<h2 class="y"><i class="DEFAULT"><i class="PUBLIC"></i></i><code class="KB">focusable</code><code class="s">(<code>boolean</code><code class="parameterName">focusable</code>)</code><i class="R"><code>C</code></i></h2>
+				<table class="i">
+					<tr class="J">
 						<td><code>boolean</code><code class="parameterName">focusable</code></td>
 						<td><span><p>true to accept focus</p></span></td>
 					</tr>
-					<tr class="BB">
+					<tr class="CB">
 						<td><code>C</code></td>
 						<td><span><p>this component</p></span></td>
 					</tr>
 				</table><span class="A"><p>Sets whether the component can take the keyboard focus. Display-only labels and renderers
 should refuse it so Tab lands only on actionable controls.</p></span></section>
-			<section class="J" id="name(java.lang.String)">
-				<h2 class="Q"><i class="DEFAULT"><i class="PUBLIC"></i></i><code class="DB">name</code><code class="c">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">name</code>)</code><i class="M"><code>C</code></i></h2>
-				<table class="U">
-					<tr class="o">
+			<section class="N" id="name(java.lang.String)">
+				<h2 class="y"><i class="DEFAULT"><i class="PUBLIC"></i></i><code class="KB">name</code><code class="s">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">name</code>)</code><i class="R"><code>C</code></i></h2>
+				<table class="i">
+					<tr class="J">
 						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">name</code></td>
 						<td><span><p>the name, or null for none</p></span></td>
 					</tr>
-					<tr class="BB">
+					<tr class="CB">
 						<td><code>C</code></td>
 						<td><span><p>this component</p></span></td>
 					</tr>
 				</table><span class="A"><p>Sets the component name used by accessibility tools and UI tests.</p></span></section>
 		</article>
-		<aside class="t">
-			<div class="d">
-				<h5 class="X">Methods</h5>
+		<aside class="x">
+			<div class="t">
+				<h5 class="l">Methods</h5>
 				<ul>
-					<li class="HB"><i class="DEFAULT"><i class="PUBLIC"></i></i><code><a href="api/laevatain.api.InteractionHelper.html#clientProperty(java.lang.Object,java.lang.Object)">clientProperty</a></code><code class="c">(<code><a aria-label="java.lang.Object 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Object.html">Object</a></code><code class="parameterName">key</code>, <code><a aria-label="java.lang.Object 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Object.html">Object</a></code><code class="parameterName">value</code>)</code><i class="K"><code>C</code></i></li>
-					<li class="HB"><i class="DEFAULT"><i class="PUBLIC"></i></i><code><a href="api/laevatain.api.InteractionHelper.html#cursor(java.awt.Cursor)">cursor</a></code><code class="c">(<code><a aria-label="java.awt.Cursor 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Cursor.html">Cursor</a></code><code class="parameterName">cursor</code>)</code><i class="K"><code>C</code></i></li>
-					<li class="HB"><i class="DEFAULT"><i class="PUBLIC"></i></i><code><a href="api/laevatain.api.InteractionHelper.html#handCursor()">handCursor</a></code><code class="c">()</code><i class="K"><code>C</code></i></li>
-					<li class="HB"><i class="DEFAULT"><i class="PUBLIC"></i></i><code><a href="api/laevatain.api.InteractionHelper.html#tooltip(java.lang.String)">tooltip</a></code><code class="c">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">text</code>)</code><i class="K"><code>C</code></i></li>
-					<li class="HB"><i class="DEFAULT"><i class="PUBLIC"></i></i><code><a href="api/laevatain.api.InteractionHelper.html#focusable(boolean)">focusable</a></code><code class="c">(<code>boolean</code><code class="parameterName">focusable</code>)</code><i class="K"><code>C</code></i></li>
-					<li class="HB"><i class="DEFAULT"><i class="PUBLIC"></i></i><code><a href="api/laevatain.api.InteractionHelper.html#name(java.lang.String)">name</a></code><code class="c">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">name</code>)</code><i class="K"><code>C</code></i></li>
+					<li class="m"><i class="DEFAULT"><i class="PUBLIC"></i></i><code><a href="api/laevatain.api.InteractionHelper.html#clientProperty(java.lang.Object,java.lang.Object)">clientProperty</a></code><code class="s">(<code><a aria-label="java.lang.Object 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Object.html">Object</a></code><code class="parameterName">key</code>, <code><a aria-label="java.lang.Object 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Object.html">Object</a></code><code class="parameterName">value</code>)</code><i class="FB"><code>C</code></i></li>
+					<li class="m"><i class="DEFAULT"><i class="PUBLIC"></i></i><code><a href="api/laevatain.api.InteractionHelper.html#cursor(java.awt.Cursor)">cursor</a></code><code class="s">(<code><a aria-label="java.awt.Cursor 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Cursor.html">Cursor</a></code><code class="parameterName">cursor</code>)</code><i class="FB"><code>C</code></i></li>
+					<li class="m"><i class="DEFAULT"><i class="PUBLIC"></i></i><code><a href="api/laevatain.api.InteractionHelper.html#handCursor()">handCursor</a></code><code class="s">()</code><i class="FB"><code>C</code></i></li>
+					<li class="m"><i class="DEFAULT"><i class="PUBLIC"></i></i><code><a href="api/laevatain.api.InteractionHelper.html#tooltip(java.lang.String)">tooltip</a></code><code class="s">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">text</code>)</code><i class="FB"><code>C</code></i></li>
+					<li class="m"><i class="DEFAULT"><i class="PUBLIC"></i></i><code><a href="api/laevatain.api.InteractionHelper.html#focusable(boolean)">focusable</a></code><code class="s">(<code>boolean</code><code class="parameterName">focusable</code>)</code><i class="FB"><code>C</code></i></li>
+					<li class="m"><i class="DEFAULT"><i class="PUBLIC"></i></i><code><a href="api/laevatain.api.InteractionHelper.html#name(java.lang.String)">name</a></code><code class="s">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">name</code>)</code><i class="FB"><code>C</code></i></li>
 				</ul>
 			</div>
 		</aside>
-		<footer class="n">
+		<footer class="L">
 			<p>Powered by <a href="https://github.com/teletha/evergarden" target="_">Evergarden</a></p>
 		</footer>
 	</body>
