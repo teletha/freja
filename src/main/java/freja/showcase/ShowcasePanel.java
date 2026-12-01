@@ -24,6 +24,7 @@ import java.awt.event.MouseEvent;
 import java.awt.geom.RoundRectangle2D;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.regex.Pattern;
 
 import javax.swing.BorderFactory;
 import javax.swing.ButtonGroup;
@@ -33,15 +34,22 @@ import javax.swing.JMenu;
 import javax.swing.JMenuItem;
 import javax.swing.JPanel;
 import javax.swing.JPopupMenu;
+import javax.swing.JScrollPane;
+import javax.swing.JSplitPane;
+import javax.swing.ListSelectionModel;
+import javax.swing.RowFilter;
 import javax.swing.Scrollable;
 import javax.swing.SwingConstants;
+import javax.swing.SwingUtilities;
 import javax.swing.SwingWorker;
 import javax.swing.table.DefaultTableModel;
+import javax.swing.table.TableRowSorter;
 
 import laevatain.component.ARXButton;
 import laevatain.component.ARXCheckBox;
 import laevatain.component.ARXComboBox;
 import laevatain.component.ARXDialog;
+import laevatain.component.ARXFileChooser;
 import laevatain.component.ARXLabel;
 import laevatain.component.ARXList;
 import laevatain.component.ARXMenu;
@@ -51,6 +59,7 @@ import laevatain.component.ARXPopup;
 import laevatain.component.ARXRadioButtonMenuItem;
 import laevatain.component.ARXScrollPane;
 import laevatain.component.ARXSearchField;
+import laevatain.component.ARXSplitPane;
 import laevatain.component.ARXSpinner;
 import laevatain.component.ARXTable;
 import laevatain.component.ARXTextField;
@@ -62,21 +71,13 @@ import laevatain.preference.Theme;
 import laevatain.util.ThemedColor;
 import net.miginfocom.swing.MigLayout;
 
-/**
- * A playground for the ARX widgets.
- * <p>
- * The page is a two-column grid of rounded cards, each grouping related controls under a short
- * title: buttons, inputs, switches, data views, typography and the popup. Everything reports what
- * it
- * did in the status bar at the bottom, so theme changes and interaction states can be checked
- * without opening a dialog.
- * </p>
- */
+/** Interactive ARX demos grouped by use, with feedback in the status bar. */
 public final class ShowcasePanel extends JPanel {
 
-    private final ARXLabel status = new ARXLabel("操作するとここに結果が表示されます");
+    private static final String IDLE_STATUS = "操作するとここに結果が表示されます";
 
-    /** Every popup demo, so the animation switch can retarget all of them. */
+    private final ARXLabel status = new ARXLabel(IDLE_STATUS);
+
     private final List<ARXPopup> popups = new ArrayList<>();
 
     public ShowcasePanel() {
@@ -93,38 +94,56 @@ public final class ShowcasePanel extends JPanel {
     // ------------------------------------------------------------------
 
     private JComponent header() {
-        JPanel header = new JPanel(new MigLayout("insets 24 28 8 28, gap 0 2", "[grow,fill]"));
-        header.setOpaque(false);
-        header.add(label("UI ショーケース", Theme.font(Font.BOLD, 22), Theme.TEXT), "wrap");
-        header.add(label("ARX ウィジェットの見た目と操作をまとめて確認できます", Theme.font(Font.PLAIN, 12), Theme.MUTED));
+        JPanel header = new JPanel(new MigLayout("insets 22 24 16 24, gap 0 4, wrap 1", "[grow,fill]"));
+        header.setBackground(Theme.SURFACE);
+        header.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Theme.BORDER));
+        header.add(label("ARX コンポーネント", Theme.font(Font.BOLD, 11), Theme.ACCENT));
+        header.add(label("UI ショーケース", Theme.font(Font.BOLD, 24), Theme.TEXT));
+        header.add(wrapped("ウィジェットを操作すると、結果が画面下部に表示されます。", Theme.font(Font.PLAIN, 12), Theme.MUTED), "wmin 0");
         return header;
     }
 
     private JComponent body() {
-        JPanel body = new ScrollBody(new MigLayout("insets 16 28 28 28, gap 16, fillx", "[33%,fill][33%,fill][33%,fill]"));
+        JPanel body = new ScrollBody();
         body.setBackground(Theme.BACKGROUND);
 
-        body.add(new Card("ボタン", "バリエーション・アイコン付き・無効状態", buttons()), "grow, aligny top");
-        body.add(new Card("入力", "テキスト・検索・選択", inputs()), "grow, aligny top");
-        body.add(new Card("スイッチ", "オン／オフの切り替え", switches()), "grow, aligny top, wrap");
-        body.add(new Card("タイポグラフィ", "文字の階層とアイコン付きラベル", typography()), "grow, aligny top");
-        body.add(new Card("ポップアップ", "アンカーの上下左右に開きます", popupDemo()), "grow, aligny top");
-        body.add(new Card("コンテキストメニュー", "右クリックで項目・サブメニュー・ラジオ選択を確認できます", contextMenu()), "grow, aligny top, wrap");
-        body.add(new Card("ダイアログ", "中央にモーダル風のパネルを表示します", dialogDemo()), "grow, aligny top");
-        body.add(new Card("トースト", "四隅への通知と進捗表示・キャンセル", toastDemo()), "grow, aligny top");
-        body.add(new Card("リスト", "項目を選択すると結果が表示されます", listWidget()), "grow, aligny top, wrap");
-        body.add(new Card("テーブル", "ヘッダー付きの表", table()), "grow, aligny top, wrap");
+        body.add(section("入力・操作", Icons.pencil(16, Theme.ACCENT)), "span, wrap");
+        body.add(new Card("ボタン", "バリエーション・アイコン付き・無効状態", buttons()), "sgy cardHeights");
+        body.add(new Card("入力", "テキスト・検索・単一選択・複数選択", inputs()), "sgy cardHeights");
+        body.add(new Card("スイッチ", "オン／オフの切り替え", switches()), "sgy cardHeights");
+        body.add(new Card("タイポグラフィ", "文字の階層とアイコン付きラベル", typography()), "sgy cardHeights");
+
+        body.add(section("通知・オーバーレイ", Icons.grid(16, Theme.ACCENT)), "newline, span, wrap, gaptop 8");
+        body.add(new Card("ポップアップ", "アンカーの上下左右に開きます", popupDemo()), "sgy cardHeights");
+        body.add(new Card("コンテキストメニュー", "右クリックでサブメニューやラジオ選択を試せます", contextMenu()), "sgy cardHeights");
+        body.add(new Card("ダイアログ", "情報表示と確認操作", dialogDemo()), "sgy cardHeights");
+        body.add(new Card("トースト", "四隅への通知と進捗表示・キャンセル", toastDemo()), "sgy cardHeights");
+
+        body.add(section("データ・レイアウト", Icons.folder(16, Theme.ACCENT)), "newline, span, wrap, gaptop 8");
+        body.add(new Card("リスト", "項目を選択すると結果が表示されます", listWidget()), "sgy cardHeights");
+        body.add(new Card("テーブル", "検索で絞り込み、列見出しで並べ替え", table()), "sgy cardHeights");
+        body.add(new Card("分割ペイン", "項目を選択し、仕切りをドラッグして幅を調整", splitPaneDemo()), "sgy cardHeights");
+        body.add(new Card("ファイル選択", "ファイルやフォルダを選ぶシステムダイアログ", fileChooserDemo()), "sgy cardHeights");
         return body;
     }
 
+    private static JComponent section(String text, Icon icon) {
+        ARXLabel heading = new ARXLabel(text, icon, SwingConstants.LEADING);
+        heading.setFont(Theme.font(Font.BOLD, 14));
+        heading.setForeground(Theme.TEXT);
+        heading.setIconTextGap(8);
+        return heading;
+    }
+
     private JComponent statusBar() {
-        JPanel bar = new JPanel(new MigLayout("insets 10 28, gap 12", "[][grow,fill]"));
+        JPanel bar = new JPanel(new MigLayout("insets 6 24, gap 12", "[][grow,fill][]"));
         bar.setBackground(Theme.SURFACE);
         bar.setBorder(BorderFactory.createMatteBorder(1, 0, 0, 0, Theme.BORDER));
-        bar.add(label("状態", Theme.font(Font.BOLD, 11), Theme.MUTED));
+        bar.add(label("操作結果", Theme.font(Font.BOLD, 11), Theme.ACCENT));
         status.setFont(Theme.font(Font.PLAIN, 12));
         status.setForeground(Theme.TEXT);
-        bar.add(status);
+        bar.add(status, "wmin 0");
+        bar.add(new ARXButton("クリア", null, ARXButton.Variant.SECONDARY, () -> report(IDLE_STATUS)));
         return bar;
     }
 
@@ -218,13 +237,91 @@ public final class ShowcasePanel extends JPanel {
     }
 
     private JComponent table() {
-        DefaultTableModel model = new DefaultTableModel(new Object[] {"名前", "値"}, 0);
-        for (int i = 0; i < 6; i++) {
-            model.addRow(new Object[] {"項目 " + (char) ('A' + i), String.valueOf(i + 1)});
+        DefaultTableModel model = new DefaultTableModel(new Object[][] {
+                {"海辺", "写真", 24}, {"散歩", "写真", 8}, {"花火", "動画", 3},
+                {"夜景", "写真", 12}, {"旅の記録", "動画", 5}, {"庭", "写真", 16}
+        }, new Object[] {"名前", "種類", "件数"}) {
+            @Override
+            public Class<?> getColumnClass(int column) {
+                return column == 2 ? Integer.class : String.class;
+            }
+
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+        };
+        ARXTable table = new ARXTable(model);
+        TableRowSorter<DefaultTableModel> sorter = new TableRowSorter<>(model);
+        table.setRowSorter(sorter);
+        table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        table.getSelectionModel().addListSelectionListener(event -> {
+            int row = table.getSelectedRow();
+            if (!event.getValueIsAdjusting() && row >= 0) {
+                report("テーブル: " + table.getValueAt(row, 0));
+            }
+        });
+
+        ARXSearchField search = new ARXSearchField("名前・種類を検索", Icons.search(14, Theme.MUTED));
+        ARXLabel count = fieldLabel(model.getRowCount() + " 件");
+        search.onTextChanged(() -> {
+            String query = search.getText().strip();
+            sorter.setRowFilter(query.isEmpty() ? null : RowFilter.regexFilter("(?iu)" + Pattern.quote(query), 0, 1));
+            count.setText(table.getRowCount() + " / " + model.getRowCount() + " 件");
+        });
+        JPanel column = transparent(new MigLayout("insets 0, gap 8, wrap 1", "[grow,fill]"));
+        column.add(search, "wmin 0");
+        column.add(new ARXScrollPane(table), "height 150!, wmin 0");
+        column.add(count);
+        return column;
+    }
+
+    private JComponent splitPaneDemo() {
+        String[] names = {"写真", "動画", "資料"};
+        String[] details = {"旅行や日常の写真をまとめたサンプルです。", "短いクリップや撮影素材のサンプルです。", "制作メモや参考資料のサンプルです。"};
+        ARXList<String> list = new ARXList<>(names);
+        ARXLabel title = label(names[0], Theme.font(Font.BOLD, 13), Theme.TEXT);
+        ARXWrapLabel detail = wrapped(details[0], Theme.font(Font.PLAIN, 12), Theme.MUTED);
+        JPanel preview = transparent(new MigLayout("insets 10, wrap 1", "[grow,fill]"));
+        preview.add(title);
+        preview.add(detail, "wmin 0");
+        list.setSelectedIndex(0);
+        list.addListSelectionListener(event -> {
+            int index = list.getSelectedIndex();
+            if (!event.getValueIsAdjusting() && index >= 0) {
+                title.setText(names[index]);
+                detail.setText(details[index]);
+                report("分割ペイン: " + names[index]);
+            }
+        });
+        ARXSplitPane split = new ARXSplitPane(JSplitPane.HORIZONTAL_SPLIT, new ARXScrollPane(list), preview);
+        split.setContinuousLayout(true);
+        split.setDividerLocation(84);
+        split.setPreferredSize(new Dimension(0, 150));
+        return split;
+    }
+
+    private JComponent fileChooserDemo() {
+        JPanel column = transparent(new MigLayout("insets 0, gap 8, wrap 1", "[grow,fill]"));
+        ARXWrapLabel result = wrapped("選択されていません", Theme.font(Font.PLAIN, 12), Theme.MUTED);
+        column.add(new ARXButton("ファイルを選ぶ", Icons.image(14, Theme.MUTED), ARXButton.Variant.SECONDARY,
+                () -> chooseFile(ARXFileChooser.FILES_ONLY, result)));
+        column.add(new ARXButton("フォルダを選ぶ", Icons.folder(14, Theme.MUTED), ARXButton.Variant.SECONDARY,
+                () -> chooseFile(ARXFileChooser.DIRECTORIES_ONLY, result)));
+        column.add(result, "wmin 0");
+        return column;
+    }
+
+    private void chooseFile(int mode, ARXWrapLabel result) {
+        ARXFileChooser chooser = new ARXFileChooser("showcase");
+        chooser.setFileSelectionMode(mode);
+        if (chooser.showOpenDialog(this) == ARXFileChooser.APPROVE_OPTION) {
+            String path = chooser.getSelectedFile().getAbsolutePath();
+            result.setText(path);
+            report("ファイル選択: " + path);
+        } else {
+            report("ファイル選択をキャンセルしました");
         }
-        ARXScrollPane pane = new ARXScrollPane(new ARXTable(model));
-        pane.setPreferredSize(new Dimension(0, 150));
-        return pane;
     }
 
     private JComponent typography() {
@@ -446,6 +543,7 @@ public final class ShowcasePanel extends JPanel {
 
     private void report(String message) {
         status.setText(message);
+        status.setToolTipText(message);
     }
 
     private static ARXWrapLabel wrapped(String text, Font font, Color color) {
@@ -480,14 +578,14 @@ public final class ShowcasePanel extends JPanel {
     /** A rounded surface with a title, a one-line description and one block of content. */
     private static final class Card extends JPanel {
 
-        private static final int ARC = 24;
+        private static final int ARC = 16;
 
         Card(String title, String description, JComponent content) {
-            super(new MigLayout("insets 18, gap 0 12, wrap 1", "[grow,fill]"));
+            super(new MigLayout("insets 16, gap 0 6, wrap 1", "[grow,fill]"));
             setOpaque(false);
             add(label(title, Theme.font(Font.BOLD, 14), Theme.TEXT), "gapbottom 2");
-            add(wrapped(description, Theme.font(Font.PLAIN, 11), Theme.MUTED), "gapbottom 10, growx, wmin 0");
-            add(content, "growx");
+            add(wrapped(description, Theme.font(Font.PLAIN, 12), Theme.MUTED), "gapbottom 8, wmin 0");
+            add(content, "wmin 0");
         }
 
         @Override
@@ -509,8 +607,33 @@ public final class ShowcasePanel extends JPanel {
     /** The scrolled page: follows the viewport's width so the grid never scrolls sideways. */
     private static final class ScrollBody extends JPanel implements Scrollable {
 
-        ScrollBody(LayoutManager layout) {
-            super(layout);
+        private int columns;
+
+        ScrollBody() {
+            super(new MigLayout());
+            updateColumns(2);
+        }
+
+        @Override
+        public Dimension getPreferredSize() {
+            JScrollPane scroll = (JScrollPane) SwingUtilities.getAncestorOfClass(JScrollPane.class, this);
+            if (scroll != null && scroll.getWidth() > 0) {
+                int width = scroll.getWidth() - scroll.getVerticalScrollBar().getPreferredSize().width;
+                int count = width >= 1440 ? 4 : width >= 740 ? 2 : 1;
+                if (columns != count) {
+                    updateColumns(count);
+                    // Wrapped labels report their new heights after the grid has laid them out.
+                    SwingUtilities.invokeLater(scroll::revalidate);
+                }
+            }
+            return super.getPreferredSize();
+        }
+
+        private void updateColumns(int count) {
+            columns = count;
+            MigLayout layout = (MigLayout) getLayout();
+            layout.setLayoutConstraints("insets 16 24 24 24, gap 14, fillx, wrap " + count);
+            layout.setColumnConstraints("[0,grow,fill,sg cards]".repeat(count));
         }
 
         @Override
