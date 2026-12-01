@@ -39,7 +39,6 @@ import javax.swing.SwingWorker;
 import javax.swing.table.DefaultTableModel;
 
 import laevatain.component.ARXButton;
-import laevatain.component.ARXSpinner;
 import laevatain.component.ARXCheckBox;
 import laevatain.component.ARXComboBox;
 import laevatain.component.ARXDialog;
@@ -47,10 +46,12 @@ import laevatain.component.ARXLabel;
 import laevatain.component.ARXList;
 import laevatain.component.ARXMenu;
 import laevatain.component.ARXMenuItem;
-import laevatain.component.ARXRadioButtonMenuItem;
+import laevatain.component.ARXMultiComboBox;
 import laevatain.component.ARXPopup;
+import laevatain.component.ARXRadioButtonMenuItem;
 import laevatain.component.ARXScrollPane;
 import laevatain.component.ARXSearchField;
+import laevatain.component.ARXSpinner;
 import laevatain.component.ARXTable;
 import laevatain.component.ARXTextField;
 import laevatain.component.ARXToast;
@@ -100,8 +101,7 @@ public final class ShowcasePanel extends JPanel {
     }
 
     private JComponent body() {
-        JPanel body = new ScrollBody(new MigLayout("insets 16 28 28 28, gap 16, fillx",
-                "[33%,fill][33%,fill][33%,fill]"));
+        JPanel body = new ScrollBody(new MigLayout("insets 16 28 28 28, gap 16, fillx", "[33%,fill][33%,fill][33%,fill]"));
         body.setBackground(Theme.BACKGROUND);
 
         body.add(new Card("ボタン", "バリエーション・アイコン付き・無効状態", buttons()), "grow, aligny top");
@@ -109,8 +109,7 @@ public final class ShowcasePanel extends JPanel {
         body.add(new Card("スイッチ", "オン／オフの切り替え", switches()), "grow, aligny top, wrap");
         body.add(new Card("タイポグラフィ", "文字の階層とアイコン付きラベル", typography()), "grow, aligny top");
         body.add(new Card("ポップアップ", "アンカーの上下左右に開きます", popupDemo()), "grow, aligny top");
-        body.add(new Card("コンテキストメニュー", "右クリックで項目・サブメニュー・ラジオ選択を確認できます", contextMenu()),
-                "grow, aligny top, wrap");
+        body.add(new Card("コンテキストメニュー", "右クリックで項目・サブメニュー・ラジオ選択を確認できます", contextMenu()), "grow, aligny top, wrap");
         body.add(new Card("ダイアログ", "中央にモーダル風のパネルを表示します", dialogDemo()), "grow, aligny top");
         body.add(new Card("トースト", "四隅への通知と進捗表示・キャンセル", toastDemo()), "grow, aligny top");
         body.add(new Card("リスト", "項目を選択すると結果が表示されます", listWidget()), "grow, aligny top, wrap");
@@ -146,8 +145,7 @@ public final class ShowcasePanel extends JPanel {
         variants.add(disabled);
         column.add(variants, "wrap");
 
-        JPanel icons = transparent(new MigLayout("insets 0, gap 8, wrap 3",
-                "[grow,fill,sg icon][grow,fill,sg icon][grow,fill,sg icon]"));
+        JPanel icons = transparent(new MigLayout("insets 0, gap 8, wrap 3", "[grow,fill,sg icon][grow,fill,sg icon][grow,fill,sg icon]"));
         icons.add(button("追加", Icons.plus(14, Theme.MUTED), ARXButton.Variant.SECONDARY));
         icons.add(button("更新", Icons.refresh(14, Theme.MUTED), ARXButton.Variant.SECONDARY));
         icons.add(button("削除", Icons.trash(14, Theme.DANGER), ARXButton.Variant.DANGER));
@@ -180,7 +178,12 @@ public final class ShowcasePanel extends JPanel {
         ARXComboBox<String> manyCombo = new ARXComboBox<>(many);
         manyCombo.addActionListener(event -> report("多数の選択: " + manyCombo.getSelectedItem()));
         form.add(fieldLabel("多数の選択"));
-        form.add(manyCombo, "growx, wmin 0");
+        form.add(manyCombo, "growx, wmin 0, wrap");
+
+        ARXMultiComboBox<String> multiCombo = new ARXMultiComboBox<>(new String[] {"りんご", "バナナ", "ぶどう", "みかん", "いちご", "もも"});
+        multiCombo.onSelectionChange(values -> report("複数選択: " + values));
+        form.add(fieldLabel("複数選択"));
+        form.add(multiCombo, "growx, wmin 0");
         return form;
     }
 
@@ -227,8 +230,7 @@ public final class ShowcasePanel extends JPanel {
     private JComponent typography() {
         JPanel column = transparent(new MigLayout("insets 0, gap 0 6", "[grow,fill]"));
         column.add(label("見出しテキスト", Theme.font(Font.BOLD, 18), Theme.TEXT), "wrap");
-        column.add(wrapped("本文テキスト。読みやすさを基準にした標準の大きさです。",
-                Theme.font(Font.PLAIN, 13), Theme.TEXT), "wrap, wmin 0");
+        column.add(wrapped("本文テキスト。読みやすさを基準にした標準の大きさです。", Theme.font(Font.PLAIN, 13), Theme.TEXT), "wrap, wmin 0");
         column.add(label("補足の説明テキスト", Theme.font(Font.PLAIN, 12), Theme.MUTED), "wrap, gapbottom 8");
 
         ARXLabel icon = new ARXLabel("アイコン付きラベル", Icons.folder(16, Theme.MUTED), SwingConstants.LEFT);
@@ -264,8 +266,7 @@ public final class ShowcasePanel extends JPanel {
     private JComponent contextMenu() {
         JPopupMenu menu = new JPopupMenu();
         menu.add(menuItem("開く", Icons.folder(14, Theme.MUTED), () -> report("コンテキストメニュー: 開く")));
-        menu.add(menuItem("コピー", Icons.of("mdi:content-copy", 14, Theme.MUTED),
-                () -> report("コンテキストメニュー: コピー")));
+        menu.add(menuItem("コピー", Icons.of("mdi:content-copy", 14, Theme.MUTED), () -> report("コンテキストメニュー: コピー")));
         menu.addSeparator();
 
         JMenu sort = new ARXMenu("並べ替え");
@@ -285,8 +286,7 @@ public final class ShowcasePanel extends JPanel {
         menu.add(disabled);
         menu.add(menuItem("削除", Icons.trash(14, Theme.DANGER), () -> report("コンテキストメニュー: 削除")));
 
-        ARXButton trigger = new ARXButton("ここを右クリック", null, ARXButton.Variant.SECONDARY,
-                () -> report("左クリックです。右クリックでメニューが開きます"));
+        ARXButton trigger = new ARXButton("ここを右クリック", null, ARXButton.Variant.SECONDARY, () -> report("左クリックです。右クリックでメニューが開きます"));
         trigger.addMouseListener(new MouseAdapter() {
             @Override
             public void mousePressed(MouseEvent event) {
@@ -312,10 +312,8 @@ public final class ShowcasePanel extends JPanel {
 
     private JComponent dialogDemo() {
         JPanel row = transparent(new MigLayout("insets 0, gap 10", "[][]"));
-        row.add(new ARXButton("情報ダイアログ", null, ARXButton.Variant.SECONDARY,
-                () -> messageDialog("情報", "これは ARXDialog のサンプルです。", false)));
-        row.add(new ARXButton("確認ダイアログ", null, ARXButton.Variant.SECONDARY,
-                () -> messageDialog("確認", "この操作を実行しますか？", true)));
+        row.add(new ARXButton("情報ダイアログ", null, ARXButton.Variant.SECONDARY, () -> messageDialog("情報", "これは ARXDialog のサンプルです。", false)));
+        row.add(new ARXButton("確認ダイアログ", null, ARXButton.Variant.SECONDARY, () -> messageDialog("確認", "この操作を実行しますか？", true)));
         return row;
     }
 
@@ -353,14 +351,13 @@ public final class ShowcasePanel extends JPanel {
         options.add(maximum);
         column.add(options, "wrap");
 
-        JPanel actions = transparent(new MigLayout("insets 0, gap 8",
-                "[grow,fill,sg toast][grow,fill,sg toast][grow,fill,sg toast]"));
+        JPanel actions = transparent(new MigLayout("insets 0, gap 8", "[grow,fill,sg toast][grow,fill,sg toast][grow,fill,sg toast]"));
         actions.add(new ARXButton("通知", null, ARXButton.Variant.SECONDARY, () -> {
             ARXToast.setMaxToasts(maximum.intValue());
             showNotice((ARXToast.Corner) corner.getSelectedItem(), seconds(seconds));
         }));
-        actions.add(new ARXButton("進捗タスク", null, ARXButton.Variant.SECONDARY,
-                () -> showProgress((ARXToast.Corner) corner.getSelectedItem())));
+        actions.add(new ARXButton("進捗タスク", null, ARXButton.Variant.SECONDARY, () -> showProgress((ARXToast.Corner) corner
+                .getSelectedItem())));
         actions.add(new ARXButton("画面端", null, ARXButton.Variant.SECONDARY, () -> {
             ARXToast.setMaxToasts(maximum.intValue());
             showScreenNotice((ARXToast.Corner) corner.getSelectedItem(), seconds(seconds));
@@ -374,17 +371,14 @@ public final class ShowcasePanel extends JPanel {
     }
 
     private void showNotice(ARXToast.Corner corner, int timeout) {
-        new ARXToast(this, corner == null ? ARXToast.Corner.BOTTOM_RIGHT : corner)
-                .timeout(timeout)
+        new ARXToast(this, corner == null ? ARXToast.Corner.BOTTOM_RIGHT : corner).timeout(timeout)
                 .show("お知らせ", "これはトースト通知です。", Icons.check(14, Theme.ACCENT));
     }
 
     private void showScreenNotice(ARXToast.Corner corner, int timeout) {
-        new ARXToast(this, corner == null ? ARXToast.Corner.BOTTOM_RIGHT : corner)
-                .screen()
+        new ARXToast(this, corner == null ? ARXToast.Corner.BOTTOM_RIGHT : corner).screen()
                 .timeout(timeout)
-                .show("画面端の通知", "アプリの外、ディスプレイの端に表示します。",
-                        Icons.check(14, Theme.ACCENT));
+                .show("画面端の通知", "アプリの外、ディスプレイの端に表示します。", Icons.check(14, Theme.ACCENT));
     }
 
     private void showProgress(ARXToast.Corner corner) {
@@ -401,8 +395,7 @@ public final class ShowcasePanel extends JPanel {
                 return 100;
             }
         };
-        new ARXToast(this, corner == null ? ARXToast.Corner.BOTTOM_RIGHT : corner)
-                .show(worker, "ファイルを処理中");
+        new ARXToast(this, corner == null ? ARXToast.Corner.BOTTOM_RIGHT : corner).show(worker, "ファイルを処理中");
         worker.execute();
     }
 

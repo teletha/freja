@@ -9,9 +9,7 @@
  */
 package laevatain.component;
 
-import java.awt.BorderLayout;
 import java.awt.Color;
-import java.awt.Component;
 import java.awt.event.ActionEvent;
 import java.awt.event.KeyEvent;
 import java.awt.event.KeyListener;
@@ -27,12 +25,10 @@ import javax.swing.BorderFactory;
 import javax.swing.DefaultListSelectionModel;
 import javax.swing.InputMap;
 import javax.swing.JComboBox;
-import javax.swing.JPanel;
 import javax.swing.JComponent;
 import javax.swing.JList;
 import javax.swing.JScrollPane;
 import javax.swing.KeyStroke;
-import javax.swing.ListCellRenderer;
 import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
 import javax.swing.plaf.basic.ComboPopup;
@@ -62,11 +58,8 @@ final class ARXComboPopup implements ComboPopup {
 
     private final PropertyChangeListener watcher;
 
-    /** Row currently under the pointer; -1 when the pointer is outside the list. */
-    private int hover = -1;
-
     /** Paints the selected and hovered rows edge to edge, using the row renderer for the content. */
-    private final ItemRenderer renderer = new ItemRenderer();
+    private final ARXComboItemRenderer renderer = new ARXComboItemRenderer();
 
     /** Installed on both the combo and its arrow button by BasicComboBoxUI. */
     private final MouseAdapter mouse = new MouseAdapter() {
@@ -161,10 +154,8 @@ final class ARXComboPopup implements ComboPopup {
     }
 
     private void setHover(int index) {
-        if (index != hover) {
-            hover = index;
-            list.repaint();
-        }
+        renderer.hover(index);
+        list.repaint();
     }
 
     private static Color color(String key, String fallback, Color defaultValue) {
@@ -261,42 +252,4 @@ final class ARXComboPopup implements ComboPopup {
         popup.closeImmediately();
     }
 
-    /**
-     * Paints the highlight across the whole row while the delegated content sits inside a padded
-     * border, so the text never touches the popup edges.
-     */
-    private final class ItemRenderer extends JPanel implements ListCellRenderer<Object> {
-
-        private ListCellRenderer<? super Object> delegate;
-
-        ItemRenderer() {
-            super(new BorderLayout());
-            setBorder(BorderFactory.createEmptyBorder(0, 12, 0, 12));
-        }
-
-        void delegate(ListCellRenderer<? super Object> renderer) {
-            this.delegate = renderer;
-        }
-
-        @Override
-        public Component getListCellRendererComponent(JList<? extends Object> list, Object value,
-                int index, boolean selected, boolean focused) {
-            Component content = delegate.getListCellRendererComponent(list, value, index, selected, focused);
-            if (index < 0) {
-                // The combo paints its own value; keep the renderer's usual appearance there.
-                return content;
-            }
-            if (content instanceof JComponent component) {
-                // The wrapper owns the background, so the delegate must not paint one of its own.
-                component.setOpaque(false);
-            }
-            removeAll();
-            add(content, BorderLayout.CENTER);
-            boolean hovered = index == hover;
-            setOpaque(selected || hovered);
-            setBackground(selected ? list.getSelectionBackground()
-                    : color("ARX.hover", "List.selectionBackground", new Color(0xE7EAEF)));
-            return this;
-        }
-    }
 }
