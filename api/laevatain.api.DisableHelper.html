@@ -19,10 +19,10 @@
 		<link href="https://cdn.jsdelivr.net/npm/ress@4.0.0/dist/ress.min.css" rel="stylesheet"/>
 		<link href="main.css" rel="stylesheet"/>
 	</head>
-	<body class="g">
-		<header class="h" date="2026-12-01">
-			<h1 class="Q"><a href="index.html"><code>Freja</code></a></h1>
-			<nav class="m"><a href="api/main.html" id="API"><svg class="package">
+	<body class="l">
+		<header class="f" date="2026-12-01">
+			<h1 class="g"><a href="index.html"><code>Freja</code></a></h1>
+			<nav class="h"><a href="api/main.html" id="API"><svg class="package">
 						<use href="main.svg#package"/>
 					</svg>
 				</a><a href="doc/changelog.html" id="Activity"><svg class="activity">
@@ -35,24 +35,25 @@
 						<use href="main.svg#github"/>
 					</svg>
 				</a></nav>
-			<div class="M"><a aria-label="Change color scheme" id="theme"><svg class="sun">
+			<div class="i"><a aria-label="Change color scheme" id="theme"><svg class="sun">
 						<use href="main.svg#sun"/>
 					</svg><svg class="moon">
 						<use href="main.svg#moon"/>
 					</svg>
 				</a></div>
 		</header>
-		<nav class="k"></nav>
-		<article class="i" id="Article">
-			<section class="GB"><code class="FB">laevatain.api</code>
-				<h2 class="Interface x"><code class="e">DisableHelper</code><code class="CB">&lt;<code>C</code>&gt;</code></h2>
-				<div class="LB">
+		<nav class="c"></nav>
+		<article class="m" id="Article">
+			<section class="O"><code class="AB">laevatain.api</code>
+				<h2 class="Interface k"><code class="HB">DisableHelper</code><code class="d">&lt;<code>C</code>&gt;</code></h2>
+				<div class="FB">
 					<ul class="E F">
 						<li><code>C</code><code class="extends"><code><a aria-label="javax.swing.JComponent 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/JComponent.html">JComponent</a></code></code><span><p>the concrete component type returned by every helper, so chains keep the caller&apos;s type</p></span></li>
 					</ul>
 					<ul class="E I">
 						<li><code><a aria-label="laevatain.component.ARXButton" href="api/laevatain.component.ARXButton.html">ARXButton</a></code></li>
 						<li><code><a aria-label="laevatain.component.ARXCheckBox" href="api/laevatain.component.ARXCheckBox.html">ARXCheckBox</a></code></li>
+						<li><code><a aria-label="laevatain.component.ARXCheckBoxMenuItem" href="api/laevatain.component.ARXCheckBoxMenuItem.html">ARXCheckBoxMenuItem</a></code></li>
 						<li><code><a aria-label="laevatain.component.ARXComboBox" href="api/laevatain.component.ARXComboBox.html">ARXComboBox</a><code class="parameters"><code>E</code></code></code></li>
 						<li><code><a aria-label="laevatain.component.ARXFlexPanel" href="api/laevatain.component.ARXFlexPanel.html">ARXFlexPanel</a></code></li>
 						<li><code><a aria-label="laevatain.component.ARXLabel" href="api/laevatain.component.ARXLabel.html">ARXLabel</a></code></li>
@@ -70,6 +71,7 @@
 						<li><code><a aria-label="laevatain.component.ARXSpinner" href="api/laevatain.component.ARXSpinner.html">ARXSpinner</a></code></li>
 						<li><code><a aria-label="laevatain.component.ARXSplitPane" href="api/laevatain.component.ARXSplitPane.html">ARXSplitPane</a></code></li>
 						<li><code><a aria-label="laevatain.component.ARXTable" href="api/laevatain.component.ARXTable.html">ARXTable</a></code></li>
+						<li><code><a aria-label="laevatain.component.ARXTextArea" href="api/laevatain.component.ARXTextArea.html">ARXTextArea</a></code></li>
 						<li><code><a aria-label="laevatain.component.ARXTextField" href="api/laevatain.component.ARXTextField.html">ARXTextField</a></code></li>
 						<li><code><a aria-label="laevatain.component.ARXToggle" href="api/laevatain.component.ARXToggle.html">ARXToggle</a></code></li>
 						<li><code><a aria-label="laevatain.component.ARXWrapLabel" href="api/laevatain.component.ARXWrapLabel.html">ARXWrapLabel</a></code></li>
@@ -93,14 +95,14 @@ input through the hierarchy but can still paint as enabled under some look and f
 changes only the component it is called on; apply it to each child when the whole subtree must
 look disabled.
 </p></span></section>
-			<section class="GB" id="disabled(boolean)">
-				<h2 class="KB"><i class="DEFAULT"><i class="PUBLIC"></i></i><code class="e">disabled</code><code class="CB">(<code>boolean</code><code class="parameterName">disabled</code>)</code><i class="W"><code>C</code></i></h2>
-				<table class="t">
-					<tr class="V">
+			<section class="O" id="disabled(boolean)">
+				<h2 class="b"><i class="DEFAULT"><i class="PUBLIC"></i></i><code class="HB">disabled</code><code class="d">(<code>boolean</code><code class="parameterName">disabled</code>)</code><i class="T"><code>C</code></i></h2>
+				<table class="Q">
+					<tr class="K">
 						<td><code>boolean</code><code class="parameterName">disabled</code></td>
 						<td><span><p>the disabled state</p></span></td>
 					</tr>
-					<tr class="K">
+					<tr class="L">
 						<td><code>C</code></td>
 						<td><span><p>this component</p></span></td>
 					</tr>
@@ -109,29 +111,29 @@ The name deliberately avoids <code>disable()</code> and <code>enable()</code>: <
 already defines deprecated void methods with those names, and a fluent override with a
 different return type would not compile.
 </p></span></section>
-			<section class="GB" id="enabled(boolean)">
-				<h2 class="KB"><i class="DEFAULT"><i class="PUBLIC"></i></i><code class="e">enabled</code><code class="CB">(<code>boolean</code><code class="parameterName">enabled</code>)</code><i class="W"><code>C</code></i></h2>
-				<table class="t">
-					<tr class="V">
+			<section class="O" id="enabled(boolean)">
+				<h2 class="b"><i class="DEFAULT"><i class="PUBLIC"></i></i><code class="HB">enabled</code><code class="d">(<code>boolean</code><code class="parameterName">enabled</code>)</code><i class="T"><code>C</code></i></h2>
+				<table class="Q">
+					<tr class="K">
 						<td><code>boolean</code><code class="parameterName">enabled</code></td>
 						<td><span><p>the enabled state</p></span></td>
 					</tr>
-					<tr class="K">
+					<tr class="L">
 						<td><code>C</code></td>
 						<td><span><p>this component</p></span></td>
 					</tr>
 				</table><span class="A"><p>Sets the enabled state directly; the canonical setter behind <code><a aria-label="laevatain.api.DisableHelper" href="api/laevatain.api.DisableHelper.html#disabled(boolean)">#disabled(boolean)</a></code>.</p></span></section>
 		</article>
-		<aside class="l">
-			<div class="Z">
-				<h5 class="EB">Methods</h5>
+		<aside class="o">
+			<div class="W">
+				<h5 class="LB">Methods</h5>
 				<ul>
-					<li class="R"><i class="DEFAULT"><i class="PUBLIC"></i></i><code><a href="api/laevatain.api.DisableHelper.html#disabled(boolean)">disabled</a></code><code class="CB">(<code>boolean</code><code class="parameterName">disabled</code>)</code><i class="o"><code>C</code></i></li>
-					<li class="R"><i class="DEFAULT"><i class="PUBLIC"></i></i><code><a href="api/laevatain.api.DisableHelper.html#enabled(boolean)">enabled</a></code><code class="CB">(<code>boolean</code><code class="parameterName">enabled</code>)</code><i class="o"><code>C</code></i></li>
+					<li class="Z"><i class="DEFAULT"><i class="PUBLIC"></i></i><code><a href="api/laevatain.api.DisableHelper.html#disabled(boolean)">disabled</a></code><code class="d">(<code>boolean</code><code class="parameterName">disabled</code>)</code><i class="X"><code>C</code></i></li>
+					<li class="Z"><i class="DEFAULT"><i class="PUBLIC"></i></i><code><a href="api/laevatain.api.DisableHelper.html#enabled(boolean)">enabled</a></code><code class="d">(<code>boolean</code><code class="parameterName">enabled</code>)</code><i class="X"><code>C</code></i></li>
 				</ul>
 			</div>
 		</aside>
-		<footer class="j">
+		<footer class="n">
 			<p>Powered by <a href="https://github.com/teletha/evergarden" target="_">Evergarden</a></p>
 		</footer>
 	</body>

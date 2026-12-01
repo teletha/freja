@@ -189,7 +189,17 @@ const root = {
 			"type": "Class"
 		},
 		{
+			"name": "ARXCheckBoxMenuItem",
+			"packageName": "laevatain.component",
+			"type": "Class"
+		},
+		{
 			"name": "ARXList",
+			"packageName": "laevatain.component",
+			"type": "Class"
+		},
+		{
+			"name": "ARXTextArea",
 			"packageName": "laevatain.component",
 			"type": "Class"
 		},
