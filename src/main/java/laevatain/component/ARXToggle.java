@@ -9,6 +9,8 @@
  */
 package laevatain.component;
 
+import static laevatain.preference.Theme.Key.*;
+
 import java.awt.Color;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
@@ -120,8 +122,8 @@ public final class ARXToggle extends JToggleButton
         try {
             g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
             int y = (getHeight() - HEIGHT) / 2;
-            Color accent = themed("Button.defaultBackground", new Color(0x2E6BE6));
-            Color off = themed("Button.borderColor", new Color(0xC8CDD6));
+            Color accent = themed(TOGGLE_ON, "Button.defaultBackground", new Color(0x2E6BE6));
+            Color off = themed(TOGGLE_OFF, "Button.borderColor", new Color(0xC8CDD6));
             g.setColor(blend(off, accent, position));
             g.fillRoundRect(0, y, WIDTH, HEIGHT, HEIGHT, HEIGHT);
             // Fluent stretches the knob slightly while it is travelling.
@@ -139,8 +141,11 @@ public final class ARXToggle extends JToggleButton
         }
     }
 
-    private static Color themed(String key, Color fallback) {
+    private static Color themed(String key, String fallbackKey, Color fallback) {
         Color value = UIManager.getColor(key);
+        if (value == null) {
+            value = UIManager.getColor(fallbackKey);
+        }
         return value == null ? fallback : value;
     }
 

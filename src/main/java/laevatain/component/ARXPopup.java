@@ -292,6 +292,11 @@ public final class ARXPopup {
         return configure(l -> l.outline(color));
     }
 
+    /** Sets an explicit panel background, including its opacity. */
+    public ARXPopup background(Color color) {
+        return configure(l -> l.background(color));
+    }
+
     /** Sets whether an outside click dismisses the popup. */
     public ARXPopup dismissOnOutsideClick(boolean dismiss) {
         return configure(l -> l.dismissOnOutsideClick(dismiss));
@@ -304,7 +309,7 @@ public final class ARXPopup {
 
     /** Sets the panel's background opacity; 0 is fully transparent, 1 is opaque. */
     public ARXPopup backgroundOpacity(float opacity) {
-        return configure(l -> l.background(ThemedColor.of(BACKGROUND_KEY, BACKGROUND_FALLBACK, Math.max(0f, Math.min(1f, opacity)))));
+        return background(ThemedColor.of(BACKGROUND_KEY, BACKGROUND_FALLBACK, opacity));
     }
 
     /** Returns the popup's content component, creating it if the popup has not been shown yet. */

@@ -131,8 +131,8 @@ public final class TagManager extends JDialog {
         table.setSelectionMode(ListSelectionModel.MULTIPLE_INTERVAL_SELECTION);
         table.setFont(Theme.font(Font.PLAIN, 13));
         table.setBackground(Theme.SURFACE);
-        table.setSelectionBackground(Theme.ACCENT);
-        table.setSelectionForeground(Color.WHITE);
+        table.setSelectionBackground(Theme.ACCENT_SOFT);
+        table.setSelectionForeground(Theme.TEXT);
         table.getColumnModel().getColumn(0).setPreferredWidth(260);
         table.getColumnModel().getColumn(1).setPreferredWidth(110);
         TagRenderer renderer = new TagRenderer();
@@ -334,17 +334,17 @@ public final class TagManager extends JDialog {
             JLabel label = (JLabel) super.getTableCellRendererComponent(table, value, selected, focused, row, column);
             Tag tag = model.tagAt(row);
             label.setFont(Theme.font(Font.PLAIN, 13));
-            label.setForeground(selected ? Color.WHITE : Theme.TEXT);
-            label.setBackground(selected ? Theme.ACCENT : (row % 2 == 0 ? Theme.SURFACE : Theme.BACKGROUND));
+            label.setForeground(Theme.TEXT);
+            label.setBackground(selected ? table.getSelectionBackground() : (row % 2 == 0 ? Theme.SURFACE : Theme.BACKGROUND));
             label.setBorder(BorderFactory.createEmptyBorder(0, 10, 0, 8));
             if (column == 0) {
                 label.setText(tag.name());
-                label.setIcon(Icons.tag(14, selected ? Color.WHITE : TagColors.of(tag.name())));
+                label.setIcon(Icons.tag(14, selected ? Theme.ACCENT_DARK : TagColors.of(tag.name())));
                 label.setHorizontalAlignment(SwingConstants.LEFT);
             } else {
                 label.setText(tag.folderCount() + " フォルダ");
                 label.setIcon(null);
-                label.setForeground(selected ? Color.WHITE : Theme.MUTED);
+                label.setForeground(selected ? table.getSelectionForeground() : Theme.MUTED);
                 label.setHorizontalAlignment(SwingConstants.RIGHT);
             }
             return label;

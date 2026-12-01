@@ -35,6 +35,7 @@ import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
 
+import laevatain.preference.Theme.Key;
 import laevatain.util.ThemedColor;
 
 /**
@@ -125,7 +126,7 @@ public final class ARXDialog {
                 .scaleOrigin(0.5f, 0.5f)
                 .round(28)
                 .shadow(ARXLayer.Shadow.LARGE)
-                .background(ThemedColor.of(BACKGROUND_KEY, BACKGROUND_FALLBACK, 1f))
+                .background(ThemedColor.of(Key.SURFACE, ThemedColor.of(BACKGROUND_KEY, BACKGROUND_FALLBACK)))
                 .dismissOnOutsideClick(false)
                 .closeOnEscape(true);
     }
@@ -255,7 +256,7 @@ public final class ARXDialog {
             setPreferredSize(new Dimension(DIAMETER, DIAMETER));
             setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
             setFocusable(false);
-            setForeground(ThemedColor.of(FOREGROUND_KEY, Color.WHITE, 0.6f));
+            setForeground(ThemedColor.of(Key.TEXT_MUTED, ThemedColor.of(FOREGROUND_KEY, Color.WHITE, 0.6f)));
 
             addMouseListener(new MouseAdapter() {
                 @Override

@@ -88,10 +88,9 @@ public final class PhotoInspector extends JPanel implements ComponentHelper<Phot
     };
     private boolean updating;
     public PhotoInspector() {
-        layout(new MigLayout("insets 0, hideMode 3")).background(Theme.SURFACE).preferredSize(308, 600)
-                .border(BorderFactory.createMatteBorder(0, 1, 0, 0, Theme.BORDER));
+        layout(new MigLayout("insets 0, hideMode 3")).background(Theme.SIDEBAR).preferredSize(308, 600);
         ARXFlexPanel body = new ARXFlexPanel().vertical().gap(0).padding(14, 16, 18, 16);
-        body.setBackground(Theme.SURFACE);
+        body.setBackground(Theme.SIDEBAR);
         body.setOpaque(true);
         body.add(fileName);
         body.add(Box.createVerticalStrut(4));
@@ -194,7 +193,7 @@ public final class PhotoInspector extends JPanel implements ComponentHelper<Phot
         scroll.setBorder(BorderFactory.createEmptyBorder());
         scroll.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
         scroll.getVerticalScrollBar().setUnitIncrement(28);
-        scroll.setBackground(Theme.SURFACE);
+        scroll.setBackground(Theme.SIDEBAR);
         add(scroll, "grow, push");
         DocumentListener changed = new DocumentListener() {
             @Override

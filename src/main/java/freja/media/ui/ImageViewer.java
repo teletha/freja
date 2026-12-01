@@ -146,9 +146,7 @@ final class ImageViewer implements ViewerContent {
             host.ready();
             return;
         }
-        resetView();
-        image = null;
-        loadedPhotoId = -1;
+        // Keep the current frame and its transform until the replacement is ready.
         error = null;
         canvas.repaint();
         Photo requested = target;
@@ -182,9 +180,7 @@ final class ImageViewer implements ViewerContent {
                 error = message;
                 image = result;
                 loadedPhotoId = image == null ? -1 : id;
-                if (image != null) {
-                    zoom = fitScale();
-                }
+                resetView();
                 canvas.repaint();
                 host.ready();
             });
@@ -194,6 +190,8 @@ final class ImageViewer implements ViewerContent {
     @Override
     public void stop() {
         generation++;
+        image = null;
+        loadedPhotoId = -1;
     }
 
     @Override
@@ -226,6 +224,7 @@ final class ImageViewer implements ViewerContent {
     private void resetView() {
         fit = true;
         zoom = 1;
+        dragStart = null;
         panX = 0;
         panY = 0;
     }

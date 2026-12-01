@@ -277,7 +277,7 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
 
     public PhotoGrid(ThumbnailCache cache) {
         this.cache = cache;
-        opaque(true).background(Theme.BACKGROUND)
+        opaque(true).background(Theme.SIDEBAR)
                 .focusable(true)
                 .cursor(Cursor.getDefaultCursor())
                 .border(BorderFactory.createEmptyBorder());
@@ -1286,7 +1286,7 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
             g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
             g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
             g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
-            g.setColor(Theme.BACKGROUND);
+            g.setColor(getBackground());
             g.fillRect(0, 0, getWidth(), getHeight());
             tagHits.clear();
             sortHits.clear();
@@ -1724,12 +1724,9 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
         if (folderHeader && row.groupKey() != null && metaRight - metaX > 24) {
             paintTagChips(g, row.groupKey(), row.tags(), metaX, metaBaseline, metaRight - metaX);
         }
-        int lineStart = textX;
-        int lineEnd = Math.max(lineStart, getWidth() - OUTER);
         if (!sticky) {
             g.setColor(Theme.BORDER);
-            g.setStroke(new BasicStroke(1f));
-            g.drawLine(lineStart, y + HEADER_HEIGHT - 1, lineEnd, y + HEADER_HEIGHT - 1);
+            g.fillRect(0, y + HEADER_HEIGHT - 1, getWidth(), 1);
         }
     }
 

@@ -85,7 +85,7 @@ public final class ShowcasePanel extends JPanel {
         setBackground(Theme.BACKGROUND);
 
         add(header(), BorderLayout.NORTH);
-        add(new ARXScrollPane(body()), BorderLayout.CENTER);
+        add(new ARXScrollPane(body()).background(Theme.BACKGROUND), BorderLayout.CENTER);
         add(statusBar(), BorderLayout.SOUTH);
     }
 
@@ -95,7 +95,7 @@ public final class ShowcasePanel extends JPanel {
 
     private JComponent header() {
         JPanel header = new JPanel(new MigLayout("insets 22 24 16 24, gap 0 4, wrap 1", "[grow,fill]"));
-        header.setBackground(Theme.SURFACE);
+        header.setBackground(Theme.BACKGROUND);
         header.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Theme.BORDER));
         header.add(label("ARX コンポーネント", Theme.font(Font.BOLD, 11), Theme.ACCENT));
         header.add(label("UI ショーケース", Theme.font(Font.BOLD, 24), Theme.TEXT));
@@ -137,7 +137,7 @@ public final class ShowcasePanel extends JPanel {
 
     private JComponent statusBar() {
         JPanel bar = new JPanel(new MigLayout("insets 6 24, gap 12", "[][grow,fill][]"));
-        bar.setBackground(Theme.SURFACE);
+        bar.setBackground(Theme.BACKGROUND);
         bar.setBorder(BorderFactory.createMatteBorder(1, 0, 0, 0, Theme.BORDER));
         bar.add(label("操作結果", Theme.font(Font.BOLD, 11), Theme.ACCENT));
         status.setFont(Theme.font(Font.PLAIN, 12));

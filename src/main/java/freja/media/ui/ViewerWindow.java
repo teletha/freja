@@ -275,7 +275,7 @@ public final class ViewerWindow extends JDialog implements ViewerHost {
         metadata.setFont(Theme.font(Font.PLAIN, 12));
         metadata.setHorizontalAlignment(JLabel.CENTER);
         imageBottom.setOpaque(true);
-        imageBottom.setBackground(new Color(0, 0, 0, 120));
+        imageBottom.setBackground(Theme.VIEWER);
         imageBottom.add(slideshow);
         imageBottom.grow(metadata);
 
@@ -308,15 +308,14 @@ public final class ViewerWindow extends JDialog implements ViewerHost {
         toastHost.spacer();
 
         helpPanel.setOpaque(true);
-        helpPanel.setBackground(new Color(32, 32, 32));
+        helpPanel.setBackground(Theme.VIEWER_PANEL);
         JEditorPane helpText = new JEditorPane("text/html", helpHtml());
         helpText.setEditable(false);
-        helpText.setOpaque(true);
-        helpText.setBackground(new Color(32, 32, 32));
+        helpText.setOpaque(false);
         helpText.putClientProperty(JEditorPane.HONOR_DISPLAY_PROPERTIES, true);
         JScrollPane helpScroll = new ARXScrollPane(helpText);
         helpScroll.setBorder(BorderFactory.createEmptyBorder());
-        helpScroll.getViewport().setOpaque(false);
+        helpScroll.setOpaque(false);
         helpPanel.fill(helpScroll);
         JButton closeHelp = new JButton("閉じる");
         closeHelp.setForeground(Color.WHITE);
@@ -445,10 +444,10 @@ public final class ViewerWindow extends JDialog implements ViewerHost {
         index = next;
         photo = photos.get(index);
         long token = generation.incrementAndGet();
-        if (content != null) {
+        boolean video = photo.isVideo();
+        if (content != null && (content != images || video)) {
             content.stop();
         }
-        boolean video = photo.isVideo();
         content = video ? videos : images;
         images.component().setVisible(!video);
         videos.component().setVisible(video);
@@ -615,7 +614,7 @@ public final class ViewerWindow extends JDialog implements ViewerHost {
     private static String helpHtml() {
         StringBuilder html = new StringBuilder("""
                 <html><head><style>
-                body { background-color:#202020; color:#dddddd; font-family:sans-serif; }
+                body { color:#dddddd; font-family:sans-serif; }
                 h1 { color:white; font-size:22px; margin:0 0 18px 0; }
                 h2 { color:#aaaaaa; font-size:13px; font-weight:normal; margin:14px 0 6px 0; }
                 table { width:100%; border-collapse:collapse; }

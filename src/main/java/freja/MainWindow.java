@@ -100,6 +100,7 @@ import laevatain.component.ARXMenu;
 import laevatain.component.ARXMenuItem;
 import laevatain.component.ARXPanel;
 import laevatain.component.ARXScrollPane;
+import laevatain.component.ARXSplitPane;
 import laevatain.component.ARXSearchField;
 import laevatain.preference.Icons;
 import laevatain.preference.Preferences;
@@ -180,7 +181,7 @@ public final class MainWindow extends JFrame {
     /**
      * Read before the split pane fires initial layout events that would overwrite the preference.
      */
-    private int savedSidebarDivider;
+    private int sidebarDivider;
 
     private final Timer refreshTimer;
 
@@ -301,21 +302,22 @@ public final class MainWindow extends JFrame {
 
     private void buildUi() {
         setLayout(new MigLayout("insets 0, gap 0, hideMode 3"));
-        JPanel main = new ARXPanel(new MigLayout("insets 0, gap 0, hideMode 3"));
+        JPanel main = new ARXPanel(new MigLayout("insets 0, gap 0, hideMode 3")).background(Theme.SIDEBAR);
         main.add(toolbar(), "dock north, growx");
         JScrollPane scroll = new ARXScrollPane(grid);
         scroll.setBorder(BorderFactory.createEmptyBorder());
-        scroll.setBackground(Theme.BACKGROUND);
-        scroll.getViewport().setBackground(Theme.BACKGROUND);
+        scroll.setBackground(Theme.SIDEBAR);
         scroll.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
         scroll.setVerticalScrollBarPolicy(ScrollPaneConstants.VERTICAL_SCROLLBAR_NEVER);
         scroll.getVerticalScrollBar().setUnitIncrement(42);
-        JPanel content = new ARXPanel(new MigLayout("insets 0, hideMode 3"));
+        JPanel content = new ARXPanel(new MigLayout("insets 0, hideMode 3")).background(Theme.SIDEBAR);
+        center.setBackground(Theme.SIDEBAR);
         content.add(scroll, "grow, push");
         center.add(content, "grid");
         center.add(welcome(), "welcome");
         inspector.setMinimumSize(new Dimension(280, 320));
-        split = new javax.swing.JSplitPane(javax.swing.JSplitPane.HORIZONTAL_SPLIT, center, inspector);
+        split = new ARXSplitPane(javax.swing.JSplitPane.HORIZONTAL_SPLIT, center, inspector).lineDivider();
+        split.setBackground(Theme.SIDEBAR);
         split.setBorder(BorderFactory.createEmptyBorder());
         split.setDividerSize(1);
         split.setResizeWeight(1.0);
@@ -324,21 +326,17 @@ public final class MainWindow extends JFrame {
         main.add(statusBar(), "dock south, growx");
         sidebar.setMinimumSize(new Dimension(180, 0));
         main.setMinimumSize(new Dimension(420, 0));
-        sidebarSplit = new javax.swing.JSplitPane(javax.swing.JSplitPane.HORIZONTAL_SPLIT, sidebar, main);
+        sidebarSplit = new ARXSplitPane(javax.swing.JSplitPane.HORIZONTAL_SPLIT, sidebar, main).lineDivider();
+        sidebarSplit.setBackground(Theme.SIDEBAR);
         sidebarSplit.setBorder(BorderFactory.createEmptyBorder());
         sidebarSplit.setDividerSize(5);
         sidebarSplit.setResizeWeight(0.0);
         sidebarSplit.setContinuousLayout(true);
-        sidebarSplit.setBackground(Theme.BORDER);
-        savedSidebarDivider = WindowSettings.sidebarDivider();
+        sidebarDivider = Math.max(180, WindowSettings.sidebarDivider());
+        sidebarSplit.setDividerLocation(sidebarDivider);
         sidebarSplit.addPropertyChangeListener(javax.swing.JSplitPane.DIVIDER_LOCATION_PROPERTY, event -> {
-            int location = sidebarSplit.getDividerLocation();
-            // The initial layout reports 0. Persisting that would destroy the saved position.
-            if (location > 0 && sidebarSplit.isShowing()) {
-                WindowSettings.sidebarDivider(location);
-                if (fileManager != null) {
-                    fileManager.setTabWidth(location);
-                }
+            if (sidebarSplit.isShowing()) {
+                syncSidebarDivider(sidebarSplit.getDividerLocation());
             }
         });
         panes = new ARXPanel(new java.awt.CardLayout());
@@ -408,7 +406,13 @@ public final class MainWindow extends JFrame {
             public void filesChanged() {
                 scanner.scanAll();
             }
+
+            @Override
+            public void dividerMoved(int location) {
+                syncSidebarDivider(location);
+            }
         });
+        fileManager.setDividerLocation(sidebarDivider);
         panes.add(fileManager, "files");
         panes.add(new ShowcasePanel(), "showcase");
         add(panes, "grow, push");
@@ -475,6 +479,17 @@ public final class MainWindow extends JFrame {
         }
         panes.revalidate();
         panes.repaint();
+    }
+
+    private void syncSidebarDivider(int location) {
+        if (location > 0 && location != sidebarDivider) {
+            sidebarDivider = location;
+            WindowSettings.sidebarDivider(location);
+            if (sidebarSplit.getDividerLocation() != location) {
+                sidebarSplit.setDividerLocation(location);
+            }
+            fileManager.setDividerLocation(location);
+        }
     }
 
     private final class ActivityButton extends JPanel {
@@ -585,7 +600,7 @@ public final class MainWindow extends JFrame {
 
     private JComponent statusBar() {
         JPanel bar = new ARXPanel(new MigLayout("insets 6 14 6 14, gap 12, hideMode 3"));
-        bar.setBackground(Theme.SURFACE);
+        bar.setBackground(Theme.SIDEBAR);
         bar.setBorder(BorderFactory.createMatteBorder(1, 0, 0, 0, Theme.BORDER));
         JPanel left = new ARXFlexPanel().gap(0);
         left.add(statusMessage);
@@ -603,7 +618,7 @@ public final class MainWindow extends JFrame {
 
     private JComponent welcome() {
         JPanel outer = new ARXPanel(new MigLayout("insets 0, fill, hideMode 3"));
-        outer.setBackground(Theme.BACKGROUND);
+        outer.setBackground(Theme.SIDEBAR);
         JPanel card = new ARXPanel(new MigLayout("insets 20, gap 0, flowy, alignx center, hideMode 3"));
         card.setOpaque(false);
         JLabel icon = new ARXLabel(Icons.image(72, Theme.ACCENT));
@@ -868,9 +883,6 @@ public final class MainWindow extends JFrame {
         boolean scanOnStartup = WindowSettings.get().scanOnStartup.get();
         boolean sweep = WindowSettings.get().scanSweep.get();
         tasks.execute(() -> scanner.start(true, scanOnStartup, sweep), () -> {
-            if (sidebarSplit != null && sidebarSplit.getWidth() > 0 && savedSidebarDivider > 0) {
-                sidebarSplit.setDividerLocation(Math.max(180, savedSidebarDivider));
-            }
             if (split != null && split.getWidth() > 0) {
                 boolean visible = WindowSettings.get().inspectorVisible.get();
                 if (visible != inspector.isVisible()) {
@@ -2066,9 +2078,6 @@ public final class MainWindow extends JFrame {
         settings.thumbSize.set(zoom.getValue());
         if (mode != Sidebar.Mode.FOLDER) {
             settings.sortOrder.set(viewSort.name());
-        }
-        if (sidebarSplit != null && sidebarSplit.getWidth() > 0 && sidebarSplit.getDividerLocation() > 0) {
-            WindowSettings.sidebarDivider(sidebarSplit.getDividerLocation());
         }
         boolean maximized = (getExtendedState() & MAXIMIZED_BOTH) != 0;
         settings.windowMaximized.set(maximized);

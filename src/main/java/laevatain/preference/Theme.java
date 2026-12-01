@@ -27,6 +27,7 @@ import java.util.function.Function;
 import javax.swing.ToolTipManager;
 import javax.swing.UIDefaults;
 import javax.swing.UIManager;
+import javax.swing.plaf.ColorUIResource;
 
 import com.formdev.flatlaf.FlatDarkLaf;
 import com.formdev.flatlaf.FlatLaf;
@@ -61,9 +62,23 @@ public final class Theme {
     private record Palette(Color background, Color surface, Color sidebar, Color border, Color text, Color muted, Color faint, Color accent, Color accentSoft, Color accentDark, Color gold, Color danger, Color hover, Color viewer, Color viewerPanel) {
     }
 
-    private static final Palette LIGHT = new Palette(new Color(0xF7F8FA), Color.WHITE, new Color(0xF1F3F6), new Color(0xE2E5EA), new Color(0x25282D), new Color(0x7B818B), new Color(0xA8ADB5), new Color(0x2E6BE6), new Color(0xE8F0FE), new Color(0x1F52B8), new Color(0xE9A800), new Color(0xC43D3D), new Color(0xE7EAEF), new Color(0x0D0E10), new Color(0x1A1C20));
+    private static final Color LIGHT_BACKGROUND = new Color(0xF4F6FA);
 
-    private static final Palette DARK = new Palette(new Color(0x15171B), new Color(0x1E2127), new Color(0x191C21), new Color(0x30343C), new Color(0xE7E9ED), new Color(0x9AA1AA), new Color(0x666D77), new Color(0x6C9BFF), new Color(0x25344D), new Color(0xB8CDFF), new Color(0xF1B64A), new Color(0xFF7676), new Color(0x282C33), new Color(0x0D0E10), new Color(0x1A1C20));
+    private static final Palette LIGHT = new Palette(
+            LIGHT_BACKGROUND, Color.WHITE, LIGHT_BACKGROUND, new Color(0xD6DEEA), // surfaces
+            new Color(0x192437), new Color(0x4E5D73), new Color(0x606E84), // text
+            new Color(0x2859CB), new Color(0xDCE7FF), new Color(0x2049A7), // accent
+            new Color(0x8C5808), new Color(0xB62F43), new Color(0xE3E9F3),
+            new Color(0x0E0F11), new Color(0x1B1D20)); // neutral image viewer
+
+    private static final Palette DARK = new Palette(
+            new Color(0x151922), new Color(0x222834), new Color(0x1A1F2A), new Color(0x394352),
+            new Color(0xEDF1F7), new Color(0xB0BBCE), new Color(0x9AA8BF),
+            new Color(0x9AB8FF), new Color(0x303F64), new Color(0xC1D2FF),
+            new Color(0xF3C36B), new Color(0xFF95A3), new Color(0x2D3544),
+            new Color(0x0E0F11), new Color(0x1B1D20));
+
+    private static final Color LIGHT_BUTTON_HOVER = new Color(0xC9DAFA);
 
     private static volatile Palette palette = LIGHT;
 
@@ -81,13 +96,13 @@ public final class Theme {
     public record ThemeInfo(String id, String name, boolean dark, boolean builtin) {
     }
 
-    /** The application background. */
+    /** The canvas behind page content and its toolbars and status bars. */
     public static final Color BACKGROUND = dynamic(p -> p.background);
 
-    /** The background of cards, panels and the toolbar. */
+    /** The raised background of cards and inspectors. */
     public static final Color SURFACE = dynamic(p -> p.surface);
 
-    /** The navigation sidebar background. */
+    /** The background reserved for navigation rails and sidebars. */
     public static final Color SIDEBAR = dynamic(p -> p.sidebar);
 
     /** Hairline borders. */
@@ -126,10 +141,9 @@ public final class Theme {
     }
 
     /**
-     * The accent tint which paints a selected navigation row. A stronger tint than
-     * {@link #ACCENT_SOFT} so the active row is obvious at a glance.
+     * The accent wash which paints a selected navigation row.
      */
-    public static final Color SELECTION = dynamic(p -> tint(p.accent, 80));
+    public static final Color SELECTION = dynamic(p -> p == LIGHT || p == DARK ? p.accentSoft : tint(p.accent, 80));
 
     /** The accent used for a tinted, secondary-emphasis button. */
     public static final Color TINT_HOVER = dynamic(p -> mix(p.accentSoft, p.accent, 0.18));
@@ -137,7 +151,7 @@ public final class Theme {
     /** The full screen viewer background. */
     public static final Color VIEWER = dynamic(p -> p.viewer);
 
-    /** The full screen viewer toolbar and footer. */
+    /** The full screen viewer's raised controls and help panel. */
     public static final Color VIEWER_PANEL = dynamic(p -> p.viewerPanel);
 
     private static String fontFamily;
@@ -389,6 +403,17 @@ public final class Theme {
         Palette base = dark ? DARK : LIGHT;
         boolean builtin = THEME_LIGHT.equals(themeId) || THEME_DARK.equals(themeId);
         palette = builtin ? base : readPalette(base, dark);
+        Color primary = builtin && dark ? new Color(0x365EC2) : ACCENT;
+        Color primaryHover = builtin && dark ? new Color(0x3C66CC) : ACCENT_DARK;
+        if (builtin) {
+            applyBuiltinColors(UIManager.getLookAndFeelDefaults(), base, primary, primaryHover);
+            if (!dark) {
+                UIManager.getLookAndFeelDefaults().put(Key.BUTTON_NEUTRAL_RESTING_CONTRAST, 1.07);
+                UIManager.getLookAndFeelDefaults().put(Key.BUTTON_NEUTRAL_HOVER_CONTRAST, 1.18);
+            }
+        }
+        UIManager.put(Key.TOGGLE_ON, builtin ? (dark ? new Color(0x4A74D9) : base.accent) : null);
+        UIManager.put(Key.TOGGLE_OFF, builtin ? (dark ? new Color(0x74829A) : base.faint) : null);
         UIManager.put("Component.arc", 10);
         UIManager.put("Button.arc", 10);
         UIManager.put("TextComponent.arc", 10);
@@ -396,28 +421,27 @@ public final class Theme {
         UIManager.put("ScrollBar.thumbArc", 999);
         UIManager.put("ScrollBar.showButtons", false);
         UIManager.put("ScrollBar.trackArc", 999);
-        UIManager.put("ToolBar.background", palette.sidebar);
         // FlatLaf paints toolbar buttons with its own toolbar hover colour. Point both that key and
         // the ARX blended hover at the same shade derived from the sidebar background. These are
         // dynamic colours, so components which captured them while being built still follow a
         // later light/dark switch instead of freezing the palette of their birth.
         UIManager.put("ToolBar.background", SIDEBAR);
-        Color hover = hoverShade(palette.sidebar);
+        Color hover = dynamic(Theme::buttonHover);
         UIManager.put("Button.toolbar.hoverBackground", hover);
         UIManager.put("Button.toolbar.hoverForeground", TEXT);
-        UIManager.put(Key.BUTTON_HOVER_BACKGROUND, dynamic(p -> hoverShade(p.sidebar)));
+        UIManager.put(Key.BUTTON_HOVER_BACKGROUND, hover);
         UIManager.put("SplitPane.dividerSize", 1);
         UIManager.put("Table.showHorizontalLines", false);
         UIManager.put("Component.focusColor", ACCENT);
-        UIManager.put("Button.defaultBackground", ACCENT);
+        UIManager.put("Button.defaultBackground", primary);
         UIManager.put("Button.defaultForeground", Color.WHITE);
-        UIManager.put("Button.defaultHoverBackground", ACCENT_DARK);
+        UIManager.put("Button.defaultHoverBackground", primaryHover);
         UIManager.put("Button.defaultHoverForeground", Color.WHITE);
         // A softer accent role for emphasized-but-not-primary actions (see ARXButton.TINTED).
         UIManager.put(Key.BUTTON_TINTED_BACKGROUND, ACCENT_SOFT);
         UIManager.put(Key.BUTTON_TINTED_HOVER_BACKGROUND, TINT_HOVER);
         UIManager.put(Key.BUTTON_TINTED_FOREGROUND, ACCENT_DARK);
-        UIManager.put(Key.BUTTON_TINTED_HOVER_FOREGROUND, ACCENT);
+        UIManager.put(Key.BUTTON_TINTED_HOVER_FOREGROUND, builtin ? ACCENT_DARK : ACCENT);
         // Toggle buttons reuse the navigation list's selection wash: enough colour to read as
         // active, but light enough that the normal text colour keeps strong contrast.
         UIManager.put(Key.BUTTON_SELECTED_BACKGROUND, SELECTION);
@@ -472,6 +496,70 @@ public final class Theme {
         UIManager.put(Key.NAV_ICON_SIZE, 15);
         UIManager.put(Key.FONT_SECTION, font(Font.BOLD, 11));
         FlatLaf.updateUI();
+    }
+
+    /** Gives standard Swing controls the same colours as the built-in ARX palette. */
+    private static void applyBuiltinColors(UIDefaults defaults, Palette p, Color primary, Color primaryHover) {
+        Color controlBorder = mix(p.border, p.faint, 0.18);
+        Color tableDivider = mix(p.surface, p.border, 0.55);
+        putColors(defaults, p.background, "Panel.background", "Viewport.background", "ScrollPane.background",
+                "MenuBar.background", "TitlePane.background", "TitlePane.inactiveBackground", "ScrollBar.track");
+        putColors(defaults, p.surface, "TextField.background", "FormattedTextField.background", "PasswordField.background",
+                "TextArea.background", "ComboBox.background", "ComboBox.buttonBackground", "ComboBox.buttonEditableBackground",
+                "Spinner.background", "Spinner.buttonBackground", "List.background", "Table.background",
+                "Tree.background", "Tree.textBackground", "PopupMenu.background", "OptionPane.background", "ToolTip.background");
+        putColors(defaults, p == LIGHT ? new Color(0xEFF3F9) : p.surface, "Button.background");
+        putColors(defaults, p.sidebar, "TableHeader.background");
+        putColors(defaults, p.text, "Label.foreground", "Button.foreground", "TextField.foreground",
+                "FormattedTextField.foreground", "PasswordField.foreground", "TextArea.foreground",
+                "ComboBox.foreground", "Spinner.foreground", "List.foreground", "Table.foreground", "TableHeader.foreground",
+                "Tree.foreground", "Tree.textForeground", "CheckBox.foreground", "RadioButton.foreground",
+                "Menu.foreground", "MenuItem.foreground", "CheckBoxMenuItem.foreground", "RadioButtonMenuItem.foreground",
+                "TitlePane.foreground", "ToolTip.foreground", "OptionPane.messageForeground");
+        putColors(defaults, p.muted, "TextField.placeholderForeground", "TitlePane.inactiveForeground",
+                "ComboBox.buttonArrowColor", "Spinner.buttonArrowColor");
+        putColors(defaults, p.border, "PopupMenu.borderColor", "Separator.foreground");
+        putColors(defaults, tableDivider, "Table.gridColor", "TableHeader.separatorColor", "TableHeader.bottomSeparatorColor");
+        putColors(defaults, controlBorder, "Component.borderColor", "Button.borderColor",
+                "ComboBox.buttonSeparatorColor", "Spinner.buttonSeparatorColor");
+        putColors(defaults, p.faint, "CheckBox.icon.borderColor", "ScrollBar.thumb");
+        putColors(defaults, p.muted, "ScrollBar.hoverThumbColor", "ScrollBar.pressedThumbColor");
+        putColors(defaults, p.accent, "Component.accentColor", "Component.linkColor", "Component.focusedBorderColor",
+                "Button.focusedBorderColor", "Button.hoverBorderColor");
+        putColors(defaults, p.danger, "Component.error.borderColor", "Component.error.focusedBorderColor");
+        putColors(defaults, buttonHover(p), "Button.hoverBackground");
+        putColors(defaults, p.hover, "Button.focusedBackground", "ProgressBar.background");
+        putColors(defaults, p.accentSoft, "Button.pressedBackground", "Button.toolbar.pressedBackground",
+                "Button.toolbar.selectedBackground", "Button.selectedBackground");
+        putColors(defaults, p.text, "ProgressBar.selectionBackground");
+        putColors(defaults, primary, "Button.default.background", "Button.default.borderColor", "ProgressBar.foreground",
+                "CheckBox.icon.selectedBackground", "CheckBox.icon.selectedBorderColor");
+        putColors(defaults, primaryHover, "Button.default.hoverBackground", "Button.default.focusedBackground",
+                "Button.default.pressedBackground", "Button.default.hoverBorderColor", "Button.default.focusedBorderColor");
+        putColors(defaults, Color.WHITE, "Button.default.foreground", "CheckBox.icon.checkmarkColor", "ProgressBar.selectionForeground");
+        for (String control : List.of("List", "Table", "Tree")) {
+            putColors(defaults, p.accentSoft, control + ".selectionBackground");
+            putColors(defaults, p.hover, control + ".selectionInactiveBackground");
+            putColors(defaults, p.text, control + ".selectionForeground", control + ".selectionInactiveForeground");
+        }
+        for (String control : List.of("TextField", "FormattedTextField", "PasswordField", "TextArea")) {
+            putColors(defaults, p.accentSoft, control + ".selectionBackground");
+            putColors(defaults, p.text, control + ".selectionForeground", control + ".caretForeground");
+        }
+    }
+
+    private static void putColors(UIDefaults defaults, Color color, String... keys) {
+        ColorUIResource resource = new ColorUIResource(color);
+        for (String key : keys) {
+            defaults.put(key, resource);
+        }
+    }
+
+    private static Color buttonHover(Palette palette) {
+        if (palette == LIGHT) {
+            return LIGHT_BUTTON_HOVER;
+        }
+        return palette == DARK ? palette.hover : hoverShade(palette.sidebar);
     }
 
     /**
@@ -709,6 +797,10 @@ public final class Theme {
 
         public static final String HOVER = "ARX.hover";
 
+        public static final String TOGGLE_ON = "ARXToggle.onBackground";
+
+        public static final String TOGGLE_OFF = "ARXToggle.offBackground";
+
         public static final String FONT_TITLE = "ARX.font.title";
 
         public static final String FONT_GROUP = "ARX.font.group";
@@ -733,6 +825,10 @@ public final class Theme {
         public static final String BUTTON_PADDING = "ARXButton.padding";
 
         public static final String BUTTON_HOVER_BACKGROUND = "ARXButton.hoverBackground";
+
+        public static final String BUTTON_NEUTRAL_RESTING_CONTRAST = "ARXButton.neutralRestingContrast";
+
+        public static final String BUTTON_NEUTRAL_HOVER_CONTRAST = "ARXButton.neutralHoverContrast";
 
         public static final String BUTTON_TINTED_BACKGROUND = "ARXButton.tintedBackground";
 

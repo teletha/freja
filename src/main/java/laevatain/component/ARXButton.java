@@ -257,15 +257,24 @@ public class ARXButton extends JButton implements ComponentHelper<ARXButton>, Bu
         if (blendWithParent && !selected && !hovering) {
             return surface;
         }
-        double minimum = hovering ? HOVER_CONTRAST : RESTING_CONTRAST;
+        double restingContrast = neutralContrast(BUTTON_NEUTRAL_RESTING_CONTRAST, RESTING_CONTRAST);
+        double minimum = hovering ? neutralContrast(BUTTON_NEUTRAL_HOVER_CONTRAST, HOVER_CONTRAST) : restingContrast;
         Color fill = backgroundForSurface(themedFill(surface, hovering), surface, minimum);
         if (hovering) {
-            Color resting = blendWithParent && !selected ? surface : backgroundForSurface(themedFill(surface, false), surface, RESTING_CONTRAST);
+            Color resting = blendWithParent && !selected ? surface : backgroundForSurface(themedFill(surface, false), surface, restingContrast);
             if (contrast(fill, resting) < 1.12) {
                 return backgroundForSurface(Theme.mix(resting, highContrastNeutral(resting), 0.15), surface, minimum);
             }
         }
         return fill;
+    }
+
+    private double neutralContrast(String key, double fallback) {
+        if (!selected && (variant == Variant.SECONDARY || variant == Variant.DANGER)
+                && UIManager.get(key) instanceof Number contrast) {
+            return contrast.doubleValue();
+        }
+        return fallback;
     }
 
     private Color themedFill(Color surface, boolean hover) {
@@ -304,6 +313,12 @@ public class ARXButton extends JButton implements ComponentHelper<ARXButton>, Bu
     /** Finds the surface visible through any transparent layout panels. */
     private Color enclosingBackground() {
         for (Container parent = getParent(); parent != null; parent = parent.getParent()) {
+            if (parent instanceof ARXLayer.Surface overlay) {
+                Color fill = overlay.paintedBackground();
+                if (fill.getAlpha() == 255) {
+                    return fill;
+                }
+            }
             if (parent.isOpaque() && parent.getBackground() != null) {
                 return parent.getBackground();
             }

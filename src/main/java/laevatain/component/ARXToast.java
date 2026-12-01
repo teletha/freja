@@ -313,7 +313,7 @@ public final class ARXToast {
         cancel.setBorderPainted(false);
         cancel.setContentAreaFilled(false);
         cancel.setFocusPainted(false);
-        cancel.setForeground(ThemedColor.of("Label.foreground", Color.WHITE));
+        cancel.setForeground(ThemedColor.of("ToolTip.foreground", Color.WHITE));
         cancel.addActionListener(event -> {
             worker.cancel(true);
             status.setText("キャンセルしました");
@@ -454,7 +454,7 @@ public final class ARXToast {
             }
         };
         label.setFont(font);
-        label.setForeground(ThemedColor.of("Label.foreground", Color.WHITE));
+        label.setForeground(ThemedColor.of("ToolTip.foreground", Color.WHITE));
         return label;
     }
 

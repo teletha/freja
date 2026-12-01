@@ -730,7 +730,7 @@ public final class ARXLayer {
     // ------------------------------------------------------------------
 
     /** The animated, rounded panel. Painting is done directly so alpha reaches the children too. */
-    private final class Surface extends JComponent {
+    final class Surface extends JComponent {
 
         private BufferedImage shadowImage;
 
@@ -752,6 +752,10 @@ public final class ARXLayer {
         Surface() {
             setOpaque(false);
             add(content);
+        }
+
+        Color paintedBackground() {
+            return background;
         }
 
         @Override

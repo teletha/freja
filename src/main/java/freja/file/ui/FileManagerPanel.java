@@ -73,6 +73,7 @@ import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.TableRowSorter;
 import javax.swing.text.JTextComponent;
 
+import com.formdev.flatlaf.FlatClientProperties;
 import com.formdev.flatlaf.util.SystemFileChooser.FileNameExtensionFilter;
 
 import freja.file.FileBrowser;
@@ -114,6 +115,10 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
 
         /** Called after files were added, removed or renamed so the catalog can be refreshed. */
         default void filesChanged() {
+        }
+
+        /** Called when the visible file manager's divider moves. */
+        default void dividerMoved(int location) {
         }
     }
 
@@ -175,7 +180,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
 
     private JPanel homePanel;
 
-    private JPanel tabPaneRoot;
+    private final ARXSplitPane split;
 
     private JPanel homeContent;
 
@@ -219,10 +224,18 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         this.tabs = new FileTabs(this::tabsChanged);
         layout(new MigLayout("insets 0, hideMode 3")).background(Theme.BACKGROUND);
         listScroll.background(Theme.BACKGROUND);
-        ARXSplitPane split = new ARXSplitPane(JSplitPane.HORIZONTAL_SPLIT, tabPane(), filePane());
+        listScroll.setBorder(javax.swing.BorderFactory.createEmptyBorder());
+        split = new ARXSplitPane(JSplitPane.HORIZONTAL_SPLIT, tabPane(), filePane()).lineDivider();
+        split.setBackground(Theme.BACKGROUND);
         split.setDividerSize(5);
         split.setResizeWeight(0.0);
+        split.setContinuousLayout(true);
         split.border(null);
+        split.addPropertyChangeListener(JSplitPane.DIVIDER_LOCATION_PROPERTY, event -> {
+            if (split.isShowing()) {
+                listener.dividerMoved(split.getDividerLocation());
+            }
+        });
         add(split, "grow, push");
         tabsChanged();
         installKeys();
@@ -318,13 +331,13 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
     private JPanel tabPane() {
         ARXSectionListPanel panel = new ARXSectionListPanel("フォルダ", tabList
                 .scrolled(), new Command(Icons.plus(14, Theme.MUTED), "フォルダをタブに追加", this::addTab)).padding(16, 16, 8, 16);
-        tabPaneRoot = panel;
         panel.scroll().setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
         installEmptyAreaDoubleClick(panel.scroll());
         // ARXSectionListPanel is non-opaque by default, so its colour would never be painted and
         // the area around the rows would show the parent's darker background in dark mode.
         panel.setOpaque(true);
         panel.setBackground(Theme.SIDEBAR);
+        panel.setMinimumSize(new Dimension(180, 0));
         panel.setPreferredSize(new Dimension(WindowSettings.sidebarDivider(), 0));
         tabList.setOnSelect(key -> {
             int index = indexOfTab(key);
@@ -433,8 +446,10 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
     private JPanel filePane() {
         ARXFlexPanel panel = new ARXFlexPanel().vertical().gap(0).background(Theme.BACKGROUND);
         panel.setOpaque(true);
-        JPanel bar = new ARXFlexPanel().gap(6).padding(6).background(Theme.SURFACE);
+        panel.setMinimumSize(new Dimension(420, 0));
+        JPanel bar = new ARXFlexPanel().gap(6).padding(6).background(Theme.BACKGROUND);
         bar.setOpaque(true);
+        bar.setBorder(javax.swing.BorderFactory.createMatteBorder(0, 0, 1, 0, Theme.BORDER));
         for (JButton button : List.of(back, forward, up, reload)) {
             bar.add(button);
         }
@@ -462,6 +477,9 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         homePanel = homePane();
         applyListSettings();
         table.setShowGrid(false);
+        table.getTableHeader().setBackground(Theme.SURFACE);
+        table.getTableHeader().putClientProperty(FlatClientProperties.STYLE,
+                "separatorColor: #00000000; bottomSeparatorColor: #00000000");
         table.setSelectionMode(ListSelectionModel.MULTIPLE_INTERVAL_SELECTION);
         table.setSelectionBackground(Theme.SELECTION);
         table.setSelectionForeground(Theme.TEXT);
@@ -513,18 +531,18 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         });
         panel.stretch(bar);
         panel.fill(listScroll);
+        status.setOpaque(true);
+        status.setBackground(Theme.BACKGROUND);
+        status.setBorder(javax.swing.BorderFactory.createCompoundBorder(
+                javax.swing.BorderFactory.createMatteBorder(1, 0, 0, 0, Theme.BORDER), status.getBorder()));
         panel.stretch(status);
         return panel;
     }
 
-    /** Keeps the folder list in step with the library sidebar width. */
-    public void setTabWidth(int width) {
-        if (tabPaneRoot != null && width > 0) {
-            Dimension size = new Dimension(width, 0);
-            tabPaneRoot.setPreferredSize(size);
-            tabPaneRoot.setMinimumSize(size);
-            revalidate();
-            repaint();
+    /** Sets the position of the folder pane divider. */
+    public void setDividerLocation(int location) {
+        if (split.getDividerLocation() != location) {
+            split.setDividerLocation(location);
         }
     }
 
@@ -1061,7 +1079,6 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         scroll.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
         scroll.setBorder(javax.swing.BorderFactory.createEmptyBorder());
         scroll.setBackground(Theme.BACKGROUND);
-        scroll.getViewport().setBackground(Theme.BACKGROUND);
         panel.fill(scroll);
         return panel;
     }

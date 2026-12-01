@@ -44,6 +44,7 @@ import kiss.I;
 import kiss.Variable;
 import laevatain.ARXTextBinding;
 import laevatain.api.ComponentHelper;
+import laevatain.component.ARXDivider;
 import laevatain.component.ARXFlexPanel;
 import laevatain.component.ARXScrollPane;
 import laevatain.component.ARXSearchField;
@@ -509,7 +510,7 @@ public final class ARXSettingsPane extends JPanel implements ComponentHelper<ARX
 
     private final JScrollPane scroll;
 
-    private final JPanel searchPane = new JPanel(new MigLayout("insets 20 30 0 30, gap 0, hideMode 3"));
+    private final JPanel searchPane = new JPanel(new MigLayout("insets 10 30, gap 0, hideMode 3"));
 
     private ARXSearchField search;
 
@@ -580,7 +581,8 @@ public final class ARXSettingsPane extends JPanel implements ComponentHelper<ARX
         });
         glide = new Timer(16, event -> glideScrollBar());
 
-        searchPane.setOpaque(false);
+        searchPane.setBackground(pageColor());
+        searchPane.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, hairlineColor()));
         searchPane.setVisible(false);
 
         JPanel content = new JPanel(new MigLayout("insets 16 30 20 30, hideMode 3"));
@@ -765,14 +767,9 @@ public final class ARXSettingsPane extends JPanel implements ComponentHelper<ARX
         return panel;
     }
 
-    /** A hairline between rows, inset from the card edges. */
+    /** A hairline between rows. */
     public static JPanel divider() {
-        JPanel line = new JPanel();
-        line.setOpaque(true);
-        line.setBackground(hairlineColor());
-        line.setBorder(BorderFactory.createEmptyBorder(0, 16, 0, 16));
-        line.setPreferredSize(new Dimension(10, 1));
-        line.setMaximumSize(new Dimension(Integer.MAX_VALUE, 1));
+        JPanel line = new ARXDivider();
         line.setAlignmentX(Component.LEFT_ALIGNMENT);
         return line;
     }

@@ -112,8 +112,7 @@ public final class Sidebar extends JPanel implements ComponentHelper<Sidebar> {
     private long folderId = -1;
     public Sidebar() {
         layout(new MigLayout("insets 0, gap 0, fill, flowy, hideMode 3")).background(Theme.SIDEBAR)
-                .preferredSize(246, 600)
-                .border(BorderFactory.createMatteBorder(0, 0, 0, 1, Theme.BORDER));
+                .preferredSize(246, 600);
         ARXFlexPanel top = new ARXFlexPanel().vertical().gap(0).padding(18, 16, 8, 16);
         top.setOpaque(false);
         // The captions are written in English; each row binds its own live translation, so a

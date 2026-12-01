@@ -32,7 +32,6 @@ import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.SwingConstants;
-import javax.swing.UIManager;
 
 import freja.mpv.Mpv;
 import laevatain.component.ARXFlexPanel;
@@ -40,7 +39,6 @@ import laevatain.component.ARXLabel;
 import laevatain.component.ARXPopup;
 import laevatain.preference.Icons;
 import laevatain.preference.Theme;
-import laevatain.util.ThemedColor;
 
 /**
  * The transport strip under a video: a seek bar with chapter marks, the playback buttons, volume,
@@ -90,6 +88,14 @@ final class VideoControls extends JPanel {
     private static final Icon PAUSE = Icons.of("material-symbols-light:pause-rounded", 22, Color.WHITE);
 
     private static final Color SPEED_ACTIVE = new Color(0x3EA6FF);
+
+    private static final Color SPEED_MENU_BACKGROUND = new Color(0x1B1D22);
+
+    private static final Color SPEED_MENU_HOVER = new Color(0x303743);
+
+    private static final Color SPEED_MENU_SELECTED = new Color(0x29486D);
+
+    private static final Color SPEED_MENU_TEXT = new Color(0xEDF1F7);
 
     private final Actions actions;
 
@@ -209,13 +215,14 @@ final class VideoControls extends JPanel {
         subtitle.addActionListener(event -> actions.toggleSubtitle());
         speedPopup = new ARXPopup(speed, () -> {
             JPanel panel = new JPanel(new GridLayout(0, 1, 0, 2));
-            panel.setBackground(ThemedColor.of("PopupMenu.background", new Color(24, 24, 24)));
+            panel.setBackground(SPEED_MENU_BACKGROUND);
             for (int step = 1; step <= 8; step++) {
                 panel.add(speedItem(step * 0.25));
             }
             speedPanel = panel;
             return panel;
         })
+                .background(SPEED_MENU_BACKGROUND)
                 .size(132, 266)
                 .gap(10)
                 .duration(140)
@@ -404,7 +411,7 @@ final class VideoControls extends JPanel {
         actions.volumeChanged(volume());
     }
 
-    /** A centred dark menu row with a blue marker on the active speed. */
+    /** A centred dark menu row with a blue fill on the active speed. */
     private JButton speedItem(double value) {
         JButton item = new JButton(speedLabel(value) + "x") {
             @Override
@@ -419,9 +426,7 @@ final class VideoControls extends JPanel {
                     g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
                     boolean selected = Math.abs(value - speedValue) < 0.001;
                     if (selected || getModel().isRollover()) {
-                        String key = selected ? "Component.selectionBackground" : "MenuItem.selectionBackground";
-                        Color fill = UIManager.getColor(key);
-                        g.setColor(fill == null ? (selected ? new Color(0x3EA6FF) : new Color(255, 255, 255, 35)) : fill);
+                        g.setColor(selected ? SPEED_MENU_SELECTED : SPEED_MENU_HOVER);
                         g.fillRoundRect(0, 0, getWidth(), getHeight(), 8, 8);
                     }
                 } finally {
@@ -431,7 +436,7 @@ final class VideoControls extends JPanel {
             }
         };
         item.setHorizontalAlignment(SwingConstants.CENTER);
-        item.setForeground(ThemedColor.of("MenuItem.foreground", Color.WHITE));
+        item.setForeground(SPEED_MENU_TEXT);
         item.setFont(Theme.font(Font.PLAIN, 12));
         item.setFocusPainted(false);
         item.setBorderPainted(false);
