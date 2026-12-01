@@ -1663,7 +1663,7 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
         Font titleFont = Theme.font(Font.BOLD, 16);
         g.setFont(titleFont);
         FontMetrics titleMetrics = g.getFontMetrics();
-        int available = Math.max(80, getWidth() - textX - OUTER);
+        int available = Math.max(0, getWidth() - textX - OUTER);
         g.setColor(Theme.TEXT);
         String title = truncate(row.title(), titleMetrics, available);
         text.paint(g, title, titleFont, Theme.TEXT, textX, titleBaseline);
@@ -1744,6 +1744,12 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
         boolean hovered = index == hoverIndex;
         // Thumbnails sit directly on the grid background; no card fill or shadow.
         Rectangle inner = new Rectangle(cardX + 3, cardY + 3, cardWidth - 6, cardHeight - 6);
+        // The rectangle the thumbnail actually occupies, after letterboxing to the cell's aspect
+        // ratio. The video title scrim is drawn over this rectangle, not over the whole cell.
+        int imageX = inner.x;
+        int imageY = inner.y;
+        int imageWidth = inner.width;
+        int imageHeight = inner.height;
         BufferedImage image = cache.get(photo.id(), photo.modifiedAt());
         if (image == null) {
             // Request the thumbnail but draw no placeholder for a normal photo: a grey icon
@@ -1757,11 +1763,11 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
             }
         } else {
             double scale = Math.min((double) inner.width / image.getWidth(), (double) inner.height / image.getHeight());
-            int width = Math.max(1, (int) Math.round(image.getWidth() * scale));
-            int height = Math.max(1, (int) Math.round(image.getHeight() * scale));
-            int x = inner.x + (inner.width - width) / 2;
-            int y = inner.y + (inner.height - height) / 2;
-            g.drawImage(image, x, y, width, height, null);
+            imageWidth = Math.max(1, (int) Math.round(image.getWidth() * scale));
+            imageHeight = Math.max(1, (int) Math.round(image.getHeight() * scale));
+            imageX = inner.x + (inner.width - imageWidth) / 2;
+            imageY = inner.y + (inner.height - imageHeight) / 2;
+            g.drawImage(image, imageX, imageY, imageWidth, imageHeight, null);
         }
         // Match the sidebar's navigation rows: a translucent rounded tint, not a hard outline.
         if (selected || hovered) {
@@ -1799,19 +1805,19 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
             }
             g.setFont(nameFont);
             FontMetrics nameMetrics = g.getFontMetrics();
-            int nameWidth = cardWidth - 16;
+            int nameWidth = imageWidth - 10;
             if (nameWidth > 24 && !name.isEmpty()) {
                 String[] lines = nameLines(name, nameMetrics, nameWidth);
                 int lineHeight = nameMetrics.getHeight();
-                int bandHeight = Math.min(cardHeight, lines.length * lineHeight + 10);
-                int bandTop = cardY + cardHeight - bandHeight;
+                int bandHeight = Math.min(imageHeight, lines.length * lineHeight + 10);
+                int bandTop = imageY + imageHeight - bandHeight;
                 Paint previousPaint = g.getPaint();
-                g.setPaint(new GradientPaint(0, bandTop - 12, new Color(0, 0, 0, 0), 0, cardY + cardHeight, new Color(0, 0, 0, 205)));
-                g.fill(new Rectangle(cardX, bandTop - 12, cardWidth, bandHeight + 12));
+                g.setPaint(new GradientPaint(0, bandTop - 12, new Color(0, 0, 0, 0), 0, imageY + imageHeight, new Color(0, 0, 0, 205)));
+                g.fill(new Rectangle(imageX, bandTop - 12, imageWidth, bandHeight + 12));
                 g.setPaint(previousPaint);
-                int bottomBaseline = cardY + cardHeight - 9;
+                int bottomBaseline = imageY + imageHeight - 9;
                 for (int line = 0; line < lines.length; line++) {
-                    text.paint(g, lines[line], nameFont, Color.WHITE, cardX + 8, bottomBaseline - (lines.length - 1 - line) * lineHeight);
+                    text.paint(g, lines[line], nameFont, Color.WHITE, imageX + 5, bottomBaseline - (lines.length - 1 - line) * lineHeight);
                 }
             }
         }
@@ -1906,12 +1912,21 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
     }
 
     private static String truncate(String text, FontMetrics metrics, int maxWidth) {
+        if (maxWidth <= 0) {
+            return "";
+        }
         if (metrics.stringWidth(text) <= maxWidth) {
             return text;
         }
         String ellipsis = "…";
         int width = metrics.stringWidth(ellipsis);
         int end = text.length();
+        if (width > maxWidth) {
+            while (end > 0 && metrics.stringWidth(text.substring(0, end)) > maxWidth) {
+                end--;
+            }
+            return text.substring(0, end);
+        }
         while (end > 0 && metrics.stringWidth(text.substring(0, end)) + width > maxWidth) {
             end--;
         }
