@@ -15,7 +15,7 @@ import java.lang.foreign.Arena;
 import java.lang.foreign.MemorySegment;
 import java.util.Locale;
 
-/** Shared Win32 plumbing for the file manager's shell actions. */
+/** Shared Win32 plumbing for the file manager. */
 final class WindowsNative {
 
     private WindowsNative() {

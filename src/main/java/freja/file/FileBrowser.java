@@ -17,13 +17,16 @@ import java.nio.file.DirectoryStream;
 import java.nio.file.FileStore;
 import java.nio.file.FileSystems;
 import java.nio.file.Files;
+import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.nio.file.attribute.DosFileAttributes;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -133,7 +136,7 @@ public final class FileBrowser {
         return thread;
     });
 
-    /** Network shares need many metadata calls, so read them in parallel. */
+    /** Parallel attribute reads for NIO listings and Windows reparse points. */
     private static final ExecutorService ATTRIBUTES = Executors.newFixedThreadPool(
             Math.max(4, Math.min(16, Runtime.getRuntime().availableProcessors() * 4)), runnable -> {
         Thread thread = new Thread(runnable, "freja-file-attributes");
@@ -149,14 +152,7 @@ public final class FileBrowser {
                 if (archiveLocation(directory) != null && Files.isDirectory(directory)) {
                     entries.addAll(Locator.directory(directory).children().map(FileBrowser::toEntry).toList());
                 } else if (Files.isDirectory(directory)) {
-                    // Preserve the batched NIO metadata path for real folders, especially SMB shares.
-                    List<Path> paths = new ArrayList<>();
-                    try (DirectoryStream<Path> stream = Files.newDirectoryStream(directory)) {
-                        for (Path child : stream) {
-                            paths.add(child);
-                        }
-                    }
-                    entries.addAll(toEntries(paths));
+                    entries.addAll(listDirectory(directory));
                 } else if (Files.isRegularFile(directory) && PathUtil.isArchive(directory)) {
                     entries.addAll(Locator.file(directory).asArchiveDirectory().children().map(FileBrowser::toEntry).toList());
                 }
@@ -244,11 +240,55 @@ public final class FileBrowser {
         return result;
     }
 
-    /** Metadata reads are I/O bound; run them together so a network share does not serialize them. */
+    private static List<Entry> listDirectory(Path directory) throws IOException {
+        Exception nativeFailure = null;
+        if (WindowsNative.supported() && directory.getFileSystem() == FileSystems.getDefault()) {
+            try {
+                List<WindowsDirectory.Item> items = WindowsDirectory.list(directory);
+                if (items != null) {
+                    return fromWindows(directory, items);
+                }
+            } catch (IOException | InvalidPathException e) {
+                nativeFailure = e;
+            }
+        }
+        List<Path> paths = new ArrayList<>();
+        try (DirectoryStream<Path> stream = Files.newDirectoryStream(directory)) {
+            for (Path child : stream) {
+                paths.add(child);
+            }
+        } catch (IOException | RuntimeException e) {
+            if (nativeFailure != null) {
+                e.addSuppressed(nativeFailure);
+            }
+            throw e;
+        }
+        return toEntries(paths);
+    }
+
+    private static List<Entry> fromWindows(Path directory, List<WindowsDirectory.Item> items) {
+        List<Entry> entries = new ArrayList<>(items.size());
+        Map<Integer, CompletableFuture<Entry>> pending = new HashMap<>();
+        for (WindowsDirectory.Item item : items) {
+            Path path = directory.resolve(item.name());
+            if (item.reparsePoint()) {
+                // Preserve NIO's attribute behaviour for junctions, symlinks and other reparse points.
+                pending.put(entries.size(), readEntryAsync(path));
+                entries.add(null);
+            } else {
+                entries.add(realEntry(path, item.name(), item.directory(), item.hidden(), item.size(), item.modified()));
+            }
+        }
+        pending.forEach((index, future) -> entries.set(index, future.join()));
+        return entries;
+    }
+
+    private static CompletableFuture<Entry> readEntryAsync(Path path) {
+        return CompletableFuture.supplyAsync(() -> toEntry(path), ATTRIBUTES);
+    }
+
     private static List<Entry> toEntries(List<Path> paths) {
-        List<CompletableFuture<Entry>> futures = paths.stream()
-                .map(path -> CompletableFuture.supplyAsync(() -> toEntry(path), ATTRIBUTES))
-                .toList();
+        List<CompletableFuture<Entry>> futures = paths.stream().map(FileBrowser::readEntryAsync).toList();
         List<Entry> entries = new ArrayList<>(futures.size());
         for (CompletableFuture<Entry> future : futures) {
             entries.add(future.join());
@@ -284,8 +324,13 @@ public final class FileBrowser {
         } catch (IOException ignored) {
             // A file which vanished mid-listing still gets a row.
         }
+        return realEntry(path, name, directory, hidden, size, modified);
+    }
+
+    private static Entry realEntry(Path path, String name, boolean directory, boolean hidden, long size, long modified) {
+        String extension = PathUtil.extension(path);
         return new Entry(path, name, directory, !directory && PathUtil.isArchive(path), size, modified,
-                PathUtil.extension(path), "", 0, 0, hidden);
+                extension, "", 0, 0, hidden);
     }
 
     private static Entry toEntry(Location location) {
