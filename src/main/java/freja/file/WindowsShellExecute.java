@@ -21,8 +21,8 @@ import java.lang.foreign.SymbolLookup;
 import java.lang.invoke.MethodHandle;
 import java.nio.file.Path;
 
-/** Launches a file through the Windows shell's elevated {@code runas} verb. */
-final class WindowsRunAs {
+/** Launches explicit executable files through the Windows shell. */
+final class WindowsShellExecute {
 
     /** {@code SW_SHOWNORMAL}: let the target application decide how its window appears. */
     private static final int SW_SHOWNORMAL = 1;
@@ -31,31 +31,37 @@ final class WindowsRunAs {
 
     private static volatile Throwable failure;
 
-    private WindowsRunAs() {
+    private WindowsShellExecute() {
     }
 
-    /** Whether this platform supports the Windows shell verb. */
-    static boolean supported() {
-        return WindowsNative.supported();
+    /** Performs the normal Windows launch, with the executable's folder as the working directory. */
+    static void open(Path file) throws IOException {
+        Path executable = file.toAbsolutePath();
+        launch(executable, "open", executable.getParent());
     }
 
-    /**
-     * Opens the file with administrator privileges, showing the UAC prompt when needed.
-     *
-     * @param file an existing executable file
-     * @throws Throwable when the shell cannot launch it
-     */
-    static void open(Path file) throws Throwable {
-        MethodHandle handle = binding();
+    /** Opens an executable with administrator privileges, subject to Windows' UAC prompt. */
+    static void runAs(Path file) throws IOException {
+        launch(file.toAbsolutePath(), "runas", null);
+    }
+
+    private static void launch(Path file, String operation, Path directory) throws IOException {
         try (Arena arena = Arena.ofConfined()) {
-            MemorySegment verb = WindowsNative.wideString(arena, "runas");
+            MethodHandle handle = binding();
+            MemorySegment verb = WindowsNative.wideString(arena, operation);
             MemorySegment target = WindowsNative.wideString(arena, file.toString());
+            MemorySegment workingDirectory = directory == null ? MemorySegment.NULL
+                    : WindowsNative.wideString(arena, directory.toString());
             MemorySegment result = (MemorySegment) handle.invokeExact(MemorySegment.NULL, verb, target,
-                    MemorySegment.NULL, MemorySegment.NULL, SW_SHOWNORMAL);
-            // ShellExecuteW reports failures as small integers below 32, not as null.
+                    MemorySegment.NULL, workingDirectory, SW_SHOWNORMAL);
+            // ShellExecuteW returns a failure code of 32 or less.
             if (result.address() <= 32) {
-                throw new IOException("ShellExecuteW runas failed: " + result.address());
+                throw new IOException("ShellExecuteW " + operation + " failed: " + result.address());
             }
+        } catch (IOException e) {
+            throw e;
+        } catch (Throwable e) {
+            throw new IOException(e);
         }
     }
 
@@ -64,7 +70,7 @@ final class WindowsRunAs {
         if (current != null) {
             return current;
         }
-        synchronized (WindowsRunAs.class) {
+        synchronized (WindowsShellExecute.class) {
             if (execute != null) {
                 return execute;
             }

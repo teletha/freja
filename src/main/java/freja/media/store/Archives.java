@@ -11,6 +11,7 @@ package freja.media.store;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.file.FileSystems;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -192,7 +193,11 @@ public final class Archives {
         if (photo.archived()) {
             return read(Path.of(photo.archivePath()), photo.archiveType(), photo.entryName());
         }
-        return java.nio.file.Files.readAllBytes(photo.path());
+        Path path = photo.path();
+        if (path.getFileSystem() != FileSystems.getDefault()) {
+            return read(Files.size(path), Files.newInputStream(path));
+        }
+        return Files.readAllBytes(path);
     }
 
     /**
@@ -245,11 +250,11 @@ public final class Archives {
     }
 
     private static byte[] read(long size, InputStream input) throws IOException {
-        if (size > MAX_ENTRY_BYTES) {
-            throw new IOException("アーカイブ内の画像が大きすぎます");
-        }
         try (InputStream stream = input) {
-            byte[] bytes = stream.readAllBytes();
+            if (size > MAX_ENTRY_BYTES) {
+                throw new IOException("アーカイブ内の画像が大きすぎます");
+            }
+            byte[] bytes = stream.readNBytes((int) MAX_ENTRY_BYTES + 1);
             if (bytes.length > MAX_ENTRY_BYTES) {
                 throw new IOException("アーカイブ内の画像が大きすぎます");
             }

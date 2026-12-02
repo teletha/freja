@@ -15,12 +15,18 @@ import java.util.List;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.Icon;
+import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JMenu;
+import javax.swing.MenuSelectionManager;
 import javax.swing.JPanel;
 import javax.swing.JPopupMenu;
 import javax.swing.SwingUtilities;
 
+import freja.action.ActionBindings;
+import freja.action.ActionId;
+import freja.action.ActionPresentation;
+import freja.action.ActionSurface;
 import freja.media.Folder;
 import freja.media.LibraryStats;
 import freja.media.PhotoFilter.SortOrder;
@@ -129,7 +135,19 @@ public final class Sidebar extends JPanel implements ComponentHelper<Sidebar> {
         add(top, "growx");
         folders.setMenu(this::folderMenu);
         folders.setOnSelect(folder -> select(Mode.FOLDER, folder.id()));
-        folders.setOnRemove(this::removeSelectedFolders);
+        ActionBindings.on(folders, ActionSurface.LIBRARY_FOLDER_LIST, JComponent.WHEN_FOCUSED,
+                () -> folders.isShowing() && MenuSelectionManager.defaultManager().getSelectedPath().length == 0)
+                .bind(ActionId.LIBRARY_SELECT_FOLDER, () -> performFolderAction(ActionId.LIBRARY_SELECT_FOLDER, null, null))
+                .bind(ActionId.LIBRARY_REMOVE_FOLDER, () -> performFolderAction(ActionId.LIBRARY_REMOVE_FOLDER, null, null))
+                .bind(ActionId.LIBRARY_SORT_FOLDER_BY_NAME, () -> performFolderAction(ActionId.LIBRARY_SORT_FOLDER_BY_NAME, null, null))
+                .bind(ActionId.LIBRARY_SORT_FOLDER_NEWEST, () -> performFolderAction(ActionId.LIBRARY_SORT_FOLDER_NEWEST, null, null))
+                .bind(ActionId.LIBRARY_SORT_FOLDER_OLDEST, () -> performFolderAction(ActionId.LIBRARY_SORT_FOLDER_OLDEST, null, null))
+                .bind(ActionId.LIBRARY_SORT_FOLDER_BY_SIZE, () -> performFolderAction(ActionId.LIBRARY_SORT_FOLDER_BY_SIZE, null, null))
+                .bind(ActionId.LIBRARY_RENAME_FOLDER, () -> performFolderAction(ActionId.LIBRARY_RENAME_FOLDER, null, null))
+                .bind(ActionId.LIBRARY_EDIT_FOLDER_TAGS, () -> performFolderAction(ActionId.LIBRARY_EDIT_FOLDER_TAGS, null, null))
+                .bind(ActionId.LIBRARY_RESCAN_FOLDER, () -> performFolderAction(ActionId.LIBRARY_RESCAN_FOLDER, null, null))
+                .bind(ActionId.LIBRARY_REVEAL_FOLDER, () -> performFolderAction(ActionId.LIBRARY_REVEAL_FOLDER, null, null))
+                .bind(ActionId.LIBRARY_DELETE_FOLDER_FROM_DISK, () -> performFolderAction(ActionId.LIBRARY_DELETE_FOLDER_FROM_DISK, null, null));
         String title = I.translate("Folders").get();
         Command[] actions = {
                 new Command(I.translate("Tags").get(), Icons.tag(13, Theme.MUTED),
@@ -228,25 +246,66 @@ public final class Sidebar extends JPanel implements ComponentHelper<Sidebar> {
             m.menu(I.translate("Sort order"), Icons.sortOrder(), sub -> {
                 for (SortOrder sort : SortOrder.values()) {
                     boolean current = sort == folder.sort();
-                    sub.radio(sortLabel(sort), sortIcon(sort)).selected(current)
-                            .action(() -> listener.onSortFolder(folder.id(), sort));
+                    ActionId action = sortAction(sort);
+                    sub.radio(sortLabel(sort), sortIcon(sort)).shortcut(ActionPresentation.shortcutText(action))
+                            .selected(current).action(() -> performFolderAction(action, folder, targets));
                 }
             });
             m.separator();
-            m.menu(I.translate("Rename"), Icons.pencil()).action(() -> listener.onRenameFolder(folder.id()));
-            m.menu(I.translate("Edit tags…"), Icons.tag()).action(() -> listener.onEditFolderTags(folder.id()));
-            m.menu(I.translate("Rescan"), Icons.refresh()).action(() -> {
-                for (Folder target : targets) {
-                    listener.onRescanFolder(target.id());
-                }
-            });
-            m.menu(I.translate("Open in Explorer"), Icons.folder()).action(() -> listener.onRevealFolder(folder.id()));
+            m.menu(I.translate("Rename"), Icons.pencil()).shortcut(ActionPresentation.shortcutText(ActionId.LIBRARY_RENAME_FOLDER))
+                    .action(() -> performFolderAction(ActionId.LIBRARY_RENAME_FOLDER, folder, targets));
+            m.menu(I.translate("Edit tags…"), Icons.tag()).shortcut(ActionPresentation.shortcutText(ActionId.LIBRARY_EDIT_FOLDER_TAGS))
+                    .action(() -> performFolderAction(ActionId.LIBRARY_EDIT_FOLDER_TAGS, folder, targets));
+            m.menu(I.translate("Rescan"), Icons.refresh()).shortcut(ActionPresentation.shortcutText(ActionId.LIBRARY_RESCAN_FOLDER))
+                    .action(() -> performFolderAction(ActionId.LIBRARY_RESCAN_FOLDER, folder, targets));
+            m.menu(I.translate("Open in Explorer"), Icons.folder()).shortcut(ActionPresentation.shortcutText(ActionId.LIBRARY_REVEAL_FOLDER))
+                    .action(() -> performFolderAction(ActionId.LIBRARY_REVEAL_FOLDER, folder, targets));
             m.separator();
             m.menu(I.translate("Remove from library"), Icons.close())
-                    .action(() -> listener.onRemoveFolders(targets.stream().map(Folder::id).toList()));
+                    .shortcut(ActionPresentation.shortcutText(ActionId.LIBRARY_REMOVE_FOLDER))
+                    .action(() -> performFolderAction(ActionId.LIBRARY_REMOVE_FOLDER, folder, targets));
             m.menu(I.translate("Delete from disk"), Icons.trash(14, Theme.DANGER))
-                    .action(() -> listener.onDeleteFolderFromDisk(targets.stream().map(Folder::id).toList()));
+                    .shortcut(ActionPresentation.shortcutText(ActionId.LIBRARY_DELETE_FOLDER_FROM_DISK))
+                    .action(() -> performFolderAction(ActionId.LIBRARY_DELETE_FOLDER_FROM_DISK, folder, targets));
         });
+    }
+
+    /** Runs a folder action with either the current keyboard selection or a context-menu target. */
+    private void performFolderAction(ActionId action, Folder clicked, List<Folder> contextSelection) {
+        Folder target = clicked != null ? clicked : folders.getSelectedValue();
+        List<Folder> targets = contextSelection != null ? contextSelection : folders.selectedFolders();
+        if (target == null) {
+            return;
+        }
+        switch (action) {
+        case LIBRARY_SELECT_FOLDER -> onFolderSelect(target);
+        case LIBRARY_REMOVE_FOLDER -> removeSelectedFolders(targets.isEmpty() ? List.of(target) : targets);
+        case LIBRARY_SORT_FOLDER_BY_NAME -> listener.onSortFolder(target.id(), SortOrder.NAME);
+        case LIBRARY_SORT_FOLDER_NEWEST -> listener.onSortFolder(target.id(), SortOrder.DATE_NEWEST);
+        case LIBRARY_SORT_FOLDER_OLDEST -> listener.onSortFolder(target.id(), SortOrder.DATE_OLDEST);
+        case LIBRARY_SORT_FOLDER_BY_SIZE -> listener.onSortFolder(target.id(), SortOrder.SIZE);
+        case LIBRARY_RENAME_FOLDER -> listener.onRenameFolder(target.id());
+        case LIBRARY_EDIT_FOLDER_TAGS -> listener.onEditFolderTags(target.id());
+        case LIBRARY_RESCAN_FOLDER -> (targets.isEmpty() ? List.of(target) : targets)
+                .forEach(folder -> listener.onRescanFolder(folder.id()));
+        case LIBRARY_REVEAL_FOLDER -> listener.onRevealFolder(target.id());
+        case LIBRARY_DELETE_FOLDER_FROM_DISK -> listener.onDeleteFolderFromDisk(
+                (targets.isEmpty() ? List.of(target) : targets).stream().map(Folder::id).toList());
+        default -> throw new IllegalArgumentException("Unsupported folder action: " + action);
+        }
+    }
+
+    private void onFolderSelect(Folder folder) {
+        select(Mode.FOLDER, folder.id());
+    }
+
+    private static ActionId sortAction(SortOrder order) {
+        return switch (order) {
+        case NAME -> ActionId.LIBRARY_SORT_FOLDER_BY_NAME;
+        case DATE_NEWEST -> ActionId.LIBRARY_SORT_FOLDER_NEWEST;
+        case DATE_OLDEST -> ActionId.LIBRARY_SORT_FOLDER_OLDEST;
+        case SIZE -> ActionId.LIBRARY_SORT_FOLDER_BY_SIZE;
+        };
     }
     /** The shared captions for sort options in the library menus. */
     static kiss.Variable<String> sortLabel(SortOrder order) {

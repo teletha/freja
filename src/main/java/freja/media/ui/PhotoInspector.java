@@ -11,21 +11,22 @@ package freja.media.ui;
 
 import java.awt.Dimension;
 import java.awt.Font;
-import java.awt.event.ActionEvent;
 import java.awt.event.FocusAdapter;
 import java.awt.event.FocusEvent;
-import javax.swing.AbstractAction;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.JButton;
+import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
-import javax.swing.KeyStroke;
 import javax.swing.ScrollPaneConstants;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 import freja.media.Photo;
+import freja.action.ActionBindings;
+import freja.action.ActionId;
+import freja.action.ActionSurface;
 
 import laevatain.api.ComponentHelper;
 import laevatain.component.ARXButton;
@@ -160,13 +161,9 @@ public final class PhotoInspector extends JPanel implements ComponentHelper<Phot
                 }
             }
         });
-        caption.getInputMap().put(KeyStroke.getKeyStroke("control ENTER"), "save");
-        caption.getActionMap().put("save", new AbstractAction() {
-            @Override
-            public void actionPerformed(ActionEvent event) {
-                saveCaption.doClick();
-            }
-        });
+        ActionBindings.on(caption, ActionSurface.LIBRARY_INSPECTOR, JComponent.WHEN_FOCUSED,
+                () -> caption.isShowing() && caption.isEnabled())
+                .bind(ActionId.LIBRARY_SAVE_CAPTION, () -> saveCaption.doClick());
         body.stretch(caption);
         body.add(Box.createVerticalStrut(6));
         saveCaption.setEnabled(false);

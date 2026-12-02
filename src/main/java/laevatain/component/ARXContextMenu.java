@@ -10,7 +10,11 @@
 package laevatain.component;
 
 import java.awt.BorderLayout;
+import java.awt.Color;
 import java.awt.Component;
+import java.awt.Dimension;
+import java.awt.FontMetrics;
+import java.awt.Graphics;
 import java.awt.Insets;
 import java.awt.Point;
 import java.awt.image.BufferedImage;
@@ -33,11 +37,15 @@ import javax.swing.JSeparator;
 import javax.swing.MenuElement;
 import javax.swing.Popup;
 import javax.swing.SwingUtilities;
+import javax.swing.UIManager;
+import javax.swing.border.AbstractBorder;
 import javax.swing.border.Border;
 import javax.swing.event.PopupMenuEvent;
 import javax.swing.event.PopupMenuListener;
 
 import com.formdev.flatlaf.ui.FlatPopupMenuUI;
+import com.formdev.flatlaf.ui.FlatUIUtils;
+import com.formdev.flatlaf.util.UIScale;
 
 import kiss.Disposable;
 import kiss.Variable;
@@ -54,6 +62,8 @@ import laevatain.preference.Theme;
  * </p>
  */
 public final class ARXContextMenu extends JPopupMenu {
+
+    private static final int MINIMUM_WIDTH = 280;
 
     private final List<Entry<?>> entries = new ArrayList<>();
 
@@ -83,6 +93,13 @@ public final class ARXContextMenu extends JPopupMenu {
             public void popupMenuCanceled(PopupMenuEvent event) {
             }
         });
+    }
+
+    @Override
+    public Dimension getPreferredSize() {
+        Dimension size = super.getPreferredSize();
+        size.width = Math.max(size.width, UIScale.scale(MINIMUM_WIDTH));
+        return size;
     }
 
     /** Creates a menu from a builder which runs again whenever the menu opens. */
@@ -290,6 +307,21 @@ public final class ARXContextMenu extends JPopupMenu {
             return self();
         }
 
+        /** Displays the shortcut in a separate column without registering a key binding. */
+        public E shortcut(String text) {
+            Border border = item.getBorder();
+            if (border instanceof ShortcutBorder shortcut) {
+                border = shortcut.base;
+            }
+            boolean present = text != null && !text.isBlank();
+            item.setBorder(present ? new ShortcutBorder(border, text) : border);
+            if (present) {
+                item.setBorderPainted(true);
+            }
+            item.getAccessibleContext().setAccessibleDescription(present ? text : null);
+            return self();
+        }
+
         /** Registers the action. */
         public E action(Runnable action) {
             item.addActionListener(event -> action.run());
@@ -404,6 +436,55 @@ public final class ARXContextMenu extends JPopupMenu {
         /** Sets the selected state from the current value. */
         public RadioEntry selected(BooleanSupplier selected) {
             return selected(selected.getAsBoolean());
+        }
+    }
+
+    /** Reserves trailing room in the native menu item layout and paints the shortcut there. */
+    private static final class ShortcutBorder extends AbstractBorder {
+
+        private static final int GAP = 28;
+
+        private static final int RIGHT_PADDING = 8;
+
+        private final Border base;
+
+        private final String text;
+
+        ShortcutBorder(Border base, String text) {
+            this.base = base;
+            this.text = text;
+        }
+
+        private Insets baseInsets(Component component) {
+            return base == null ? new Insets(0, 0, 0, 0) : base.getBorderInsets(component);
+        }
+
+        @Override
+        public Insets getBorderInsets(Component component, Insets insets) {
+            Insets margin = baseInsets(component);
+            int captionWidth = component.getFontMetrics(component.getFont()).stringWidth(text);
+            insets.set(margin.top, margin.left, margin.bottom,
+                    margin.right + UIScale.scale(GAP + RIGHT_PADDING) + captionWidth);
+            return insets;
+        }
+
+        @Override
+        public void paintBorder(Component component, Graphics graphics, int x, int y, int width, int height) {
+            if (base != null) {
+                base.paintBorder(component, graphics, x, y, width, height);
+            }
+            JMenuItem item = (JMenuItem) component;
+            Insets margin = baseInsets(item);
+            Graphics g = graphics.create();
+            g.setFont(item.getFont());
+            FontMetrics metrics = g.getFontMetrics();
+            Color disabled = UIManager.getColor("MenuItem.disabledForeground");
+            g.setColor(item.isEnabled() && item.isArmed() ? Theme.TEXT
+                    : !item.isEnabled() && disabled != null ? disabled : Theme.MUTED);
+            int right = x + width - margin.right - UIScale.scale(RIGHT_PADDING);
+            int baseline = y + margin.top + (height - margin.top - margin.bottom - metrics.getHeight()) / 2 + metrics.getAscent();
+            FlatUIUtils.drawString(item, g, text, right - metrics.stringWidth(text), baseline);
+            g.dispose();
         }
     }
 

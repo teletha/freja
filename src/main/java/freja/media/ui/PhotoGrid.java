@@ -22,7 +22,6 @@ import java.awt.Paint;
 import java.awt.Point;
 import java.awt.Rectangle;
 import java.awt.RenderingHints;
-import java.awt.event.ActionEvent;
 import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
 import java.awt.event.MouseAdapter;
@@ -42,16 +41,15 @@ import java.util.Set;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
-import javax.swing.AbstractAction;
 import javax.swing.BorderFactory;
 import javax.swing.Icon;
 import javax.swing.JComponent;
+import javax.swing.MenuSelectionManager;
 import javax.swing.JLabel;
 import javax.swing.JPopupMenu;
 import javax.swing.JScrollBar;
 import javax.swing.JScrollPane;
 import javax.swing.JViewport;
-import javax.swing.KeyStroke;
 import javax.swing.Scrollable;
 import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
@@ -59,6 +57,9 @@ import javax.swing.Timer;
 
 import freja.media.Folder;
 import freja.media.Photo;
+import freja.action.ActionBindings;
+import freja.action.ActionId;
+import freja.action.ActionSurface;
 import freja.media.PhotoFilter.SortOrder;
 import laevatain.api.ComponentHelper;
 import laevatain.component.ARXContextMenu;
@@ -803,33 +804,28 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
     }
 
     private void installKeys() {
-        bind("LEFT", () -> move(-1, false));
-        bind("RIGHT", () -> move(1, false));
-        bind("UP", () -> move(-columns, false));
-        bind("DOWN", () -> move(columns, false));
-        bind("shift LEFT", () -> move(-1, true));
-        bind("shift RIGHT", () -> move(1, true));
-        bind("shift UP", () -> move(-columns, true));
-        bind("shift DOWN", () -> move(columns, true));
-        bind("control A", this::selectAll);
-        bind("meta A", this::selectAll);
-        bind("ESCAPE", this::clearSelection);
-        bind("DELETE", () -> deleteSelected(false));
-        bind("shift DELETE", () -> deleteSelected(true));
-        bind("HOME", () -> moveTo(0, false));
-        bind("END", () -> moveTo(photos.size() - 1, false));
-        bind("shift END", () -> moveTo(photos.size() - 1, true));
-        bind("shift HOME", () -> moveTo(0, true));
-        bind("ENTER", () -> {
-            if (selectedPhoto() != null) {
-                onOpen.accept(selectedPhoto());
-            }
-        });
-        bind("SPACE", () -> {
-            if (selectedPhoto() != null) {
-                onOpen.accept(selectedPhoto());
-            }
-        });
+        ActionBindings.on(this, ActionSurface.LIBRARY, WHEN_FOCUSED, this::shortcutsActive)
+                .bind(ActionId.LIBRARY_LEFT, () -> keyboardAction(() -> move(-1, false)))
+                .bind(ActionId.LIBRARY_RIGHT, () -> keyboardAction(() -> move(1, false)))
+                .bind(ActionId.LIBRARY_UP, () -> keyboardAction(() -> move(-columns, false)))
+                .bind(ActionId.LIBRARY_DOWN, () -> keyboardAction(() -> move(columns, false)))
+                .bind(ActionId.LIBRARY_EXTEND_LEFT, () -> keyboardAction(() -> move(-1, true)))
+                .bind(ActionId.LIBRARY_EXTEND_RIGHT, () -> keyboardAction(() -> move(1, true)))
+                .bind(ActionId.LIBRARY_EXTEND_UP, () -> keyboardAction(() -> move(-columns, true)))
+                .bind(ActionId.LIBRARY_EXTEND_DOWN, () -> keyboardAction(() -> move(columns, true)))
+                .bind(ActionId.LIBRARY_SELECT_ALL, () -> keyboardAction(this::selectAll))
+                .bind(ActionId.LIBRARY_CLEAR_SELECTION, () -> keyboardAction(this::clearSelection))
+                .bind(ActionId.LIBRARY_REMOVE, () -> keyboardAction(() -> deleteSelected(false)))
+                .bind(ActionId.LIBRARY_DELETE_FROM_DISK, () -> keyboardAction(() -> deleteSelected(true)))
+                .bind(ActionId.LIBRARY_FIRST, () -> keyboardAction(() -> moveTo(0, false)))
+                .bind(ActionId.LIBRARY_LAST, () -> keyboardAction(() -> moveTo(photos.size() - 1, false)))
+                .bind(ActionId.LIBRARY_EXTEND_FIRST, () -> keyboardAction(() -> moveTo(0, true)))
+                .bind(ActionId.LIBRARY_EXTEND_LAST, () -> keyboardAction(() -> moveTo(photos.size() - 1, true)))
+                .bind(ActionId.LIBRARY_OPEN, () -> keyboardAction(() -> {
+                    if (selectedPhoto() != null) {
+                        onOpen.accept(selectedPhoto());
+                    }
+                }));
     }
 
     private void deleteSelected(boolean fromDisk) {
@@ -838,22 +834,23 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
             return;
         }
         if (fromDisk) {
+            if (targets.stream().anyMatch(Photo::archived)) {
+                return;
+            }
             onDeleteFromDisk.accept(targets);
         } else {
             onRemove.accept(targets);
         }
     }
 
-    private void bind(String key, Runnable action) {
-        getInputMap(WHEN_FOCUSED).put(KeyStroke.getKeyStroke(key), key);
-        getActionMap().put(key, new AbstractAction() {
-            @Override
-            public void actionPerformed(ActionEvent event) {
-                // Keyboard navigation moves the view itself, so the sidebar follows again.
-                pinnedFolder = -1;
-                action.run();
-            }
-        });
+    private void keyboardAction(Runnable action) {
+        // Keyboard navigation moves the view itself, so the sidebar follows again.
+        pinnedFolder = -1;
+        action.run();
+    }
+
+    private boolean shortcutsActive() {
+        return isShowing() && MenuSelectionManager.defaultManager().getSelectedPath().length == 0;
     }
 
     private void move(int delta, boolean extend) {

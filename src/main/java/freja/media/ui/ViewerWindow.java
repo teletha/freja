@@ -29,18 +29,21 @@ import java.awt.Rectangle;
 import java.awt.RenderingHints;
 import java.awt.Toolkit;
 import java.awt.Window;
-import java.awt.event.ActionEvent;
 import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseWheelEvent;
 import java.awt.image.BufferedImage;
+import java.io.IOException;
+import java.util.HashMap;
 import java.util.List;
-import java.util.concurrent.atomic.AtomicLong;
+import java.util.Map;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import java.util.function.Function;
 
-import javax.swing.AbstractAction;
 import javax.swing.BorderFactory;
 import javax.swing.Icon;
 import javax.swing.JButton;
@@ -51,12 +54,18 @@ import javax.swing.JLabel;
 import javax.swing.JLayeredPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
-import javax.swing.KeyStroke;
 import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 import javax.swing.Timer;
 
 import freja.media.Photo;
+import freja.action.ActionBindings;
+import freja.action.ActionCategory;
+import freja.action.ActionId;
+import freja.action.ActionPresentation;
+import freja.action.ActionSurface;
+import freja.setting.ShortcutSettings;
+import kiss.I;
 import laevatain.component.ARXFlexPanel;
 import laevatain.component.ARXLabel;
 import laevatain.component.ARXScrollPane;
@@ -79,7 +88,18 @@ public final class ViewerWindow extends JDialog implements ViewerHost {
     /** How long a failed or very slow decode holds the window back before it is shown anyway. */
     private static final int REVEAL_DELAY_MS = Integer.getInteger("freja.viewer.revealDelayMs", 1500);
 
-    private final List<Photo> photos;
+    @FunctionalInterface
+    public interface PhotoLoader {
+        Photo load(int index) throws IOException;
+    }
+
+    private final int itemCount;
+
+    private final PhotoLoader source;
+
+    private final ExecutorService sourceLoader;
+
+    private Future<?> pendingLoad;
 
     private int index;
 
@@ -131,6 +151,8 @@ public final class ViewerWindow extends JDialog implements ViewerHost {
 
     private final ARXFlexPanel helpPanel = new ARXFlexPanel().vertical().gap(0).padding(24, 24, 12, 24);
 
+    private JEditorPane helpText;
+
     private final ARXFlexPanel toastHost = new ARXFlexPanel() {
         @Override
         public boolean contains(int x, int y) {
@@ -170,7 +192,7 @@ public final class ViewerWindow extends JDialog implements ViewerHost {
     /** Advances the fade in small steps so the media underneath never resizes. */
     private final Timer fadeTimer = new Timer(25, event -> advanceFade());
 
-    private final AtomicLong generation = new AtomicLong();
+    private long generation;
 
     private final Timer slideshowTimer;
 
@@ -184,12 +206,17 @@ public final class ViewerWindow extends JDialog implements ViewerHost {
 
     private long lastWheelMove;
 
-    private ViewerWindow(Window owner, List<Photo> photos, Photo start, ViewerListener listener,
-            Function<Photo, BufferedImage> placeholderProvider) {
+    private ViewerWindow(Window owner, int itemCount, int start, PhotoLoader source, boolean loadInBackground,
+            ViewerListener listener, Function<Photo, BufferedImage> placeholderProvider) {
         super(owner, "Freja Viewer", ModalityType.MODELESS);
         setIconImages(AppIcon.applicationImages());
-        this.photos = List.copyOf(photos);
-        this.index = Math.max(0, this.photos.indexOf(start));
+        this.itemCount = itemCount;
+        this.source = source;
+        this.sourceLoader = loadInBackground ? Executors.newSingleThreadExecutor(runnable -> {
+            Thread thread = new Thread(runnable, "freja-viewer-source");
+            thread.setDaemon(true);
+            return thread;
+        }) : null;
         this.listener = listener == null ? new ViewerListener() {
             @Override
             public void onFavorite(Photo photo, boolean favorite) {
@@ -197,6 +224,7 @@ public final class ViewerWindow extends JDialog implements ViewerHost {
         } : listener;
         this.images = new ImageViewer(this, placeholderProvider);
         this.videos = new VideoViewer(this);
+        this.content = images;
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
         setUndecorated(true);
         setBackground(Theme.VIEWER);
@@ -226,7 +254,7 @@ public final class ViewerWindow extends JDialog implements ViewerHost {
         buildOverlay();
         installContentInput();
         installKeys();
-        showPhoto(index);
+        showPhoto(start);
         chromeTimer.restart();
         InspectorSupport.register(this);
     }
@@ -256,7 +284,25 @@ public final class ViewerWindow extends JDialog implements ViewerHost {
      */
     public static ViewerWindow open(Window owner, List<Photo> photos, Photo start, ViewerListener listener,
             Function<Photo, BufferedImage> placeholderProvider) {
-        ViewerWindow viewer = new ViewerWindow(owner, photos, start, listener, placeholderProvider);
+        List<Photo> items = List.copyOf(photos);
+        ViewerWindow viewer = new ViewerWindow(owner, items.size(), Math.max(0, items.indexOf(start)), items::get,
+                false, listener, placeholderProvider);
+        viewer.startReveal();
+        return viewer;
+    }
+
+    /** Opens a file list at one item, preparing originals only when the viewer visits them. */
+    public static ViewerWindow openFiles(Window owner, int itemCount, int start, PhotoLoader loader,
+            ViewerListener listener, Function<Photo, BufferedImage> placeholderProvider) {
+        Map<Integer, Photo> prepared = new HashMap<>();
+        ViewerWindow viewer = new ViewerWindow(owner, itemCount, start, index -> {
+            Photo photo = prepared.get(index);
+            if (photo == null) {
+                photo = loader.load(index);
+                prepared.put(index, photo);
+            }
+            return photo;
+        }, true, listener, placeholderProvider);
         viewer.startReveal();
         return viewer;
     }
@@ -264,9 +310,10 @@ public final class ViewerWindow extends JDialog implements ViewerHost {
     /** Builds the single lightweight overlay which carries every control. */
     private void buildOverlay() {
         slideshowStop.setIcon(filledSquare(11));
-        slideshowStop.setToolTipText("スライドショー停止");
-        slideshowPlay.addActionListener(event -> startSlideshow());
-        slideshowStop.addActionListener(event -> stopSlideshow());
+        ActionPresentation.registerTooltip(slideshowPlay, ActionId.VIEWER_PLAY_PAUSE);
+        ActionPresentation.registerTooltip(slideshowStop, ActionId.VIEWER_STOP_SLIDESHOW);
+        slideshowPlay.addActionListener(event -> togglePlayback());
+        slideshowStop.addActionListener(event -> performStopSlideshow());
         ARXFlexPanel slideshow = new ARXFlexPanel().gap(6);
         slideshow.setOpaque(false);
         slideshow.add(slideshowPlay);
@@ -309,7 +356,7 @@ public final class ViewerWindow extends JDialog implements ViewerHost {
 
         helpPanel.setOpaque(true);
         helpPanel.setBackground(Theme.VIEWER_PANEL);
-        JEditorPane helpText = new JEditorPane("text/html", helpHtml());
+        helpText = new JEditorPane("text/html", helpHtml());
         helpText.setEditable(false);
         helpText.setOpaque(false);
         helpText.putClientProperty(JEditorPane.HONOR_DISPLAY_PROPERTIES, true);
@@ -384,85 +431,126 @@ public final class ViewerWindow extends JDialog implements ViewerHost {
     }
 
     private void installKeys() {
-        bind("LEFT", () -> move(-1));
-        bind("RIGHT", () -> move(1));
-        bind("ESCAPE", () -> {
-            if (helpVisible) {
-                toggleHelp();
-            } else {
-                dispose();
-            }
-        });
-        bind("SPACE", this::togglePlayback);
-        bind("K", this::togglePlayback);
-        bind("P", this::togglePlayback);
-        bind("PLUS", () -> content.zoomBy(1.18));
-        bind("ADD", () -> content.zoomBy(1.18));
-        bind("MINUS", () -> content.zoomBy(1 / 1.18));
-        bind("SUBTRACT", () -> content.zoomBy(1 / 1.18));
-        bind("J", () -> content.jump(-10));
-        bind("L", () -> content.jump(10));
-        bind("[", () -> content.jumpChapter(-1));
-        bind("]", () -> content.jumpChapter(1));
-        bind("M", () -> content.toggleMute());
-        bind("C", () -> content.toggleSubtitle());
-        bind("UP", () -> content.changeVolume(5));
-        bind("DOWN", () -> content.changeVolume(-5));
-        for (int digit = 0; digit <= 9; digit++) {
-            int percent = digit * 10;
-            bind(Integer.toString(digit), () -> content.seekToPercent(percent));
-        }
-        bind("F", () -> content.setFit());
-        bind("shift COMMA", () -> content.changeSpeed(-0.25));
-        bind("shift PERIOD", () -> content.changeSpeed(0.25));
-        bind("shift SLASH", this::toggleHelp);
-        bind("QUESTION", this::toggleHelp);
-    }
-
-    private void bind(String key, Runnable action) {
-        getRootPane().getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW).put(KeyStroke.getKeyStroke(key), key);
-        getRootPane().getActionMap().put(key, new AbstractAction() {
-            @Override
-            public void actionPerformed(ActionEvent event) {
-                action.run();
-            }
-        });
+        ActionBindings.on(getRootPane(), ActionSurface.VIEWER, JComponent.WHEN_IN_FOCUSED_WINDOW,
+                () -> isVisible() && isDisplayable())
+                .bind(ActionId.VIEWER_PREVIOUS, () -> move(-1))
+                .bind(ActionId.VIEWER_NEXT, () -> move(1))
+                .bind(ActionId.VIEWER_CLOSE, () -> {
+                    if (helpVisible) {
+                        toggleHelp();
+                    } else {
+                        dispose();
+                    }
+                })
+                .bind(ActionId.VIEWER_PLAY_PAUSE, this::togglePlayback)
+                .bind(ActionId.VIEWER_STOP_SLIDESHOW, this::performStopSlideshow)
+                .bind(ActionId.VIEWER_ZOOM_IN, () -> content.zoomBy(1.18))
+                .bind(ActionId.VIEWER_ZOOM_OUT, () -> content.zoomBy(1 / 1.18))
+                .bind(ActionId.VIEWER_SEEK_BACK, () -> content.jump(-10))
+                .bind(ActionId.VIEWER_SEEK_FORWARD, () -> content.jump(10))
+                .bind(ActionId.VIEWER_PREVIOUS_CHAPTER, () -> content.jumpChapter(-1))
+                .bind(ActionId.VIEWER_NEXT_CHAPTER, () -> content.jumpChapter(1))
+                .bind(ActionId.VIEWER_MUTE, () -> content.toggleMute())
+                .bind(ActionId.VIEWER_SUBTITLE, () -> content.toggleSubtitle())
+                .bind(ActionId.VIEWER_VOLUME_UP, () -> content.changeVolume(5))
+                .bind(ActionId.VIEWER_VOLUME_DOWN, () -> content.changeVolume(-5))
+                .bind(ActionId.VIEWER_SEEK_0, () -> content.seekToPercent(0))
+                .bind(ActionId.VIEWER_SEEK_1, () -> content.seekToPercent(10))
+                .bind(ActionId.VIEWER_SEEK_2, () -> content.seekToPercent(20))
+                .bind(ActionId.VIEWER_SEEK_3, () -> content.seekToPercent(30))
+                .bind(ActionId.VIEWER_SEEK_4, () -> content.seekToPercent(40))
+                .bind(ActionId.VIEWER_SEEK_5, () -> content.seekToPercent(50))
+                .bind(ActionId.VIEWER_SEEK_6, () -> content.seekToPercent(60))
+                .bind(ActionId.VIEWER_SEEK_7, () -> content.seekToPercent(70))
+                .bind(ActionId.VIEWER_SEEK_8, () -> content.seekToPercent(80))
+                .bind(ActionId.VIEWER_SEEK_9, () -> content.seekToPercent(90))
+                .bind(ActionId.VIEWER_FIT, () -> content.setFit())
+                .bind(ActionId.VIEWER_SPEED_DOWN, () -> content.changeSpeed(-0.25))
+                .bind(ActionId.VIEWER_SPEED_UP, () -> content.changeSpeed(0.25))
+                .bind(ActionId.VIEWER_HELP, this::toggleHelp);
+        ActionBindings application = ActionBindings.on(getRootPane(), ActionSurface.APPLICATION,
+                JComponent.WHEN_IN_FOCUSED_WINDOW, () -> isVisible() && isDisplayable());
+        java.util.Arrays.stream(ActionId.values()).filter(action -> action.surface() == ActionSurface.APPLICATION)
+                .forEach(action -> application.bind(action, () -> listener.onApplicationAction(action)));
     }
 
     @Override
     public void move(int delta) {
-        if (photos.isEmpty()) {
+        if (itemCount == 0) {
             return;
         }
-        showPhoto(Math.floorMod(index + delta, photos.size()));
+        showPhoto(Math.floorMod(index + delta, itemCount));
     }
 
     private void showPhoto(int next) {
-        if (photos.isEmpty() || next < 0 || next >= photos.size()) {
+        if (closed || next < 0 || next >= itemCount) {
             return;
         }
         index = next;
-        photo = photos.get(index);
-        long token = generation.incrementAndGet();
-        boolean video = photo.isVideo();
-        if (content != null && (content != images || video)) {
-            content.stop();
+        long token = ++generation;
+        if (sourceLoader == null) {
+            loadPhoto(next, token);
+            return;
         }
-        content = video ? videos : images;
-        images.component().setVisible(!video);
-        videos.component().setVisible(video);
+        if (pendingLoad != null) {
+            pendingLoad.cancel(false);
+        }
+        if (content == videos) {
+            videos.stop();
+        } else {
+            images.cancelPendingLoad();
+        }
+        pendingLoad = sourceLoader.submit(() -> loadPhoto(next, token));
+    }
+
+    private void loadPhoto(int next, long token) {
+        Runnable apply;
+        try {
+            Photo loaded = source.load(next);
+            apply = () -> displayPhoto(loaded, token);
+        } catch (IOException | RuntimeException e) {
+            apply = () -> displayLoadError(e.getMessage());
+        }
+        if (sourceLoader == null) {
+            apply.run();
+        } else {
+            Runnable result = apply;
+            SwingUtilities.invokeLater(() -> {
+                if (!closed && token == generation) {
+                    result.run();
+                }
+            });
+        }
+    }
+
+    private void displayPhoto(Photo loaded, long token) {
+        photo = loaded;
+        selectContent(photo.isVideo() ? videos : images);
         updateOverlay();
         showOverlay();
         content.show(photo, token);
     }
 
-    private void updateOverlay() {
-        if (photo == null) {
-            metadata.setText("");
-            return;
+    private void displayLoadError(String detail) {
+        photo = null;
+        selectContent(images);
+        images.showError(I.translate("Could not open the file").get(), detail);
+        ready();
+        showOverlay();
+    }
+
+    private void selectContent(ViewerContent next) {
+        if (content != next) {
+            content.stop();
+            content = next;
+            images.component().setVisible(content == images);
+            videos.component().setVisible(content == videos);
         }
-        metadata.setText(photo.fileName() + "     ·     " + photo.sizeLabel() + "     ·     " + photo.capturedLabel());
-        boolean video = photo.isVideo();
+    }
+
+    private void updateOverlay() {
+        metadata.setText(photo == null ? "" : photo.fileName() + "     ·     " + photo.sizeLabel() + "     ·     " + photo.capturedLabel());
+        boolean video = content == videos;
         imageBottom.setVisible(!video);
         videos.controls().setVisible(video && videos.ready());
         overlay.revalidate();
@@ -485,6 +573,10 @@ public final class ViewerWindow extends JDialog implements ViewerHost {
     private void stopSlideshow() {
         slideshowTimer.stop();
         updateSlideshowButtons(false);
+    }
+
+    private void performStopSlideshow() {
+        stopSlideshow();
     }
 
     private void togglePlayback() {
@@ -628,28 +720,31 @@ public final class ViewerWindow extends JDialog implements ViewerHost {
                 <h1>キーボード ショートカット</h1>
                 <table class='outer'><tr><td>
                 """);
-        html.append("<h2>再生</h2><table>");
-        helpRow(html, "再生／一時停止", "Space / K / P");
-        helpRow(html, "10秒戻る", "J");
-        helpRow(html, "10秒進む", "L");
-        helpRow(html, "前のチャプター", "[");
-        helpRow(html, "次のチャプター", "]");
-        helpRow(html, "前後の項目", "← / →");
-        helpRow(html, "指定位置へ移動", "0 〜 9");
-        helpRow(html, "フィット表示", "F");
-        html.append("</table></td><td><h2>操作</h2><table>");
-        helpRow(html, "音量を上げる／下げる", "↑ / ↓");
-        helpRow(html, "ミュート切替", "M");
-        helpRow(html, "字幕 On／Off", "C");
-        helpRow(html, "再生速度 ±0.25", "Shift + &lt; / &gt;");
-        helpRow(html, "この一覧", "?");
-        helpRow(html, "閉じる", "Esc");
-        html.append("</table></td></tr></table></body></html>");
+        for (ActionCategory category : ActionCategory.values()) {
+            List<ActionId> actions = java.util.Arrays.stream(ActionId.values())
+                    .filter(action -> action.surface() == ActionSurface.VIEWER && action.category() == category)
+                    .filter(action -> !ShortcutSettings.shortcuts(action).isEmpty())
+                    .toList();
+            if (actions.isEmpty()) {
+                continue;
+            }
+            html.append("<h2>").append(escapeHtml(I.translate(category.label()).get())).append("</h2><table>");
+            for (ActionId action : actions) {
+                helpRow(html, I.translate(action.label()).get(), ActionPresentation.shortcutText(action));
+            }
+            html.append("</table>");
+        }
+        html.append("</td></tr></table></body></html>");
         return html.toString();
     }
 
     private static void helpRow(StringBuilder html, String label, String key) {
-        html.append("<tr><td>").append(label).append("</td><td class='k'>").append(key).append("</td></tr>");
+        html.append("<tr><td>").append(escapeHtml(label)).append("</td><td class='k'>")
+                .append(escapeHtml(key)).append("</td></tr>");
+    }
+
+    private static String escapeHtml(String text) {
+        return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;");
     }
 
     private void toggleHelp() {
@@ -657,6 +752,8 @@ public final class ViewerWindow extends JDialog implements ViewerHost {
         helpPanel.setVisible(helpVisible);
         bottomPanel.setVisible(!helpVisible);
         if (helpVisible) {
+            helpText.setText(helpHtml());
+            helpText.setCaretPosition(0);
             toast.setVisible(false);
         }
         showOverlay();
@@ -739,6 +836,9 @@ public final class ViewerWindow extends JDialog implements ViewerHost {
             return;
         }
         closed = true;
+        if (sourceLoader != null) {
+            sourceLoader.shutdownNow();
+        }
         showCursor();
         images.close();
         videos.close();
@@ -748,7 +848,6 @@ public final class ViewerWindow extends JDialog implements ViewerHost {
         fadeTimer.stop();
         revealTimer.stop();
         slideshowTimer.stop();
-        generation.incrementAndGet();
         Window owner = getOwner();
         setVisible(false);
         setAlwaysOnTop(false);

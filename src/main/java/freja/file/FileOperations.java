@@ -32,6 +32,8 @@ import psychopath.Progress;
 /** Thin adapter from the file manager UI to psychopath's copy/move/delete/rename operations. */
 public final class FileOperations {
 
+    private static final Set<String> WINDOWS_EXECUTABLES = Set.of("exe", "com");
+
     public interface Listener {
         void progress(Progress progress);
 
@@ -95,13 +97,24 @@ public final class FileOperations {
         worker.execute(() -> {
             Exception failure = null;
             try {
-                Desktop.getDesktop().open(physical(path).toFile());
+                Path file = physical(path);
+                if (isWindowsExecutable(file) && Files.isRegularFile(file)) {
+                    // AWT's document opener rejects executables on current Windows JDKs.
+                    WindowsShellExecute.open(file);
+                } else {
+                    Desktop.getDesktop().open(file.toFile());
+                }
             } catch (Exception e) {
                 failure = e;
             }
             Exception error = failure;
             SwingUtilities.invokeLater(() -> completed.accept(error));
         });
+    }
+
+    /** Whether the desktop provides the application picker. */
+    public static boolean canChooseApp() {
+        return WindowsOpenWith.supported();
     }
 
     /**
@@ -113,7 +126,7 @@ public final class FileOperations {
             Exception failure = null;
             try {
                 Path file = physical(path);
-                if (WindowsOpenWith.supported()) {
+                if (canChooseApp()) {
                     WindowsOpenWith.open(file);
                 } else {
                     // Other desktops have no equivalent picker; use their default application.
@@ -131,7 +144,11 @@ public final class FileOperations {
 
     /** Whether the elevated launch is available for this file on this platform. */
     public static boolean canRunAs(Path path) {
-        return WindowsRunAs.supported() && Set.of("exe", "com").contains(PathUtil.extension(path));
+        return isWindowsExecutable(path);
+    }
+
+    private static boolean isWindowsExecutable(Path path) {
+        return WindowsNative.supported() && WINDOWS_EXECUTABLES.contains(PathUtil.extension(path));
     }
 
     /**
@@ -145,7 +162,7 @@ public final class FileOperations {
                 if (!canRunAs(path)) {
                     throw new IllegalStateException("Administrator launch is available only for executables on Windows");
                 }
-                WindowsRunAs.open(physical(path));
+                WindowsShellExecute.runAs(physical(path));
             } catch (Throwable e) {
                 failure = e instanceof Exception exception ? exception : new IOException(e);
             }
@@ -160,7 +177,8 @@ public final class FileOperations {
         return FileBrowser.archiveLocation(path) == null ? path : materialize(path);
     }
 
-    static Path materialize(Path path) throws IOException {
+    /** Copies a mounted entry to a temporary file for a player or application that needs a real path. */
+    public static Path materialize(Path path) throws IOException {
         String name = path.getFileName() == null ? "file" : path.getFileName().toString();
         int dot = name.lastIndexOf('.');
         String suffix = dot > 0 ? name.substring(dot) : ".tmp";

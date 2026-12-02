@@ -9,12 +9,17 @@
  */
 package freja.media.ui;
 
+import freja.action.ActionId;
 import freja.media.Photo;
 
 /**
  * Receives changes made while a viewer is open.
  */
 public interface ViewerListener {
+
+    /** Dispatches an application-wide action while the viewer owns keyboard focus. */
+    default void onApplicationAction(ActionId action) {
+    }
 
     /**
      * Called when a photo's favorite flag changes.

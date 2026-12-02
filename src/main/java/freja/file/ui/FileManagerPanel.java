@@ -23,10 +23,8 @@ import java.awt.Rectangle;
 import java.awt.RenderingHints;
 import java.awt.Toolkit;
 import java.awt.datatransfer.StringSelection;
-import java.awt.event.ActionEvent;
 import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
-import java.awt.event.KeyEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.io.IOException;
@@ -42,17 +40,16 @@ import java.util.Locale;
 import java.util.Set;
 import java.util.function.Function;
 
-import javax.swing.AbstractAction;
 import javax.swing.Box;
 import javax.swing.DefaultListModel;
 import javax.swing.Icon;
-import javax.swing.InputMap;
 import javax.swing.JButton;
 import javax.swing.JComponent;
 import javax.swing.JDialog;
 import javax.swing.JLabel;
 import javax.swing.JList;
 import javax.swing.JMenu;
+import javax.swing.MenuSelectionManager;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JPopupMenu;
@@ -60,7 +57,6 @@ import javax.swing.JProgressBar;
 import javax.swing.JScrollPane;
 import javax.swing.JSplitPane;
 import javax.swing.JViewport;
-import javax.swing.KeyStroke;
 import javax.swing.ListCellRenderer;
 import javax.swing.ListSelectionModel;
 import javax.swing.RowSorter.SortKey;
@@ -82,8 +78,12 @@ import freja.file.FileLocation;
 import freja.file.FileOperations;
 import freja.file.FileTab;
 import freja.file.FileTabs;
-import freja.media.store.Archives;
+import freja.action.ActionBindings;
+import freja.action.ActionId;
+import freja.action.ActionPresentation;
+import freja.action.ActionSurface;
 import freja.setting.FavoriteFolders;
+import freja.setting.ShortcutSettings;
 import freja.setting.WindowSettings;
 import freja.util.FileIcons;
 import freja.util.PathUtil;
@@ -111,8 +111,8 @@ import psychopath.Progress;
 /** A file manager with pinned folder tabs and a detailed file list, without a directory tree. */
 public final class FileManagerPanel extends JPanel implements ComponentHelper<FileManagerPanel> {
     public interface Listener {
-        /** Opens a supported image or video in Freja's own viewer. */
-        void openMedia(Path path);
+        /** Opens the media list in display order, starting at the requested item. */
+        void openMedia(List<Path> paths, int start);
 
         /** Called after files were added, removed or renamed so the catalog can be refreshed. */
         default void filesChanged() {
@@ -196,13 +196,13 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
 
     private final ARXList<FileBrowser.Entry> tileList = new ARXList<>(entryListModel);
 
-    private final ARXButton back = toolbarButton(Icons.chevron(true), "戻る (B)", this::goBack);
+    private final ARXButton back = toolbarButton(ActionId.FILE_BACK, Icons.chevron(true), this::goBack);
 
-    private final ARXButton forward = toolbarButton(Icons.chevron(), "進む (N)", this::goForward);
+    private final ARXButton forward = toolbarButton(ActionId.FILE_FORWARD, Icons.chevron(), this::goForward);
 
-    private final ARXButton up = toolbarButton(Icons.of("mdi:arrow-up"), "上に移動 (A)", this::goUp);
+    private final ARXButton up = toolbarButton(ActionId.FILE_UP, Icons.of("mdi:arrow-up"), this::goUp);
 
-    private final ARXButton reload = toolbarButton(Icons.refresh(), "再読み込み", this::refresh);
+    private final ARXButton reload = toolbarButton(ActionId.FILE_REFRESH, Icons.refresh(), this::refresh);
 
     private final JLabel pathLabel = new ARXLabel().font(Theme.font(Font.PLAIN, 12)).color(Theme.MUTED);
 
@@ -240,17 +240,38 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         add(split, "grow, push");
         tabsChanged();
         installKeys();
+        ShortcutSettings.get().bindings.observe().to(value -> buildHome());
         InspectorSupport.register(this);
     }
 
     /** Pane shortcuts: A goes to the parent, B and N walk the active tab's history. */
     private void installKeys() {
-        bind(KeyEvent.VK_A, "fileUp", this::goUp);
-        bind(KeyEvent.VK_B, "fileBack", this::goBack);
-        bind(KeyEvent.VK_N, "fileForward", this::goForward);
+        ActionBindings actions = ActionBindings.on(this, ActionSurface.FILE_MANAGER,
+                JComponent.WHEN_ANCESTOR_OF_FOCUSED_COMPONENT,
+                this::shortcutsActive)
+                .bind(ActionId.FILE_UP, this::goUp)
+                .bind(ActionId.FILE_BACK, this::goBack)
+                .bind(ActionId.FILE_FORWARD, this::goForward)
+                .bind(ActionId.FILE_REFRESH, () -> refresh())
+                .bind(ActionId.FILE_TOGGLE_FAVORITE, this::toggleSelectedFavorites)
+                .bind(ActionId.FILE_COPY_NAME, () -> copySelectedPath(false))
+                .bind(ActionId.FILE_COPY_PATH, () -> copySelectedPath(true))
+                .bind(ActionId.FILE_OPEN_WITH, () -> openSelectedExternally(false))
+                .bind(ActionId.FILE_SELECT_APP, () -> openSelectedExternally(true))
+                .bind(ActionId.FILE_RUN_AS_ADMIN, this::runSelectedAsAdministrator)
+                .bind(ActionId.FILE_COPY, () -> transfer(false))
+                .bind(ActionId.FILE_MOVE, () -> transfer(true))
+                .bind(ActionId.FILE_RENAME, this::renameSelected)
+                .bind(ActionId.FILE_DELETE, this::deleteSelected)
+                .bind(ActionId.FILE_COMPRESS, this::packSelected)
+                .bind(ActionId.FILE_EXTRACT, this::extractSelected);
         for (int key = 0; key <= 9; key++) {
-            int digit = key;
-            bind(KeyEvent.VK_0 + key, "favorite." + key, () -> goFavoriteByKey(digit));
+            int slot = key;
+            actions.bind(ActionId.valueOf("FILE_OPEN_FAVORITE_" + key), () -> goFavoriteByKey(slot));
+        }
+        for (JComponent list : List.of(table, contentList, tileList)) {
+            ActionBindings.on(list, ActionSurface.FILE_MANAGER, JComponent.WHEN_FOCUSED, this::shortcutsActive)
+                    .bind(ActionId.FILE_OPEN, this::openSelected);
         }
     }
 
@@ -258,20 +279,60 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
      * Bound to the window so the keys work whichever child has focus, but guarded by visibility so
      * the shortcuts stay confined to the file manager card of the main window.
      */
-    private void bind(int keyCode, String name, Runnable action) {
-        AbstractAction bound = new AbstractAction() {
-            @Override
-            public void actionPerformed(ActionEvent event) {
-                Component focus = KeyboardFocusManager.getCurrentKeyboardFocusManager().getFocusOwner();
-                if (isShowing() && !(focus instanceof JTextComponent) && !table.isEditing()) {
-                    action.run();
-                }
+    private boolean shortcutsActive() {
+        Component focus = KeyboardFocusManager.getCurrentKeyboardFocusManager().getFocusOwner();
+        return isShowing() && !(focus instanceof JTextComponent) && !table.isEditing()
+                && MenuSelectionManager.defaultManager().getSelectedPath().length == 0;
+    }
+
+    private void openSelected() {
+        List<Path> paths = selectedPaths();
+        if (!paths.isEmpty()) {
+            entries.stream().filter(entry -> entry.path().equals(paths.get(0))).findFirst().ifPresent(this::open);
+        }
+    }
+
+    private void toggleSelectedFavorites() {
+        List<Path> paths = selectedPaths();
+        if (paths.isEmpty()) {
+            return;
+        }
+        boolean add = !FavoriteFolders.contains(paths.get(0));
+        for (Path path : paths) {
+            if (FavoriteFolders.contains(path) != add) {
+                FavoriteFolders.toggle(path);
             }
-        };
-        getActionMap().put(name, bound);
-        InputMap keys = getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW);
-        keys.put(KeyStroke.getKeyStroke(keyCode, 0), name);
-        keys.put(KeyStroke.getKeyStroke(keyCode, KeyEvent.SHIFT_DOWN_MASK), name);
+        }
+        buildHome();
+    }
+
+    private void copySelectedPath(boolean fullPath) {
+        List<Path> paths = selectedPaths();
+        if (!paths.isEmpty()) {
+            copyPath(paths.getFirst(), fullPath);
+        }
+    }
+
+    private void openSelectedExternally(boolean chooseApp) {
+        List<Path> paths = selectedPaths();
+        if (paths.isEmpty()) {
+            return;
+        }
+        if (chooseApp) {
+            operations.chooseAppAndOpen(paths.get(0), this::reportOpenError);
+        } else {
+            for (Path path : paths) {
+                operations.openExternally(path, this::reportOpenError);
+            }
+        }
+    }
+
+    private void runSelectedAsAdministrator() {
+        for (Path path : selectedPaths()) {
+            if (FileOperations.canRunAs(path)) {
+                operations.runAs(path, this::reportOpenError);
+            }
+        }
     }
 
     /** A plain digit opens the favourite that was assigned to it. */
@@ -408,9 +469,9 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         }
     }
 
-    private static ARXButton toolbarButton(Icon icon, String tooltip, Runnable action) {
+    private static ARXButton toolbarButton(ActionId id, Icon icon, Runnable action) {
         ARXButton button = new ARXButton((String) null, icon, ARXButton.Variant.SECONDARY, action);
-        button.setToolTipText(tooltip);
+        ActionPresentation.registerTooltip(button, id);
         return button;
     }
 
@@ -437,12 +498,12 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
 
         bar.add(Box.createHorizontalStrut(12));
         fileActions = List.of(
-                toolbarButton(Icons.clipboard(), "選択した項目をコピー", () -> transfer(false)),
-                toolbarButton(Icons.of("mdi:export"), "選択した項目を移動", () -> transfer(true)),
-                toolbarButton(Icons.pencil(), "名前を変更", this::renameSelected),
-                toolbarButton(Icons.trash(), "削除", this::deleteSelected),
-                toolbarButton(Icons.of("mdi:zip-box"), "ZIPに圧縮", this::packSelected),
-                toolbarButton(Icons.of("mdi:import"), "ここに解凍", this::extractSelected));
+                toolbarButton(ActionId.FILE_COPY, Icons.clipboard(), () -> transfer(false)),
+                toolbarButton(ActionId.FILE_MOVE, Icons.of("mdi:export"), () -> transfer(true)),
+                toolbarButton(ActionId.FILE_RENAME, Icons.pencil(), this::renameSelected),
+                toolbarButton(ActionId.FILE_DELETE, Icons.trash(), this::deleteSelected),
+                toolbarButton(ActionId.FILE_COMPRESS, Icons.of("mdi:zip-box"), this::packSelected),
+                toolbarButton(ActionId.FILE_EXTRACT, Icons.of("mdi:import"), this::extractSelected));
         for (JButton button : fileActions) {
             bar.add(button);
         }
@@ -458,15 +519,6 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         table.setRowSorter(sorter);
         table.getColumnModel().getColumn(0).setMaxWidth(42);
         table.getColumnModel().getColumn(0).setCellRenderer(new IconRenderer());
-        installOpenOnEnter(table, () -> {
-            int row = table.getSelectionModel().getLeadSelectionIndex();
-            if (!table.isRowSelected(row)) {
-                row = table.getSelectedRow();
-            }
-            if (row >= 0) {
-                open(table.convertRowIndexToModel(row));
-            }
-        });
         table.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent event) {
@@ -489,15 +541,15 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         tileList.setFixedCellHeight(104);
         installListOpenActions(contentList);
         installListOpenActions(tileList);
-        installFavoriteMenu(table, event -> {
+        installFileMenu(table, event -> {
             int row = table.rowAtPoint(event.getPoint());
             return row < 0 ? null : entries.get(table.convertRowIndexToModel(row));
         });
-        installFavoriteMenu(contentList, event -> {
+        installFileMenu(contentList, event -> {
             int index = contentList.locationToIndex(event.getPoint());
             return index < 0 ? null : entryListModel.get(index);
         });
-        installFavoriteMenu(tileList, event -> {
+        installFileMenu(tileList, event -> {
             int index = tileList.locationToIndex(event.getPoint());
             return index < 0 ? null : entryListModel.get(index);
         });
@@ -605,24 +657,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         };
     }
 
-    private static void installOpenOnEnter(JComponent component, Runnable open) {
-        component.getInputMap(JComponent.WHEN_FOCUSED).put(KeyStroke.getKeyStroke(KeyEvent.VK_ENTER, 0), "openFileEntry");
-        component.getActionMap().put("openFileEntry", new AbstractAction() {
-            @Override
-            public void actionPerformed(ActionEvent event) {
-                open.run();
-            }
-        });
-    }
-
     private void installListOpenActions(JList<FileBrowser.Entry> list) {
-        installOpenOnEnter(list, () -> {
-            int index = list.getLeadSelectionIndex();
-            FileBrowser.Entry entry = list.isSelectedIndex(index) ? list.getModel().getElementAt(index) : list.getSelectedValue();
-            if (entry != null) {
-                open(entry);
-            }
-        });
         list.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent event) {
@@ -637,7 +672,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
     }
 
     /** Right-click on any row in any view selects it and offers the same file actions. */
-    private void installFavoriteMenu(JComponent component, Function<MouseEvent, FileBrowser.Entry> entryAt) {
+    private void installFileMenu(JComponent component, Function<MouseEvent, FileBrowser.Entry> entryAt) {
         component.addMouseListener(new MouseAdapter() {
             @Override
             public void mousePressed(MouseEvent event) {
@@ -657,44 +692,78 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
 
     /** Keeps a multi-selection intact, but moves a single selection to the right-clicked row. */
     private void openFileMenu(MouseEvent event, FileBrowser.Entry entry) {
-        if (entry != null && !selectedPaths().contains(entry.path())) {
-            restoreSelection(List.of(entry.path()));
-        }
-        showFileMenu(event, entry);
-    }
-
-    private void showFileMenu(MouseEvent event, FileBrowser.Entry entry) {
         if (entry == null) {
             return;
         }
-        JPopupMenu menu = ARXContextMenu.of(m -> {
-            m.menu(I.translate(FavoriteFolders.contains(entry.path()) ? "Remove from favorites" : "Add to favorites"))
-                    .action(() -> {
-                        FavoriteFolders.toggle(entry.path());
-                        buildHome();
-                    });
-            m.menu(I.translate("Copy path")).action(() -> copyPath(entry.path()));
-            if (!entry.directory()) {
-                m.separator();
-                m.menu(I.translate("Open with"))
-                        .action(() -> operations.openExternally(entry.path(), this::reportOpenError));
-                m.menu(I.translate("Select an app and open"))
-                        .action(() -> operations.chooseAppAndOpen(entry.path(), this::reportOpenError));
-                if (FileOperations.canRunAs(entry.path())) {
-                    m.menu(I.translate("Run as administrator"))
-                            .action(() -> operations.runAs(entry.path(), this::reportOpenError));
-                }
-            }
-        });
-        menu.show(event.getComponent(), event.getX(), event.getY());
+        if (!selectedPaths().contains(entry.path())) {
+            restoreSelection(List.of(entry.path()));
+        }
+        fileMenu(entry).show(event.getComponent(), event.getX(), event.getY());
     }
 
-    /** Copies the row's path to the system clipboard, for use in other applications. */
-    private void copyPath(Path path) {
+    private JPopupMenu fileMenu(FileBrowser.Entry entry) {
+        Path path = entry.path();
+        boolean openInFreja = entry.directory() || entry.archive() || PathUtil.isSupported(path);
+        return ARXContextMenu.of(m -> {
+            m.menu(I.translate(ActionId.FILE_OPEN.label()), Icons.of("mdi:file"), open -> {
+                if (openInFreja) {
+                    open.menu(I.translate("Open in Freja"))
+                            .shortcut(ActionPresentation.shortcutText(ActionId.FILE_OPEN))
+                            .action(() -> open(entry));
+                }
+                if (!entry.directory()) {
+                    String keys = openInFreja ? ActionPresentation.shortcutText(ActionId.FILE_OPEN_WITH)
+                            : ActionPresentation.shortcutText(ActionId.FILE_OPEN, ActionId.FILE_OPEN_WITH);
+                    open.menu(I.translate(ActionId.FILE_OPEN_WITH.label())).shortcut(keys)
+                            .action(() -> operations.openExternally(path, this::reportOpenError));
+                    if (FileOperations.canChooseApp()) {
+                        fileMenuItem(open, ActionId.FILE_SELECT_APP, null)
+                                .action(() -> operations.chooseAppAndOpen(path, this::reportOpenError));
+                    }
+                    if (FileOperations.canRunAs(path)) {
+                        fileMenuItem(open, ActionId.FILE_RUN_AS_ADMIN, null)
+                                .action(() -> operations.runAs(path, this::reportOpenError));
+                    }
+                }
+            });
+            m.separator();
+            m.menu(I.translate("Copy path"), Icons.clipboard(), copy -> {
+                fileMenuItem(copy, ActionId.FILE_COPY_NAME, null).action(() -> copyPath(path, false));
+                fileMenuItem(copy, ActionId.FILE_COPY_PATH, null).action(() -> copyPath(path, true));
+            });
+            fileMenuItem(m, ActionId.FILE_COPY, Icons.folder()).action(() -> transfer(false));
+            fileMenuItem(m, ActionId.FILE_MOVE, Icons.of("mdi:export"))
+                    .action(() -> transfer(true));
+            fileMenuItem(m, ActionId.FILE_RENAME, Icons.pencil()).action(this::renameSelected);
+            fileMenuItem(m, ActionId.FILE_DELETE, Icons.trash()).action(this::deleteSelected);
+            m.separator();
+            fileMenuItem(m, ActionId.FILE_COMPRESS, Icons.of("mdi:zip-box"))
+                    .action(this::packSelected);
+            if (entry.archive()) {
+                fileMenuItem(m, ActionId.FILE_EXTRACT, Icons.of("mdi:import")).action(this::extractSelected);
+            }
+            m.separator();
+            boolean favorite = FavoriteFolders.contains(path);
+            m.menu(I.translate(favorite ? "Remove from favorites" : "Add to favorites"), Icons.star(14, Theme.GOLD, favorite))
+                    .shortcut(ActionPresentation.shortcutText(ActionId.FILE_TOGGLE_FAVORITE)).action(() -> {
+                        FavoriteFolders.toggle(path);
+                        buildHome();
+                    });
+        });
+    }
+
+    private static ARXContextMenu.MenuEntry fileMenuItem(ARXContextMenu menu, ActionId action, Icon icon) {
+        return menu.menu(I.translate(action.label()), icon).shortcut(ActionPresentation.shortcutText(action));
+    }
+
+    /** Copies a name or full path as text, including the containing archive for virtual entries. */
+    private void copyPath(Path path, boolean fullPath) {
         try {
-            Toolkit.getDefaultToolkit().getSystemClipboard().setContents(new StringSelection(path.toString()), null);
+            Path name = path.getFileName();
+            String text = fullPath ? FileBrowser.displayPath(path.toAbsolutePath()) : name == null ? path.toString() : name.toString();
+            Toolkit.getDefaultToolkit().getSystemClipboard().setContents(new StringSelection(text), null);
         } catch (Exception e) {
-            JOptionPane.showMessageDialog(this, I.translate("Could not copy the path").get() + ": "
+            JOptionPane.showMessageDialog(this, I.translate("Could not copy to the clipboard").get() + ": "
                     + e.getMessage(), I.translate("Files").get(), JOptionPane.ERROR_MESSAGE);
         }
     }
@@ -750,19 +819,30 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
             tabs.navigate(entry.path());
             return;
         }
-        Path path = entry.path();
-        FileBrowser.ArchiveLocation archive = FileBrowser.archiveLocation(path);
-        if (PathUtil.isSupported(path) && (archive == null
-                || Archives.isArchive(archive.file()) && FileBrowser.archiveLocation(archive.file()) == null)) {
-            // The photo catalog still keys entries by their synthetic path below a ZIP or 7z.
-            listener.openMedia(archive == null ? path : Archives.entryPath(archive.file(), archive.entryPath(path)));
-            return;
-        }
-        operations.openExternally(path, error -> {
-            if (error != null) {
-                JOptionPane.showMessageDialog(this, "ファイルを開けませんでした: " + error.getMessage(), "ファイル", JOptionPane.ERROR_MESSAGE);
+        if (PathUtil.isSupported(entry.path())) {
+            List<Path> paths = visibleMediaPaths();
+            int start = paths.indexOf(entry.path());
+            if (start >= 0) {
+                listener.openMedia(paths, start);
+            } else {
+                listener.openMedia(List.of(entry.path()), 0);
             }
-        });
+        } else {
+            operations.openExternally(entry.path(), this::reportOpenError);
+        }
+    }
+
+    private List<Path> visibleMediaPaths() {
+        boolean details = view == View.DETAILS;
+        int count = details ? table.getRowCount() : entryListModel.size();
+        List<Path> paths = new ArrayList<>();
+        for (int row = 0; row < count; row++) {
+            FileBrowser.Entry entry = details ? entries.get(table.convertRowIndexToModel(row)) : entryListModel.get(row);
+            if (!entry.directory() && !entry.archive() && PathUtil.isSupported(entry.path())) {
+                paths.add(entry.path());
+            }
+        }
+        return paths;
     }
 
     private void tabsChanged() {
@@ -837,10 +917,10 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         return paths;
     }
 
-    private Path chooseTarget() {
+    private Path chooseTarget(String title) {
         ARXFileChooser chooser = new ARXFileChooser("fileManagerTarget");
         chooser.setFileSelectionMode(ARXFileChooser.DIRECTORIES_ONLY);
-        chooser.setDialogTitle("移動先フォルダを選択");
+        chooser.setDialogTitle(I.translate(title).get());
         return chooser.showOpenDialog(this) == ARXFileChooser.APPROVE_OPTION ? chooser.getSelectedFile().toPath() : null;
     }
 
@@ -856,7 +936,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         if (sources.isEmpty()) {
             return;
         }
-        Path target = chooseTarget();
+        Path target = chooseTarget(move ? "Choose the move destination" : "Choose the copy destination");
         if (target == null) {
             return;
         }
@@ -931,7 +1011,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
             JOptionPane.showMessageDialog(this, "アーカイブを1つ選んでください。", "ファイル", JOptionPane.INFORMATION_MESSAGE);
             return;
         }
-        Path target = chooseTarget();
+        Path target = chooseTarget("Choose the extraction destination");
         if (target == null) {
             return;
         }
@@ -1133,9 +1213,10 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         }
         for (Path folder : favorites) {
             String name = folder.getFileName() == null ? folder.toString() : folder.getFileName().toString();
-            int shortcut = FavoriteFolders.shortcut(folder);
             FileBrowser.Entry probe = new FileBrowser.Entry(folder, name, Files.isDirectory(folder), PathUtil.isArchive(folder), 0, 0, "");
-            JPanel card = linkTile(name, iconFor(probe, 20), () -> openPath(folder), shortcut >= 0 ? String.valueOf(shortcut) : null);
+            int favoriteSlot = FavoriteFolders.shortcut(folder);
+            String shortcut = favoriteSlot < 0 ? null : ActionPresentation.primaryShortcutText(favoriteSlotAction(favoriteSlot));
+            JPanel card = linkTile(name, iconFor(probe, 20), () -> openPath(folder), shortcut);
             Path target = folder;
             card.addMouseListener(new MouseAdapter() {
                 @Override
@@ -1163,7 +1244,9 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
             m.menu(I.translate("Shortcut keys"), sub -> {
                 for (int key = 0; key <= 9; key++) {
                     int digit = key;
-                    sub.radio(assigned == key ? key + "  ✓" : String.valueOf(key))
+                    String shortcut = ActionPresentation.shortcutText(favoriteSlotAction(key));
+                    sub.radio(I.translate("Slot {0}", key))
+                            .shortcut(shortcut.isEmpty() ? I.translate("No shortcut assigned").get() : shortcut)
                             .selected(assigned == key)
                             .action(() -> {
                                 FavoriteFolders.shortcut(folder, digit);
@@ -1182,6 +1265,10 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
             });
         });
         menu.show(event.getComponent(), event.getX(), event.getY());
+    }
+
+    private static ActionId favoriteSlotAction(int slot) {
+        return ActionId.valueOf("FILE_OPEN_FAVORITE_" + slot);
     }
 
     /** Standard shell folders, with the localized Japanese name as a fallback. */

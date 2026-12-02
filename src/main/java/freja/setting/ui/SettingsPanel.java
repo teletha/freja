@@ -109,6 +109,8 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
 
     private static final String FILES = "files";
 
+    private static final String SHORTCUTS = "shortcuts";
+
     private static final String FONTS = "fonts";
 
     private static final String DATA_SCAN = "dataScan";
@@ -133,6 +135,8 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
     private final Listener listener;
 
     private final ARXSettingsPane pane = new ARXSettingsPane(I.translate("Settings"));
+
+    private final ShortcutPanel shortcuts = new ShortcutPanel();
 
     /** The preview tiles by theme id, so choosing a theme can refresh every badge. */
     private final Map<String, ThemeTile> themeTiles = new LinkedHashMap<>();
@@ -162,6 +166,7 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
         appearanceSection();
         fontSection();
         filesSection();
+        shortcutsSection();
         dataScanSection();
         notificationSection();
         systemSection();
@@ -506,6 +511,22 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
                 .of("Choose which items appear in the file manager list."), Icons.folder());
         PreferenceControls.addRows(section, settings);
         settings.hideHidden.observe().to(value -> listener.onHiddenFilesChanged());
+    }
+
+    /** Focuses the search field for the current settings section. */
+    public void focusSearch() {
+        if (SHORTCUTS.equals(pane.getSelected()) && shortcuts.isShowing()) {
+            shortcuts.focusSearch();
+        } else {
+            pane.focusSearch();
+        }
+    }
+
+    /** Shortcut assignments for actions across the application surfaces. */
+    private void shortcutsSection() {
+        ARXSettingsPane.Section section = pane.addSection(SHORTCUTS, ARXSettingsPane.Text.of("Keyboard shortcuts"),
+                null, Icons.of("mdi:keyboard"));
+        section.addContent(shortcuts, "keyboard", "keys", "shortcuts", "key bindings", "actions");
     }
 
     /** The system section: update controls, app information and restart. */

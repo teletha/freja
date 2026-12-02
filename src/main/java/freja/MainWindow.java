@@ -21,7 +21,6 @@ import java.awt.Insets;
 import java.awt.Rectangle;
 import java.awt.Toolkit;
 import java.awt.datatransfer.StringSelection;
-import java.awt.event.ActionEvent;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.awt.image.BufferedImage;
@@ -41,7 +40,6 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 
-import javax.swing.AbstractAction;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.JCheckBox;
@@ -50,14 +48,13 @@ import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JMenu;
 import javax.swing.JMenuBar;
-import javax.swing.JMenuItem;
+import javax.swing.MenuSelectionManager;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JPopupMenu;
 import javax.swing.JProgressBar;
 import javax.swing.JScrollPane;
 import javax.swing.JSlider;
-import javax.swing.KeyStroke;
 import javax.swing.ScrollPaneConstants;
 import javax.swing.SwingUtilities;
 import javax.swing.Timer;
@@ -65,6 +62,12 @@ import javax.swing.WindowConstants;
 
 import com.formdev.flatlaf.extras.FlatInspector;
 
+import freja.action.ActionBindings;
+import freja.action.ActionId;
+import freja.action.ActionPresentation;
+import freja.action.ActionSurface;
+import freja.file.FileBrowser;
+import freja.file.FileOperations;
 import freja.file.ui.FileManagerPanel;
 import freja.media.Folder;
 import freja.media.LibraryStats;
@@ -98,7 +101,6 @@ import laevatain.component.ARXContextMenu;
 import laevatain.component.ARXFlexPanel;
 import laevatain.component.ARXLabel;
 import laevatain.component.ARXMenu;
-import laevatain.component.ARXMenuItem;
 import laevatain.component.ARXPanel;
 import laevatain.component.ARXScrollPane;
 import laevatain.component.ARXSearchField;
@@ -283,14 +285,8 @@ public final class MainWindow extends JFrame {
                 shutdown();
             }
         });
-        KeyStroke inspectorKey = KeyStroke.getKeyStroke("control shift X");
-        getRootPane().getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW).put(inspectorKey, "toggleUiInspector");
-        getRootPane().getActionMap().put("toggleUiInspector", new AbstractAction() {
-            @Override
-            public void actionPerformed(ActionEvent event) {
-                toggleUiInspector();
-            }
-        });
+        installApplicationActions();
+        installLibraryActions();
         applyState(scanner.state());
         // The first refresh is started by restoreViewSelection() once the saved mode and folder
         // are known, so the grid never shows the first folder before jumping to the last one.
@@ -396,8 +392,8 @@ public final class MainWindow extends JFrame {
         panes.add(settingsPanel, "settings");
         fileManager = new FileManagerPanel(new FileManagerPanel.Listener() {
             @Override
-            public void openMedia(Path path) {
-                openMediaFile(path);
+            public void openMedia(List<Path> paths, int start) {
+                openMediaFiles(paths, start);
             }
 
             @Override
@@ -668,44 +664,111 @@ public final class MainWindow extends JFrame {
     private JMenuBar menuBar() {
         JMenuBar bar = new JMenuBar();
         JMenu file = new ARXMenu("ファイル");
-        file.add(menuItem("監視フォルダ…", "control O", this::openScanFolders));
-        file.add(menuItem("再スキャン", "F5", () -> scanner.scanAll()));
-        file.add(menuItem("設定…", null, () -> switchPane("settings")));
+        file.add(ActionPresentation.menuItem(ActionId.OPEN_SCAN_FOLDERS, () -> performApplicationAction(ActionId.OPEN_SCAN_FOLDERS)));
+        file.add(ActionPresentation.menuItem(ActionId.SCAN_ALL, () -> performApplicationAction(ActionId.SCAN_ALL)));
+        file.add(ActionPresentation.menuItem(ActionId.OPEN_SETTINGS, () -> performApplicationAction(ActionId.OPEN_SETTINGS)));
         file.addSeparator();
-        file.add(menuItem("終了", "control Q", this::shutdown));
+        file.add(ActionPresentation.menuItem(ActionId.QUIT, () -> performApplicationAction(ActionId.QUIT)));
         bar.add(file);
         JMenu view = new ARXMenu("表示");
-        view.add(menuItem("すべての写真", "control 1", () -> selectMode(Sidebar.Mode.ALL, -1)));
-        view.add(menuItem("お気に入り", "control 2", () -> selectMode(Sidebar.Mode.FAVORITES, -1)));
-        view.add(menuItem("最近の写真", "control 3", () -> selectMode(Sidebar.Mode.RECENT, -1)));
+        view.add(ActionPresentation.menuItem(ActionId.SHOW_ALL_PHOTOS, () -> performApplicationAction(ActionId.SHOW_ALL_PHOTOS)));
+        view.add(ActionPresentation.menuItem(ActionId.SHOW_FAVORITES, () -> performApplicationAction(ActionId.SHOW_FAVORITES)));
+        view.add(ActionPresentation.menuItem(ActionId.SHOW_RECENT_PHOTOS, () -> performApplicationAction(ActionId.SHOW_RECENT_PHOTOS)));
         view.addSeparator();
-        view.add(menuItem("スライドショー", "F11", this::openSlideshow));
-        view.add(menuItem("検索に移動", "control F", () -> {
-            search.requestFocusInWindow();
-            search.selectAll();
-        }));
-        view.add(menuItem("タグを管理…", "control T", () -> new TagManager(this, tasks, this::tagsChanged).setVisible(true)));
+        view.add(ActionPresentation.menuItem(ActionId.START_SLIDESHOW, () -> performApplicationAction(ActionId.START_SLIDESHOW)));
+        view.add(ActionPresentation.menuItem(ActionId.FOCUS_SEARCH, () -> performApplicationAction(ActionId.FOCUS_SEARCH)));
+        view.add(ActionPresentation.menuItem(ActionId.MANAGE_TAGS, () -> performApplicationAction(ActionId.MANAGE_TAGS)));
         view.addSeparator();
-        inspectorItem.setAccelerator(KeyStroke.getKeyStroke("control I"));
+        inspectorItem.setText(I.translate(ActionId.SHOW_INSPECTOR.label()));
+        ActionPresentation.registerAccelerator(inspectorItem, ActionId.SHOW_INSPECTOR);
         inspectorItem.addActionListener(event -> setInspectorVisible(inspectorItem.isSelected()));
         view.add(inspectorItem);
-        darkModeItem.setAccelerator(KeyStroke.getKeyStroke("control shift D"));
+        darkModeItem.setText(I.translate(ActionId.TOGGLE_DARK_MODE.label()));
+        ActionPresentation.registerAccelerator(darkModeItem, ActionId.TOGGLE_DARK_MODE);
         darkModeItem.addActionListener(event -> setDarkMode(darkModeItem.isSelected()));
         view.add(darkModeItem);
         bar.add(view);
         JMenu help = new ARXMenu("ヘルプ");
-        help.add(menuItem("Freja について", null, this::about));
+        help.add(ActionPresentation.menuItem(ActionId.ABOUT, () -> performApplicationAction(ActionId.ABOUT)));
         bar.add(help);
         return bar;
     }
 
-    private JMenuItem menuItem(String text, String accelerator, Runnable action) {
-        JMenuItem item = new ARXMenuItem(text);
-        if (accelerator != null) {
-            item.setAccelerator(KeyStroke.getKeyStroke(accelerator));
+    private void installApplicationActions() {
+        ActionBindings application = ActionBindings.on(getRootPane(), ActionSurface.APPLICATION,
+                JComponent.WHEN_IN_FOCUSED_WINDOW, this::isShowing);
+        application.bind(ActionId.TOGGLE_INSPECTOR, () -> performApplicationAction(ActionId.TOGGLE_INSPECTOR));
+        for (ActionId action : ActionId.values()) {
+            if (action.surface() == ActionSurface.APPLICATION && action != ActionId.TOGGLE_INSPECTOR) {
+                application.bindAlternates(action, () -> performApplicationAction(action));
+            }
         }
-        item.addActionListener(event -> action.run());
-        return item;
+    }
+
+    private void performApplicationAction(ActionId action) {
+        switch (action) {
+        case TOGGLE_INSPECTOR -> toggleUiInspector();
+        case SHOW_INSPECTOR -> setInspectorVisible(!inspectorItem.isSelected());
+        case TOGGLE_DARK_MODE -> setDarkMode(!Theme.isDark());
+        case OPEN_SCAN_FOLDERS -> openScanFolders();
+        case SCAN_ALL -> scanner.scanAll();
+        case OPEN_SETTINGS -> switchPane("settings");
+        case QUIT -> shutdown();
+        case SHOW_ALL_PHOTOS -> selectMode(Sidebar.Mode.ALL, -1);
+        case SHOW_FAVORITES -> selectMode(Sidebar.Mode.FAVORITES, -1);
+        case SHOW_RECENT_PHOTOS -> selectMode(Sidebar.Mode.RECENT, -1);
+        case START_SLIDESHOW -> openSlideshow();
+        case FOCUS_SEARCH -> {
+            if ("settings".equals(WindowSettings.activity())) {
+                settingsPanel.focusSearch();
+            } else {
+                search.requestFocusInWindow();
+                search.selectAll();
+            }
+        }
+        case MANAGE_TAGS -> new TagManager(this, tasks, this::tagsChanged).setVisible(true);
+        case ABOUT -> about();
+        default -> throw new IllegalArgumentException("Not an application action: " + action);
+        }
+    }
+
+    private void installLibraryActions() {
+        ActionBindings.on(grid, ActionSurface.LIBRARY, JComponent.WHEN_FOCUSED,
+                this::libraryShortcutsActive)
+                .bind(ActionId.LIBRARY_FAVORITE, () -> {
+                    List<Photo> selected = grid.selectedPhotos();
+                    if (!selected.isEmpty()) {
+                        setFavorites(selected, !selected.get(0).favorite());
+                    }
+                })
+                .bind(ActionId.LIBRARY_REVEAL, () -> {
+                    List<Photo> selected = grid.selectedPhotos();
+                    if (!selected.isEmpty()) {
+                        reveal(selected.get(0).origin());
+                    }
+                })
+                .bind(ActionId.LIBRARY_COPY_PATH, () -> copyPaths(grid.selectedPhotos()))
+                .bind(ActionId.LIBRARY_RELOAD, this::reloadSelectedPhotos);
+    }
+
+    private boolean libraryShortcutsActive() {
+        return grid.isFocusOwner() && MenuSelectionManager.defaultManager().getSelectedPath().length == 0;
+    }
+
+    private void reloadSelectedPhotos() {
+        reloadPhotos(grid.selectedPhotos());
+    }
+
+    private void reloadPhotos(List<Photo> photos) {
+        if (photos.isEmpty()) {
+            return;
+        }
+        cache.clear();
+        tasks.execute(() -> {
+            for (Photo target : photos) {
+                scanner.reimport(target);
+            }
+        }, () -> statusMessage.setText(photos.size() + " 枚を再読み込みしています…"));
     }
 
     private void wireActions() {
@@ -1351,24 +1414,29 @@ public final class MainWindow extends JFrame {
         List<Photo> targets = selected.size() > 1 && selected.contains(photo) ? selected : List.of(photo);
         int count = targets.size();
         JPopupMenu menu = ARXContextMenu.of(m -> {
-            m.menu(text("Open", count), Icons.image()).action(() -> openViewer(photo, targets));
-            m.menu(text(photo.favorite() ? "Remove from favorites" : "Add to favorites", count), Icons.star(14, Theme.GOLD, photo.favorite()))
+            m.menu(text(ActionId.LIBRARY_OPEN.label(), count), Icons.image())
+                    .shortcut(ActionPresentation.shortcutText(ActionId.LIBRARY_OPEN))
+                    .action(() -> openViewer(photo, targets));
+            m.menu(text(photo.favorite() ? "Remove from favorites" : ActionId.LIBRARY_FAVORITE.label(), count),
+                    Icons.star(14, Theme.GOLD, photo.favorite()))
+                    .shortcut(ActionPresentation.shortcutText(ActionId.LIBRARY_FAVORITE))
                     .action(() -> setFavorites(targets, !photo.favorite()));
             m.separator();
-            m.menu(I.translate("Open in Explorer"), Icons.folder()).action(() -> reveal(photo.origin()));
-            m.menu(text("Copy path", count), Icons.clipboard()).action(() -> copyPaths(targets));
-            m.menu(text("Reload", count), Icons.refresh()).action(() -> {
-                cache.clear();
-                // scanner.reimport() writes to the catalog (invalidate/ensureFolder).
-                tasks.execute(() -> {
-                    for (Photo target : targets) {
-                        scanner.reimport(target);
-                    }
-                }, () -> statusMessage.setText(targets.size() + " 枚を再読み込みしています…"));
-            });
+            m.menu(I.translate(ActionId.LIBRARY_REVEAL.label()), Icons.folder())
+                    .shortcut(ActionPresentation.shortcutText(ActionId.LIBRARY_REVEAL))
+                    .action(() -> reveal(photo.origin()));
+            m.menu(text(ActionId.LIBRARY_COPY_PATH.label(), count), Icons.clipboard())
+                    .shortcut(ActionPresentation.shortcutText(ActionId.LIBRARY_COPY_PATH))
+                    .action(() -> copyPaths(targets));
+            m.menu(text(ActionId.LIBRARY_RELOAD.label(), count), Icons.refresh())
+                    .shortcut(ActionPresentation.shortcutText(ActionId.LIBRARY_RELOAD))
+                    .action(() -> reloadPhotos(targets));
             m.separator();
-            m.menu(text("Remove from library", count), Icons.close()).action(() -> removeFromLibrary(targets));
-            m.menu(text("Delete from disk", count), Icons.trash(14, Theme.DANGER))
+            m.menu(text(ActionId.LIBRARY_REMOVE.label(), count), Icons.close())
+                    .shortcut(ActionPresentation.shortcutText(ActionId.LIBRARY_REMOVE))
+                    .action(() -> removeFromLibrary(targets));
+            m.menu(text(ActionId.LIBRARY_DELETE_FROM_DISK.label(), count), Icons.trash(14, Theme.DANGER))
+                    .shortcut(ActionPresentation.shortcutText(ActionId.LIBRARY_DELETE_FROM_DISK))
                     .disableWhen(targets.stream().anyMatch(Photo::archived))
                     .action(() -> deleteFromDisk(targets));
         });
@@ -1431,32 +1499,30 @@ public final class MainWindow extends JFrame {
         });
     }
 
-    /**
-     * Opens a file chosen in the file manager in Freja's viewer. Videos play there even when they
-     * are not catalogued; other files without a catalog row still go to the OS.
-     */
-    private void openMediaFile(Path path) {
-        tasks.query(() -> library.photo(path), photo -> {
-            if (photo != null) {
-                openViewer(photo);
-                return;
-            }
-            try {
-                // A catalogued archive entry opens straight from the viewer. For an archive which
-                // was never indexed, the synthetic path has to be materialized first.
-                Path target = Files.exists(path) ? path : Archives.materialize(path);
-                if (PathUtil.isVideo(target)) {
-                    // A video outside the library has no catalog row, but the file manager still
-                    // opens it in Freja's own video viewer instead of handing it to the OS.
-                    Photo uncatalogued = Photo.uncataloguedVideo(target);
-                    openViewer(uncatalogued, List.of(uncatalogued));
-                } else {
-                    Desktop.getDesktop().open(target.toFile());
-                }
-            } catch (Exception e) {
-                JOptionPane.showMessageDialog(this, "ファイルを開けませんでした: " + e.getMessage(), "ファイル", JOptionPane.ERROR_MESSAGE);
-            }
-        });
+    /** Opens the file manager's ordered media list, resolving items as the viewer reaches them. */
+    private void openMediaFiles(List<Path> paths, int start) {
+        List<Path> files = List.copyOf(paths);
+        closeViewer();
+        viewer = ViewerWindow.openFiles(this, files.size(), start, index -> mediaForViewer(files.get(index)),
+                viewerListener(), this::viewerPlaceholder);
+    }
+
+    /** Resolves the catalog entry, or prepares the original source for standalone viewing. */
+    private Photo mediaForViewer(Path path) throws IOException {
+        FileBrowser.ArchiveLocation archive = FileBrowser.archiveLocation(path);
+        Path catalogPath = path;
+        if (archive != null) {
+            // The catalog represents entries in a top-level ZIP or 7z by synthetic paths.
+            catalogPath = Archives.isArchive(archive.file()) && FileBrowser.archiveLocation(archive.file()) == null
+                    ? Archives.entryPath(archive.file(), archive.entryPath(path)) : null;
+        }
+        Photo photo = catalogPath == null ? null : library.photo(catalogPath);
+        if (photo != null) {
+            return photo;
+        }
+        // The image decoder can read a mounted entry, while mpv needs a physical path.
+        Path readable = archive != null && PathUtil.isVideo(path) ? FileOperations.materialize(path) : path;
+        return Photo.uncatalogued(path, readable);
     }
 
     private void openViewer(Photo photo) {
@@ -1467,30 +1533,47 @@ public final class MainWindow extends JFrame {
         if (photo == null) {
             return;
         }
-        if (viewer != null) {
-            // A viewer waiting on its first decode is not displayable yet; it still has to go.
-            viewer.dispose();
-        }
         List<Photo> photos = selection == null || selection.isEmpty() ? grid.photos() : selection;
         if (photos.isEmpty()) {
             photos = List.of(photo);
         }
-        viewer = ViewerWindow.open(this, photos, photo, new ViewerListener() {
+        closeViewer();
+        viewer = ViewerWindow.open(this, photos, photo, viewerListener(), this::viewerPlaceholder);
+    }
+
+    private void closeViewer() {
+        if (viewer != null) {
+            // Also close a viewer that is still waiting for its first frame.
+            viewer.dispose();
+        }
+    }
+
+    private ViewerListener viewerListener() {
+        return new ViewerListener() {
+            @Override
+            public void onApplicationAction(ActionId action) {
+                performApplicationAction(action);
+            }
+
             @Override
             public void onFavorite(Photo updated, boolean favorite) {
-                tasks.setFavorites(List.of(updated.id()), favorite, MainWindow.this::refreshAll);
+                if (updated.catalogued()) {
+                    tasks.setFavorites(List.of(updated.id()), favorite, MainWindow.this::refreshAll);
+                }
             }
 
             @Override
             public void onClose(Photo lastViewed) {
                 // Leave the grid focused on, and scrolled to, the photo that was on screen when the
                 // viewer closed rather than the one it was opened with.
-                grid.select(lastViewed);
+                if (lastViewed != null && lastViewed.catalogued()) {
+                    grid.select(lastViewed);
+                }
             }
 
             @Override
             public long playbackPosition(long photoId) {
-                return tasks.library().playbackPosition(photoId);
+                return photoId >= 0 ? tasks.library().playbackPosition(photoId) : 0;
             }
 
             @Override
@@ -1498,7 +1581,7 @@ public final class MainWindow extends JFrame {
                 tasks.execute(() -> tasks.library().savePlaybackPosition(photoId, millis), () -> tasks
                         .query(() -> tasks.library().playbackPositions(), grid::setPlaybackPositions));
             }
-        }, this::viewerPlaceholder);
+        };
     }
 
     /**
@@ -1509,6 +1592,9 @@ public final class MainWindow extends JFrame {
      * @return the decoded placeholder, or null when the catalog has none
      */
     private BufferedImage viewerPlaceholder(Photo photo) {
+        if (!photo.catalogued()) {
+            return null;
+        }
         try {
             return tasks.library().thumbnail(photo.id()).map(thumbnail -> Imagify.read(thumbnail.data()).toBufferedImage()).orElse(null);
         } catch (RuntimeException | IOError | LinkageError e) {

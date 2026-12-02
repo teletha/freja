@@ -17,8 +17,6 @@ import java.awt.Graphics2D;
 import java.awt.Point;
 import java.awt.Rectangle;
 import java.awt.RenderingHints;
-import java.awt.event.ActionEvent;
-import java.awt.event.KeyEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.geom.RoundRectangle2D;
@@ -28,7 +26,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 import java.util.function.Function;
-import javax.swing.AbstractAction;
 import javax.swing.AbstractListModel;
 import javax.swing.BorderFactory;
 import javax.swing.Icon;
@@ -37,7 +34,6 @@ import javax.swing.JList;
 import javax.swing.JPanel;
 import javax.swing.JPopupMenu;
 import javax.swing.JScrollPane;
-import javax.swing.KeyStroke;
 import javax.swing.ListCellRenderer;
 import javax.swing.ListSelectionModel;
 import javax.swing.SwingConstants;
@@ -78,8 +74,6 @@ public final class FolderList extends JList<Folder> implements ComponentHelper<F
     private final Cell cell = new Cell();
     private Consumer<Folder> onSelect = folder -> {
     };
-    private Consumer<List<Folder>> onRemove = folders -> {
-    };
     private Function<Folder, JPopupMenu> menu;
     private int hovered = -1;
     /** The row a Shift-click or drag extends from. */
@@ -109,29 +103,6 @@ public final class FolderList extends JList<Folder> implements ComponentHelper<F
             Folder folder = getSelectedValue();
             if (folder != null) {
                 onSelect.accept(folder);
-            }
-        });
-        for (KeyStroke stroke : new KeyStroke[] {KeyStroke.getKeyStroke(KeyEvent.VK_ENTER, 0),
-                KeyStroke.getKeyStroke(KeyEvent.VK_SPACE, 0)}) {
-            getInputMap().put(stroke, "selectFolder");
-        }
-        getActionMap().put("selectFolder", new AbstractAction() {
-            @Override
-            public void actionPerformed(ActionEvent event) {
-                Folder folder = getSelectedValue();
-                if (folder != null) {
-                    onSelect.accept(folder);
-                }
-            }
-        });
-        getInputMap().put(KeyStroke.getKeyStroke(KeyEvent.VK_DELETE, 0), "removeFolders");
-        getActionMap().put("removeFolders", new AbstractAction() {
-            @Override
-            public void actionPerformed(ActionEvent event) {
-                List<Folder> targets = selectedFolders();
-                if (!targets.isEmpty()) {
-                    onRemove.accept(targets);
-                }
             }
         });
         InspectorSupport.register(this);
@@ -270,11 +241,6 @@ public final class FolderList extends JList<Folder> implements ComponentHelper<F
     /** Receives every folder the user selected with the pointer or the keyboard. */
     public void setOnSelect(Consumer<Folder> handler) {
         onSelect = handler == null ? folder -> {
-        } : handler;
-    }
-    /** Receives all folders selected when Delete is pressed. */
-    public void setOnRemove(Consumer<List<Folder>> handler) {
-        onRemove = handler == null ? folders -> {
         } : handler;
     }
     /** The selected folders, in list order. */

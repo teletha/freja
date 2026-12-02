@@ -17,6 +17,7 @@ import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.Insets;
 import java.awt.KeyboardFocusManager;
+import java.awt.Rectangle;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -32,7 +33,7 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollBar;
 import javax.swing.JScrollPane;
-import javax.swing.KeyStroke;
+import javax.swing.Scrollable;
 import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 import javax.swing.Timer;
@@ -486,6 +487,8 @@ public final class ARXSettingsPane extends JPanel implements ComponentHelper<ARX
 
     private static final int MAXIMUM_COLUMN = 720;
 
+    private static final int SCROLL_STEP = 32;
+
     private final ARXNavList rail = new ARXNavList();
 
     private final Map<String, Section> sections = new LinkedHashMap<>();
@@ -568,12 +571,12 @@ public final class ARXSettingsPane extends JPanel implements ComponentHelper<ARX
         // The hint already holds row 0, so the pages start below it.
         documentRow = 1;
 
-        column = new JPanel(new MigLayout("insets 0, gap 0, fillx, hideMode 3"));
+        column = new DocumentViewport();
         column.setOpaque(false);
         column.add(document, "growx, pushx");
 
         scroll = new ARXScrollPane(column).opaque(false).background(pageColor());
-        scroll.getVerticalScrollBar().setUnitIncrement(32);
+        scroll.getVerticalScrollBar().setUnitIncrement(SCROLL_STEP);
         scroll.getVerticalScrollBar().addAdjustmentListener(event -> {
             if (!animating) {
                 trackVisible(event.getValue() + 60);
@@ -594,6 +597,38 @@ public final class ARXSettingsPane extends JPanel implements ComponentHelper<ARX
         right.add(content, "grow, push");
         add(right, "grow, push");
         InspectorSupport.register(this);
+    }
+
+    /** Keeps the right edge of every settings section inside the viewport as the window narrows. */
+    private static final class DocumentViewport extends JPanel implements Scrollable {
+        DocumentViewport() {
+            super(new MigLayout("insets 0, gap 0, fillx, hideMode 3"));
+        }
+
+        @Override
+        public Dimension getPreferredScrollableViewportSize() {
+            return getPreferredSize();
+        }
+
+        @Override
+        public int getScrollableUnitIncrement(Rectangle visible, int orientation, int direction) {
+            return SCROLL_STEP;
+        }
+
+        @Override
+        public int getScrollableBlockIncrement(Rectangle visible, int orientation, int direction) {
+            return Math.max(SCROLL_STEP, visible.height - SCROLL_STEP);
+        }
+
+        @Override
+        public boolean getScrollableTracksViewportWidth() {
+            return true;
+        }
+
+        @Override
+        public boolean getScrollableTracksViewportHeight() {
+            return false;
+        }
     }
 
     @Override
@@ -625,13 +660,13 @@ public final class ARXSettingsPane extends JPanel implements ComponentHelper<ARX
         pinSearchPaneHeight();
         searchPane.revalidate();
         searchPane.repaint();
-        search.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW).put(KeyStroke.getKeyStroke("control F"), "focusSettingsSearch");
-        search.getActionMap().put("focusSettingsSearch", new javax.swing.AbstractAction() {
-            @Override
-            public void actionPerformed(java.awt.event.ActionEvent event) {
-                search.reveal();
-            }
-        });
+    }
+
+    /** Reveals and focuses the settings search field. */
+    public final void focusSearch() {
+        if (search != null) {
+            search.reveal();
+        }
     }
 
     /**

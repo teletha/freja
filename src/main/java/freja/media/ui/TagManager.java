@@ -14,15 +14,12 @@ import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.Frame;
-import java.awt.event.ActionEvent;
-import java.awt.event.KeyEvent;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
-import javax.swing.AbstractAction;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.JButton;
@@ -34,7 +31,6 @@ import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.JTextField;
-import javax.swing.KeyStroke;
 import javax.swing.ListSelectionModel;
 import javax.swing.SwingConstants;
 import javax.swing.event.DocumentEvent;
@@ -44,6 +40,9 @@ import javax.swing.table.DefaultTableCellRenderer;
 import com.formdev.flatlaf.FlatClientProperties;
 
 import freja.media.Tag;
+import freja.action.ActionBindings;
+import freja.action.ActionId;
+import freja.action.ActionSurface;
 import freja.media.store.LibraryTasks;
 import laevatain.component.ARXButton;
 import laevatain.component.ARXFlexPanel;
@@ -138,13 +137,8 @@ public final class TagManager extends JDialog {
         TagRenderer renderer = new TagRenderer();
         table.setDefaultRenderer(Object.class, renderer);
         table.setDefaultRenderer(Integer.class, renderer);
-        table.getInputMap(JComponent.WHEN_FOCUSED).put(KeyStroke.getKeyStroke(KeyEvent.VK_DELETE, 0), "deleteTags");
-        table.getActionMap().put("deleteTags", new AbstractAction() {
-            @Override
-            public void actionPerformed(ActionEvent event) {
-                deleteSelected();
-            }
-        });
+        ActionBindings.on(table, ActionSurface.LIBRARY_TAG_MANAGER, JComponent.WHEN_FOCUSED, this::isShowing)
+                .bind(ActionId.LIBRARY_DELETE_TAG, this::deleteSelected);
         JScrollPane scroll = new ARXScrollPane(table);
         scroll.setBorder(BorderFactory.createLineBorder(Theme.BORDER));
         scroll.getViewport().setBackground(Theme.SURFACE);

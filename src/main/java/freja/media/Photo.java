@@ -12,6 +12,7 @@ package freja.media;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.attribute.BasicFileAttributes;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
@@ -223,32 +224,32 @@ public record Photo(long id, long folderId, String folderPath, Path path, String
     /** Identifier for a row which is shown in the viewer but has never been catalogued. */
     private static final long UNCATALOGUED_ID = -1;
 
-    /**
-     * Builds a catalog-free row for a video opened directly from a file path.
-     * <p>
-     * The file manager can reach videos outside the scan folders. They still open in Freja's video
-     * viewer, with only the information that can be read from the file itself. The negative id keeps
-     * the row apart from every catalog entry, so no playback position is read or written for it.
-     * </p>
-     *
-     * @param path a playable video file
-     * @return a row representing just this video
-     */
+    /** Whether this row can be used when reading or writing catalog metadata. */
+    public boolean catalogued() {
+        return id >= 0;
+    }
+
+    /** Builds a catalog-free row for a video opened directly from a file path. */
     public static Photo uncataloguedVideo(Path path) {
+        return uncatalogued(path, path);
+    }
+
+    /** Builds a standalone viewer row, keeping the original name when a player needs a temporary file. */
+    public static Photo uncatalogued(Path original, Path readable) {
+        Path source = PathUtil.normalize(original);
+        Path parent = source.getParent();
+        String name = source.getFileName() == null ? source.toString() : source.getFileName().toString();
         long size = 0;
         long modified = 0;
         try {
-            size = Files.size(path);
-            modified = Files.getLastModifiedTime(path).toMillis();
+            BasicFileAttributes attributes = Files.readAttributes(source, BasicFileAttributes.class);
+            size = attributes.size();
+            modified = attributes.lastModifiedTime().toMillis();
         } catch (IOException ignored) {
-            // A viewer can still play a file whose attributes are unavailable; the metadata is
-            // decoration, so a failure here must not stop the video from opening.
+            // Missing metadata must not stop the viewer from trying to load the file.
         }
-        Path normalized = PathUtil.normalize(path);
-        Path parent = normalized.getParent();
-        String name = normalized.getFileName() == null ? normalized.toString() : normalized.getFileName().toString();
-        return new Photo(UNCATALOGUED_ID, UNCATALOGUED_ID, parent == null ? "" : parent.toString(), normalized,
-                name, PathUtil.extension(normalized), size, modified, 0, 0, modified, null, null, null, null,
+        return new Photo(UNCATALOGUED_ID, UNCATALOGUED_ID, parent == null ? "" : parent.toString(), PathUtil.normalize(readable),
+                name, PathUtil.extension(source), size, modified, 0, 0, modified, null, null, null, null,
                 null, null, null, 1, false, 0, null, 0, null, null, null, 0);
     }
 

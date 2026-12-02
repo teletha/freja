@@ -33,6 +33,7 @@ import javax.swing.SwingUtilities;
 
 import freja.media.Photo;
 import freja.media.store.Archives;
+import freja.media.store.Exif;
 import freja.util.ImageTransforms;
 import imagify.Imagify;
 import laevatain.preference.Theme;
@@ -59,11 +60,13 @@ final class ImageViewer implements ViewerContent {
 
     private BufferedImage image;
 
-    private long loadedPhotoId = -1;
+    private Photo loadedPhoto;
+
+    private String errorTitle;
 
     private String error;
 
-    private final Set<Long> unreadable = ConcurrentHashMap.newKeySet();
+    private final Set<Photo> unreadable = ConcurrentHashMap.newKeySet();
 
     private final Map<Long, BufferedImage> placeholders = new ConcurrentHashMap<>();
 
@@ -138,32 +141,29 @@ final class ImageViewer implements ViewerContent {
     public void show(Photo target, long token) {
         generation = token;
         photo = target;
-        boolean ready = image != null && loadedPhotoId == target.id();
-        if (ready) {
-            error = null;
+        errorTitle = null;
+        error = null;
+        if (target.equals(loadedPhoto)) {
             resetView();
             canvas.repaint();
             host.ready();
             return;
         }
         // Keep the current frame and its transform until the replacement is ready.
-        error = null;
         canvas.repaint();
-        Photo requested = target;
-        long id = requested.id();
         loader.execute(() -> {
             BufferedImage loaded = null;
             String failure = null;
-            if (!unreadable.contains(id)) {
+            if (!unreadable.contains(target)) {
                 try {
-                    loaded = loadImage(requested);
+                    loaded = loadImage(target);
                 } catch (IOException | RuntimeException | Error e) {
-                    unreadable.add(id);
+                    unreadable.add(target);
                     failure = e.getMessage() == null ? "画像を読み込めません" : e.getMessage();
                 }
             }
-            if (loaded == null && unreadable.contains(id)) {
-                BufferedImage fallback = placeholder(requested);
+            if (loaded == null && unreadable.contains(target)) {
+                BufferedImage fallback = placeholder(target);
                 if (fallback != null) {
                     loaded = fallback;
                     failure = null;
@@ -177,9 +177,10 @@ final class ImageViewer implements ViewerContent {
                 if (token != generation || closed) {
                     return;
                 }
+                errorTitle = message == null ? null : "画像を読み込めません";
                 error = message;
                 image = result;
-                loadedPhotoId = image == null ? -1 : id;
+                loadedPhoto = image == null ? null : target;
                 resetView();
                 canvas.repaint();
                 host.ready();
@@ -187,11 +188,26 @@ final class ImageViewer implements ViewerContent {
         });
     }
 
+    /** Drops any in-progress decode while keeping the displayed frame. */
+    void cancelPendingLoad() {
+        generation++;
+    }
+
+    void showError(String title, String detail) {
+        stop();
+        errorTitle = title;
+        error = detail;
+        canvas.repaint();
+    }
+
     @Override
     public void stop() {
-        generation++;
+        cancelPendingLoad();
         image = null;
-        loadedPhotoId = -1;
+        loadedPhoto = null;
+        photo = null;
+        errorTitle = null;
+        error = null;
     }
 
     @Override
@@ -239,7 +255,9 @@ final class ImageViewer implements ViewerContent {
     }
 
     private static BufferedImage loadImage(Photo photo) throws IOException {
-        return ImageTransforms.orient(Imagify.read(Archives.read(photo)).toBufferedImage(), photo.orientation());
+        byte[] encoded = Archives.read(photo);
+        int orientation = photo.catalogued() ? photo.orientation() : Exif.read(encoded).orientation();
+        return ImageTransforms.orient(Imagify.read(encoded).toBufferedImage(), orientation);
     }
 
     /**
@@ -249,6 +267,9 @@ final class ImageViewer implements ViewerContent {
      * @return the placeholder image, or null when the catalog has none
      */
     private BufferedImage placeholder(Photo photo) {
+        if (!photo.catalogued()) {
+            return null;
+        }
         long id = photo.id();
         if (missingPlaceholders.contains(id)) {
             return null;
@@ -288,9 +309,11 @@ final class ImageViewer implements ViewerContent {
                 g.setColor(Theme.VIEWER);
                 g.fillRect(0, 0, getWidth(), getHeight());
                 if (image == null) {
-                    if (error != null) {
-                        paintCentered(g, "画像を読み込めません", new Color(0xC9CDD3));
-                        paintCentered(g, error, new Color(0x777D86), 24);
+                    if (errorTitle != null) {
+                        paintCentered(g, errorTitle, new Color(0xC9CDD3));
+                        if (error != null) {
+                            paintCentered(g, error, new Color(0x777D86), 24);
+                        }
                     } else if (photo == null) {
                         paintCentered(g, "写真を選択してください", Theme.FAINT);
                     }
