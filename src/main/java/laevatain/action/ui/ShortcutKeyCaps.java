@@ -7,7 +7,7 @@
  *
  *          https://opensource.org/licenses/MIT
  */
-package freja.setting.ui;
+package laevatain.action.ui;
 
 import java.awt.Color;
 import java.awt.FontMetrics;

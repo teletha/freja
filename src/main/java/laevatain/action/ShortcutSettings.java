@@ -7,59 +7,93 @@
  *
  *          https://opensource.org/licenses/MIT
  */
-package freja.setting;
+package laevatain.action;
 
 import java.awt.event.InputEvent;
 import java.util.ArrayList;
-import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import javax.swing.KeyStroke;
+import javax.swing.SwingUtilities;
 
-import freja.action.ActionId;
-import freja.action.ActionSurface;
-import laevatain.preference.Preferences;
+import kiss.Disposable;
+import kiss.Variable;
 
 /** User-defined keyboard shortcuts for actions. Unchanged actions use their catalog defaults. */
-public final class ShortcutSettings extends Preferences {
+public final class ShortcutSettings<A extends ActionDefinition> {
 
-    public record Conflict(KeyStroke shortcut, ActionId action) {
+    public record Conflict<A extends ActionDefinition>(KeyStroke shortcut, A action) {
     }
 
-    public final Preference<String> bindings = initialize("");
+    private final List<A> actions;
 
-    public static ShortcutSettings get() {
-        return Preferences.of(ShortcutSettings.class);
+    private final Map<String, A> byId;
+
+    private final Variable<String> bindings;
+
+    ShortcutSettings(List<A> actions, Variable<String> bindings) {
+        this.actions = List.copyOf(actions);
+        this.byId = this.actions.stream().collect(Collectors.toUnmodifiableMap(action -> {
+            String id = action.id();
+            if (id.isBlank() || id.contains(";") || id.contains("=")) {
+                throw new IllegalArgumentException("Invalid action ID: " + id);
+            }
+            return id;
+        }, action -> action));
+        this.bindings = bindings;
     }
 
-    public static List<KeyStroke> shortcuts(ActionId action) {
-        return resolve(action, get().overrides());
+    public List<A> actions() {
+        return actions;
     }
 
-    public static Map<ActionId, List<KeyStroke>> snapshot() {
-        Map<ActionId, List<KeyStroke>> overrides = get().overrides();
-        Map<ActionId, List<KeyStroke>> result = new EnumMap<>(ActionId.class);
-        for (ActionId action : ActionId.values()) {
+    /** Runs on the Swing event thread after the saved assignments change. */
+    public Disposable onChange(Runnable update) {
+        return bindings.observe().to(value -> {
+            if (SwingUtilities.isEventDispatchThread()) {
+                update.run();
+            } else {
+                SwingUtilities.invokeLater(update);
+            }
+        });
+    }
+
+    void requireRegistered(A action) {
+        if (!action.equals(byId.get(action.id()))) {
+            throw new IllegalArgumentException("Unregistered action: " + action.id());
+        }
+    }
+
+    public List<KeyStroke> shortcuts(A action) {
+        return resolve(action, overrides());
+    }
+
+    public Map<A, List<KeyStroke>> snapshot() {
+        Map<A, List<KeyStroke>> overrides = overrides();
+        Map<A, List<KeyStroke>> result = new LinkedHashMap<>();
+        for (A action : actions) {
             result.put(action, resolve(action, overrides));
         }
         return Map.copyOf(result);
     }
 
-    public static Conflict conflict(ActionId action, List<KeyStroke> shortcuts) {
-        return findConflict(action, shortcuts, get().overrides());
+    public Conflict<A> conflict(A action, List<KeyStroke> shortcuts) {
+        requireRegistered(action);
+        return findConflict(action, shortcuts, overrides());
     }
 
     /** Saves the entire assignment together, or returns the first conflict without saving. */
-    public static Conflict setShortcuts(ActionId action, List<KeyStroke> shortcuts) {
+    public Conflict<A> setShortcuts(A action, List<KeyStroke> shortcuts) {
+        requireRegistered(action);
         if (shortcuts.stream().anyMatch(key -> key == null || key.getKeyCode() <= 0 || key.isOnKeyRelease())) {
             throw new IllegalArgumentException("Shortcuts must use key presses");
         }
         List<KeyStroke> keys = shortcuts.stream().distinct().toList();
-        ShortcutSettings settings = get();
-        Map<ActionId, List<KeyStroke>> overrides = settings.overrides();
-        Conflict conflict = findConflict(action, keys, overrides);
+        Map<A, List<KeyStroke>> overrides = overrides();
+        Conflict<A> conflict = findConflict(action, keys, overrides);
         if (conflict != null) {
             return conflict;
         }
@@ -68,35 +102,35 @@ public final class ShortcutSettings extends Preferences {
         } else {
             overrides.put(action, keys);
         }
-        settings.save(overrides);
+        save(overrides);
         return null;
     }
 
-    public static void resetAll() {
-        get().bindings.set("");
+    public void resetAll() {
+        bindings.set("");
     }
 
-    private static List<KeyStroke> resolve(ActionId action, Map<ActionId, List<KeyStroke>> overrides) {
+    private List<KeyStroke> resolve(A action, Map<A, List<KeyStroke>> overrides) {
         return overrides.getOrDefault(action, action.defaultShortcuts());
     }
 
-    private static Conflict findConflict(ActionId action, List<KeyStroke> shortcuts, Map<ActionId, List<KeyStroke>> overrides) {
-        for (ActionId other : ActionId.values()) {
-            if (other == action || !surfacesOverlap(action.surface(), other.surface())) {
+    private Conflict<A> findConflict(A action, List<KeyStroke> shortcuts, Map<A, List<KeyStroke>> overrides) {
+        for (A other : actions) {
+            if (other.equals(action) || !surfacesOverlap(action.surface(), other.surface())) {
                 continue;
             }
             List<KeyStroke> assigned = resolve(other, overrides);
             for (KeyStroke shortcut : shortcuts) {
                 if (assigned.contains(shortcut)) {
-                    return new Conflict(shortcut, other);
+                    return new Conflict<>(shortcut, other);
                 }
             }
         }
         return null;
     }
 
-    private Map<ActionId, List<KeyStroke>> overrides() {
-        Map<ActionId, List<KeyStroke>> parsed = new LinkedHashMap<>();
+    private Map<A, List<KeyStroke>> overrides() {
+        Map<A, List<KeyStroke>> parsed = new LinkedHashMap<>();
         String encoded = bindings.get();
         if (encoded == null || encoded.isBlank()) {
             return parsed;
@@ -107,7 +141,10 @@ public final class ShortcutSettings extends Preferences {
                 continue;
             }
             try {
-                ActionId action = ActionId.valueOf(item.substring(0, equals));
+                A action = byId.get(item.substring(0, equals));
+                if (action == null) {
+                    continue;
+                }
                 List<KeyStroke> shortcuts = new ArrayList<>();
                 String value = item.substring(equals + 1);
                 if (!value.isEmpty()) {
@@ -129,16 +166,16 @@ public final class ShortcutSettings extends Preferences {
         return parsed;
     }
 
-    private void save(Map<ActionId, List<KeyStroke>> all) {
+    private void save(Map<A, List<KeyStroke>> all) {
         List<String> items = new ArrayList<>();
-        for (ActionId action : ActionId.values()) {
+        for (A action : actions) {
             List<KeyStroke> shortcuts = all.get(action);
             if (shortcuts == null) {
                 continue;
             }
             String value = shortcuts.stream().map(stroke -> stroke.getKeyCode() + ":" + normalizeModifiers(stroke.getModifiers()))
                     .reduce((left, right) -> left + "," + right).orElse("");
-            items.add(action.name() + "=" + value);
+            items.add(action.id() + "=" + value);
         }
         bindings.set(String.join(";", items));
     }
@@ -167,10 +204,7 @@ public final class ShortcutSettings extends Preferences {
         return modifiers;
     }
 
-    private static boolean surfacesOverlap(ActionSurface left, ActionSurface right) {
-        if (left == right) {
-            return true;
-        }
-        return left == ActionSurface.APPLICATION || right == ActionSurface.APPLICATION;
+    private static boolean surfacesOverlap(ActionScope left, ActionScope right) {
+        return left.equals(right) || left.global() || right.global();
     }
 }

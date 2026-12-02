@@ -9,6 +9,9 @@
  */
 package freja;
 
+import static freja.action.FrejaActions.PRESENTATION;
+import static freja.action.FrejaActions.REGISTRY;
+
 import java.awt.CardLayout;
 import java.awt.Cursor;
 import java.awt.Desktop;
@@ -62,9 +65,7 @@ import javax.swing.WindowConstants;
 
 import com.formdev.flatlaf.extras.FlatInspector;
 
-import freja.action.ActionBindings;
 import freja.action.ActionId;
-import freja.action.ActionPresentation;
 import freja.action.ActionSurface;
 import freja.file.FileBrowser;
 import freja.file.FileOperations;
@@ -94,6 +95,7 @@ import freja.util.PathUtil;
 import imagify.Imagify;
 import kiss.I;
 import kiss.Variable;
+import laevatain.action.ActionBindings;
 import laevatain.component.ARXButton;
 import laevatain.component.ARXCheckBox;
 import laevatain.component.ARXCheckBoxMenuItem;
@@ -664,38 +666,38 @@ public final class MainWindow extends JFrame {
     private JMenuBar menuBar() {
         JMenuBar bar = new JMenuBar();
         JMenu file = new ARXMenu("ファイル");
-        file.add(ActionPresentation.menuItem(ActionId.OPEN_SCAN_FOLDERS, () -> performApplicationAction(ActionId.OPEN_SCAN_FOLDERS)));
-        file.add(ActionPresentation.menuItem(ActionId.SCAN_ALL, () -> performApplicationAction(ActionId.SCAN_ALL)));
-        file.add(ActionPresentation.menuItem(ActionId.OPEN_SETTINGS, () -> performApplicationAction(ActionId.OPEN_SETTINGS)));
+        file.add(PRESENTATION.menuItem(ActionId.OPEN_SCAN_FOLDERS, () -> performApplicationAction(ActionId.OPEN_SCAN_FOLDERS)));
+        file.add(PRESENTATION.menuItem(ActionId.SCAN_ALL, () -> performApplicationAction(ActionId.SCAN_ALL)));
+        file.add(PRESENTATION.menuItem(ActionId.OPEN_SETTINGS, () -> performApplicationAction(ActionId.OPEN_SETTINGS)));
         file.addSeparator();
-        file.add(ActionPresentation.menuItem(ActionId.QUIT, () -> performApplicationAction(ActionId.QUIT)));
+        file.add(PRESENTATION.menuItem(ActionId.QUIT, () -> performApplicationAction(ActionId.QUIT)));
         bar.add(file);
         JMenu view = new ARXMenu("表示");
-        view.add(ActionPresentation.menuItem(ActionId.SHOW_ALL_PHOTOS, () -> performApplicationAction(ActionId.SHOW_ALL_PHOTOS)));
-        view.add(ActionPresentation.menuItem(ActionId.SHOW_FAVORITES, () -> performApplicationAction(ActionId.SHOW_FAVORITES)));
-        view.add(ActionPresentation.menuItem(ActionId.SHOW_RECENT_PHOTOS, () -> performApplicationAction(ActionId.SHOW_RECENT_PHOTOS)));
+        view.add(PRESENTATION.menuItem(ActionId.SHOW_ALL_PHOTOS, () -> performApplicationAction(ActionId.SHOW_ALL_PHOTOS)));
+        view.add(PRESENTATION.menuItem(ActionId.SHOW_FAVORITES, () -> performApplicationAction(ActionId.SHOW_FAVORITES)));
+        view.add(PRESENTATION.menuItem(ActionId.SHOW_RECENT_PHOTOS, () -> performApplicationAction(ActionId.SHOW_RECENT_PHOTOS)));
         view.addSeparator();
-        view.add(ActionPresentation.menuItem(ActionId.START_SLIDESHOW, () -> performApplicationAction(ActionId.START_SLIDESHOW)));
-        view.add(ActionPresentation.menuItem(ActionId.FOCUS_SEARCH, () -> performApplicationAction(ActionId.FOCUS_SEARCH)));
-        view.add(ActionPresentation.menuItem(ActionId.MANAGE_TAGS, () -> performApplicationAction(ActionId.MANAGE_TAGS)));
+        view.add(PRESENTATION.menuItem(ActionId.START_SLIDESHOW, () -> performApplicationAction(ActionId.START_SLIDESHOW)));
+        view.add(PRESENTATION.menuItem(ActionId.FOCUS_SEARCH, () -> performApplicationAction(ActionId.FOCUS_SEARCH)));
+        view.add(PRESENTATION.menuItem(ActionId.MANAGE_TAGS, () -> performApplicationAction(ActionId.MANAGE_TAGS)));
         view.addSeparator();
         inspectorItem.setText(I.translate(ActionId.SHOW_INSPECTOR.label()));
-        ActionPresentation.registerAccelerator(inspectorItem, ActionId.SHOW_INSPECTOR);
+        PRESENTATION.registerAccelerator(inspectorItem, ActionId.SHOW_INSPECTOR);
         inspectorItem.addActionListener(event -> setInspectorVisible(inspectorItem.isSelected()));
         view.add(inspectorItem);
         darkModeItem.setText(I.translate(ActionId.TOGGLE_DARK_MODE.label()));
-        ActionPresentation.registerAccelerator(darkModeItem, ActionId.TOGGLE_DARK_MODE);
+        PRESENTATION.registerAccelerator(darkModeItem, ActionId.TOGGLE_DARK_MODE);
         darkModeItem.addActionListener(event -> setDarkMode(darkModeItem.isSelected()));
         view.add(darkModeItem);
         bar.add(view);
         JMenu help = new ARXMenu("ヘルプ");
-        help.add(ActionPresentation.menuItem(ActionId.ABOUT, () -> performApplicationAction(ActionId.ABOUT)));
+        help.add(PRESENTATION.menuItem(ActionId.ABOUT, () -> performApplicationAction(ActionId.ABOUT)));
         bar.add(help);
         return bar;
     }
 
     private void installApplicationActions() {
-        ActionBindings application = ActionBindings.on(getRootPane(), ActionSurface.APPLICATION,
+        ActionBindings<ActionId> application = REGISTRY.on(getRootPane(), ActionSurface.APPLICATION,
                 JComponent.WHEN_IN_FOCUSED_WINDOW, this::isShowing);
         application.bind(ActionId.TOGGLE_INSPECTOR, () -> performApplicationAction(ActionId.TOGGLE_INSPECTOR));
         for (ActionId action : ActionId.values()) {
@@ -733,7 +735,7 @@ public final class MainWindow extends JFrame {
     }
 
     private void installLibraryActions() {
-        ActionBindings.on(grid, ActionSurface.LIBRARY, JComponent.WHEN_FOCUSED,
+        REGISTRY.on(grid, ActionSurface.LIBRARY, JComponent.WHEN_FOCUSED,
                 this::libraryShortcutsActive)
                 .bind(ActionId.LIBRARY_FAVORITE, () -> {
                     List<Photo> selected = grid.selectedPhotos();
@@ -1415,28 +1417,28 @@ public final class MainWindow extends JFrame {
         int count = targets.size();
         JPopupMenu menu = ARXContextMenu.of(m -> {
             m.menu(text(ActionId.LIBRARY_OPEN.label(), count), Icons.image())
-                    .shortcut(ActionPresentation.shortcutText(ActionId.LIBRARY_OPEN))
+                    .shortcut(PRESENTATION.shortcutText(ActionId.LIBRARY_OPEN))
                     .action(() -> openViewer(photo, targets));
             m.menu(text(photo.favorite() ? "Remove from favorites" : ActionId.LIBRARY_FAVORITE.label(), count),
                     Icons.star(14, Theme.GOLD, photo.favorite()))
-                    .shortcut(ActionPresentation.shortcutText(ActionId.LIBRARY_FAVORITE))
+                    .shortcut(PRESENTATION.shortcutText(ActionId.LIBRARY_FAVORITE))
                     .action(() -> setFavorites(targets, !photo.favorite()));
             m.separator();
             m.menu(I.translate(ActionId.LIBRARY_REVEAL.label()), Icons.folder())
-                    .shortcut(ActionPresentation.shortcutText(ActionId.LIBRARY_REVEAL))
+                    .shortcut(PRESENTATION.shortcutText(ActionId.LIBRARY_REVEAL))
                     .action(() -> reveal(photo.origin()));
             m.menu(text(ActionId.LIBRARY_COPY_PATH.label(), count), Icons.clipboard())
-                    .shortcut(ActionPresentation.shortcutText(ActionId.LIBRARY_COPY_PATH))
+                    .shortcut(PRESENTATION.shortcutText(ActionId.LIBRARY_COPY_PATH))
                     .action(() -> copyPaths(targets));
             m.menu(text(ActionId.LIBRARY_RELOAD.label(), count), Icons.refresh())
-                    .shortcut(ActionPresentation.shortcutText(ActionId.LIBRARY_RELOAD))
+                    .shortcut(PRESENTATION.shortcutText(ActionId.LIBRARY_RELOAD))
                     .action(() -> reloadPhotos(targets));
             m.separator();
             m.menu(text(ActionId.LIBRARY_REMOVE.label(), count), Icons.close())
-                    .shortcut(ActionPresentation.shortcutText(ActionId.LIBRARY_REMOVE))
+                    .shortcut(PRESENTATION.shortcutText(ActionId.LIBRARY_REMOVE))
                     .action(() -> removeFromLibrary(targets));
             m.menu(text(ActionId.LIBRARY_DELETE_FROM_DISK.label(), count), Icons.trash(14, Theme.DANGER))
-                    .shortcut(ActionPresentation.shortcutText(ActionId.LIBRARY_DELETE_FROM_DISK))
+                    .shortcut(PRESENTATION.shortcutText(ActionId.LIBRARY_DELETE_FROM_DISK))
                     .disableWhen(targets.stream().anyMatch(Photo::archived))
                     .action(() -> deleteFromDisk(targets));
         });

@@ -9,6 +9,9 @@
  */
 package freja.media.ui;
 
+import static freja.action.FrejaActions.PRESENTATION;
+import static freja.action.FrejaActions.REGISTRY;
+
 import java.awt.CardLayout;
 import java.awt.Font;
 import java.util.List;
@@ -23,9 +26,7 @@ import javax.swing.JPanel;
 import javax.swing.JPopupMenu;
 import javax.swing.SwingUtilities;
 
-import freja.action.ActionBindings;
 import freja.action.ActionId;
-import freja.action.ActionPresentation;
 import freja.action.ActionSurface;
 import freja.media.Folder;
 import freja.media.LibraryStats;
@@ -135,7 +136,7 @@ public final class Sidebar extends JPanel implements ComponentHelper<Sidebar> {
         add(top, "growx");
         folders.setMenu(this::folderMenu);
         folders.setOnSelect(folder -> select(Mode.FOLDER, folder.id()));
-        ActionBindings.on(folders, ActionSurface.LIBRARY_FOLDER_LIST, JComponent.WHEN_FOCUSED,
+        REGISTRY.on(folders, ActionSurface.LIBRARY_FOLDER_LIST, JComponent.WHEN_FOCUSED,
                 () -> folders.isShowing() && MenuSelectionManager.defaultManager().getSelectedPath().length == 0)
                 .bind(ActionId.LIBRARY_SELECT_FOLDER, () -> performFolderAction(ActionId.LIBRARY_SELECT_FOLDER, null, null))
                 .bind(ActionId.LIBRARY_REMOVE_FOLDER, () -> performFolderAction(ActionId.LIBRARY_REMOVE_FOLDER, null, null))
@@ -247,25 +248,25 @@ public final class Sidebar extends JPanel implements ComponentHelper<Sidebar> {
                 for (SortOrder sort : SortOrder.values()) {
                     boolean current = sort == folder.sort();
                     ActionId action = sortAction(sort);
-                    sub.radio(sortLabel(sort), sortIcon(sort)).shortcut(ActionPresentation.shortcutText(action))
+                    sub.radio(sortLabel(sort), sortIcon(sort)).shortcut(PRESENTATION.shortcutText(action))
                             .selected(current).action(() -> performFolderAction(action, folder, targets));
                 }
             });
             m.separator();
-            m.menu(I.translate("Rename"), Icons.pencil()).shortcut(ActionPresentation.shortcutText(ActionId.LIBRARY_RENAME_FOLDER))
+            m.menu(I.translate("Rename"), Icons.pencil()).shortcut(PRESENTATION.shortcutText(ActionId.LIBRARY_RENAME_FOLDER))
                     .action(() -> performFolderAction(ActionId.LIBRARY_RENAME_FOLDER, folder, targets));
-            m.menu(I.translate("Edit tags…"), Icons.tag()).shortcut(ActionPresentation.shortcutText(ActionId.LIBRARY_EDIT_FOLDER_TAGS))
+            m.menu(I.translate("Edit tags…"), Icons.tag()).shortcut(PRESENTATION.shortcutText(ActionId.LIBRARY_EDIT_FOLDER_TAGS))
                     .action(() -> performFolderAction(ActionId.LIBRARY_EDIT_FOLDER_TAGS, folder, targets));
-            m.menu(I.translate("Rescan"), Icons.refresh()).shortcut(ActionPresentation.shortcutText(ActionId.LIBRARY_RESCAN_FOLDER))
+            m.menu(I.translate("Rescan"), Icons.refresh()).shortcut(PRESENTATION.shortcutText(ActionId.LIBRARY_RESCAN_FOLDER))
                     .action(() -> performFolderAction(ActionId.LIBRARY_RESCAN_FOLDER, folder, targets));
-            m.menu(I.translate("Open in Explorer"), Icons.folder()).shortcut(ActionPresentation.shortcutText(ActionId.LIBRARY_REVEAL_FOLDER))
+            m.menu(I.translate("Open in Explorer"), Icons.folder()).shortcut(PRESENTATION.shortcutText(ActionId.LIBRARY_REVEAL_FOLDER))
                     .action(() -> performFolderAction(ActionId.LIBRARY_REVEAL_FOLDER, folder, targets));
             m.separator();
             m.menu(I.translate("Remove from library"), Icons.close())
-                    .shortcut(ActionPresentation.shortcutText(ActionId.LIBRARY_REMOVE_FOLDER))
+                    .shortcut(PRESENTATION.shortcutText(ActionId.LIBRARY_REMOVE_FOLDER))
                     .action(() -> performFolderAction(ActionId.LIBRARY_REMOVE_FOLDER, folder, targets));
             m.menu(I.translate("Delete from disk"), Icons.trash(14, Theme.DANGER))
-                    .shortcut(ActionPresentation.shortcutText(ActionId.LIBRARY_DELETE_FOLDER_FROM_DISK))
+                    .shortcut(PRESENTATION.shortcutText(ActionId.LIBRARY_DELETE_FOLDER_FROM_DISK))
                     .action(() -> performFolderAction(ActionId.LIBRARY_DELETE_FOLDER_FROM_DISK, folder, targets));
         });
     }

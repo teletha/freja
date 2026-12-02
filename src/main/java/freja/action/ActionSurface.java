@@ -9,13 +9,31 @@
  */
 package freja.action;
 
+import laevatain.action.ActionScope;
+
 /** A place where an action can be invoked and its shortcut can be active. */
-public enum ActionSurface {
-    APPLICATION,
-    FILE_MANAGER,
-    LIBRARY,
-    LIBRARY_FOLDER_LIST,
-    LIBRARY_TAG_MANAGER,
-    LIBRARY_INSPECTOR,
-    VIEWER
+public enum ActionSurface implements ActionScope {
+    APPLICATION("Application"),
+    FILE_MANAGER("File manager"),
+    LIBRARY("Photo grid"),
+    LIBRARY_FOLDER_LIST("Library folders"),
+    LIBRARY_TAG_MANAGER("Tag manager"),
+    LIBRARY_INSPECTOR("Photo inspector"),
+    VIEWER("Full-screen viewer");
+
+    private final String label;
+
+    ActionSurface(String label) {
+        this.label = label;
+    }
+
+    @Override
+    public String label() {
+        return label;
+    }
+
+    @Override
+    public boolean global() {
+        return this == APPLICATION;
+    }
 }

@@ -9,6 +9,10 @@
  */
 package freja.file.ui;
 
+import static freja.action.FrejaActions.PRESENTATION;
+import static freja.action.FrejaActions.REGISTRY;
+import static freja.action.FrejaActions.SHORTCUTS;
+
 import java.awt.Component;
 import java.awt.Container;
 import java.awt.Cursor;
@@ -78,16 +82,14 @@ import freja.file.FileLocation;
 import freja.file.FileOperations;
 import freja.file.FileTab;
 import freja.file.FileTabs;
-import freja.action.ActionBindings;
 import freja.action.ActionId;
-import freja.action.ActionPresentation;
 import freja.action.ActionSurface;
 import freja.setting.FavoriteFolders;
-import freja.setting.ShortcutSettings;
 import freja.setting.WindowSettings;
 import freja.util.FileIcons;
 import freja.util.PathUtil;
 import kiss.I;
+import laevatain.action.ActionBindings;
 import laevatain.api.ComponentHelper;
 import laevatain.command.Command;
 import laevatain.component.ARXButton;
@@ -240,13 +242,13 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         add(split, "grow, push");
         tabsChanged();
         installKeys();
-        ShortcutSettings.get().bindings.observe().to(value -> buildHome());
+        SHORTCUTS.onChange(this::buildHome);
         InspectorSupport.register(this);
     }
 
     /** Pane shortcuts: A goes to the parent, B and N walk the active tab's history. */
     private void installKeys() {
-        ActionBindings actions = ActionBindings.on(this, ActionSurface.FILE_MANAGER,
+        ActionBindings<ActionId> actions = REGISTRY.on(this, ActionSurface.FILE_MANAGER,
                 JComponent.WHEN_ANCESTOR_OF_FOCUSED_COMPONENT,
                 this::shortcutsActive)
                 .bind(ActionId.FILE_UP, this::goUp)
@@ -270,7 +272,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
             actions.bind(ActionId.valueOf("FILE_OPEN_FAVORITE_" + key), () -> goFavoriteByKey(slot));
         }
         for (JComponent list : List.of(table, contentList, tileList)) {
-            ActionBindings.on(list, ActionSurface.FILE_MANAGER, JComponent.WHEN_FOCUSED, this::shortcutsActive)
+            REGISTRY.on(list, ActionSurface.FILE_MANAGER, JComponent.WHEN_FOCUSED, this::shortcutsActive)
                     .bind(ActionId.FILE_OPEN, this::openSelected);
         }
     }
@@ -471,7 +473,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
 
     private static ARXButton toolbarButton(ActionId id, Icon icon, Runnable action) {
         ARXButton button = new ARXButton((String) null, icon, ARXButton.Variant.SECONDARY, action);
-        ActionPresentation.registerTooltip(button, id);
+        PRESENTATION.registerTooltip(button, id);
         return button;
     }
 
@@ -708,12 +710,12 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
             m.menu(I.translate(ActionId.FILE_OPEN.label()), Icons.of("mdi:file"), open -> {
                 if (openInFreja) {
                     open.menu(I.translate("Open in Freja"))
-                            .shortcut(ActionPresentation.shortcutText(ActionId.FILE_OPEN))
+                            .shortcut(PRESENTATION.shortcutText(ActionId.FILE_OPEN))
                             .action(() -> open(entry));
                 }
                 if (!entry.directory()) {
-                    String keys = openInFreja ? ActionPresentation.shortcutText(ActionId.FILE_OPEN_WITH)
-                            : ActionPresentation.shortcutText(ActionId.FILE_OPEN, ActionId.FILE_OPEN_WITH);
+                    String keys = openInFreja ? PRESENTATION.shortcutText(ActionId.FILE_OPEN_WITH)
+                            : PRESENTATION.shortcutText(ActionId.FILE_OPEN, ActionId.FILE_OPEN_WITH);
                     open.menu(I.translate(ActionId.FILE_OPEN_WITH.label())).shortcut(keys)
                             .action(() -> operations.openExternally(path, this::reportOpenError));
                     if (FileOperations.canChooseApp()) {
@@ -745,7 +747,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
             m.separator();
             boolean favorite = FavoriteFolders.contains(path);
             m.menu(I.translate(favorite ? "Remove from favorites" : "Add to favorites"), Icons.star(14, Theme.GOLD, favorite))
-                    .shortcut(ActionPresentation.shortcutText(ActionId.FILE_TOGGLE_FAVORITE)).action(() -> {
+                    .shortcut(PRESENTATION.shortcutText(ActionId.FILE_TOGGLE_FAVORITE)).action(() -> {
                         FavoriteFolders.toggle(path);
                         buildHome();
                     });
@@ -753,7 +755,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
     }
 
     private static ARXContextMenu.MenuEntry fileMenuItem(ARXContextMenu menu, ActionId action, Icon icon) {
-        return menu.menu(I.translate(action.label()), icon).shortcut(ActionPresentation.shortcutText(action));
+        return menu.menu(I.translate(action.label()), icon).shortcut(PRESENTATION.shortcutText(action));
     }
 
     /** Copies a name or full path as text, including the containing archive for virtual entries. */
@@ -1215,7 +1217,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
             String name = folder.getFileName() == null ? folder.toString() : folder.getFileName().toString();
             FileBrowser.Entry probe = new FileBrowser.Entry(folder, name, Files.isDirectory(folder), PathUtil.isArchive(folder), 0, 0, "");
             int favoriteSlot = FavoriteFolders.shortcut(folder);
-            String shortcut = favoriteSlot < 0 ? null : ActionPresentation.primaryShortcutText(favoriteSlotAction(favoriteSlot));
+            String shortcut = favoriteSlot < 0 ? null : PRESENTATION.primaryShortcutText(favoriteSlotAction(favoriteSlot));
             JPanel card = linkTile(name, iconFor(probe, 20), () -> openPath(folder), shortcut);
             Path target = folder;
             card.addMouseListener(new MouseAdapter() {
@@ -1244,7 +1246,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
             m.menu(I.translate("Shortcut keys"), sub -> {
                 for (int key = 0; key <= 9; key++) {
                     int digit = key;
-                    String shortcut = ActionPresentation.shortcutText(favoriteSlotAction(key));
+                    String shortcut = PRESENTATION.shortcutText(favoriteSlotAction(key));
                     sub.radio(I.translate("Slot {0}", key))
                             .shortcut(shortcut.isEmpty() ? I.translate("No shortcut assigned").get() : shortcut)
                             .selected(assigned == key)

@@ -9,6 +9,8 @@
  */
 package freja.media.ui;
 
+import static freja.action.FrejaActions.*;
+
 import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Cursor;
@@ -44,22 +46,21 @@ import java.util.function.Consumer;
 import javax.swing.BorderFactory;
 import javax.swing.Icon;
 import javax.swing.JComponent;
-import javax.swing.MenuSelectionManager;
 import javax.swing.JLabel;
 import javax.swing.JPopupMenu;
 import javax.swing.JScrollBar;
 import javax.swing.JScrollPane;
 import javax.swing.JViewport;
+import javax.swing.MenuSelectionManager;
 import javax.swing.Scrollable;
 import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 import javax.swing.Timer;
 
-import freja.media.Folder;
-import freja.media.Photo;
-import freja.action.ActionBindings;
 import freja.action.ActionId;
 import freja.action.ActionSurface;
+import freja.media.Folder;
+import freja.media.Photo;
 import freja.media.PhotoFilter.SortOrder;
 import laevatain.api.ComponentHelper;
 import laevatain.component.ARXContextMenu;
@@ -280,10 +281,7 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
 
     public PhotoGrid(ThumbnailCache cache) {
         this.cache = cache;
-        opaque(true).background(Theme.SIDEBAR)
-                .focusable(true)
-                .cursor(Cursor.getDefaultCursor())
-                .border(BorderFactory.createEmptyBorder());
+        opaque(true).background(Theme.SIDEBAR).focusable(true).cursor(Cursor.getDefaultCursor()).border(BorderFactory.createEmptyBorder());
         addMouseListener(new MouseAdapter() {
             @Override
             public void mousePressed(MouseEvent event) {
@@ -804,7 +802,7 @@ public final class PhotoGrid extends JComponent implements ComponentHelper<Photo
     }
 
     private void installKeys() {
-        ActionBindings.on(this, ActionSurface.LIBRARY, WHEN_FOCUSED, this::shortcutsActive)
+        REGISTRY.on(this, ActionSurface.LIBRARY, WHEN_FOCUSED, this::shortcutsActive)
                 .bind(ActionId.LIBRARY_LEFT, () -> keyboardAction(() -> move(-1, false)))
                 .bind(ActionId.LIBRARY_RIGHT, () -> keyboardAction(() -> move(1, false)))
                 .bind(ActionId.LIBRARY_UP, () -> keyboardAction(() -> move(-columns, false)))

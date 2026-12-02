@@ -7,7 +7,7 @@
  *
  *          https://opensource.org/licenses/MIT
  */
-package freja.setting.ui;
+package laevatain.action.ui;
 
 import java.awt.CardLayout;
 import java.awt.Dimension;
@@ -38,14 +38,14 @@ import javax.swing.SwingUtilities;
 
 import com.formdev.flatlaf.FlatClientProperties;
 
-import freja.action.ActionId;
-import freja.action.ActionPresentation;
-import freja.setting.ShortcutSettings;
-import freja.setting.ShortcutSettings.Conflict;
 import kiss.Disposable;
 import kiss.I;
 import kiss.Variable;
 import laevatain.ARXTextBinding;
+import laevatain.action.ActionDefinition;
+import laevatain.action.ActionPresentation;
+import laevatain.action.ShortcutSettings;
+import laevatain.action.ShortcutSettings.Conflict;
 import laevatain.component.ARXButton;
 import laevatain.component.ARXLabel;
 import laevatain.component.ARXScrollPane;
@@ -56,7 +56,7 @@ import laevatain.preference.Theme;
 import net.miginfocom.swing.MigLayout;
 
 /** Edits a single action's assignment as a draft until Save is pressed. */
-final class ShortcutEditor extends JDialog {
+final class ShortcutEditor<A extends ActionDefinition> extends JDialog {
 
     private static final int IDLE = -2;
 
@@ -67,7 +67,9 @@ final class ShortcutEditor extends JDialog {
 
     private final Disposable translations = Disposable.empty();
 
-    private final ActionId action;
+    private final ShortcutSettings<A> shortcuts;
+
+    private final A action;
 
     private final List<KeyStroke> original;
 
@@ -103,17 +105,18 @@ final class ShortcutEditor extends JDialog {
 
     private KeyStroke candidate;
 
-    ShortcutEditor(Window owner, ActionId action) {
+    ShortcutEditor(Window owner, ShortcutSettings<A> shortcuts, A action) {
         super(owner, ModalityType.APPLICATION_MODAL);
+        this.shortcuts = shortcuts;
         this.action = action;
-        original = ShortcutSettings.shortcuts(action);
+        original = shortcuts.shortcuts(action);
         draft.addAll(original);
         translations.add(ARXTextBinding.onEDT(text("Edit shortcuts"), this::setTitle));
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
         JPanel body = new JPanel(new MigLayout("insets 20, gap 0 9, fill, wrap, hideMode 3", "[grow,fill]", "[][][grow,fill][][][][]"));
         body.setBackground(Theme.SURFACE);
         body.add(new ARXLabel(text(action.label())).font(Theme.font(Font.BOLD, 19)).color(Theme.TEXT));
-        body.add(new ARXLabel(text(ShortcutPanel.scopeName(action.surface()))).color(Theme.MUTED), "gaptop 0, gapbottom 5");
+        body.add(new ARXLabel(text(action.surface().label())).color(Theme.MUTED), "gaptop 0, gapbottom 5");
         body.add(buildKeys(), "grow, push");
         body.add(buildTools(), "growx");
         message.setForeground(Theme.DANGER);
@@ -278,7 +281,7 @@ final class ShortcutEditor extends JDialog {
             setMessage(text("This shortcut is already assigned to this action."));
             return;
         }
-        Conflict conflict = ShortcutSettings.conflict(action, List.of(key));
+        Conflict<A> conflict = shortcuts.conflict(action, List.of(key));
         if (conflict != null) {
             showConflict(conflict);
             return;
@@ -321,7 +324,7 @@ final class ShortcutEditor extends JDialog {
 
     private void restoreDefaults() {
         List<KeyStroke> defaults = action.defaultShortcuts();
-        Conflict conflict = ShortcutSettings.conflict(action, defaults);
+        Conflict<A> conflict = shortcuts.conflict(action, defaults);
         if (conflict != null) {
             showConflict(conflict);
             return;
@@ -335,7 +338,7 @@ final class ShortcutEditor extends JDialog {
     }
 
     private void save() {
-        Conflict conflict = ShortcutSettings.setShortcuts(action, Collections.list(draft.elements()));
+        Conflict<A> conflict = shortcuts.setShortcuts(action, Collections.list(draft.elements()));
         if (conflict == null) {
             dispose();
         } else {
@@ -343,9 +346,9 @@ final class ShortcutEditor extends JDialog {
         }
     }
 
-    private void showConflict(Conflict conflict) {
+    private void showConflict(Conflict<A> conflict) {
         setMessage(text("{0} is already assigned to {1} ({2}).", ActionPresentation.keyText(conflict.shortcut()),
-                text(conflict.action().label()).get(), text(ShortcutPanel.scopeName(conflict.action().surface())).get()));
+                text(conflict.action().label()).get(), text(conflict.action().surface().label()).get()));
     }
 
     private void setMessage(Variable<String> value) {

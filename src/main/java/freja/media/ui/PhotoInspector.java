@@ -9,6 +9,8 @@
  */
 package freja.media.ui;
 
+import static freja.action.FrejaActions.REGISTRY;
+
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.event.FocusAdapter;
@@ -24,7 +26,6 @@ import javax.swing.ScrollPaneConstants;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 import freja.media.Photo;
-import freja.action.ActionBindings;
 import freja.action.ActionId;
 import freja.action.ActionSurface;
 
@@ -161,7 +162,7 @@ public final class PhotoInspector extends JPanel implements ComponentHelper<Phot
                 }
             }
         });
-        ActionBindings.on(caption, ActionSurface.LIBRARY_INSPECTOR, JComponent.WHEN_FOCUSED,
+        REGISTRY.on(caption, ActionSurface.LIBRARY_INSPECTOR, JComponent.WHEN_FOCUSED,
                 () -> caption.isShowing() && caption.isEnabled())
                 .bind(ActionId.LIBRARY_SAVE_CAPTION, () -> saveCaption.doClick());
         body.stretch(caption);

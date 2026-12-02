@@ -10,13 +10,14 @@
 package freja.action;
 
 import java.awt.event.KeyEvent;
-import java.util.ArrayList;
 import java.util.List;
 
 import javax.swing.KeyStroke;
 
+import laevatain.action.ActionDefinition;
+
 /** Stable identifiers and presentation defaults for Freja's user-facing actions. */
-public enum ActionId {
+public enum ActionId implements ActionDefinition {
     TOGGLE_INSPECTOR(ActionCategory.APPLICATION, ActionSurface.APPLICATION, "Toggle UI inspector", "control shift X"),
     SHOW_INSPECTOR(ActionCategory.APPLICATION, ActionSurface.APPLICATION, "Toggle inspector panel", "control I"),
     TOGGLE_DARK_MODE(ActionCategory.APPLICATION, ActionSurface.APPLICATION, "Toggle dark mode", "control shift D"),
@@ -53,12 +54,12 @@ public enum ActionId {
     FILE_OPEN_FAVORITE_7(ActionCategory.NAVIGATION, ActionSurface.FILE_MANAGER, "Open favorite slot 7", "7", "shift 7"),
     FILE_OPEN_FAVORITE_8(ActionCategory.NAVIGATION, ActionSurface.FILE_MANAGER, "Open favorite slot 8", "8", "shift 8"),
     FILE_OPEN_FAVORITE_9(ActionCategory.NAVIGATION, ActionSurface.FILE_MANAGER, "Open favorite slot 9", "9", "shift 9"),
-    FILE_COPY(ActionCategory.FILE, ActionSurface.FILE_MANAGER, "Copy to folder…"),
-    FILE_MOVE(ActionCategory.FILE, ActionSurface.FILE_MANAGER, "Move selected items"),
-    FILE_RENAME(ActionCategory.FILE, ActionSurface.FILE_MANAGER, "Rename"),
+    FILE_COPY(ActionCategory.FILE, ActionSurface.FILE_MANAGER, "Copy to folder…", "C"),
+    FILE_MOVE(ActionCategory.FILE, ActionSurface.FILE_MANAGER, "Move selected items", "M"),
+    FILE_RENAME(ActionCategory.FILE, ActionSurface.FILE_MANAGER, "Rename", "R"),
     FILE_DELETE(ActionCategory.FILE, ActionSurface.FILE_MANAGER, "Delete"),
-    FILE_COMPRESS(ActionCategory.FILE, ActionSurface.FILE_MANAGER, "Compress to ZIP"),
-    FILE_EXTRACT(ActionCategory.FILE, ActionSurface.FILE_MANAGER, "Extract here"),
+    FILE_COMPRESS(ActionCategory.FILE, ActionSurface.FILE_MANAGER, "Compress to ZIP", "P"),
+    FILE_EXTRACT(ActionCategory.FILE, ActionSurface.FILE_MANAGER, "Extract here", "U"),
 
     LIBRARY_OPEN(ActionCategory.LIBRARY, ActionSurface.LIBRARY, "Open", "ENTER", "SPACE"),
     LIBRARY_FAVORITE(ActionCategory.LIBRARY, ActionSurface.LIBRARY, "Add to favorites"),
@@ -134,7 +135,7 @@ public enum ActionId {
     private final List<KeyStroke> defaultShortcuts;
 
     ActionId(ActionCategory category, ActionSurface surface, String label, String... shortcuts) {
-        this(category, surface, label, parse(shortcuts));
+        this(category, surface, label, ActionDefinition.keys(shortcuts));
     }
 
     ActionId(ActionCategory category, ActionSurface surface, String label, List<KeyStroke> shortcuts) {
@@ -142,18 +143,6 @@ public enum ActionId {
         this.surface = surface;
         this.label = label;
         this.defaultShortcuts = List.copyOf(shortcuts);
-    }
-
-    private static List<KeyStroke> parse(String... shortcuts) {
-        List<KeyStroke> strokes = new ArrayList<>(shortcuts.length);
-        for (String shortcut : shortcuts) {
-            KeyStroke stroke = KeyStroke.getKeyStroke(shortcut);
-            if (stroke == null) {
-                throw new IllegalArgumentException("Invalid shortcut: " + shortcut);
-            }
-            strokes.add(stroke);
-        }
-        return strokes;
     }
 
     private static List<KeyStroke> key(int code) {
@@ -164,14 +153,27 @@ public enum ActionId {
         return category;
     }
 
+    @Override
+    public String id() {
+        return name();
+    }
+
+    @Override
+    public String categoryLabel() {
+        return category.label();
+    }
+
+    @Override
     public ActionSurface surface() {
         return surface;
     }
 
+    @Override
     public String label() {
         return label;
     }
 
+    @Override
     public List<KeyStroke> defaultShortcuts() {
         return defaultShortcuts;
     }

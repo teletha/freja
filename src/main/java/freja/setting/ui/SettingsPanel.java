@@ -45,11 +45,14 @@ import freja.AppIcon;
 import freja.setting.FileSettings;
 import freja.setting.NotificationSettings;
 import freja.setting.SettingsBackup;
+import freja.action.ActionId;
+import freja.action.FrejaActions;
 import freja.setting.WindowSettings;
 import freja.util.ArchiveSettings;
 import freja.util.VideoThumbnailSettings;
 import kiss.I;
 import laevatain.ARXTextBinding;
+import laevatain.action.ui.ShortcutPanel;
 import laevatain.api.ComponentHelper;
 import laevatain.component.ARXButton;
 import laevatain.component.ARXComboBox;
@@ -136,7 +139,8 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
 
     private final ARXSettingsPane pane = new ARXSettingsPane(I.translate("Settings"));
 
-    private final ShortcutPanel shortcuts = new ShortcutPanel();
+    private final ShortcutPanel<ActionId> shortcuts = new ShortcutPanel<>(FrejaActions.SHORTCUTS,
+            FrejaActions.SHORTCUT_AREAS, FrejaActions::shortcutArea);
 
     /** The preview tiles by theme id, so choosing a theme can refresh every badge. */
     private final Map<String, ThemeTile> themeTiles = new LinkedHashMap<>();

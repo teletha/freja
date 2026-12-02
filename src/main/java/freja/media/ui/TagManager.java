@@ -9,6 +9,8 @@
  */
 package freja.media.ui;
 
+import static freja.action.FrejaActions.REGISTRY;
+
 import java.awt.Color;
 import java.awt.Component;
 import java.awt.Dimension;
@@ -40,7 +42,6 @@ import javax.swing.table.DefaultTableCellRenderer;
 import com.formdev.flatlaf.FlatClientProperties;
 
 import freja.media.Tag;
-import freja.action.ActionBindings;
 import freja.action.ActionId;
 import freja.action.ActionSurface;
 import freja.media.store.LibraryTasks;
@@ -137,7 +138,7 @@ public final class TagManager extends JDialog {
         TagRenderer renderer = new TagRenderer();
         table.setDefaultRenderer(Object.class, renderer);
         table.setDefaultRenderer(Integer.class, renderer);
-        ActionBindings.on(table, ActionSurface.LIBRARY_TAG_MANAGER, JComponent.WHEN_FOCUSED, this::isShowing)
+        REGISTRY.on(table, ActionSurface.LIBRARY_TAG_MANAGER, JComponent.WHEN_FOCUSED, this::isShowing)
                 .bind(ActionId.LIBRARY_DELETE_TAG, this::deleteSelected);
         JScrollPane scroll = new ARXScrollPane(table);
         scroll.setBorder(BorderFactory.createLineBorder(Theme.BORDER));

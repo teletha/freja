@@ -7,7 +7,7 @@
  *
  *          https://opensource.org/licenses/MIT
  */
-package freja.setting.ui;
+package laevatain.action.ui;
 
 import java.awt.CardLayout;
 import java.awt.Component;
@@ -27,6 +27,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Stream;
 
 import javax.swing.AbstractAction;
 import javax.swing.BorderFactory;
@@ -52,15 +54,13 @@ import javax.swing.table.TableRowSorter;
 import com.formdev.flatlaf.FlatClientProperties;
 import com.formdev.flatlaf.ui.FlatLineBorder;
 
-import freja.action.ActionCategory;
-import freja.action.ActionId;
-import freja.action.ActionPresentation;
-import freja.action.ActionSurface;
-import freja.setting.ShortcutSettings;
 import kiss.Disposable;
 import kiss.I;
 import kiss.Variable;
 import laevatain.ARXTextBinding;
+import laevatain.action.ActionDefinition;
+import laevatain.action.ActionPresentation;
+import laevatain.action.ShortcutSettings;
 import laevatain.component.ARXButton;
 import laevatain.component.ARXComboBox;
 import laevatain.component.ARXLabel;
@@ -72,26 +72,7 @@ import laevatain.preference.Theme;
 import net.miginfocom.swing.MigLayout;
 
 /** The searchable list of keyboard shortcuts in Settings. */
-final class ShortcutPanel extends JPanel {
-
-    private enum Area {
-        ALL("All areas"), APPLICATION("Application"), FILE_MANAGER("File manager"), LIBRARY("Photo library"), VIEWER("Full-screen viewer");
-
-        private final String label;
-
-        Area(String label) {
-            this.label = label;
-        }
-
-        static Area of(ActionId action) {
-            return switch (action.surface()) {
-            case APPLICATION -> action.category() == ActionCategory.LIBRARY ? LIBRARY : APPLICATION;
-            case FILE_MANAGER -> FILE_MANAGER;
-            case LIBRARY, LIBRARY_FOLDER_LIST, LIBRARY_TAG_MANAGER, LIBRARY_INSPECTOR -> LIBRARY;
-            case VIEWER -> VIEWER;
-            };
-        }
-    }
+public final class ShortcutPanel<A extends ActionDefinition> extends JPanel {
 
     private enum AssignmentFilter {
         ALL("All assignments"), ASSIGNED("Assigned"), UNASSIGNED("Unassigned"), CUSTOMIZED("Customized");
@@ -102,7 +83,7 @@ final class ShortcutPanel extends JPanel {
             this.label = label;
         }
 
-        boolean matches(ShortcutRow row) {
+        boolean matches(ShortcutRow<?> row) {
             return switch (this) {
             case ALL -> true;
             case ASSIGNED -> !row.keys().isEmpty();
@@ -111,6 +92,12 @@ final class ShortcutPanel extends JPanel {
             };
         }
     }
+
+    private final ShortcutSettings<A> shortcuts;
+
+    private final List<String> areas;
+
+    private final Function<A, String> areaOf;
 
     private final Map<String, Variable<String>> captions = new LinkedHashMap<>();
 
@@ -124,7 +111,7 @@ final class ShortcutPanel extends JPanel {
 
     private final ARXComboBox<String> assignment = new ARXComboBox<>();
 
-    private final ShortcutModel model = new ShortcutModel();
+    private final ShortcutModel<A> model = new ShortcutModel<>();
 
     private final JTable table = new ARXTable(model) {
         @Override
@@ -133,7 +120,7 @@ final class ShortcutPanel extends JPanel {
         }
     };
 
-    private final TableRowSorter<ShortcutModel> sorter = new TableRowSorter<>(model);
+    private final TableRowSorter<ShortcutModel<A>> sorter = new TableRowSorter<>(model);
 
     private final CardLayout resultLayout = new CardLayout();
 
@@ -147,8 +134,12 @@ final class ShortcutPanel extends JPanel {
 
     private final ARXButton restore = button("Restore all defaults…", null, ARXButton.Variant.SECONDARY, this::restoreAll);
 
-    ShortcutPanel() {
+    /** Shows the supplied areas in order, classifying actions with the application's mapping. */
+    public ShortcutPanel(ShortcutSettings<A> shortcuts, List<String> areas, Function<A, String> areaOf) {
         super(new MigLayout("insets 0, gap 0, fillx, flowy", "[grow,fill]"));
+        this.shortcuts = shortcuts;
+        this.areas = List.copyOf(areas);
+        this.areaOf = areaOf;
         setBackground(Theme.SURFACE);
         refresh.setRepeats(false);
         add(toolbar(), "growx");
@@ -180,7 +171,8 @@ final class ShortcutPanel extends JPanel {
             subscriptions.add(ARXTextBinding.onEDT(caption, value -> refresh.restart()));
         }
         subscriptions.add(ARXTextBinding.onEDT(countPattern, value -> updateCount()));
-        subscriptions.add(ARXTextBinding.onChange(ShortcutSettings.get().bindings, value -> reload()));
+        subscriptions.add(shortcuts.onChange(this::reload));
+        reload();
     }
 
     @Override
@@ -194,7 +186,7 @@ final class ShortcutPanel extends JPanel {
     private JPanel toolbar() {
         JPanel toolbar = new JPanel(new MigLayout("insets 12 14, fillx, gap 8", "[grow,fill][][]"));
         toolbar.setOpaque(false);
-        area.setSources(Arrays.stream(Area.values()).map(value -> value.label).toList());
+        area.setSources(Stream.concat(Stream.of("All areas"), areas.stream()).toList());
         assignment.setSources(Arrays.stream(AssignmentFilter.values()).map(value -> value.label).toList());
         search.getAccessibleContext().setAccessibleName(I.translate("Search actions or keys").get());
         area.getAccessibleContext().setAccessibleName(I.translate("Area").get());
@@ -253,7 +245,7 @@ final class ShortcutPanel extends JPanel {
         ShortcutKeyCaps keys = new ShortcutKeyCaps();
         Variable<String> unassigned = captions.computeIfAbsent("Unassigned", I::translate);
         table.getColumnModel().getColumn(1).setCellRenderer((owner, value, selected, focused, row, column) -> {
-            ShortcutRow entry = rowAt(row);
+            ShortcutRow<A> entry = rowAt(row);
             keys.setFont(owner.getFont().deriveFont(Font.PLAIN, Math.max(10f, owner.getFont().getSize2D() - 1)));
             keys.display(entry.keys(), unassigned.get(), selected ? Theme.ACCENT_SOFT : Theme.SURFACE);
             return keys;
@@ -281,10 +273,10 @@ final class ShortcutPanel extends JPanel {
     }
 
     private void reload() {
-        ActionId selected = selectedAction();
-        Map<ActionId, List<KeyStroke>> bindings = ShortcutSettings.snapshot();
-        model.setRows(Arrays.stream(ActionId.values()).map(action -> ShortcutRow.of(action, caption(action.label()),
-                caption(scopeName(action.surface())), caption(action.category().label()), bindings.get(action))).toList());
+        A selected = selectedAction();
+        Map<A, List<KeyStroke>> bindings = shortcuts.snapshot();
+        model.setRows(shortcuts.actions().stream().map(action -> ShortcutRow.of(action, caption(action.label()),
+                caption(action.surface().label()), caption(action.categoryLabel()), bindings.get(action))).toList());
         table.getColumnModel().getColumn(0).setHeaderValue(caption("Action"));
         table.getColumnModel().getColumn(1).setHeaderValue(caption("Shortcut"));
         table.getTableHeader().repaint();
@@ -294,15 +286,15 @@ final class ShortcutPanel extends JPanel {
     }
 
     private void filter() {
-        ActionId selected = selectedAction();
+        A selected = selectedAction();
         String[] words = normalize(search.query()).split("\\s+");
-        Area wanted = Area.values()[Math.max(0, area.getSelectedIndex())];
+        int areaIndex = area.getSelectedIndex();
         AssignmentFilter state = AssignmentFilter.values()[Math.max(0, assignment.getSelectedIndex())];
         sorter.setRowFilter(new RowFilter<>() {
             @Override
-            public boolean include(Entry<? extends ShortcutModel, ? extends Integer> entry) {
-                ShortcutRow row = model.rows.get(entry.getIdentifier());
-                return (wanted == Area.ALL || wanted == Area.of(row.action())) && state.matches(row)
+            public boolean include(Entry<? extends ShortcutModel<A>, ? extends Integer> entry) {
+                ShortcutRow<A> row = model.rows.get(entry.getIdentifier());
+                return (areaIndex <= 0 || areas.get(areaIndex - 1).equals(areaOf.apply(row.action()))) && state.matches(row)
                         && Arrays.stream(words).allMatch(row.searchText()::contains);
             }
         });
@@ -321,33 +313,34 @@ final class ShortcutPanel extends JPanel {
                 .replace("{1}", Integer.toString(model.getRowCount())));
     }
 
-    private ShortcutRow rowAt(int viewIndex) {
+    private ShortcutRow<A> rowAt(int viewIndex) {
         return model.rows.get(table.convertRowIndexToModel(viewIndex));
     }
 
-    private ActionId selectedAction() {
+    private A selectedAction() {
         int index = table.getSelectedRow();
         return index < 0 || index >= table.getRowCount() ? null : rowAt(index).action();
     }
 
-    private void select(ActionId action) {
+    private void select(A action) {
         if (table.getRowCount() == 0) {
             return;
         }
-        int row = action == null ? -1 : table.convertRowIndexToView(action.ordinal());
+        int modelRow = action == null ? -1 : shortcuts.actions().indexOf(action);
+        int row = modelRow < 0 ? -1 : table.convertRowIndexToView(modelRow);
         int selected = Math.max(0, row);
         table.setRowSelectionInterval(selected, selected);
         table.scrollRectToVisible(table.getCellRect(selected, 0, true));
     }
 
     private void edit() {
-        ActionId action = selectedAction();
+        A action = selectedAction();
         if (action != null) {
-            new ShortcutEditor(SwingUtilities.getWindowAncestor(this), action).setVisible(true);
+            new ShortcutEditor<>(SwingUtilities.getWindowAncestor(this), shortcuts, action).setVisible(true);
         }
     }
 
-    void focusSearch() {
+    public void focusSearch() {
         search.reveal();
     }
 
@@ -358,24 +351,12 @@ final class ShortcutPanel extends JPanel {
                 I.translate("Keyboard shortcuts").get(), JOptionPane.OK_CANCEL_OPTION, JOptionPane.QUESTION_MESSAGE,
                 null, new String[] {reset, cancel}, cancel);
         if (choice == JOptionPane.OK_OPTION) {
-            ShortcutSettings.resetAll();
+            shortcuts.resetAll();
         }
     }
 
     private String caption(String source) {
         return captions.computeIfAbsent(source, I::translate).get();
-    }
-
-    static String scopeName(ActionSurface surface) {
-        return switch (surface) {
-        case APPLICATION -> "Application";
-        case FILE_MANAGER -> "File manager";
-        case LIBRARY -> "Photo grid";
-        case LIBRARY_FOLDER_LIST -> "Library folders";
-        case LIBRARY_TAG_MANAGER -> "Tag manager";
-        case LIBRARY_INSPECTOR -> "Photo inspector";
-        case VIEWER -> "Full-screen viewer";
-        };
     }
 
     static ARXButton button(String title, Icon icon, ARXButton.Variant variant, Runnable run) {
@@ -396,20 +377,20 @@ final class ShortcutPanel extends JPanel {
         return Normalizer.normalize(text, Normalizer.Form.NFKC).toLowerCase(Locale.ROOT).strip().replaceAll("\\s*\\+\\s*", "+");
     }
 
-    private record ShortcutRow(ActionId action, String title, String scope, List<String> keys, boolean customized, String searchText) {
-        static ShortcutRow of(ActionId action, String title, String scope, String category, List<KeyStroke> shortcuts) {
+    private record ShortcutRow<A extends ActionDefinition>(A action, String title, String scope, List<String> keys, boolean customized, String searchText) {
+        static <A extends ActionDefinition> ShortcutRow<A> of(A action, String title, String scope, String category, List<KeyStroke> shortcuts) {
             List<String> keys = shortcuts.stream().map(ActionPresentation::keyText).toList();
             String keyText = String.join(" ", keys);
-            String terms = String.join(" ", title, action.label(), scope, scopeName(action.surface()), category,
-                    action.category().label(), keyText, keyText.replace('+', ' '));
-            return new ShortcutRow(action, title, scope, keys, !shortcuts.equals(action.defaultShortcuts()), normalize(terms));
+            String terms = String.join(" ", title, action.label(), scope, action.surface().label(), category,
+                    action.categoryLabel(), keyText, keyText.replace('+', ' '));
+            return new ShortcutRow<>(action, title, scope, keys, !shortcuts.equals(action.defaultShortcuts()), normalize(terms));
         }
     }
 
-    private static final class ShortcutModel extends AbstractTableModel {
-        private List<ShortcutRow> rows = List.of();
+    private static final class ShortcutModel<A extends ActionDefinition> extends AbstractTableModel {
+        private List<ShortcutRow<A>> rows = List.of();
 
-        void setRows(List<ShortcutRow> rows) {
+        void setRows(List<ShortcutRow<A>> rows) {
             boolean first = this.rows.isEmpty();
             this.rows = rows;
             if (first) {
@@ -431,7 +412,7 @@ final class ShortcutPanel extends JPanel {
 
         @Override
         public String getValueAt(int row, int column) {
-            ShortcutRow item = rows.get(row);
+            ShortcutRow<A> item = rows.get(row);
             return column == 0 ? item.title() : String.join(" / ", item.keys());
         }
     }
@@ -451,7 +432,7 @@ final class ShortcutPanel extends JPanel {
 
         @Override
         public Component getTableCellRendererComponent(JTable owner, Object value, boolean selected, boolean focused, int row, int column) {
-            ShortcutRow entry = rowAt(row);
+            ShortcutRow<A> entry = rowAt(row);
             Font font = owner.getFont();
             title.setFont(font);
             scope.setFont(font.deriveFont(Font.PLAIN, Math.max(9f, font.getSize2D() - 2)));

@@ -9,6 +9,10 @@
  */
 package freja.media.ui;
 
+import static freja.action.FrejaActions.PRESENTATION;
+import static freja.action.FrejaActions.REGISTRY;
+import static freja.action.FrejaActions.SHORTCUTS;
+
 import freja.AppIcon;
 
 import java.awt.AlphaComposite;
@@ -58,14 +62,12 @@ import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 import javax.swing.Timer;
 
-import freja.media.Photo;
-import freja.action.ActionBindings;
 import freja.action.ActionCategory;
 import freja.action.ActionId;
-import freja.action.ActionPresentation;
 import freja.action.ActionSurface;
-import freja.setting.ShortcutSettings;
+import freja.media.Photo;
 import kiss.I;
+import laevatain.action.ActionBindings;
 import laevatain.component.ARXFlexPanel;
 import laevatain.component.ARXLabel;
 import laevatain.component.ARXScrollPane;
@@ -310,8 +312,8 @@ public final class ViewerWindow extends JDialog implements ViewerHost {
     /** Builds the single lightweight overlay which carries every control. */
     private void buildOverlay() {
         slideshowStop.setIcon(filledSquare(11));
-        ActionPresentation.registerTooltip(slideshowPlay, ActionId.VIEWER_PLAY_PAUSE);
-        ActionPresentation.registerTooltip(slideshowStop, ActionId.VIEWER_STOP_SLIDESHOW);
+        PRESENTATION.registerTooltip(slideshowPlay, ActionId.VIEWER_PLAY_PAUSE);
+        PRESENTATION.registerTooltip(slideshowStop, ActionId.VIEWER_STOP_SLIDESHOW);
         slideshowPlay.addActionListener(event -> togglePlayback());
         slideshowStop.addActionListener(event -> performStopSlideshow());
         ARXFlexPanel slideshow = new ARXFlexPanel().gap(6);
@@ -431,7 +433,7 @@ public final class ViewerWindow extends JDialog implements ViewerHost {
     }
 
     private void installKeys() {
-        ActionBindings.on(getRootPane(), ActionSurface.VIEWER, JComponent.WHEN_IN_FOCUSED_WINDOW,
+        REGISTRY.on(getRootPane(), ActionSurface.VIEWER, JComponent.WHEN_IN_FOCUSED_WINDOW,
                 () -> isVisible() && isDisplayable())
                 .bind(ActionId.VIEWER_PREVIOUS, () -> move(-1))
                 .bind(ActionId.VIEWER_NEXT, () -> move(1))
@@ -468,7 +470,7 @@ public final class ViewerWindow extends JDialog implements ViewerHost {
                 .bind(ActionId.VIEWER_SPEED_DOWN, () -> content.changeSpeed(-0.25))
                 .bind(ActionId.VIEWER_SPEED_UP, () -> content.changeSpeed(0.25))
                 .bind(ActionId.VIEWER_HELP, this::toggleHelp);
-        ActionBindings application = ActionBindings.on(getRootPane(), ActionSurface.APPLICATION,
+        ActionBindings<ActionId> application = REGISTRY.on(getRootPane(), ActionSurface.APPLICATION,
                 JComponent.WHEN_IN_FOCUSED_WINDOW, () -> isVisible() && isDisplayable());
         java.util.Arrays.stream(ActionId.values()).filter(action -> action.surface() == ActionSurface.APPLICATION)
                 .forEach(action -> application.bind(action, () -> listener.onApplicationAction(action)));
@@ -723,14 +725,14 @@ public final class ViewerWindow extends JDialog implements ViewerHost {
         for (ActionCategory category : ActionCategory.values()) {
             List<ActionId> actions = java.util.Arrays.stream(ActionId.values())
                     .filter(action -> action.surface() == ActionSurface.VIEWER && action.category() == category)
-                    .filter(action -> !ShortcutSettings.shortcuts(action).isEmpty())
+                    .filter(action -> !SHORTCUTS.shortcuts(action).isEmpty())
                     .toList();
             if (actions.isEmpty()) {
                 continue;
             }
             html.append("<h2>").append(escapeHtml(I.translate(category.label()).get())).append("</h2><table>");
             for (ActionId action : actions) {
-                helpRow(html, I.translate(action.label()).get(), ActionPresentation.shortcutText(action));
+                helpRow(html, I.translate(action.label()).get(), PRESENTATION.shortcutText(action));
             }
             html.append("</table>");
         }
