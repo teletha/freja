@@ -1432,8 +1432,8 @@ public final class MainWindow extends JFrame {
     }
 
     /**
-     * Opens a file chosen in the file manager in Freja's viewer when catalogued, otherwise in the
-     * OS.
+     * Opens a file chosen in the file manager in Freja's viewer. Videos play there even when they
+     * are not catalogued; other files without a catalog row still go to the OS.
      */
     private void openMediaFile(Path path) {
         tasks.query(() -> library.photo(path), photo -> {
@@ -1445,7 +1445,14 @@ public final class MainWindow extends JFrame {
                 // A catalogued archive entry opens straight from the viewer. For an archive which
                 // was never indexed, the synthetic path has to be materialized first.
                 Path target = Files.exists(path) ? path : Archives.materialize(path);
-                Desktop.getDesktop().open(target.toFile());
+                if (PathUtil.isVideo(target)) {
+                    // A video outside the library has no catalog row, but the file manager still
+                    // opens it in Freja's own video viewer instead of handing it to the OS.
+                    Photo uncatalogued = Photo.uncataloguedVideo(target);
+                    openViewer(uncatalogued, List.of(uncatalogued));
+                } else {
+                    Desktop.getDesktop().open(target.toFile());
+                }
             } catch (Exception e) {
                 JOptionPane.showMessageDialog(this, "ファイルを開けませんでした: " + e.getMessage(), "ファイル", JOptionPane.ERROR_MESSAGE);
             }

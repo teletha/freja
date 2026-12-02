@@ -10,9 +10,13 @@
 package freja.file;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
+import java.lang.foreign.Arena;
+import java.lang.foreign.SymbolLookup;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.concurrent.CountDownLatch;
@@ -56,6 +60,25 @@ class FileOperationsTest {
 
         assertTrue(completion.error.get() != null);
         assertEquals(1, completion.doneCount.get());
+    }
+
+    @Test
+    void windowsShellExportsTheOpenWithDialog() {
+        assumeTrue(WindowsOpenWith.supported());
+        try (Arena arena = Arena.ofConfined()) {
+            assertTrue(SymbolLookup.libraryLookup("shell32.dll", arena).find("SHOpenWithDialog").isPresent());
+        }
+    }
+
+    @Test
+    void windowsShellExportsTheElevatedLaunch() {
+        assumeTrue(FileOperations.canRunAs(Path.of("app.exe")));
+        assertTrue(FileOperations.canRunAs(Path.of("tool.com")));
+        assertFalse(FileOperations.canRunAs(Path.of("movie.mp4")));
+        assertFalse(FileOperations.canRunAs(Path.of("note.txt")));
+        try (Arena arena = Arena.ofConfined()) {
+            assertTrue(SymbolLookup.libraryLookup("shell32.dll", arena).find("ShellExecuteW").isPresent());
+        }
     }
 
     @Test

@@ -21,6 +21,8 @@ import java.awt.KeyboardFocusManager;
 import java.awt.LayoutManager;
 import java.awt.Rectangle;
 import java.awt.RenderingHints;
+import java.awt.Toolkit;
+import java.awt.datatransfer.StringSelection;
 import java.awt.event.ActionEvent;
 import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
@@ -634,23 +636,31 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         });
     }
 
-    /** Right-click on any row in any view offers the same favourite toggle. */
+    /** Right-click on any row in any view selects it and offers the same file actions. */
     private void installFavoriteMenu(JComponent component, Function<MouseEvent, FileBrowser.Entry> entryAt) {
         component.addMouseListener(new MouseAdapter() {
             @Override
             public void mousePressed(MouseEvent event) {
                 if (event.isPopupTrigger()) {
-                    showFileMenu(event, entryAt.apply(event));
+                    openFileMenu(event, entryAt.apply(event));
                 }
             }
 
             @Override
             public void mouseReleased(MouseEvent event) {
                 if (event.isPopupTrigger()) {
-                    showFileMenu(event, entryAt.apply(event));
+                    openFileMenu(event, entryAt.apply(event));
                 }
             }
         });
+    }
+
+    /** Keeps a multi-selection intact, but moves a single selection to the right-clicked row. */
+    private void openFileMenu(MouseEvent event, FileBrowser.Entry entry) {
+        if (entry != null && !selectedPaths().contains(entry.path())) {
+            restoreSelection(List.of(entry.path()));
+        }
+        showFileMenu(event, entry);
     }
 
     private void showFileMenu(MouseEvent event, FileBrowser.Entry entry) {
@@ -663,8 +673,39 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
                         FavoriteFolders.toggle(entry.path());
                         buildHome();
                     });
+            m.menu(I.translate("Copy path")).action(() -> copyPath(entry.path()));
+            if (!entry.directory()) {
+                m.separator();
+                m.menu(I.translate("Open with"))
+                        .action(() -> operations.openExternally(entry.path(), this::reportOpenError));
+                m.menu(I.translate("Select an app and open"))
+                        .action(() -> operations.chooseAppAndOpen(entry.path(), this::reportOpenError));
+                if (FileOperations.canRunAs(entry.path())) {
+                    m.menu(I.translate("Run as administrator"))
+                            .action(() -> operations.runAs(entry.path(), this::reportOpenError));
+                }
+            }
         });
         menu.show(event.getComponent(), event.getX(), event.getY());
+    }
+
+    /** Copies the row's path to the system clipboard, for use in other applications. */
+    private void copyPath(Path path) {
+        try {
+            Toolkit.getDefaultToolkit().getSystemClipboard().setContents(new StringSelection(path.toString()), null);
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(this, I.translate("Could not copy the path").get() + ": "
+                    + e.getMessage(), I.translate("Files").get(), JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    /** Reports a failed launch from either of the file's open actions. */
+    private void reportOpenError(Exception error) {
+        if (error == null) {
+            return;
+        }
+        JOptionPane.showMessageDialog(this, I.translate("Could not open the file").get() + ": "
+                + error.getMessage(), I.translate("Files").get(), JOptionPane.ERROR_MESSAGE);
     }
 
     /** Opens a remembered path: folders navigate, files and archives open normally. */

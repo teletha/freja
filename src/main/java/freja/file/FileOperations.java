@@ -15,6 +15,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.function.Function;
@@ -22,6 +23,7 @@ import java.util.function.Consumer;
 
 import javax.swing.SwingUtilities;
 
+import freja.util.PathUtil;
 import psychopath.Folder;
 import psychopath.Locator;
 import psychopath.Option;
@@ -93,14 +95,69 @@ public final class FileOperations {
         worker.execute(() -> {
             Exception failure = null;
             try {
-                Path file = FileBrowser.archiveLocation(path) == null ? path : materialize(path);
-                Desktop.getDesktop().open(file.toFile());
+                Desktop.getDesktop().open(physical(path).toFile());
             } catch (Exception e) {
                 failure = e;
             }
             Exception error = failure;
             SwingUtilities.invokeLater(() -> completed.accept(error));
         });
+    }
+
+    /**
+     * Shows the shell's application picker for a file. The native dialog is modal, so it runs on
+     * its own thread rather than blocking the queued file operations.
+     */
+    public void chooseAppAndOpen(Path path, Consumer<Exception> completed) {
+        Thread thread = new Thread(() -> {
+            Exception failure = null;
+            try {
+                Path file = physical(path);
+                if (WindowsOpenWith.supported()) {
+                    WindowsOpenWith.open(file);
+                } else {
+                    // Other desktops have no equivalent picker; use their default application.
+                    Desktop.getDesktop().open(file.toFile());
+                }
+            } catch (Throwable e) {
+                failure = e instanceof Exception exception ? exception : new IOException(e);
+            }
+            Exception error = failure;
+            SwingUtilities.invokeLater(() -> completed.accept(error));
+        }, "freja-open-with");
+        thread.setDaemon(true);
+        thread.start();
+    }
+
+    /** Whether the elevated launch is available for this file on this platform. */
+    public static boolean canRunAs(Path path) {
+        return WindowsRunAs.supported() && Set.of("exe", "com").contains(PathUtil.extension(path));
+    }
+
+    /**
+     * Launches a file with administrator privileges through the Windows shell's {@code runas} verb.
+     * Archive entries are materialized first so the shell receives a real file.
+     */
+    public void runAs(Path path, Consumer<Exception> completed) {
+        Thread thread = new Thread(() -> {
+            Exception failure = null;
+            try {
+                if (!canRunAs(path)) {
+                    throw new IllegalStateException("Administrator launch is available only for executables on Windows");
+                }
+                WindowsRunAs.open(physical(path));
+            } catch (Throwable e) {
+                failure = e instanceof Exception exception ? exception : new IOException(e);
+            }
+            Exception error = failure;
+            SwingUtilities.invokeLater(() -> completed.accept(error));
+        }, "freja-run-as");
+        thread.setDaemon(true);
+        thread.start();
+    }
+
+    private static Path physical(Path path) throws IOException {
+        return FileBrowser.archiveLocation(path) == null ? path : materialize(path);
     }
 
     static Path materialize(Path path) throws IOException {
