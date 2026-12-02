@@ -80,6 +80,7 @@ import com.formdev.flatlaf.util.SystemFileChooser.FileNameExtensionFilter;
 import freja.file.FileBrowser;
 import freja.file.FileLocation;
 import freja.file.FileOperations;
+import freja.file.FileRename;
 import freja.file.FileTab;
 import freja.file.FileTabs;
 import freja.action.ActionId;
@@ -214,12 +215,6 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
     private FileLocation lastTabLocation;
 
     private String selectAfterGoingUp;
-
-    private JDialog progressDialog;
-
-    private JProgressBar progressBar;
-
-    private JLabel progressLabel;
 
     public FileManagerPanel(Listener listener) {
         this.listener = listener;
@@ -902,21 +897,25 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
     }
 
     private List<Path> selectedPaths() {
-        List<Path> paths = new ArrayList<>();
+        return selectedEntries().stream().map(FileBrowser.Entry::path).toList();
+    }
+
+    private List<FileBrowser.Entry> selectedEntries() {
+        List<FileBrowser.Entry> selected = new ArrayList<>();
         FileTab active = tabs.active();
         if (active != null && active.current() instanceof FileLocation.Home) {
-            return paths;
+            return selected;
         }
         if (view == View.DETAILS) {
             for (int row : table.getSelectedRows()) {
-                paths.add(entries.get(table.convertRowIndexToModel(row)).path());
+                selected.add(entries.get(table.convertRowIndexToModel(row)));
             }
         } else {
             for (int index : activeList().getSelectedIndices()) {
-                paths.add(entryListModel.get(index).path());
+                selected.add(entryListModel.get(index));
             }
         }
-        return paths;
+        return selected;
     }
 
     private Path chooseTarget(String title) {
@@ -949,8 +948,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
                 break;
             }
         }
-        begin(move ? "移動" : "コピー");
-        FileOperations.Listener listener = operationListener();
+        FileOperations.Listener listener = showOperationProgress(move ? "移動" : "コピー");
         if (move) {
             operations.move(sources, target, replace, listener);
         } else {
@@ -959,19 +957,15 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
     }
 
     private void renameSelected() {
-        List<Path> paths = selectedPaths();
-        if (paths.size() != 1) {
-            JOptionPane.showMessageDialog(this, "名前を変更する項目を1つ選んでください。", "ファイル", JOptionPane.INFORMATION_MESSAGE);
+        List<FileRename.Item> items = selectedEntries().stream()
+                .map(entry -> new FileRename.Item(entry.path(), entry.directory())).toList();
+        if (items.isEmpty()) {
             return;
         }
-        Path source = paths.get(0);
-        String name = JOptionPane.showInputDialog(this, "新しい名前", source.getFileName().toString());
-        if (name == null || name.isBlank()) {
-            return;
+        List<FileRename.Change> changes = RenameDialog.show(this, items);
+        if (!changes.isEmpty()) {
+            operations.rename(changes, showOperationProgress(I.translate("Rename").get()));
         }
-        boolean replace = confirmReplace(source.resolveSibling(name));
-        begin("名前を変更");
-        operations.rename(source, name, replace, operationListener());
     }
 
     private void deleteSelected() {
@@ -984,8 +978,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         if (confirm != JOptionPane.YES_OPTION) {
             return;
         }
-        begin("削除");
-        operations.delete(paths, operationListener());
+        operations.delete(paths, showOperationProgress("削除"));
     }
 
     private void packSelected() {
@@ -1003,8 +996,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         if (!archive.toString().toLowerCase(Locale.ROOT).endsWith(".zip")) {
             archive = Path.of(archive + ".zip");
         }
-        begin("圧縮");
-        operations.pack(sources, archive, operationListener());
+        operations.pack(sources, archive, showOperationProgress("圧縮"));
     }
 
     private void extractSelected() {
@@ -1017,14 +1009,13 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         if (target == null) {
             return;
         }
-        begin("解凍");
-        operations.extract(paths.get(0), target, operationListener());
+        operations.extract(paths.get(0), target, showOperationProgress("解凍"));
     }
 
-    private void begin(String title) {
-        progressDialog = new JDialog(SwingUtilities.getWindowAncestor(this), title, java.awt.Dialog.ModalityType.MODELESS);
-        progressLabel = new ARXLabel("準備中...");
-        progressBar = new JProgressBar(0, 100);
+    private FileOperations.Listener showOperationProgress(String title) {
+        JDialog progressDialog = new JDialog(SwingUtilities.getWindowAncestor(this), title, java.awt.Dialog.ModalityType.MODELESS);
+        JLabel progressLabel = new ARXLabel("準備中...");
+        JProgressBar progressBar = new JProgressBar(0, 100);
         ARXFlexPanel body = new ARXFlexPanel().vertical().gap(8).padding(12);
         body.setOpaque(true);
         body.stretch(progressLabel);
@@ -1033,15 +1024,9 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         progressDialog.pack();
         progressDialog.setLocationRelativeTo(this);
         progressDialog.setVisible(true);
-    }
-
-    private FileOperations.Listener operationListener() {
         return new FileOperations.Listener() {
             @Override
             public void progress(Progress progress) {
-                if (progressBar == null || progressLabel == null) {
-                    return;
-                }
                 if (progress == null) {
                     progressBar.setIndeterminate(true);
                     progressLabel.setText("処理中...");
@@ -1058,12 +1043,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
 
             @Override
             public void done(Exception error) {
-                if (progressDialog != null) {
-                    progressDialog.dispose();
-                    progressDialog = null;
-                }
-                progressBar = null;
-                progressLabel = null;
+                progressDialog.dispose();
                 if (error != null) {
                     JOptionPane.showMessageDialog(FileManagerPanel.this, "操作に失敗しました: " + error
                             .getMessage(), "ファイル", JOptionPane.ERROR_MESSAGE);

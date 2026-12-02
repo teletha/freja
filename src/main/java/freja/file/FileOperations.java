@@ -58,15 +58,13 @@ public final class FileOperations {
         run(listener, () -> sources(sources).trackDeleting(option -> option));
     }
 
-    public void rename(Path source, String name, boolean replace, Listener listener) {
+    public void rename(List<FileRename.Change> changes, Listener listener) {
+        List<FileRename.Change> requested = List.copyOf(changes);
         worker.execute(() -> {
+            SwingUtilities.invokeLater(() -> listener.progress(null));
             Exception error = null;
             try {
-                if (replace) {
-                    Locator.locate(source).renameTo(name, StandardCopyOption.REPLACE_EXISTING);
-                } else {
-                    Locator.locate(source).renameTo(name);
-                }
+                FileRename.apply(requested);
             } catch (Exception e) {
                 error = e;
             }
