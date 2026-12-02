@@ -9,6 +9,7 @@ const root = {
 		"laevatain.component",
 		"laevatain.api",
 		"laevatain.preference",
+		"freja.action",
 		"freja.util",
 		"freja.mpv",
 		"freja",
@@ -464,6 +465,31 @@ const root = {
 			"type": "Functional"
 		},
 		{
+			"name": "ActionBindings",
+			"packageName": "freja.action",
+			"type": "Class"
+		},
+		{
+			"name": "ActionPresentation",
+			"packageName": "freja.action",
+			"type": "Class"
+		},
+		{
+			"name": "ActionCategory",
+			"packageName": "freja.action",
+			"type": "Enum"
+		},
+		{
+			"name": "ActionId",
+			"packageName": "freja.action",
+			"type": "Enum"
+		},
+		{
+			"name": "ActionSurface",
+			"packageName": "freja.action",
+			"type": "Enum"
+		},
+		{
 			"name": "PicasaTags",
 			"packageName": "freja.util",
 			"type": "Class"
@@ -644,6 +670,16 @@ const root = {
 			"type": "Class"
 		},
 		{
+			"name": "ShortcutSettings",
+			"packageName": "freja.setting",
+			"type": "Class"
+		},
+		{
+			"name": "ShortcutSettings.Conflict",
+			"packageName": "freja.setting",
+			"type": "Record"
+		},
+		{
 			"name": "SettingsPanel",
 			"packageName": "freja.setting.ui",
 			"type": "Class"
@@ -722,6 +758,11 @@ const root = {
 			"name": "ViewerWindow",
 			"packageName": "freja.media.ui",
 			"type": "Class"
+		},
+		{
+			"name": "ViewerWindow.PhotoLoader",
+			"packageName": "freja.media.ui",
+			"type": "Functional"
 		},
 		{
 			"name": "PhotoGrid",

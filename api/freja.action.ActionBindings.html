@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8"/>
+		<meta content="width=device-width, initial-scale=1" name="viewport"/>
+		<meta content="Explains how to use Freja and its API. " name="description"/>
+		<link href="https://cdn.jsdelivr.net" rel="preconnect"/>
+		<link href="https://fonts.googleapis.com" rel="preconnect"/>
+		<link crossorigin="null" href="https://fonts.gstatic.com" rel="preconnect"/>
+		<link as="style" fetchpriority="high" href="https://fonts.googleapis.com/css2?display=swap&amp;family=Inter" rel="preload"/>
+		<link href="https://fonts.googleapis.com/css2?display=swap&amp;family=Inter" media="print" onload="this.media=&apos;all&apos;" rel="stylesheet"/>
+		<link as="style" fetchpriority="high" href="https://fonts.googleapis.com/css2?display=swap&amp;family=Material+Icons" rel="preload"/>
+		<link href="https://fonts.googleapis.com/css2?display=swap&amp;family=Material+Icons" media="print" onload="this.media=&apos;all&apos;" rel="stylesheet"/>
+		<link as="style" fetchpriority="high" href="https://fonts.googleapis.com/css2?display=swap&amp;family=Vollkorn" rel="preload"/>
+		<link href="https://fonts.googleapis.com/css2?display=swap&amp;family=Vollkorn" media="print" onload="this.media=&apos;all&apos;" rel="stylesheet"/>
+		<title>Freja API</title>
+		<base href="../"/>
+		<script src="mimic.js" type="module"></script>
+		<link href="https://cdn.jsdelivr.net/npm/ress@4.0.0/dist/ress.min.css" rel="stylesheet"/>
+		<link href="main.css" rel="stylesheet"/>
+	</head>
+	<body class="BB">
+		<header class="l" date="2026-12-02">
+			<h1 class="Z"><a href="index.html"><code>Freja</code></a></h1>
+			<nav class="m"><a href="api/main.html" id="API"><svg class="package">
+						<use href="main.svg#package"/>
+					</svg>
+				</a><a href="doc/changelog.html" id="Activity"><svg class="activity">
+						<use href="main.svg#activity"/>
+					</svg>
+				</a><a href="https://github.com/teletha/freja/discussions" id="Community" target="_blank"><svg class="user">
+						<use href="main.svg#user"/>
+					</svg>
+				</a><a href="https://github.com/teletha/freja" id="Repository" target="_blank"><svg class="github">
+						<use href="main.svg#github"/>
+					</svg>
+				</a></nav>
+			<div class="N"><a aria-label="Change color scheme" id="theme"><svg class="sun">
+						<use href="main.svg#sun"/>
+					</svg><svg class="moon">
+						<use href="main.svg#moon"/>
+					</svg>
+				</a></div>
+		</header>
+		<nav class="Y"></nav>
+		<article class="c" id="Article">
+			<section class="U"><code class="w">freja.action</code>
+				<h2 class="Class q"><code class="j">ActionBindings</code></h2>
+				<div class="IB"></div><span class="A"><p>Installs catalogued shortcuts on a Swing component and refreshes them when preferences change.</p></span></section>
+			<section class="U" id="on(javax.swing.JComponent,freja.action.ActionSurface,int,java.util.function.BooleanSupplier)">
+				<h2 class="K"><i class="PUBLIC STATIC"></i><code class="j">on</code><code class="r">(<code><a aria-label="javax.swing.JComponent 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/JComponent.html">JComponent</a></code><code class="parameterName">component</code>, <code><a aria-label="freja.action.ActionSurface" href="api/freja.action.ActionSurface.html">ActionSurface</a></code><code class="parameterName">surface</code>, <code>int</code><code class="parameterName">condition</code>, <code><a aria-label="java.util.function.BooleanSupplier 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/function/BooleanSupplier.html">BooleanSupplier</a></code><code class="parameterName">active</code>)</code><i class="M"><code><a aria-label="freja.action.ActionBindings" href="api/freja.action.ActionBindings.html">ActionBindings</a></code></i></h2>
+				<table class="x">
+					<tr class="EB">
+						<td><code><a aria-label="javax.swing.JComponent 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/JComponent.html">JComponent</a></code><code class="parameterName">component</code></td>
+						<td></td>
+					</tr>
+					<tr class="EB">
+						<td><code><a aria-label="freja.action.ActionSurface" href="api/freja.action.ActionSurface.html">ActionSurface</a></code><code class="parameterName">surface</code></td>
+						<td></td>
+					</tr>
+					<tr class="EB">
+						<td><code>int</code><code class="parameterName">condition</code></td>
+						<td></td>
+					</tr>
+					<tr class="EB">
+						<td><code><a aria-label="java.util.function.BooleanSupplier 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/function/BooleanSupplier.html">BooleanSupplier</a></code><code class="parameterName">active</code></td>
+						<td></td>
+					</tr>
+					<tr class="X">
+						<td><code><a aria-label="freja.action.ActionBindings" href="api/freja.action.ActionBindings.html">ActionBindings</a></code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="U" id="bind(freja.action.ActionId,java.lang.Runnable)">
+				<h2 class="K"><i class="PUBLIC"></i><code class="j">bind</code><code class="r">(<code><a aria-label="freja.action.ActionId" href="api/freja.action.ActionId.html">ActionId</a></code><code class="parameterName">action</code>, <code><a aria-label="java.lang.Runnable 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Runnable.html">Runnable</a></code><code class="parameterName">handler</code>)</code><i class="M"><code><a aria-label="freja.action.ActionBindings" href="api/freja.action.ActionBindings.html">ActionBindings</a></code></i></h2>
+				<table class="x">
+					<tr class="EB">
+						<td><code><a aria-label="freja.action.ActionId" href="api/freja.action.ActionId.html">ActionId</a></code><code class="parameterName">action</code></td>
+						<td></td>
+					</tr>
+					<tr class="EB">
+						<td><code><a aria-label="java.lang.Runnable 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Runnable.html">Runnable</a></code><code class="parameterName">handler</code></td>
+						<td></td>
+					</tr>
+					<tr class="X">
+						<td><code><a aria-label="freja.action.ActionBindings" href="api/freja.action.ActionBindings.html">ActionBindings</a></code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="U" id="bindAlternates(freja.action.ActionId,java.lang.Runnable)">
+				<h2 class="K"><i class="PUBLIC"></i><code class="j">bindAlternates</code><code class="r">(<code><a aria-label="freja.action.ActionId" href="api/freja.action.ActionId.html">ActionId</a></code><code class="parameterName">action</code>, <code><a aria-label="java.lang.Runnable 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Runnable.html">Runnable</a></code><code class="parameterName">handler</code>)</code><i class="M"><code><a aria-label="freja.action.ActionBindings" href="api/freja.action.ActionBindings.html">ActionBindings</a></code></i></h2>
+				<table class="x">
+					<tr class="EB">
+						<td><code><a aria-label="freja.action.ActionId" href="api/freja.action.ActionId.html">ActionId</a></code><code class="parameterName">action</code></td>
+						<td></td>
+					</tr>
+					<tr class="EB">
+						<td><code><a aria-label="java.lang.Runnable 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Runnable.html">Runnable</a></code><code class="parameterName">handler</code></td>
+						<td></td>
+					</tr>
+					<tr class="X">
+						<td><code><a aria-label="freja.action.ActionBindings" href="api/freja.action.ActionBindings.html">ActionBindings</a></code></td>
+						<td></td>
+					</tr>
+				</table><span class="A"><p>Binds alternatives when a Swing menu accelerator already handles the first shortcut.</p></span></section>
+		</article>
+		<aside class="R">
+			<div class="T">
+				<h5 class="v">Static Methods</h5>
+				<ul>
+					<li class="e"><i class="PUBLIC STATIC"></i><code><a href="api/freja.action.ActionBindings.html#on(javax.swing.JComponent,freja.action.ActionSurface,int,java.util.function.BooleanSupplier)">on</a></code><code class="r">(<code><a aria-label="javax.swing.JComponent 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/JComponent.html">JComponent</a></code><code class="parameterName">component</code>, <code><a aria-label="freja.action.ActionSurface" href="api/freja.action.ActionSurface.html">ActionSurface</a></code><code class="parameterName">surface</code>, <code>int</code><code class="parameterName">condition</code>, <code><a aria-label="java.util.function.BooleanSupplier 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/function/BooleanSupplier.html">BooleanSupplier</a></code><code class="parameterName">active</code>)</code><i class="t"><code><a aria-label="freja.action.ActionBindings" href="api/freja.action.ActionBindings.html">ActionBindings</a></code></i></li>
+				</ul>
+				<h5 class="v">Methods</h5>
+				<ul>
+					<li class="e"><i class="PUBLIC"></i><code><a href="api/freja.action.ActionBindings.html#bind(freja.action.ActionId,java.lang.Runnable)">bind</a></code><code class="r">(<code><a aria-label="freja.action.ActionId" href="api/freja.action.ActionId.html">ActionId</a></code><code class="parameterName">action</code>, <code><a aria-label="java.lang.Runnable 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Runnable.html">Runnable</a></code><code class="parameterName">handler</code>)</code><i class="t"><code><a aria-label="freja.action.ActionBindings" href="api/freja.action.ActionBindings.html">ActionBindings</a></code></i></li>
+					<li class="e"><i class="PUBLIC"></i><code><a href="api/freja.action.ActionBindings.html#bindAlternates(freja.action.ActionId,java.lang.Runnable)">bindAlternates</a></code><code class="r">(<code><a aria-label="freja.action.ActionId" href="api/freja.action.ActionId.html">ActionId</a></code><code class="parameterName">action</code>, <code><a aria-label="java.lang.Runnable 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Runnable.html">Runnable</a></code><code class="parameterName">handler</code>)</code><i class="t"><code><a aria-label="freja.action.ActionBindings" href="api/freja.action.ActionBindings.html">ActionBindings</a></code></i></li>
+				</ul>
+			</div>
+		</aside>
+		<footer class="P">
+			<p>Powered by <a href="https://github.com/teletha/evergarden" target="_">Evergarden</a></p>
+		</footer>
+	</body>
+	<script src="root.js"></script>
+	<script src="main.js" type="module"></script>
+</html>
