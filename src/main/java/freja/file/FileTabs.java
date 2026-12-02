@@ -158,8 +158,6 @@ public final class FileTabs {
             String name = fields[1].isBlank() ? null : fields[1];
             boolean custom = Boolean.parseBoolean(fields[2]);
             String current = fields[3];
-            String archive = fields[4];
-            String entry = fields[5];
             try {
                 FileTab tab;
                 if ("@home".equals(root)) {
@@ -172,7 +170,7 @@ public final class FileTabs {
                     tab = new FileTab(rootPath, custom ? name : null);
                 }
                 if (!current.isBlank()) {
-                    tab.goTo(restore(current, archive, entry));
+                    tab.goTo(restore(current, fields));
                 }
                 tabs.add(tab);
             } catch (InvalidPathException ignored) {
@@ -188,35 +186,48 @@ public final class FileTabs {
         StringBuilder saved = new StringBuilder();
         for (FileTab tab : tabs) {
             FileLocation current = tab.current();
-            FileBrowser.ArchiveLocation archive = current.path() == null ? null : FileBrowser.archiveLocation(current.path());
-            String entry = archive == null ? "" : archive.entryPath(current.path());
+            List<String> archive = archiveColumns(current.path());
             saved.append(tab.isHome() ? "@home" : tab.root()).append('\t')
                     .append(tab.displayName() == null ? "" : tab.displayName()).append('\t')
                     .append(tab.customName()).append('\t')
                     .append(current.key() == null ? "" : current.key()).append('\t')
-                    .append(archive == null ? "" : archive.file()).append('\t')
-                    .append(entry).append('\n');
+                    .append(String.join("\t", archive)).append('\n');
         }
         settings.tabs.set(saved.toString());
     }
 
     /** Restores a remembered location, reopening an archive when the tab was inside one. */
-    private static FileLocation restore(String current, String archiveKey, String entryKey) {
+    static FileLocation restore(String current, String[] fields) {
         FileLocation location = FileLocation.from(current);
-        if (archiveKey == null || archiveKey.isBlank()) {
+        if (fields[4].isBlank()) {
             return location;
         }
+        Path archive = Path.of(fields[4]);
         try {
-            Path archive = Path.of(archiveKey);
-            return FileLocation.folder(entryKey == null || entryKey.isBlank() ? archive : FileBrowser.restoreArchive(archive, entryKey));
-        } catch (RuntimeException e) {
-            // The archive may have moved or been deleted; keep the plain path rather than fail.
-            return location;
+            Path path = archive;
+            for (int index = 5; index < fields.length; index++) {
+                path = FileBrowser.restoreArchive(path, fields[index]);
+            }
+            return FileLocation.folder(path);
+        } catch (Exception e) {
+            // If a saved entry cannot be reopened, keep the tab at the outer archive.
+            return FileLocation.folder(archive);
         }
     }
 
-    private static String folderName(Path path) {
-        Path name = path.getFileName();
-        return name == null ? path.toString() : name.toString();
+    /** Keeps the two old columns and adds one entry column per additional archive boundary. */
+    static List<String> archiveColumns(Path path) {
+        FileBrowser.ArchiveLocation archive = path == null ? null : FileBrowser.archiveLocation(path);
+        if (archive == null) {
+            return List.of("", "");
+        }
+        List<String> columns = new ArrayList<>();
+        while (archive != null) {
+            columns.addFirst(archive.entryPath(path));
+            path = archive.file();
+            archive = FileBrowser.archiveLocation(path);
+        }
+        columns.addFirst(path.toString());
+        return columns;
     }
 }

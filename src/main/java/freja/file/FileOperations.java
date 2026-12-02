@@ -9,6 +9,7 @@
  */
 package freja.file;
 
+import java.awt.Desktop;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -17,11 +18,10 @@ import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.function.Function;
+import java.util.function.Consumer;
 
 import javax.swing.SwingUtilities;
 
-import freja.media.store.Archives;
-import freja.util.PathUtil;
 import psychopath.Folder;
 import psychopath.Locator;
 import psychopath.Option;
@@ -83,48 +83,42 @@ public final class FileOperations {
         });
     }
 
-    /** Extracts an archive into a directory. 7z and other containers use the catalog's reader. */
+    /** Extracts an archive into a directory. */
     public void extract(Path archive, Path target, Listener listener) {
+        run(listener, () -> Locator.file(archive).trackUnpackingTo(Locator.directory(target), option -> option));
+    }
+
+    /** Opens a physical file directly, or materializes a mounted archive entry first. */
+    public void openExternally(Path path, Consumer<Exception> completed) {
         worker.execute(() -> {
-            Exception error = null;
+            Exception failure = null;
             try {
-                if ("7z".equals(PathUtil.extension(archive))) {
-                    SwingUtilities.invokeLater(() -> listener.progress(null));
-                    extractLegacy(archive, target);
-                } else {
-                    Locator.file(archive).trackUnpackingTo(Locator.directory(target), option -> option)
-                            .to(progress -> SwingUtilities.invokeLater(() -> listener.progress(progress)),
-                                    failure -> error(failure, listener), () -> {
-                                    });
-                }
+                Path file = FileBrowser.archiveLocation(path) == null ? path : materialize(path);
+                Desktop.getDesktop().open(file.toFile());
             } catch (Exception e) {
-                error = e;
+                failure = e;
             }
-            Exception failure = error;
-            SwingUtilities.invokeLater(() -> listener.done(failure));
+            Exception error = failure;
+            SwingUtilities.invokeLater(() -> completed.accept(error));
         });
     }
 
-    private void error(Throwable failure, Listener listener) {
-        Exception error = failure instanceof Exception exception ? exception : new RuntimeException(failure);
-        SwingUtilities.invokeLater(() -> {
-            listener.progress(null);
-            listener.done(error);
-        });
-    }
-
-    private static void extractLegacy(Path archive, Path target) throws IOException {
-        String type = Archives.type(archive);
-        for (Archives.Entry entry : Archives.entries(archive)) {
-            if (entry.name().endsWith("/")) {
-                continue;
+    static Path materialize(Path path) throws IOException {
+        String name = path.getFileName() == null ? "file" : path.getFileName().toString();
+        int dot = name.lastIndexOf('.');
+        String suffix = dot > 0 ? name.substring(dot) : ".tmp";
+        Path temporary = Files.createTempFile("freja-", suffix);
+        try {
+            Files.copy(path, temporary, StandardCopyOption.REPLACE_EXISTING);
+            temporary.toFile().deleteOnExit();
+            return temporary;
+        } catch (IOException | RuntimeException e) {
+            try {
+                Files.deleteIfExists(temporary);
+            } catch (IOException cleanupFailure) {
+                e.addSuppressed(cleanupFailure);
             }
-            Path output = target.resolve(entry.name().replace('\\', '/')).normalize();
-            if (!output.startsWith(target)) {
-                throw new IOException("Unsafe archive entry: " + entry.name());
-            }
-            Files.createDirectories(output.getParent());
-            Files.write(output, Archives.read(archive, entry.name(), type));
+            throw e;
         }
     }
 

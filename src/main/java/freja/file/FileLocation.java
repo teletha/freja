@@ -28,7 +28,7 @@ public sealed interface FileLocation {
 
         @Override
         public String key() {
-            return "folder:" + path;
+            return "folder:" + FileBrowser.displayPath(path);
         }
     }
 

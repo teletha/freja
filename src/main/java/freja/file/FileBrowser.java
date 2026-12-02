@@ -15,21 +15,16 @@ import java.io.InputStreamReader;
 import java.nio.charset.Charset;
 import java.nio.file.DirectoryStream;
 import java.nio.file.FileStore;
-import java.nio.file.FileSystem;
 import java.nio.file.FileSystems;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.nio.file.attribute.DosFileAttributes;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
-import java.util.WeakHashMap;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
@@ -39,9 +34,8 @@ import java.util.regex.Pattern;
 import javax.swing.SwingUtilities;
 import javax.swing.filechooser.FileSystemView;
 
-import freja.media.store.Archives;
 import freja.setting.FileSettings;
-import psychopath.Directory;
+import freja.util.PathUtil;
 import psychopath.Location;
 import psychopath.Locator;
 
@@ -64,11 +58,6 @@ public final class FileBrowser {
 
     private static final Pattern NETWORK_LINE = Pattern.compile("^\\s*\\S+\\s+([A-Za-z]:)\\s+(\\\\\\\\[^\\s]+)");
 
-    // Psychopath mounts ZIPs but extracts 7z and RAR into directories on the default file system.
-    private static final Map<FileSystem, Path> MOUNTED_ARCHIVES = Collections.synchronizedMap(new WeakHashMap<>());
-
-    private static final Map<Path, ArchiveLocation> EXTRACTED_ARCHIVES = new ConcurrentHashMap<>();
-
     public record ArchiveLocation(Path file, Path root) {
 
         public String entryPath(Path path) {
@@ -78,49 +67,60 @@ public final class FileBrowser {
 
     /** The archive containing this path, or null for an ordinary path. */
     public static ArchiveLocation archiveLocation(Path path) {
-        FileSystem fileSystem = path.getFileSystem();
-        if (!fileSystem.equals(FileSystems.getDefault())) {
-            Path archive = MOUNTED_ARCHIVES.get(fileSystem);
-            return archive == null ? null : new ArchiveLocation(archive, path.getRoot());
+        Path root = path.getRoot();
+        if (root == null || root.getFileSystem().equals(FileSystems.getDefault())) {
+            return null;
         }
-        if (!EXTRACTED_ARCHIVES.isEmpty()) {
-            for (Path directory = path.toAbsolutePath().normalize(); directory != null; directory = directory.getParent()) {
-                ArchiveLocation archive = EXTRACTED_ARCHIVES.get(directory);
-                if (archive != null) {
-                    return archive;
-                }
+        Location source = Locator.directory(root).upper();
+        return source instanceof psychopath.File ? new ArchiveLocation(source.asJavaPath(), root) : null;
+    }
+
+    /** One step up in the UI, retaining the row to select in the destination. */
+    public record Up(Path directory, Path previous) {
+    }
+
+    public static Up up(Path path) {
+        Location previous = Locator.directory(path);
+        Location upper = previous.upper();
+        if (upper instanceof psychopath.File) {
+            // The source file represents the archive root in tab history. Don't show it twice.
+            previous = upper;
+            upper = upper.upper();
+        }
+        if (upper == null) {
+            return null;
+        }
+        Path parent = upper.asJavaPath();
+        if (parent.equals(parent.getRoot()) && upper.upper() instanceof psychopath.File source) {
+            parent = source.asJavaPath();
+        }
+        return new Up(parent, previous.asJavaPath());
+    }
+
+    /** Resolves a saved entry in a newly opened archive; the archive file represents its root. */
+    static Path restoreArchive(Path archive, String entryPath) throws IOException {
+        if (entryPath.isBlank()) {
+            return archive;
+        }
+        Path root = Locator.file(archive).asArchiveDirectory().asJavaPath();
+        Path entry = root.resolve(entryPath.replace('\\', '/')).normalize();
+        if (!entry.startsWith(root) || !Files.exists(entry)) {
+            try (var mount = root.getFileSystem()) {
+                throw new IOException("Archive entry not found: " + entryPath);
             }
         }
-        return null;
+        return entry;
     }
 
-    private static Directory openArchive(Path file) {
-        Directory archive = Locator.file(file).asArchiveDirectory();
-        Path root = archive.asJavaPath().toAbsolutePath().normalize();
-        Path source = file.toAbsolutePath().normalize();
-        if (root.getFileSystem().equals(FileSystems.getDefault())) {
-            EXTRACTED_ARCHIVES.put(root, new ArchiveLocation(source, root));
-        } else {
-            MOUNTED_ARCHIVES.put(root.getFileSystem(), source);
+    /** Stable, mount-independent identity for display and selection, not a filesystem path. */
+    public static String displayPath(Path path) {
+        ArchiveLocation archive = archiveLocation(path);
+        if (archive == null) {
+            return path.toString();
         }
-        return archive;
-    }
-
-    /**
-     * Reopens an archive and resolves a remembered entry path so a tab inside it can be restored
-     * after a restart.
-     *
-     * @param archive the archive file
-     * @param entryPath the path of the entry inside the archive
-     * @return the path under the mounted or extracted archive root
-     */
-    public static Path restoreArchive(Path archive, String entryPath) {
-        Path root = openArchive(archive).asJavaPath();
-        String relative = entryPath.replace('\\', '/');
-        while (relative.startsWith("/")) {
-            relative = relative.substring(1);
-        }
-        return relative.isEmpty() ? root : root.resolve(relative);
+        String source = displayPath(archive.file());
+        String entry = archive.entryPath(path);
+        return entry.isEmpty() ? source : source + "/" + entry;
     }
 
     public interface Callback {
@@ -146,9 +146,10 @@ public final class FileBrowser {
             List<Entry> entries = new ArrayList<>();
             Exception failure = null;
             try {
-                if (Files.isDirectory(directory)) {
-                    // Plain NIO is much faster than psychopath on network shares. Psychopath stays
-                    // in use for archives, where its virtual directories are needed.
+                if (archiveLocation(directory) != null && Files.isDirectory(directory)) {
+                    entries.addAll(Locator.directory(directory).children().map(FileBrowser::toEntry).toList());
+                } else if (Files.isDirectory(directory)) {
+                    // Preserve the batched NIO metadata path for real folders, especially SMB shares.
                     List<Path> paths = new ArrayList<>();
                     try (DirectoryStream<Path> stream = Files.newDirectoryStream(directory)) {
                         for (Path child : stream) {
@@ -156,16 +157,8 @@ public final class FileBrowser {
                         }
                     }
                     entries.addAll(toEntries(paths));
-                } else if (Files.isRegularFile(directory) && Archives.isArchive(directory)) {
-                    try {
-                        Directory archive = openArchive(directory);
-                        for (Location location : archive.children().toList()) {
-                            entries.add(toEntry(location));
-                        }
-                    } catch (RuntimeException e) {
-                        // 7z and other containers fall back to the catalog's archive reader.
-                        entries.addAll(legacyEntries(directory));
-                    }
+                } else if (Files.isRegularFile(directory) && PathUtil.isArchive(directory)) {
+                    entries.addAll(Locator.file(directory).asArchiveDirectory().children().map(FileBrowser::toEntry).toList());
                 }
                 if (FileSettings.hideHidden()) {
                     entries.removeIf(FileBrowser::hidden);
@@ -267,31 +260,6 @@ public final class FileBrowser {
         return entry.hidden();
     }
 
-    /** Flat entry list for archives psychopath cannot open, read through the existing catalog API. */
-    private static List<Entry> legacyEntries(Path archive) throws IOException {
-        List<Entry> entries = new ArrayList<>();
-        for (Archives.Entry entry : Archives.entries(archive)) {
-            String name = entry.name();
-            while (name.endsWith("/")) {
-                name = name.substring(0, name.length() - 1);
-            }
-            int slash = name.lastIndexOf('/');
-            if (slash >= 0) {
-                name = name.substring(slash + 1);
-            }
-            if (name.isEmpty()) {
-                continue;
-            }
-            Path path = Archives.entryPath(archive, entry.name());
-            String pathName = path.getFileName() == null ? name : path.getFileName().toString();
-            boolean directory = entry.name().endsWith("/");
-            int dot = name.lastIndexOf('.');
-            String extension = dot < 0 ? "" : name.substring(dot + 1).toLowerCase(java.util.Locale.ROOT);
-            entries.add(new Entry(path, pathName, directory, false, entry.size(), entry.modifiedAt(), extension));
-        }
-        return entries;
-    }
-
     /** Entry from a real path, avoiding psychopath's attribute probes on network shares. */
     private static Entry toEntry(Path path) {
         String name = path.getFileName() == null ? path.toString() : path.getFileName().toString();
@@ -316,15 +284,15 @@ public final class FileBrowser {
         } catch (IOException ignored) {
             // A file which vanished mid-listing still gets a row.
         }
-        return new Entry(path, name, directory, freja.util.PathUtil.isArchive(path), size, modified,
-                freja.util.PathUtil.extension(path), "", 0, 0, hidden);
+        return new Entry(path, name, directory, !directory && PathUtil.isArchive(path), size, modified,
+                PathUtil.extension(path), "", 0, 0, hidden);
     }
 
-    private Entry toEntry(Location location) {
+    private static Entry toEntry(Location location) {
         Path path = location.asJavaPath();
         String name = location.name();
         String extension = location.extension();
-        boolean archive = freja.util.PathUtil.isArchive(path);
+        boolean directory = location.isDirectory();
         long size = 0;
         long modified = 0;
         try {
@@ -333,6 +301,7 @@ public final class FileBrowser {
         } catch (RuntimeException ignored) {
             // Virtual archive entries may not expose attributes; the row stays readable.
         }
-        return new Entry(path, name, location.isDirectory(), archive, size, modified, extension);
+        return new Entry(path, name, directory, !directory && PathUtil.isArchive(path), size, modified,
+                extension, "", 0, 0, name.startsWith("."));
     }
 }

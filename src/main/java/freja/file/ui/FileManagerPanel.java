@@ -12,7 +12,6 @@ package freja.file.ui;
 import java.awt.Component;
 import java.awt.Container;
 import java.awt.Cursor;
-import java.awt.Desktop;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
@@ -211,7 +210,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
 
     private FileLocation lastTabLocation;
 
-    private Path selectAfterGoingUp;
+    private String selectAfterGoingUp;
 
     private JDialog progressDialog;
 
@@ -288,27 +287,11 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         if (tab == null || !(tab.current() instanceof FileLocation.Folder folder)) {
             return;
         }
-        Path path = folder.path();
-        FileBrowser.ArchiveLocation archive = FileBrowser.archiveLocation(path);
-        Path parent = path.getParent();
-        if (archive != null) {
-            if (path.equals(archive.root())) {
-                goUpFromPath(archive.file());
-            } else {
-                selectAfterGoingUp = Archives.entryPath(archive.file(), archive.entryPath(path));
-                tabs.navigate(archive.root().equals(parent) ? archive.file() : parent);
-            }
-        } else {
-            goUpFromPath(path);
-        }
-    }
-
-    private void goUpFromPath(Path path) {
-        Path parent = path.getParent();
-        if (parent != null) {
-            selectAfterGoingUp = catalogPath(path);
-            tabs.navigate(parent);
-        } else if (isWindowsDriveRoot(path)) {
+        FileBrowser.Up up = FileBrowser.up(folder.path());
+        if (up != null) {
+            selectAfterGoingUp = FileBrowser.displayPath(up.previous());
+            tabs.navigate(up.directory());
+        } else if (isWindowsDriveRoot(folder.path())) {
             tabs.navigate(FileLocation.Home.INSTANCE);
         }
     }
@@ -726,37 +709,31 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
             tabs.navigate(entry.path());
             return;
         }
-        // ZIP entries are paths of a virtual file system. The catalog stores the same entry under
-        // a synthetic path below the archive file, so translate before asking the viewer to open it.
-        Path path = catalogPath(entry.path());
-        if (PathUtil.isImage(path) || PathUtil.isVideo(path)) {
-            listener.openMedia(path);
+        Path path = entry.path();
+        FileBrowser.ArchiveLocation archive = FileBrowser.archiveLocation(path);
+        if (PathUtil.isSupported(path) && (archive == null
+                || Archives.isArchive(archive.file()) && FileBrowser.archiveLocation(archive.file()) == null)) {
+            // The photo catalog still keys entries by their synthetic path below a ZIP or 7z.
+            listener.openMedia(archive == null ? path : Archives.entryPath(archive.file(), archive.entryPath(path)));
             return;
         }
-        try {
-            Path target = Files.exists(path) ? path : Archives.materialize(path);
-            Desktop.getDesktop().open(target.toFile());
-        } catch (IOException | RuntimeException e) {
-            JOptionPane.showMessageDialog(this, "ファイルを開けませんでした: " + e.getMessage(), "ファイル", JOptionPane.ERROR_MESSAGE);
-        }
-    }
-
-    /** Maps an archive entry to the synthetic path used by the catalog, or leaves it alone. */
-    private static Path catalogPath(Path path) {
-        FileBrowser.ArchiveLocation archive = FileBrowser.archiveLocation(path);
-        return archive == null ? path : Archives.entryPath(archive.file(), archive.entryPath(path));
+        operations.openExternally(path, error -> {
+            if (error != null) {
+                JOptionPane.showMessageDialog(this, "ファイルを開けませんでした: " + error.getMessage(), "ファイル", JOptionPane.ERROR_MESSAGE);
+            }
+        });
     }
 
     private void tabsChanged() {
-        Path selection = selectAfterGoingUp;
+        String selection = selectAfterGoingUp;
         selectAfterGoingUp = null;
         tabList.clear();
         for (FileTab tab : tabs.tabs()) {
             Path path = tab.current().path();
-            Path parent = path == null ? null : path.getParent();
+            FileBrowser.Up parent = path == null ? null : FileBrowser.up(path);
             ARXNavList.Row row = tabList.add(tab.id(), tab.displayName(), locationIcon(path));
-            row.setSubtitle(parent == null ? null : parent.toString());
-            row.setToolTipText(path == null ? "HOME" : path.toString());
+            row.setSubtitle(parent == null ? null : FileBrowser.displayPath(parent.directory()));
+            row.setToolTipText(path == null ? "HOME" : FileBrowser.displayPath(path));
             String id = tab.id();
             row.addMouseListener(new MouseAdapter() {
                 @Override
@@ -777,8 +754,8 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         boolean home = active != null && active.current() instanceof FileLocation.Home;
         back.setEnabled(active != null && active.canBack());
         forward.setEnabled(active != null && active.canForward());
-        up.setEnabled(active != null && active.current() instanceof FileLocation.Folder folder && (folder.path()
-                .getParent() != null || isWindowsDriveRoot(folder.path())));
+        up.setEnabled(active != null && active.current() instanceof FileLocation.Folder folder
+                && (FileBrowser.up(folder.path()) != null || isWindowsDriveRoot(folder.path())));
         for (JButton button : fileActions) {
             button.setEnabled(!home);
         }
@@ -978,7 +955,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         refresh(null);
     }
 
-    private void refresh(Path selection) {
+    private void refresh(String selection) {
         FileTab active = tabs.active();
         homeReady = false;
         long id = ++request;
@@ -1018,7 +995,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         }
         updateViewport();
         Path path = ((FileLocation.Folder) location).path();
-        pathLabel.setText(path.toString());
+        pathLabel.setText(FileBrowser.displayPath(path));
         browser.list(path, (found, error) -> {
             if (id != request) {
                 return;
@@ -1041,10 +1018,10 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         });
     }
 
-    private void selectPreviousFolder(Path selection) {
+    private void selectPreviousFolder(String selection) {
         // An archive may have been reopened in a different virtual file system.
         for (FileBrowser.Entry entry : entries) {
-            if (selection.equals(catalogPath(entry.path()))) {
+            if (selection.equals(FileBrowser.displayPath(entry.path()))) {
                 restoreSelection(List.of(entry.path()));
                 if (view == View.DETAILS) {
                     table.scrollRectToVisible(table.getCellRect(table.getSelectedRow(), 0, true));
