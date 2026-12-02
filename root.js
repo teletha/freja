@@ -5,7 +5,6 @@ const root = {
 		"laevatain.action",
 		"laevatain.action.ui",
 		"laevatain.util",
-		"laevatain.command",
 		"laevatain",
 		"laevatain.composite",
 		"laevatain.component",
@@ -99,11 +98,6 @@ const root = {
 		{
 			"name": "Language.Supported",
 			"packageName": "laevatain.util",
-			"type": "Record"
-		},
-		{
-			"name": "Command",
-			"packageName": "laevatain.command",
 			"type": "Record"
 		},
 		{
