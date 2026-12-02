@@ -60,6 +60,8 @@ final class VideoSurface extends JComponent {
 
     private Thread renderer;
 
+    private Runnable firstFrame;
+
     private volatile boolean running;
 
     private Arena buffers;
@@ -105,11 +107,17 @@ final class VideoSurface extends JComponent {
      * @param player the player; ownership passes to this surface until {@link #stop()}
      */
     void play(Mpv player) {
+        play(player, null);
+    }
+
+    /** Starts the renderer and posts the first rendered frame callback to the EDT. */
+    void play(Mpv player, Runnable firstFrame) {
         if (player == null) {
             throw new IllegalArgumentException("player is required");
         }
         synchronized (lock) {
             this.player = player;
+            this.firstFrame = firstFrame;
             this.error = null;
             this.running = true;
         }
@@ -134,6 +142,7 @@ final class VideoSurface extends JComponent {
             thread = renderer;
             renderer = null;
             player = null;
+            firstFrame = null;
         }
         wake.release();
         if (thread != null) {
@@ -264,15 +273,26 @@ final class VideoSurface extends JComponent {
         for (int y = 0; y < targetHeight; y++) {
             MemorySegment.copy(target, (long) y * targetStride, heap, (long) y * rowBytes, rowBytes);
         }
+        Runnable rendered;
         synchronized (lock) {
+            if (current != player) {
+                return;
+            }
             int[] swapPixels = frontPixels;
             frontPixels = backPixels;
             backPixels = swapPixels;
             BufferedImage swapImage = front;
             front = back;
             back = swapImage;
+            rendered = firstFrame;
+            firstFrame = null;
         }
-        SwingUtilities.invokeLater(this::repaint);
+        SwingUtilities.invokeLater(() -> {
+            repaint();
+            if (rendered != null) {
+                rendered.run();
+            }
+        });
     }
 
     private void allocate(int targetWidth, int targetHeight) {

@@ -15,13 +15,13 @@ import java.lang.foreign.Arena;
 import java.lang.foreign.MemorySegment;
 import java.lang.foreign.ValueLayout;
 import java.nio.file.Path;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import java.util.concurrent.atomic.AtomicLong;
+import java.util.concurrent.Future;
 
 import javax.swing.JComponent;
 import javax.swing.SwingUtilities;
@@ -60,7 +60,7 @@ final class VideoViewer implements ViewerContent {
         return thread;
     });
 
-    /** Thumbnails are generated once on a low-priority player so playback is never disturbed. */
+    /** Seek previews use a separate low-priority player. */
     private final ExecutorService prefetcher = Executors.newSingleThreadExecutor(runnable -> {
         Thread thread = new Thread(runnable, "freja-video-prefetch");
         thread.setPriority(Thread.MIN_PRIORITY);
@@ -68,13 +68,9 @@ final class VideoViewer implements ViewerContent {
         return thread;
     });
 
-    private final Map<Long, BufferedImage> previewCache = new ConcurrentHashMap<>();
+    private final Map<Long, BufferedImage> previewCache = new HashMap<>();
 
-    private final AtomicLong prefetchRequest = new AtomicLong();
-
-    private Mpv prefetchPlayer;
-
-    private Path previewSource;
+    private Future<?> previewTask;
 
     private final Timer progress = new Timer(16, event -> updateProgress());
 
@@ -151,8 +147,6 @@ final class VideoViewer implements ViewerContent {
         stop();
         generation = token;
         ready = false;
-        previewSource = target.path();
-        previewCache.clear();
         controls.reset();
         controls.title(withoutExtension(target.fileName()));
         surface.error(null);
@@ -161,7 +155,7 @@ final class VideoViewer implements ViewerContent {
         Photo requested = target;
         loader.execute(() -> {
             Mpv created = null;
-            Mpv prefetchCreated = null;
+            double length = 0;
             String failure = null;
             try {
                 if (!MpvNative.isAvailable()) {
@@ -171,7 +165,7 @@ final class VideoViewer implements ViewerContent {
                 created.set("sub-visibility", "no");
                 created.load(requested.path());
                 long saved = host.listener().playbackPosition(requested.id());
-                double length = parseSeconds(created.property("duration"));
+                length = parseSeconds(created.property("duration"));
                 if (saved > 0 && length > 0) {
                     double resume = Math.min(saved / 1000.0, Math.max(0, length - 0.5));
                     if (resume > 0) {
@@ -179,55 +173,45 @@ final class VideoViewer implements ViewerContent {
                         awaitSeek(created);
                     }
                 }
-                created.set("pause", "no");
-                try {
-                    prefetchCreated = Mpv.openRender(Map.of("audio", "no", "config", "no", "pause", "yes",
-                            "osc", "no", "hr-seek", "no"));
-                    prefetchCreated.load(requested.path());
-                } catch (Throwable ignored) {
-                    if (prefetchCreated != null) {
-                        prefetchCreated.close();
-                    }
-                    prefetchCreated = null;
-                }
             } catch (Throwable e) {
                 if (created != null) {
                     created.close();
                 }
-                if (prefetchCreated != null) {
-                    prefetchCreated.close();
-                }
                 created = null;
-                prefetchCreated = null;
                 failure = e.getMessage() == null ? "動画を再生できません" : e.getMessage();
             }
             Mpv result = created;
-            Mpv prefetchResult = prefetchCreated;
+            double duration = length;
             String message = failure;
             SwingUtilities.invokeLater(() -> {
                 if (token != generation || closed) {
                     if (result != null) {
                         result.close();
                     }
-                    if (prefetchResult != null) {
-                        prefetchResult.close();
-                    }
                     return;
                 }
                 if (result == null) {
-                    if (prefetchResult != null) {
-                        prefetchResult.close();
-                    }
                     surface.error(message);
                     controls.reset();
                     host.ready();
                     return;
                 }
                 player = result;
-                prefetchPlayer = prefetchResult;
+                try {
+                    surface.play(result, () -> {
+                        if (token == generation && !closed) {
+                            prefetchAll(requested.path(), duration, token);
+                        }
+                    });
+                    result.set("pause", "no");
+                } catch (RuntimeException e) {
+                    stop();
+                    surface.error(e.getMessage() == null ? "動画を再生できません" : e.getMessage());
+                    host.ready();
+                    return;
+                }
                 playingPhotoId = requested.id();
                 ready = true;
-                surface.play(result);
                 controls.title(withoutExtension(requested.fileName()));
                 controls.volume(parseInt(result.property("volume"), 100));
                 controls.muted("yes".equals(result.property("mute")));
@@ -235,11 +219,7 @@ final class VideoViewer implements ViewerContent {
                 controls.speed(parseSeconds(result.property("speed")));
                 controls.loop("inf".equals(result.property("loop-file")));
                 chapters = result.chapters();
-                double duration = parseSeconds(result.property("duration"));
                 controls.chapters(chapters, duration);
-                if (prefetchResult != null) {
-                    prefetchAll(duration);
-                }
                 progress.start();
                 updateProgress();
                 host.showOverlay();
@@ -251,6 +231,11 @@ final class VideoViewer implements ViewerContent {
     @Override
     public void stop() {
         generation++;
+        if (previewTask != null) {
+            previewTask.cancel(true);
+            previewTask = null;
+        }
+        previewCache.clear();
         progress.stop();
         ready = false;
         surface.stop();
@@ -267,13 +252,6 @@ final class VideoViewer implements ViewerContent {
             if (id >= 0) {
                 saves.execute(() -> host.listener().onPlaybackPosition(id, millis));
             }
-        }
-        Mpv oldPrefetch = prefetchPlayer;
-        prefetchPlayer = null;
-        previewSource = null;
-        prefetchRequest.incrementAndGet();
-        if (oldPrefetch != null) {
-            prefetcher.execute(oldPrefetch::close);
         }
         controls.reset();
     }
@@ -500,7 +478,7 @@ final class VideoViewer implements ViewerContent {
         if (cached != null) {
             controls.previewImage(seconds, cached);
         } else {
-            controls.previewPending(seconds, true);
+            controls.previewPending(seconds, previewTask != null);
         }
     }
 
@@ -532,43 +510,36 @@ final class VideoViewer implements ViewerContent {
      * Generates all seek thumbnails once, in order, on a separate player. Seeking
      * forwards through the video is far cheaper than jumping to each hovered position on demand.
      */
-    private void prefetchAll(double duration) {
+    private void prefetchAll(Path source, double duration, long token) {
         int interval = previewInterval(duration);
-        long request = prefetchRequest.incrementAndGet();
-        prefetcher.execute(() -> {
-            try {
-                if (closed || previewSource == null) {
+        previewTask = prefetcher.submit(() -> {
+            try (Mpv preview = Mpv.openRender(Map.of("audio", "no", "config", "no", "pause", "yes",
+                    "osc", "no", "hr-seek", "no"))) {
+                if (Thread.currentThread().isInterrupted()) {
                     return;
                 }
-                Mpv player = prefetchPlayer;
-                if (player == null) {
-                    if (!MpvNative.isAvailable()) {
-                        return;
-                    }
-                    player = Mpv.openRender(Map.of("audio", "no", "config", "no", "pause", "yes",
-                            "osc", "no", "hr-seek", "no"));
-                    player.load(previewSource);
-                    prefetchPlayer = player;
-                }
-                for (long time = 0; time <= (long) duration; time += interval) {
-                    if (closed || request != prefetchRequest.get()) {
-                        return;
-                    }
-                    if (previewCache.containsKey(time)) {
-                        continue;
-                    }
-                    BufferedImage image = captureAt(player, time);
+                preview.load(source);
+                for (long time = 0; time <= (long) duration && !Thread.currentThread().isInterrupted(); time += interval) {
+                    BufferedImage image = captureAt(preview, time);
                     long bucket = time;
-                    if (image != null && request == prefetchRequest.get()) {
-                        previewCache.put(bucket, image);
-                        SwingUtilities.invokeLater(() -> controls.previewImage(bucket, image));
+                    if (image != null) {
+                        SwingUtilities.invokeLater(() -> {
+                            if (token == generation && !closed) {
+                                previewCache.put(bucket, image);
+                                controls.previewImage(bucket, image);
+                            }
+                        });
                     }
                 }
-                if (request == prefetchRequest.get()) {
-                    SwingUtilities.invokeLater(controls::previewComplete);
-                }
-            } catch (Throwable ignored) {
-                // Prefetching is best effort; hover captures use the other player.
+            } catch (RuntimeException ignored) {
+                // Playback continues when a seek preview cannot be generated.
+            } finally {
+                SwingUtilities.invokeLater(() -> {
+                    if (token == generation && !closed) {
+                        previewTask = null;
+                        controls.previewComplete();
+                    }
+                });
             }
         });
     }
