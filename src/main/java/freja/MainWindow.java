@@ -782,7 +782,7 @@ public final class MainWindow extends JFrame {
 
             @Override
             public void onAddFolder() {
-                openScanFolders();
+                performApplicationAction(ActionId.OPEN_SCAN_FOLDERS);
             }
 
             @Override
@@ -841,7 +841,7 @@ public final class MainWindow extends JFrame {
 
             @Override
             public void onManageTags() {
-                new TagManager(MainWindow.this, tasks, MainWindow.this::tagsChanged).setVisible(true);
+                performApplicationAction(ActionId.MANAGE_TAGS);
             }
         });
         grid.setOnSelection(photo -> {

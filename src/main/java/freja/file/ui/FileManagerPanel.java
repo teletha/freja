@@ -91,7 +91,6 @@ import freja.util.PathUtil;
 import kiss.I;
 import laevatain.action.ActionBindings;
 import laevatain.api.ComponentHelper;
-import laevatain.command.Command;
 import laevatain.component.ARXButton;
 import laevatain.component.ARXComboBox;
 import laevatain.component.ARXContextMenu;
@@ -255,6 +254,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
                 .bind(ActionId.FILE_BACK, this::goBack)
                 .bind(ActionId.FILE_FORWARD, this::goForward)
                 .bind(ActionId.FILE_REFRESH, () -> refresh())
+                .bind(ActionId.FILE_ADD_TAB, this::addTab)
                 .bind(ActionId.FILE_TOGGLE_FAVORITE, this::toggleSelectedFavorites)
                 .bind(ActionId.FILE_COPY_NAME, () -> copySelectedPath(false))
                 .bind(ActionId.FILE_COPY_PATH, () -> copySelectedPath(true))
@@ -377,8 +377,8 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
 
     /** The vertical tab strip on the left: pinned folders, not a directory tree. */
     private JPanel tabPane() {
-        ARXSectionListPanel panel = new ARXSectionListPanel("フォルダ", tabList
-                .scrolled(), new Command(Icons.plus(), "フォルダをタブに追加", this::addTab)).padding(16, 16, 8, 16);
+        var addTabButton = PRESENTATION.buttonFactory(ActionId.FILE_ADD_TAB, null, Icons.plus(), ARXButton.Variant.SECONDARY, this::addTab);
+        ARXSectionListPanel panel = new ARXSectionListPanel("フォルダ", tabList.scrolled(), List.of(addTabButton)).padding(16, 16, 8, 16);
         panel.scroll().setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
         installEmptyAreaDoubleClick(panel.scroll());
         // ARXSectionListPanel is non-opaque by default, so its colour would never be painted and

@@ -34,7 +34,7 @@ import freja.media.PhotoFilter.SortOrder;
 import kiss.I;
 import laevatain.ARXTextBinding;
 import laevatain.api.ComponentHelper;
-import laevatain.command.Command;
+import laevatain.component.ARXButton;
 import laevatain.component.ARXContextMenu;
 import laevatain.component.ARXFlexPanel;
 import laevatain.component.ARXLabel;
@@ -150,12 +150,11 @@ public final class Sidebar extends JPanel implements ComponentHelper<Sidebar> {
                 .bind(ActionId.LIBRARY_REVEAL_FOLDER, () -> performFolderAction(ActionId.LIBRARY_REVEAL_FOLDER, null, null))
                 .bind(ActionId.LIBRARY_DELETE_FOLDER_FROM_DISK, () -> performFolderAction(ActionId.LIBRARY_DELETE_FOLDER_FROM_DISK, null, null));
         String title = I.translate("Folders").get();
-        Command[] actions = {
-                new Command(I.translate("Tags").get(), Icons.tag(13, Theme.MUTED),
-                        I.translate("Manage tags").get(), () -> listener.onManageTags()),
-                new Command(Icons.plus(),
-                        I.translate("Manage watched folders").get(), () -> listener.onAddFolder())
-        };
+        var actions = List.of(
+                PRESENTATION.buttonFactory(ActionId.MANAGE_TAGS, I.translate("Tags"), Icons.tag(13, Theme.MUTED),
+                        ARXButton.Variant.SECONDARY, () -> listener.onManageTags()),
+                PRESENTATION.buttonFactory(ActionId.OPEN_SCAN_FOLDERS, null, Icons.plus(),
+                        ARXButton.Variant.SECONDARY, () -> listener.onAddFolder()));
         ARXLabel empty = new ARXLabel(I.translate("No folders are registered"));
         empty.setForeground(Theme.FAINT);
         empty.setFont(Theme.font(Font.PLAIN, 11));

@@ -8,18 +8,21 @@
  *          https://opensource.org/licenses/MIT
  */
 package laevatain.composite;
+
 import static laevatain.preference.Theme.Key.*;
 
 import java.awt.Color;
 import java.awt.Component;
+import java.util.List;
+import java.util.function.Supplier;
 
+import javax.swing.AbstractButton;
 import javax.swing.BorderFactory;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.UIManager;
 
 import laevatain.api.ComponentHelper;
-import laevatain.command.Command;
 import laevatain.util.InspectorSupport;
 import net.miginfocom.swing.MigLayout;
 
@@ -62,11 +65,12 @@ public final class ARXSectionListPanel extends JPanel implements ComponentHelper
         return this;
     }
 
-    public ARXSectionListPanel(String title, JScrollPane scroll, Command... actions) {
+    public ARXSectionListPanel(String title, JScrollPane scroll, List<? extends Supplier<? extends AbstractButton>> actions) {
         this(title, null, scroll, actions);
     }
 
-    public ARXSectionListPanel(String title, Component detail, JScrollPane scroll, Command... actions) {
+    public ARXSectionListPanel(String title, Component detail, JScrollPane scroll,
+            List<? extends Supplier<? extends AbstractButton>> actions) {
         this(scroll);
         // A docked heading ignores the panel's insets in MigLayout, so keep the heading in the flow
         // and insert it above the scroll list; the padding then applies to the heading as well.

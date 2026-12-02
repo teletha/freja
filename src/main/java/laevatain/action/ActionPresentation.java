@@ -15,6 +15,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 import javax.swing.Icon;
@@ -24,6 +25,7 @@ import javax.swing.KeyStroke;
 
 import kiss.I;
 import kiss.Variable;
+import laevatain.component.ARXButton;
 import laevatain.component.ARXMenuItem;
 
 /** Shared labels and key captions for menus, settings and the viewer help. */
@@ -52,6 +54,15 @@ public final class ActionPresentation<A extends ActionDefinition> {
         registerAccelerator(item, action);
         item.addActionListener(event -> handler.run());
         return item;
+    }
+
+    /** Creates a fresh button for each placement. Pass a null label for an icon-only button. */
+    public Supplier<ARXButton> buttonFactory(A action, Variable<String> label, Icon icon, ARXButton.Variant variant, Runnable handler) {
+        return () -> {
+            ARXButton button = new ARXButton(label, icon, variant, handler);
+            registerTooltip(button, action);
+            return button;
+        };
     }
 
     public void registerAccelerator(JMenuItem item, A action) {
