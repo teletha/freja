@@ -656,6 +656,56 @@ const root = {
 			"type": "Functional"
 		},
 		{
+			"name": "FileRename",
+			"packageName": "freja.file",
+			"type": "Class"
+		},
+		{
+			"name": "FileRename.Preview",
+			"packageName": "freja.file",
+			"type": "Record"
+		},
+		{
+			"name": "FileRename.Row",
+			"packageName": "freja.file",
+			"type": "Record"
+		},
+		{
+			"name": "FileRename.Change",
+			"packageName": "freja.file",
+			"type": "Record"
+		},
+		{
+			"name": "FileRename.Rules",
+			"packageName": "freja.file",
+			"type": "Record"
+		},
+		{
+			"name": "FileRename.Item",
+			"packageName": "freja.file",
+			"type": "Record"
+		},
+		{
+			"name": "FileRename.Problem",
+			"packageName": "freja.file",
+			"type": "Enum"
+		},
+		{
+			"name": "FileRename.Width",
+			"packageName": "freja.file",
+			"type": "Enum"
+		},
+		{
+			"name": "FileRename.LetterCase",
+			"packageName": "freja.file",
+			"type": "Enum"
+		},
+		{
+			"name": "FileRename.Scope",
+			"packageName": "freja.file",
+			"type": "Enum"
+		},
+		{
 			"name": "FileTabs",
 			"packageName": "freja.file",
 			"type": "Class"
