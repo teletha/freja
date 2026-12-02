@@ -2,6 +2,8 @@ const root = {
 	"docs": [],
 	"modules": [],
 	"packages": [
+		"laevatain.action",
+		"laevatain.action.ui",
 		"laevatain.util",
 		"laevatain.command",
 		"laevatain",
@@ -24,6 +26,46 @@ const root = {
 		"freja.media.store"
 	],
 	"types": [
+		{
+			"name": "ActionBindings",
+			"packageName": "laevatain.action",
+			"type": "Class"
+		},
+		{
+			"name": "ActionScope",
+			"packageName": "laevatain.action",
+			"type": "Functional"
+		},
+		{
+			"name": "ActionPresentation",
+			"packageName": "laevatain.action",
+			"type": "Class"
+		},
+		{
+			"name": "ActionRegistry",
+			"packageName": "laevatain.action",
+			"type": "Class"
+		},
+		{
+			"name": "ActionDefinition",
+			"packageName": "laevatain.action",
+			"type": "Interface"
+		},
+		{
+			"name": "ShortcutSettings",
+			"packageName": "laevatain.action",
+			"type": "Class"
+		},
+		{
+			"name": "ShortcutSettings.Conflict",
+			"packageName": "laevatain.action",
+			"type": "Record"
+		},
+		{
+			"name": "ShortcutPanel",
+			"packageName": "laevatain.action.ui",
+			"type": "Class"
+		},
 		{
 			"name": "AutoFont",
 			"packageName": "laevatain.util",
@@ -465,12 +507,7 @@ const root = {
 			"type": "Functional"
 		},
 		{
-			"name": "ActionBindings",
-			"packageName": "freja.action",
-			"type": "Class"
-		},
-		{
-			"name": "ActionPresentation",
+			"name": "FrejaActions",
 			"packageName": "freja.action",
 			"type": "Class"
 		},
@@ -668,16 +705,6 @@ const root = {
 			"name": "FavoriteFolders",
 			"packageName": "freja.setting",
 			"type": "Class"
-		},
-		{
-			"name": "ShortcutSettings",
-			"packageName": "freja.setting",
-			"type": "Class"
-		},
-		{
-			"name": "ShortcutSettings.Conflict",
-			"packageName": "freja.setting",
-			"type": "Record"
 		},
 		{
 			"name": "SettingsPanel",

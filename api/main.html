@@ -19,10 +19,10 @@
 		<link href="https://cdn.jsdelivr.net/npm/ress@4.0.0/dist/ress.min.css" rel="stylesheet"/>
 		<link href="main.css" rel="stylesheet"/>
 	</head>
-	<body class="BB">
-		<header class="l" date="2026-12-02">
-			<h1 class="Z"><a href="index.html"><code>Freja</code></a></h1>
-			<nav class="m"><a href="api/main.html" id="API"><svg class="package">
+	<body class="d">
+		<header class="N" date="2026-12-02">
+			<h1 class="O"><a href="index.html"><code>Freja</code></a></h1>
+			<nav class="P"><a href="api/main.html" id="API"><svg class="package">
 						<use href="main.svg#package"/>
 					</svg>
 				</a><a href="doc/changelog.html" id="Activity"><svg class="activity">
@@ -35,22 +35,26 @@
 						<use href="main.svg#github"/>
 					</svg>
 				</a></nav>
-			<div class="N"><a aria-label="Change color scheme" id="theme"><svg class="sun">
+			<div class="Q"><a aria-label="Change color scheme" id="theme"><svg class="sun">
 						<use href="main.svg#sun"/>
 					</svg><svg class="moon">
 						<use href="main.svg#moon"/>
 					</svg>
 				</a></div>
 		</header>
-		<nav class="Y"></nav>
-		<article class="c" id="Article">
-			<div class="U">
+		<nav class="f"></nav>
+		<article class="a" id="Article">
+			<div class="V">
 				<section class="A">
 					<h2>Freja API Overview</h2>
 					<p>This page provides a concise overview of the available APIs, including their purpose, key functionalities, and usage patterns. It serves as a starting point for developers to understand how to integrate and interact with the system effectively.</p>
 					<section class="A">
 						<h4>🛠️ Interface</h4>
 						<table>
+							<tr>
+								<td><code><a href="api/laevatain.action.ActionDefinition.html">ActionDefinition</a></code></td>
+								<td>Metadata supplied by the application for each action it registers.</td>
+							</tr>
 							<tr>
 								<td><code><a href="api/laevatain.api.SizeHelper.html">SizeHelper</a></code></td>
 								<td>Fluent sizing helpers for the ARX components. They replace repeated setPreferredSize
@@ -156,6 +160,10 @@ history and persistence as ordinary folders.</td>
 						<h4>🛠️ Functional Interface</h4>
 						<table>
 							<tr>
+								<td><code><a href="api/laevatain.action.ActionScope.html">ActionScope</a></code></td>
+								<td>Application-defined context in which a shortcut can be active.</td>
+							</tr>
+							<tr>
 								<td><code><a href="api/laevatain.preference.Labeled.html">Labeled</a></code></td>
 								<td>An enum whose constants carry an English caption for display. UI components pass that caption to
 I.translate(...), so the visible wording follows the active language instead of exposing
@@ -190,6 +198,26 @@ the raw name().</td>
 					<section class="A">
 						<h4>🛠️ Class</h4>
 						<table>
+							<tr>
+								<td><code><a href="api/laevatain.action.ActionBindings.html">ActionBindings</a></code></td>
+								<td>Installs catalogued shortcuts on a Swing component and refreshes them when preferences change.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.action.ActionPresentation.html">ActionPresentation</a></code></td>
+								<td>Shared labels and key captions for menus, settings and the viewer help.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.action.ActionRegistry.html">ActionRegistry</a></code></td>
+								<td>Connects an application&apos;s action catalog, shortcut settings and Swing registrations.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.action.ShortcutSettings.html">ShortcutSettings</a></code></td>
+								<td>User-defined keyboard shortcuts for actions. Unchanged actions use their catalog defaults.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.action.ui.ShortcutPanel.html">ShortcutPanel</a></code></td>
+								<td>The searchable list of keyboard shortcuts in Settings.</td>
+							</tr>
 							<tr>
 								<td><code><a href="api/laevatain.util.AutoFont.html">AutoFont</a></code></td>
 								<td>Selects a Noto Sans face for the active interface language when the user has not chosen a font.</td>
@@ -486,12 +514,8 @@ path, so the next build bundles them and a packaged application never needs the 
 								<td>An observable value with a default and optional validation rules.</td>
 							</tr>
 							<tr>
-								<td><code><a href="api/freja.action.ActionBindings.html">ActionBindings</a></code></td>
-								<td>Installs catalogued shortcuts on a Swing component and refreshes them when preferences change.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.action.ActionPresentation.html">ActionPresentation</a></code></td>
-								<td>Shared labels and key captions for menus, settings and the viewer help.</td>
+								<td><code><a href="api/freja.action.FrejaActions.html">FrejaActions</a></code></td>
+								<td>Registers Freja&apos;s action definitions and connects them to the application&apos;s preferences.</td>
 							</tr>
 							<tr>
 								<td><code><a href="api/freja.util.PicasaTags.html">PicasaTags</a></code></td>
@@ -585,10 +609,6 @@ whole preference directory so stale values from the current machine cannot survi
 							<tr>
 								<td><code><a href="api/freja.setting.FavoriteFolders.html">FavoriteFolders</a></code></td>
 								<td>Favourite paths, each optionally bound to a single number key on the home page.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.setting.ShortcutSettings.html">ShortcutSettings</a></code></td>
-								<td>User-defined keyboard shortcuts for actions. Unchanged actions use their catalog defaults.</td>
 							</tr>
 							<tr>
 								<td><code><a href="api/freja.setting.ui.SettingsPanel.html">SettingsPanel</a></code></td>
@@ -757,6 +777,10 @@ variants for small sizes and HiDPI screens instead of shrinking a single 128px b
 						<h4>🛠️ Record</h4>
 						<table>
 							<tr>
+								<td><code><a href="api/laevatain.action.ShortcutSettings.Conflict.html">ShortcutSettings.Conflict</a></code></td>
+								<td>no description</td>
+							</tr>
+							<tr>
 								<td><code><a href="api/laevatain.util.Language.Supported.html">Language.Supported</a></code></td>
 								<td>A language the interface can be shown in.</td>
 							</tr>
@@ -797,10 +821,6 @@ carry a short id, IntelliJ themes their look and feel class name.</td>
 							<tr>
 								<td><code><a href="api/freja.file.FileLocation.Folder.html">FileLocation.Folder</a></code></td>
 								<td>An ordinary directory, archive or archive entry.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.setting.ShortcutSettings.Conflict.html">ShortcutSettings.Conflict</a></code></td>
-								<td>no description</td>
 							</tr>
 							<tr>
 								<td><code><a href="api/freja.media.scan.LibraryScanner.State.html">LibraryScanner.State</a></code></td>
@@ -859,8 +879,8 @@ carry a short id, IntelliJ themes their look and feel class name.</td>
 				</section>
 			</div>
 		</article>
-		<aside class="R"></aside>
-		<footer class="P">
+		<aside class="g"></aside>
+		<footer class="e">
 			<p>Powered by <a href="https://github.com/teletha/evergarden" target="_">Evergarden</a></p>
 		</footer>
 	</body>
