@@ -194,6 +194,26 @@ const root = {
 			"type": "Class"
 		},
 		{
+			"name": "ARXContextMenu.RadioEntry",
+			"packageName": "laevatain.component",
+			"type": "Class"
+		},
+		{
+			"name": "ARXContextMenu.CheckEntry",
+			"packageName": "laevatain.component",
+			"type": "Class"
+		},
+		{
+			"name": "ARXContextMenu.MenuEntry",
+			"packageName": "laevatain.component",
+			"type": "Class"
+		},
+		{
+			"name": "ARXContextMenu.Entry",
+			"packageName": "laevatain.component",
+			"type": "Class"
+		},
+		{
 			"name": "ARXTextField",
 			"packageName": "laevatain.component",
 			"type": "Class"
@@ -312,6 +332,21 @@ const root = {
 			"name": "SizeHelper",
 			"packageName": "laevatain.api",
 			"type": "Interface"
+		},
+		{
+			"name": "ContextMenuHelper",
+			"packageName": "laevatain.api",
+			"type": "Interface"
+		},
+		{
+			"name": "ContextMenuHelper.Definition",
+			"packageName": "laevatain.api",
+			"type": "Class"
+		},
+		{
+			"name": "ContextMenuHelper.MenuSet",
+			"packageName": "laevatain.api",
+			"type": "Class"
 		},
 		{
 			"name": "TextHelper",
@@ -507,6 +542,11 @@ const root = {
 			"name": "FileBrowser.Callback",
 			"packageName": "freja.file",
 			"type": "Functional"
+		},
+		{
+			"name": "FileBrowser.Up",
+			"packageName": "freja.file",
+			"type": "Record"
 		},
 		{
 			"name": "FileBrowser.ArchiveLocation",
