@@ -641,6 +641,16 @@ const root = {
 			"type": "Interface"
 		},
 		{
+			"name": "WindowsDirectory",
+			"packageName": "freja.file",
+			"type": "Class"
+		},
+		{
+			"name": "WindowsDirectory.Item",
+			"packageName": "freja.file",
+			"type": "Record"
+		},
+		{
 			"name": "FileTab",
 			"packageName": "freja.file",
 			"type": "Class"
