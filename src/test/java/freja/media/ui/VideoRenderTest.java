@@ -12,24 +12,31 @@ package freja.media.ui;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
+import java.awt.BorderLayout;
+import java.awt.Component;
 import java.awt.Graphics2D;
+import java.awt.event.MouseEvent;
 import java.awt.image.BufferedImage;
 import java.lang.foreign.Arena;
 import java.lang.foreign.MemorySegment;
 import java.lang.foreign.ValueLayout;
+import java.lang.reflect.Field;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Map;
+import java.util.concurrent.FutureTask;
+import java.util.function.BooleanSupplier;
 
 import javax.swing.SwingUtilities;
 
 import org.junit.jupiter.api.Test;
 
+import freja.media.Photo;
 import freja.mpv.Mpv;
 import freja.mpv.MpvNative;
 
 /**
- * Checks the software render path which keeps the video viewer lightweight. Both tests need a real
+ * Checks the software render path which keeps the video viewer lightweight. The tests need a real
  * video file, so they only run when {@code -Dfreja.mpv.sample=<path to a local mp4>} is given.
  */
 class VideoRenderTest {
@@ -91,6 +98,97 @@ class VideoRenderTest {
             surface.stop();
             player.close();
             surface.close();
+        }
+    }
+
+    @Test
+    void canSeekAndReplayAfterPlaybackEnds() throws Exception {
+        Path video = sample();
+        var create = new FutureTask<>(() -> new VideoViewer(new PlaybackHost()));
+        SwingUtilities.invokeAndWait(create);
+        VideoViewer viewer = create.get();
+        try {
+            SwingUtilities.invokeAndWait(() -> {
+                viewer.component().setSize(WIDTH, HEIGHT);
+                viewer.show(Photo.uncataloguedVideo(video), 1);
+            });
+            assertTrue(await(viewer::ready), "The viewer never opened the clip");
+            Field playerField = VideoViewer.class.getDeclaredField("player");
+            playerField.setAccessible(true);
+            Mpv player = (Mpv) playerField.get(viewer);
+            double duration = position(player, "duration");
+
+            SwingUtilities.invokeAndWait(() -> player.command("seek", Double.toString(Math.max(0, duration - 0.25)),
+                    "absolute+exact"));
+            assertTrue(await(() -> "yes".equals(player.property("eof-reached")) && viewer.paused()),
+                    "The player should keep the finished clip open and pause");
+            SwingUtilities.invokeAndWait(viewer::togglePlayback);
+            assertTrue(await(() -> !viewer.paused() && position(player, "time-pos") > 0
+                    && position(player, "time-pos") < duration / 2), "Play should start the finished clip again");
+
+            SwingUtilities.invokeAndWait(() -> viewer.seekToPercent(100));
+            assertTrue(await(() -> "yes".equals(player.property("eof-reached")) && viewer.paused()));
+            SwingUtilities.invokeAndWait(() -> {
+                BorderLayout layout = (BorderLayout) viewer.controls().getLayout();
+                Component bar = layout.getLayoutComponent(BorderLayout.NORTH);
+                bar.setSize(WIDTH, 170);
+                bar.dispatchEvent(new MouseEvent(bar, MouseEvent.MOUSE_PRESSED, 0, 0, WIDTH / 2, 150, 1, false,
+                        MouseEvent.BUTTON1));
+                bar.dispatchEvent(new MouseEvent(bar, MouseEvent.MOUSE_RELEASED, 0, 0, WIDTH / 2, 150, 1, false,
+                        MouseEvent.BUTTON1));
+            });
+            assertTrue(await(() -> viewer.paused() && Math.abs(position(player, "time-pos") - duration / 2) < 0.15),
+                    "The seek bar should move away from the end while paused");
+            SwingUtilities.invokeAndWait(viewer::togglePlayback);
+            assertTrue(await(() -> !viewer.paused() && position(player, "time-pos") > duration / 2 + 0.15),
+                    "Play should resume from the selected position");
+        } finally {
+            SwingUtilities.invokeAndWait(viewer::close);
+        }
+    }
+
+    private static double position(Mpv player, String property) {
+        String value = player.property(property);
+        return value == null ? -1 : Double.parseDouble(value);
+    }
+
+    private static boolean await(BooleanSupplier predicate) throws InterruptedException {
+        long deadline = System.nanoTime() + 5_000_000_000L;
+        while (System.nanoTime() < deadline) {
+            if (predicate.getAsBoolean()) {
+                return true;
+            }
+            Thread.sleep(20);
+        }
+        return false;
+    }
+
+    private static final class PlaybackHost implements ViewerHost {
+
+        @Override
+        public void move(int delta) {
+        }
+
+        @Override
+        public void toast(String text) {
+        }
+
+        @Override
+        public void showOverlay() {
+        }
+
+        @Override
+        public void hoveringControls(boolean hovering) {
+        }
+
+        @Override
+        public void ready() {
+        }
+
+        @Override
+        public ViewerListener listener() {
+            return (photo, favorite) -> {
+            };
         }
     }
 

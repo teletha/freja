@@ -161,7 +161,7 @@ final class VideoViewer implements ViewerContent {
                 if (!MpvNative.isAvailable()) {
                     throw new IllegalStateException("libmpv is not available");
                 }
-                created = Mpv.openRender(Map.of("config", "no", "pause", "yes", "osc", "no"));
+                created = Mpv.openRender(Map.of("config", "no", "pause", "yes", "osc", "no", "keep-open", "yes"));
                 created.set("sub-visibility", "no");
                 created.load(requested.path());
                 long saved = host.listener().playbackPosition(requested.id());
@@ -245,7 +245,8 @@ final class VideoViewer implements ViewerContent {
             double position = parseSeconds(old.property("time-pos"));
             double length = parseSeconds(old.property("duration"));
             // A video watched to the end starts from the beginning the next time.
-            long millis = length > 0 && position >= length - 0.5 ? 0 : Math.round(position * 1000);
+            boolean finished = "yes".equals(old.property("eof-reached")) || (length > 0 && position >= length - 0.5);
+            long millis = finished ? 0 : Math.round(position * 1000);
             long id = playingPhotoId;
             playingPhotoId = -1;
             old.close();
@@ -275,6 +276,9 @@ final class VideoViewer implements ViewerContent {
         }
         try {
             boolean paused = "yes".equals(current.property("pause"));
+            if (paused && "yes".equals(current.property("eof-reached"))) {
+                current.command("seek", "0", "absolute+exact");
+            }
             current.set("pause", paused ? "no" : "yes");
             controls.progress(parseSeconds(current.property("time-pos")),
                     parseSeconds(current.property("duration")), !paused);
