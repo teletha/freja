@@ -12,10 +12,12 @@ package freja.file;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.attribute.BasicFileAttributes;
 import java.nio.file.attribute.DosFileAttributeView;
 import java.nio.file.attribute.FileTime;
 import java.util.function.Function;
@@ -44,10 +46,15 @@ class WindowsDirectoryTest {
         var picture = byName.get("日本語📷.jpg");
         assertNotNull(picture);
         assertEquals(37L, picture.size());
-        assertEquals(Files.getLastModifiedTime(file).toMillis(), picture.modified());
+        var expected = Files.readAttributes(file, BasicFileAttributes.class);
+        assertEquals(expected.lastModifiedTime().toMillis(), picture.modified());
+        assertEquals(expected.lastModifiedTime(), picture.lastModifiedTime());
+        assertEquals(expected.lastAccessTime(), picture.lastAccessTime());
+        assertEquals(expected.creationTime(), picture.creationTime());
         assertTrue(picture.hidden());
-        assertFalse(picture.directory());
-        assertTrue(byName.get("subfolder").directory());
+        assertTrue(picture.isRegularFile());
+        assertFalse(picture.isDirectory());
+        assertTrue(byName.get("subfolder").isDirectory());
     }
 
     @Test
@@ -57,5 +64,15 @@ class WindowsDirectoryTest {
         assertEquals(0, WindowsDirectory.list(longDirectory).size());
         Files.writeString(longDirectory.resolve("note.txt"), "content");
         assertEquals("note.txt", WindowsDirectory.list(longDirectory).getFirst().name());
+    }
+
+    @Test
+    void honorsCancellation(@TempDir Path directory) {
+        Thread.currentThread().interrupt();
+        try {
+            assertThrows(InterruptedException.class, () -> WindowsDirectory.list(directory));
+        } finally {
+            Thread.interrupted();
+        }
     }
 }

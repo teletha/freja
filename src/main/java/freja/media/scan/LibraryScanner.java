@@ -15,6 +15,8 @@ import java.nio.file.ClosedWatchServiceException;
 import java.nio.file.DirectoryStream;
 import java.nio.file.FileVisitResult;
 import java.nio.file.Files;
+import java.nio.file.InvalidPathException;
+import java.nio.file.NotDirectoryException;
 import java.nio.file.Path;
 import java.nio.file.SimpleFileVisitor;
 import java.nio.file.StandardWatchEventKinds;
@@ -51,6 +53,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 
+import freja.file.WindowsDirectory;
 import freja.media.Folder;
 import freja.media.Photo;
 import freja.media.store.Archives;
@@ -568,6 +571,58 @@ public final class LibraryScanner implements AutoCloseable {
     }
 
     private Listing listDirectory(Path dir) throws IOException, InterruptedException {
+        Exception nativeFailure = null;
+        try {
+            List<WindowsDirectory.Item> items = WindowsDirectory.list(dir);
+            if (items != null) {
+                return listWindowsDirectory(dir, items);
+            }
+        } catch (IOException | InvalidPathException e) {
+            nativeFailure = e;
+        }
+        try {
+            return listNioDirectory(dir);
+        } catch (IOException | RuntimeException e) {
+            if (nativeFailure != null) {
+                e.addSuppressed(nativeFailure);
+            }
+            throw e;
+        }
+    }
+
+    private Listing listWindowsDirectory(Path dir, List<WindowsDirectory.Item> items) throws IOException, InterruptedException {
+        // Check the directory itself even if enumeration returned no entries. A disappearing
+        // directory must mark the scan incomplete so its catalog rows are retained.
+        BasicFileAttributes attributes = Files.readAttributes(dir, BasicFileAttributes.class);
+        if (!attributes.isDirectory()) {
+            throw new NotDirectoryException(dir.toString());
+        }
+        List<Entry> children = new ArrayList<>(items.size());
+        List<Path> reparsePaths = new ArrayList<>();
+        List<Integer> reparseIndices = new ArrayList<>();
+        for (WindowsDirectory.Item item : items) {
+            if (Thread.currentThread().isInterrupted()) {
+                throw new InterruptedException();
+            }
+            Path child = dir.resolve(item.name());
+            if (item.reparsePoint()) {
+                // Win32 lists the link's own attributes. NIO retains the scanner's existing
+                // behaviour for junctions, symlinks and other reparse points.
+                reparseIndices.add(children.size());
+                reparsePaths.add(child);
+            }
+            children.add(new Entry(child, item));
+        }
+        if (!reparsePaths.isEmpty()) {
+            List<Entry> resolved = readEntries(reparsePaths);
+            for (int i = 0; i < resolved.size(); i++) {
+                children.set(reparseIndices.get(i), resolved.get(i));
+            }
+        }
+        return new Listing(attributes, children);
+    }
+
+    private Listing listNioDirectory(Path dir) throws IOException, InterruptedException {
         List<Path> paths = new ArrayList<>();
         try (DirectoryStream<Path> stream = Files.newDirectoryStream(dir)) {
             for (Path child : stream) {
@@ -577,6 +632,11 @@ public final class LibraryScanner implements AutoCloseable {
                 paths.add(child);
             }
         }
+        List<Entry> children = readEntries(paths);
+        return new Listing(Files.readAttributes(dir, BasicFileAttributes.class), children);
+    }
+
+    private List<Entry> readEntries(List<Path> paths) throws IOException, InterruptedException {
         List<Entry> children = new ArrayList<>(paths.size());
         if (ATTRIBUTE_THREADS == 1 || paths.size() < 4) {
             for (Path child : paths) {
@@ -586,16 +646,16 @@ public final class LibraryScanner implements AutoCloseable {
                 children.add(readEntry(child));
             }
         } else {
-            readEntries(paths, children);
+            readEntriesInParallel(paths, children);
         }
-        return new Listing(Files.readAttributes(dir, BasicFileAttributes.class), children);
+        return children;
     }
 
     private static Entry readEntry(Path child) throws IOException {
         return new Entry(child, Files.readAttributes(child, BasicFileAttributes.class));
     }
 
-    private void readEntries(List<Path> paths, List<Entry> children) throws IOException, InterruptedException {
+    private void readEntriesInParallel(List<Path> paths, List<Entry> children) throws IOException, InterruptedException {
         // Bound outstanding requests while committing results in directory order.
         var pending = new ArrayDeque<Future<Entry>>();
         try {

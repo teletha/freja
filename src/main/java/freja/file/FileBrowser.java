@@ -240,17 +240,15 @@ public final class FileBrowser {
         return result;
     }
 
-    private static List<Entry> listDirectory(Path directory) throws IOException {
+    private static List<Entry> listDirectory(Path directory) throws IOException, InterruptedException {
         Exception nativeFailure = null;
-        if (WindowsNative.supported() && directory.getFileSystem() == FileSystems.getDefault()) {
-            try {
-                List<WindowsDirectory.Item> items = WindowsDirectory.list(directory);
-                if (items != null) {
-                    return fromWindows(directory, items);
-                }
-            } catch (IOException | InvalidPathException e) {
-                nativeFailure = e;
+        try {
+            List<WindowsDirectory.Item> items = WindowsDirectory.list(directory);
+            if (items != null) {
+                return fromWindows(directory, items);
             }
+        } catch (IOException | InvalidPathException e) {
+            nativeFailure = e;
         }
         List<Path> paths = new ArrayList<>();
         try (DirectoryStream<Path> stream = Files.newDirectoryStream(directory)) {
@@ -276,7 +274,7 @@ public final class FileBrowser {
                 pending.put(entries.size(), readEntryAsync(path));
                 entries.add(null);
             } else {
-                entries.add(realEntry(path, item.name(), item.directory(), item.hidden(), item.size(), item.modified()));
+                entries.add(realEntry(path, item.name(), item.isDirectory(), item.hidden(), item.size(), item.modified()));
             }
         }
         pending.forEach((index, future) -> entries.set(index, future.join()));
