@@ -19,7 +19,7 @@
 		<link href="https://cdn.jsdelivr.net/npm/ress@4.0.0/dist/ress.min.css" rel="stylesheet"/>
 		<link href="main.css" rel="stylesheet"/>
 	</head>
-	<body class="k">
+	<body class="g">
 		<header class="J" date="2026-12-03">
 			<h1 class="K"><a href="index.html"><code>Freja</code></a></h1>
 			<nav class="L"><a href="api/main.html" id="API"><svg class="package">
@@ -42,51 +42,51 @@
 					</svg>
 				</a></div>
 		</header>
-		<nav class="g"></nav>
-		<article class="d" id="Article">
-			<section class="KB"><code class="X">freja.util</code>
-				<h2 class="Class h"><code class="V">SmartTags</code></h2>
-				<div class="o"></div><span class="A"><p>Derives tags from folder names. A folder whose name starts with one or more bracketed strings is
+		<nav class="i"></nav>
+		<article class="h" id="Article">
+			<section class="r"><code class="d">freja.util</code>
+				<h2 class="Class S"><code class="f">SmartTags</code></h2>
+				<div class="CB"></div><span class="A"><p>Derives tags from folder names. A folder whose name starts with one or more bracketed strings is
 tagged with them, e.g. <code>【旅行】(２０２４) 写真</code> yields <code>旅行</code> and <code>2024</code>.</p><p>Nested brackets are split into separate tags, so a doujin-style name such as
 <code>(C71) [サークル (作者)] 作品</code> yields <code>C71</code>, <code>サークル</code> and <code>作者</code>.
 </p>
 				</span></section>
-			<section class="KB" id="fromFolderName(java.lang.String)">
-				<h2 class="O"><i class="PUBLIC STATIC"></i><code class="V">fromFolderName</code><code class="t">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">name</code>)</code><i class="BB"><code><a aria-label="java.util.List 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/List.html">List</a><code class="parameters"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></code></code></i></h2>
-				<table class="i">
-					<tr class="N">
+			<section class="r" id="fromFolderName(java.lang.String)">
+				<h2 class="EB"><i class="STATIC PUBLIC"></i><code class="f">fromFolderName</code><code class="m">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">name</code>)</code><i class="n"><code><a aria-label="java.util.List 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/List.html">List</a><code class="parameters"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></code></code></i></h2>
+				<table class="q">
+					<tr class="AB">
 						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">name</code></td>
 						<td><span><p>a folder name</p></span></td>
 					</tr>
-					<tr class="b">
+					<tr class="p">
 						<td><code><a aria-label="java.util.List 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/List.html">List</a><code class="parameters"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></code></code></td>
 						<td><span><p>normalised tags, in the order they appear</p></span></td>
 					</tr>
 				</table><span class="A"><p>Reads the bracketed groups at the beginning of a folder name.</p></span></section>
-			<section class="KB" id="normalize(java.lang.String)">
-				<h2 class="O"><i class="PUBLIC STATIC"></i><code class="V">normalize</code><code class="t">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">value</code>)</code><i class="BB"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></h2>
-				<table class="i">
-					<tr class="N">
+			<section class="r" id="normalize(java.lang.String)">
+				<h2 class="EB"><i class="STATIC PUBLIC"></i><code class="f">normalize</code><code class="m">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">value</code>)</code><i class="n"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></h2>
+				<table class="q">
+					<tr class="AB">
 						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">value</code></td>
 						<td><span><p>the raw tag name</p></span></td>
 					</tr>
-					<tr class="b">
+					<tr class="p">
 						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></td>
 						<td><span><p>the normalised tag name, or an empty string when there is nothing usable</p></span></td>
 					</tr>
 				</table><span class="A"><p>Normalises a tag: full-width letters and digits become half width, while Japanese kana stay
 full width, and surrounding whitespace is removed.</p></span></section>
 		</article>
-		<aside class="Z">
-			<div class="a">
-				<h5 class="Y">Static Methods</h5>
+		<aside class="j">
+			<div class="c">
+				<h5 class="GB">Static Methods</h5>
 				<ul>
-					<li class="GB"><i class="PUBLIC STATIC"></i><code><a href="api/freja.util.SmartTags.html#fromFolderName(java.lang.String)">fromFolderName</a></code><code class="t">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">name</code>)</code><i class="f"><code><a aria-label="java.util.List 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/List.html">List</a><code class="parameters"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></code></code></i></li>
-					<li class="GB"><i class="PUBLIC STATIC"></i><code><a href="api/freja.util.SmartTags.html#normalize(java.lang.String)">normalize</a></code><code class="t">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">value</code>)</code><i class="f"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></li>
+					<li class="W"><i class="STATIC PUBLIC"></i><code><a href="api/freja.util.SmartTags.html#fromFolderName(java.lang.String)">fromFolderName</a></code><code class="m">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">name</code>)</code><i class="P"><code><a aria-label="java.util.List 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/List.html">List</a><code class="parameters"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></code></code></i></li>
+					<li class="W"><i class="STATIC PUBLIC"></i><code><a href="api/freja.util.SmartTags.html#normalize(java.lang.String)">normalize</a></code><code class="m">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">value</code>)</code><i class="P"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></li>
 				</ul>
 			</div>
 		</aside>
-		<footer class="j">
+		<footer class="Z">
 			<p>Powered by <a href="https://github.com/teletha/evergarden" target="_">Evergarden</a></p>
 		</footer>
 	</body>
