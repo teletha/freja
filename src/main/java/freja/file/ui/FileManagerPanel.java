@@ -13,12 +13,14 @@ import static freja.action.FrejaActions.PRESENTATION;
 import static freja.action.FrejaActions.REGISTRY;
 import static freja.action.FrejaActions.SHORTCUTS;
 
+import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.Container;
 import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
+import java.awt.FontMetrics;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.KeyboardFocusManager;
@@ -35,6 +37,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Instant;
+import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -68,14 +71,18 @@ import javax.swing.Scrollable;
 import javax.swing.SortOrder;
 import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
+import javax.swing.UIManager;
 import javax.swing.filechooser.FileSystemView;
 import javax.swing.table.AbstractTableModel;
 import javax.swing.table.DefaultTableCellRenderer;
+import javax.swing.table.TableColumn;
+import javax.swing.table.TableModel;
 import javax.swing.table.TableRowSorter;
 import javax.swing.text.JTextComponent;
 
 import com.formdev.flatlaf.FlatClientProperties;
 import com.formdev.flatlaf.util.SystemFileChooser.FileNameExtensionFilter;
+import com.formdev.flatlaf.util.UIScale;
 
 import freja.file.FileBrowser;
 import freja.file.FileLocation;
@@ -127,6 +134,8 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
 
     private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("yyyy/MM/dd HH:mm");
 
+    private static final String DATE_WIDTH_SAMPLE = DATE.format(LocalDateTime.of(2000, 1, 1, 0, 0));
+
     /** Home cards are fixed size; the wrap panel only decides how many fit per row. */
     private static final int CARD_WIDTH = 220;
 
@@ -170,7 +179,9 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         }
     };
 
-    private final ARXTable table = new ARXTable(tableModel);
+    private final FileTable table = new FileTable(tableModel);
+
+    private long largestListedFile;
 
     /** The three explorer-style presentations of the same directory. */
     private enum View {
@@ -514,8 +525,8 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         table.setSelectionBackground(Theme.SELECTION);
         table.setSelectionForeground(Theme.TEXT);
         table.setRowSorter(sorter);
-        table.getColumnModel().getColumn(0).setMaxWidth(42);
         table.getColumnModel().getColumn(0).setCellRenderer(new IconRenderer());
+        table.getTableHeader().setResizingAllowed(false);
         table.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent event) {
@@ -534,8 +545,6 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         tileList.setSelectionMode(ListSelectionModel.MULTIPLE_INTERVAL_SELECTION);
         tileList.setLayoutOrientation(JList.HORIZONTAL_WRAP);
         tileList.setVisibleRowCount(-1);
-        tileList.setFixedCellWidth(132);
-        tileList.setFixedCellHeight(104);
         installListOpenActions(contentList);
         installListOpenActions(tileList);
         installFileMenu(table, event -> {
@@ -576,9 +585,13 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         table.setFont(font);
         table.getTableHeader().setFont(font);
         table.setRowHeight(Theme.scaledFileListRowHeight());
+        table.fitColumns(largestListedFile);
+        updateHorizontalScrollPolicy();
         contentList.setFont(font);
         contentList.setFixedCellHeight(Math.max(48, Theme.scaledFileListRowHeight() + 20));
         tileList.setFont(font);
+        tileList.setFixedCellWidth(TileRenderer.cellWidth(tileList, font));
+        tileList.setFixedCellHeight(TileRenderer.cellHeight(tileList, font));
         table.revalidate();
         table.repaint();
         table.getTableHeader().repaint();
@@ -614,6 +627,12 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         if (listScroll.getViewport().getView() != target) {
             listScroll.setViewportView(target);
         }
+        updateHorizontalScrollPolicy();
+    }
+
+    private void updateHorizontalScrollPolicy() {
+        listScroll.setHorizontalScrollBarPolicy(listScroll.getViewport().getView() == table
+                ? JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED : JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
     }
 
     private JList<FileBrowser.Entry> activeList() {
@@ -1113,9 +1132,14 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
                 selectPreviousFolder(selection);
             }
             long bytes = 0;
+            largestListedFile = 0;
             for (FileBrowser.Entry entry : entries) {
                 bytes += entry.size();
+                if (!entry.directory()) {
+                    largestListedFile = Math.max(largestListedFile, entry.size());
+                }
             }
+            table.fitColumns(largestListedFile);
             status.setText(String.format(Locale.ROOT, "%1$d 項目  ·  %2$s", entries
                     .size(), humanSize(bytes)) + elapsed(started) + (error == null ? "" : "  ·  読み込みに失敗しました"));
         });
@@ -1662,6 +1686,69 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         return DATE.format(Instant.ofEpochMilli(millis).atZone(ZoneId.systemDefault()));
     }
 
+    /** Only the file name grows with the viewport; the other columns fit their contents. */
+    static final class FileTable extends ARXTable {
+        FileTable(TableModel model) {
+            super(model);
+            setAutoResizeMode(AUTO_RESIZE_ALL_COLUMNS);
+        }
+
+        void fitColumns(long largestFile) {
+            FontMetrics metrics = getFontMetrics(getFont());
+            char widestDigit = '0';
+            for (char digit = '1'; digit <= '9'; digit++) {
+                if (metrics.charWidth(digit) > metrics.charWidth(widestDigit)) {
+                    widestDigit = digit;
+                }
+            }
+            fixWidth(column(0), UIScale.scale(26));
+            // Cover every size unit, with stable widths in typical folders and room for sizes over 1 TB.
+            fitTextColumn(2, widestDigit, humanSize(1023), humanSize((1L << 20) - 1), humanSize((1L << 30) - 1),
+                    humanSize(Math.max((1L << 40) - 1, largestFile)));
+            fitTextColumn(3, widestDigit, DATE_WIDTH_SAMPLE);
+        }
+
+        @Override
+        public boolean getScrollableTracksViewportWidth() {
+            // At very large font sizes, allow scrolling rather than cutting off the fixed columns.
+            return super.getScrollableTracksViewportWidth()
+                    && (!(getParent() instanceof JViewport viewport) || getMinimumSize().width <= viewport.getWidth());
+        }
+
+        private TableColumn column(int modelIndex) {
+            return getColumnModel().getColumn(convertColumnIndexToView(modelIndex));
+        }
+
+        private void fitTextColumn(int modelIndex, char widestDigit, String... samples) {
+            TableColumn column = column(modelIndex);
+            int index = convertColumnIndexToView(modelIndex);
+            var header = getTableHeader().getDefaultRenderer().getTableCellRendererComponent(this,
+                    column.getHeaderValue(), false, false, -1, index);
+            int width = header.getPreferredSize().width;
+            if (header instanceof JLabel label && label.getIcon() == null) {
+                Icon sortIcon = UIManager.getIcon("Table.ascendingSortIcon");
+                if (sortIcon != null) {
+                    width += sortIcon.getIconWidth() + label.getIconTextGap();
+                }
+            }
+            var renderer = getDefaultRenderer(String.class);
+            for (String sample : samples) {
+                String probe = sample.replaceAll("[0-9]", String.valueOf(widestDigit));
+                Component cell = renderer.getTableCellRendererComponent(this, probe, false, false, -1, index);
+                width = Math.max(width, cell.getPreferredSize().width);
+            }
+            fixWidth(column, width + getIntercellSpacing().width + UIScale.scale(8));
+        }
+
+        private static void fixWidth(TableColumn column, int width) {
+            if (width > column.getMaxWidth()) {
+                column.setMaxWidth(width);
+            }
+            column.setMinWidth(width);
+            column.setMaxWidth(width);
+        }
+    }
+
     private final class FileTableModel extends AbstractTableModel {
         private final String[] columns = {"", "ファイル名", "サイズ", "最終更新日"};
 
@@ -1705,24 +1792,47 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         return FileIcons.icon(entry.path(), size);
     }
 
-    private static String kindLabel(FileBrowser.Entry entry) {
-        if (entry.directory()) {
-            return "フォルダ";
-        }
-        if (entry.archive()) {
-            return "アーカイブ";
-        }
-        if (PathUtil.isImage(entry.path())) {
-            return "画像";
-        }
-        if (PathUtil.isVideo(entry.path())) {
-            return "動画";
-        }
-        return "ファイル";
+    private static Font fileNameFont(Font font) {
+        return font.deriveFont(Font.PLAIN, font.getSize2D() + 1);
     }
 
-    private static String sizeLabel(FileBrowser.Entry entry) {
-        return entry.directory() ? "" : humanSize(entry.size());
+    private static Font metadataFont(Font font) {
+        return font.deriveFont(Math.max(8f, font.getSize2D() - 2f));
+    }
+
+    private static final class FileMetadata extends JPanel {
+
+        private final JLabel size = new ARXLabel();
+
+        private final JLabel modified = new ARXLabel();
+
+        FileMetadata(boolean stacked) {
+            setOpaque(false);
+            if (stacked) {
+                setLayout(new BorderLayout(0, UIScale.scale(2)));
+                size.setHorizontalAlignment(SwingConstants.CENTER);
+                modified.setHorizontalAlignment(SwingConstants.CENTER);
+                add(size, BorderLayout.NORTH);
+                add(modified, BorderLayout.CENTER);
+            } else {
+                setLayout(new MigLayout("insets 0, gap 12 0, hideMode 3"));
+                add(size);
+                add(modified);
+            }
+        }
+
+        void show(FileBrowser.Entry entry, Font font, boolean selected) {
+            size.setText(entry.directory() ? "" : humanSize(entry.size()));
+            modified.setText(date(entry.modified()));
+            size.setVisible(!size.getText().isEmpty());
+            modified.setVisible(!modified.getText().isEmpty());
+            setVisible(size.isVisible() || modified.isVisible());
+            Font detailFont = metadataFont(font);
+            size.setFont(detailFont);
+            modified.setFont(detailFont);
+            size.setForeground(selected ? Theme.TEXT : Theme.MUTED);
+            modified.setForeground(size.getForeground());
+        }
     }
 
     /** Explorer-style content view: a large icon beside the name and its details. */
@@ -1732,13 +1842,13 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
 
         private final JLabel name = new ARXLabel();
 
-        private final JLabel info = new ARXLabel();
+        private final FileMetadata metadata = new FileMetadata(false);
 
         ContentRenderer() {
             setLayout(new MigLayout("insets 4 12 4 8, gap 12, hideMode 3"));
             JPanel text = new ARXFlexPanel().vertical().gap(0);
             text.add(name);
-            text.add(info);
+            text.add(metadata);
             add(icon);
             add(text, "growx, pushx");
         }
@@ -1747,12 +1857,11 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         public Component getListCellRendererComponent(JList<? extends FileBrowser.Entry> list, FileBrowser.Entry value, int index, boolean selected, boolean focused) {
             icon.setIcon(iconFor(value, 32));
             name.setText(value.name());
-            info.setText(kindLabel(value) + "  ·  " + sizeLabel(value) + "  ·  " + date(value.modified()));
-            name.setFont(list.getFont().deriveFont(Font.PLAIN, list.getFont().getSize2D() + 1));
-            info.setFont(list.getFont());
+            Font font = list.getFont();
+            name.setFont(fileNameFont(font));
+            metadata.show(value, font, selected);
             setBackground(selected ? Theme.SELECTION : list.getBackground());
-            name.setForeground(selected ? Theme.TEXT : Theme.TEXT);
-            info.setForeground(selected ? Theme.TEXT : Theme.MUTED);
+            name.setForeground(Theme.TEXT);
             return this;
         }
     }
@@ -1760,34 +1869,47 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
     /** Explorer-style tiles: a grid of large icons with a short caption. */
     private static final class TileRenderer extends JPanel implements ListCellRenderer<FileBrowser.Entry> {
 
+        private static final int ICON_SIZE = 40;
+
         private final JLabel icon = new ARXLabel();
 
         private final JLabel name = new ARXLabel();
 
-        private final JLabel info = new ARXLabel();
+        private final FileMetadata metadata = new FileMetadata(true);
 
         TileRenderer() {
-            setLayout(new MigLayout("insets 8 6 8 6, gap 4, flowy, fill, hideMode 3"));
+            setLayout(new BorderLayout(0, UIScale.scale(4)));
+            setBorder(javax.swing.BorderFactory.createEmptyBorder(UIScale.scale(8), UIScale.scale(6), UIScale.scale(8), UIScale.scale(6)));
             icon.setHorizontalAlignment(SwingConstants.CENTER);
             name.setHorizontalAlignment(SwingConstants.CENTER);
-            info.setHorizontalAlignment(SwingConstants.CENTER);
-            ARXFlexPanel caption = new ARXFlexPanel().vertical().gap(0);
-            caption.add(name, "growx");
-            caption.add(info, "growx");
-            add(icon, "grow, push");
-            add(caption);
+            JPanel caption = new JPanel(new BorderLayout());
+            caption.setOpaque(false);
+            caption.add(name, BorderLayout.NORTH);
+            caption.add(metadata, BorderLayout.CENTER);
+            add(icon, BorderLayout.CENTER);
+            add(caption, BorderLayout.SOUTH);
+        }
+
+        static int cellWidth(JList<?> list, Font font) {
+            FontMetrics metrics = list.getFontMetrics(metadataFont(font));
+            int textWidth = Math.max(metrics.stringWidth(DATE_WIDTH_SAMPLE), metrics.stringWidth(humanSize(Long.MAX_VALUE)));
+            return Math.max(UIScale.scale(132), textWidth + UIScale.scale(20));
+        }
+
+        static int cellHeight(JList<?> list, Font font) {
+            int nameHeight = list.getFontMetrics(fileNameFont(font)).getHeight();
+            int metadataHeight = list.getFontMetrics(metadataFont(font)).getHeight();
+            return Math.max(UIScale.scale(104), UIScale.scale(ICON_SIZE + 24) + nameHeight + 2 * metadataHeight);
         }
 
         @Override
         public Component getListCellRendererComponent(JList<? extends FileBrowser.Entry> list, FileBrowser.Entry value, int index, boolean selected, boolean focused) {
-            icon.setIcon(iconFor(value, 40));
+            icon.setIcon(iconFor(value, ICON_SIZE));
             name.setText(value.name());
-            info.setText(kindLabel(value) + "  ·  " + sizeLabel(value));
-            name.setFont(list.getFont().deriveFont(Font.PLAIN, list.getFont().getSize2D() + 1));
-            info.setFont(list.getFont());
+            name.setFont(fileNameFont(list.getFont()));
+            metadata.show(value, list.getFont(), selected);
             setBackground(selected ? Theme.SELECTION : list.getBackground());
             name.setForeground(Theme.TEXT);
-            info.setForeground(selected ? Theme.TEXT : Theme.MUTED);
             return this;
         }
     }
