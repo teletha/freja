@@ -100,9 +100,6 @@ If you think something might be a bug, but you're not sure, ask on StackOverflow
 
 ## Dependency
 Freja depends on the following products on runtime.
-* [commons-codec-1.19.0](https://mvnrepository.com/artifact/commons-codec/commons-codec/1.19.0)
-* [commons-io-2.20.0](https://mvnrepository.com/artifact/commons-io/commons-io/2.20.0)
-* [commons-lang3-3.18.0](https://mvnrepository.com/artifact/org.apache.commons/commons-lang3/3.18.0)
 * [flatlaf-3.8](https://mvnrepository.com/artifact/com.formdev/flatlaf/3.8)
 * [flatlaf-extras-3.8](https://mvnrepository.com/artifact/com.formdev/flatlaf-extras/3.8)
 * [flatlaf-intellij-themes-3.8](https://mvnrepository.com/artifact/com.formdev/flatlaf-intellij-themes/3.8)
