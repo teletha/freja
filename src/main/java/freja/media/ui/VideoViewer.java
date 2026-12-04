@@ -672,6 +672,11 @@ final class VideoViewer implements ViewerContent {
         }
 
         @Override
+        public void switchDisplay() {
+            host.switchDisplay();
+        }
+
+        @Override
         public void speedChanged(double value) {
             VideoViewer.this.setSpeed(value);
         }

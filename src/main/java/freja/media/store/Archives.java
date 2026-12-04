@@ -11,39 +11,42 @@ package freja.media.store;
 
 import java.io.IOException;
 import java.io.InputStream;
-import java.nio.file.FileSystems;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-import org.apache.commons.compress.archivers.ArchiveEntry;
-import org.apache.commons.compress.archivers.sevenz.SevenZArchiveEntry;
-import org.apache.commons.compress.archivers.sevenz.SevenZFile;
-import org.apache.commons.compress.archivers.zip.ZipArchiveEntry;
-import org.apache.commons.compress.archivers.zip.ZipFile;
-
 import freja.media.Photo;
 import freja.util.PathUtil;
+import psychopath.Directory;
+import psychopath.Location;
+import psychopath.Locator;
 
 /**
- * Reads images inside ZIP and 7z archives without extracting them.
+ * Reads images inside every archive the file manager can browse, through psychopath's archive file
+ * system. No entry is extracted to a permanent location: a virtual photo keeps a synthetic path
+ * below the archive and all reads of the original bytes go through {@link #read(Photo)}.
  * <p>
- * An archive is a container, not a photo. Its entries are indexed as virtual photos whose
- * {@link Photo#path()} is a synthetic path below the archive, so all reads of the original bytes
- * have to go through {@link #read(Photo)}. The identity of an entry is its cleaned name, which
- * keeps the catalog stable even when the archive was created on a machine with a different path
- * separator.
+ * The identity of an entry is its cleaned name, which keeps the catalog stable even when the
+ * archive was created on a machine with a different path separator.
  * </p>
  */
 public final class Archives {
 
-    /** The type marker stored for ZIP entries. */
+    /** The type marker stored for archives. */
+    public static final String PSYCHO = "PSYCHO";
+
+    /** Legacy markers which can still appear in an existing catalog. */
     public static final String ZIP = "ZIP";
 
-    /** The type marker stored for 7z entries. */
+    /** Legacy 7z marker which can still appear in an existing catalog. */
     public static final String SEVEN_Z = "7Z";
+
+    /** Archive suffixes removed from a container's display name, longest first. */
+    private static final List<String> SUFFIXES = List.of(".tar.bz2", ".tar.gz", ".tar.xz", ".tar.lzma", ".tar.z",
+            ".zip", ".7z", ".rar", ".jar", ".war", ".apk", ".tar", ".tgz", ".tbz2", ".tbz", ".txz", ".tlz", ".taz",
+            ".cab", ".cpio", ".lzh", ".lha");
 
     /** No single entry may be read into memory beyond this size. */
     private static final long MAX_ENTRY_BYTES = 256L * 1024 * 1024;
@@ -52,34 +55,24 @@ public final class Archives {
     }
 
     /** One image entry of an archive. */
-    public record Entry(String name, long size, long crc, long modifiedAt) {
+    public record Entry(String name, long size, long modifiedAt) {
     }
 
     /**
      * Returns the marker for an archive file, or null for any other path.
      *
      * @param path a file
-     * @return {@link #ZIP}, {@link #SEVEN_Z}, or null
+     * @return {@link #PSYCHO}, or null
      */
     public static String type(Path path) {
-        if (path == null) {
-            return null;
-        }
-        String extension = PathUtil.extension(path);
-        if (extension.equals("zip")) {
-            return ZIP;
-        }
-        if (extension.equals("7z")) {
-            return SEVEN_Z;
-        }
-        return null;
+        return path != null && PathUtil.isArchive(path) ? PSYCHO : null;
     }
 
     /**
      * Tests whether a path is an archive this application can read.
      *
      * @param path a file
-     * @return true for ZIP and 7z
+     * @return true when the file manager can browse the format
      */
     public static boolean isArchive(Path path) {
         return type(path) != null;
@@ -97,8 +90,13 @@ public final class Archives {
         if (!isArchive(path)) {
             return name;
         }
-        int dot = name.lastIndexOf('.');
-        return dot > 0 ? name.substring(0, dot) : name;
+        String lower = name.toLowerCase(Locale.ROOT);
+        for (String suffix : SUFFIXES) {
+            if (lower.endsWith(suffix)) {
+                return name.substring(0, name.length() - suffix.length());
+            }
+        }
+        return name;
     }
 
     /**
@@ -110,73 +108,47 @@ public final class Archives {
      * @throws IOException when the archive cannot be opened
      */
     public static List<Entry> entries(Path archive) throws IOException {
-        String type = type(archive);
+        Directory root = open(archive);
+        Path base = root.asJavaPath();
         List<Entry> entries = new ArrayList<>();
-        if (ZIP.equals(type)) {
-            try (ZipFile zip = new ZipFile(archive)) {
-                var all = zip.getEntries();
-                while (all.hasMoreElements()) {
-                    ZipArchiveEntry entry = all.nextElement();
-                    String name = clean(entry.getName());
-                    if (!entry.isDirectory() && !name.isBlank() && PathUtil.isImage(Path.of(name))) {
-                        entries.add(new Entry(name, entry.getSize(), entry.getCrc(), time(entry.getTime())));
-                    }
-                }
+        for (Location location : root.descendant().toList()) {
+            if (!location.isFile()) {
+                continue;
             }
-        } else if (SEVEN_Z.equals(type)) {
-            try (SevenZFile seven = new SevenZFile(archive.toFile())) {
-                for (SevenZArchiveEntry entry : seven.getEntries()) {
-                    String name = clean(entry.getName());
-                    if (!entry.isDirectory() && entry.hasStream() && !name.isBlank() && PathUtil.isImage(Path.of(name))) {
-                        entries.add(new Entry(name, entry.getSize(), entry.getCrcValue(), time(entry.getLastModifiedTime())));
-                    }
-                }
+            String name = clean(base.relativize(location.asJavaPath()).toString());
+            if (!name.isBlank() && PathUtil.isImage(Path.of(name))) {
+                entries.add(new Entry(name, location.size(), location.lastModifiedMilli()));
             }
         }
         return entries;
     }
 
     /**
-     * Reads one entry as bytes.
+     * Reads one entry as bytes. The type marker is kept for callers reading it from the catalog;
+     * legacy ZIP/7Z markers use the same psychopath path as new archives.
      *
      * @param archive the archive file
-     * @param type the marker returned by {@link #type(Path)}
+     * @param type the marker stored with the catalog row, ignored for dispatch
      * @param entryName the cleaned entry name
      * @return the uncompressed bytes
      * @throws IOException when the entry is missing, too large or unreadable
      */
     public static byte[] read(Path archive, String type, String entryName) throws IOException {
-        if (ZIP.equals(type)) {
-            try (ZipFile zip = new ZipFile(archive)) {
-                ZipArchiveEntry entry = zip.getEntry(entryName);
-                if (entry == null) {
-                    // Some writers prefix names with "./"; match the cleaned form as a fallback.
-                    var all = zip.getEntries();
-                    while (all.hasMoreElements()) {
-                        ZipArchiveEntry candidate = all.nextElement();
-                        if (clean(candidate.getName()).equals(entryName)) {
-                            entry = candidate;
-                            break;
-                        }
-                    }
-                }
-                if (entry == null) {
-                    throw new IOException("アーカイブにエントリがありません: " + entryName);
-                }
-                return read(entry.getSize(), zip.getInputStream(entry));
-            }
+        Directory root = open(archive);
+        Path entry = root.asJavaPath().resolve(entryName);
+        if (!Files.isRegularFile(entry)) {
+            throw new IOException("アーカイブにエントリがありません: " + entryName);
         }
-        if (SEVEN_Z.equals(type)) {
-            try (SevenZFile seven = new SevenZFile(archive.toFile())) {
-                for (SevenZArchiveEntry entry : seven.getEntries()) {
-                    if (clean(entry.getName()).equals(entryName)) {
-                        return read(entry.getSize(), seven.getInputStream(entry));
-                    }
-                }
-                throw new IOException("アーカイブにエントリがありません: " + entryName);
-            }
+        return read(Files.size(entry), Files.newInputStream(entry));
+    }
+
+    /** Opens any supported archive as a directory, wrapping psychopath failures as IO errors. */
+    private static Directory open(Path archive) throws IOException {
+        try {
+            return Locator.file(archive).asArchiveDirectory();
+        } catch (RuntimeException e) {
+            throw new IOException("アーカイブを開けませんでした: " + archive.getFileName(), e);
         }
-        throw new IOException("対応していないアーカイブです: " + archive.getFileName());
     }
 
     /**
@@ -194,7 +166,7 @@ public final class Archives {
             return read(Path.of(photo.archivePath()), photo.archiveType(), photo.entryName());
         }
         Path path = photo.path();
-        if (path.getFileSystem() != FileSystems.getDefault()) {
+        if (path.getFileSystem() != java.nio.file.FileSystems.getDefault()) {
             return read(Files.size(path), Files.newInputStream(path));
         }
         return Files.readAllBytes(path);
@@ -276,14 +248,6 @@ public final class Archives {
             parts.add(part);
         }
         return String.join("/", parts);
-    }
-
-    private static long time(long millis) {
-        return millis;
-    }
-
-    private static long time(java.nio.file.attribute.FileTime time) {
-        return time == null ? 0 : time.toMillis();
     }
 
     /** Lower-cases the marker so a hand-edited catalog row still resolves. */

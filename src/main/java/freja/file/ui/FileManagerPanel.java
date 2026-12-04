@@ -1691,6 +1691,13 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         FileTable(TableModel model) {
             super(model);
             setAutoResizeMode(AUTO_RESIZE_ALL_COLUMNS);
+            // Size values read as numbers and align right; the heading stays centred like the rest.
+            DefaultTableCellRenderer sizeCells = new DefaultTableCellRenderer();
+            sizeCells.setHorizontalAlignment(SwingConstants.RIGHT);
+            getColumnModel().getColumn(2).setCellRenderer(sizeCells);
+            DefaultTableCellRenderer sizeHeading = new DefaultTableCellRenderer();
+            sizeHeading.setHorizontalAlignment(SwingConstants.CENTER);
+            getColumnModel().getColumn(2).setHeaderRenderer(sizeHeading);
         }
 
         void fitColumns(long largestFile) {

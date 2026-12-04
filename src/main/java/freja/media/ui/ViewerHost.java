@@ -38,6 +38,9 @@ interface ViewerHost {
     /** Tells the window that the first frame is ready and it may reveal itself. */
     void ready();
 
+    /** Moves the viewer to the next display, remembering it for the next playback. */
+    void switchDisplay();
+
     /**
      * Returns the listener which persists viewer state.
      *

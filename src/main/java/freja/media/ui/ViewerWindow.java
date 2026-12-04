@@ -66,6 +66,7 @@ import freja.action.ActionCategory;
 import freja.action.ActionId;
 import freja.action.ActionSurface;
 import freja.media.Photo;
+import freja.setting.WindowSettings;
 import kiss.I;
 import laevatain.action.ActionBindings;
 import laevatain.component.ARXFlexPanel;
@@ -810,22 +811,62 @@ public final class ViewerWindow extends JDialog implements ViewerHost {
         coverScreen();
     }
 
-    /** Covers the screen the owner lives on without handing the display to the window manager. */
+    /** Covers the remembered display, falling back to the one the owner lives on. */
     private void coverScreen() {
-        GraphicsDevice device = null;
-        Window owner = getOwner();
-        if (owner != null && owner.getGraphicsConfiguration() != null) {
-            device = owner.getGraphicsConfiguration().getDevice();
+        GraphicsDevice device = rememberedDisplay();
+        if (device == null) {
+            Window owner = getOwner();
+            if (owner != null && owner.getGraphicsConfiguration() != null) {
+                device = owner.getGraphicsConfiguration().getDevice();
+            }
         }
         if (device == null) {
             device = GraphicsEnvironment.getLocalGraphicsEnvironment().getDefaultScreenDevice();
         }
-        GraphicsConfiguration configuration = device.getDefaultConfiguration();
-        setBounds(configuration.getBounds());
+        moveToDisplay(device);
+    }
+
+    /** Moves the viewer to the next display and remembers it for the next playback. */
+    @Override
+    public void switchDisplay() {
+        GraphicsDevice[] devices = GraphicsEnvironment.getLocalGraphicsEnvironment().getScreenDevices();
+        if (devices.length < 2) {
+            return;
+        }
+        GraphicsDevice current = getGraphicsConfiguration() == null ? null : getGraphicsConfiguration().getDevice();
+        int index = 0;
+        for (int i = 0; i < devices.length; i++) {
+            if (devices[i].equals(current)) {
+                index = i;
+                break;
+            }
+        }
+        int next = (index + 1) % devices.length;
+        WindowSettings.get().videoDisplay.set(devices[next].getIDstring());
+        moveToDisplay(devices[next]);
+        toast("ディスプレイ " + (next + 1) + " に移動しました");
+    }
+
+    /** The display stored by the last switch, or null when it is unset or no longer attached. */
+    private static GraphicsDevice rememberedDisplay() {
+        String id = WindowSettings.get().videoDisplay.get();
+        if (id == null || id.isBlank()) {
+            return null;
+        }
+        for (GraphicsDevice device : GraphicsEnvironment.getLocalGraphicsEnvironment().getScreenDevices()) {
+            if (id.equals(device.getIDstring())) {
+                return device;
+            }
+        }
+        return null;
+    }
+
+    private void moveToDisplay(GraphicsDevice device) {
+        setBounds(device.getDefaultConfiguration().getBounds());
         setAlwaysOnTop(true);
-        setVisible(true);
         stage.revalidate();
         overlay.revalidate();
+        setVisible(true);
         toFront();
         if (!requestFocusInWindow()) {
             SwingUtilities.invokeLater(this::requestFocusInWindow);

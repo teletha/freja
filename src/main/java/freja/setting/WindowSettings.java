@@ -27,6 +27,9 @@ public class WindowSettings extends Preferences {
 
     public final Preference<String> selectedFolder = initialize("");
 
+    /** Identifier of the display the video viewer was last shown on; empty means the owner's. */
+    public final Preference<String> videoDisplay = initialize("");
+
     public final Preference<String> viewMode = initialize("");
 
     public final Preference<Boolean> videosOnly = initialize(false);

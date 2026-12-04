@@ -15,6 +15,7 @@ import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
+import java.awt.GraphicsEnvironment;
 import java.awt.RenderingHints;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
@@ -81,6 +82,9 @@ final class VideoControls extends JPanel {
 
         void toggleSubtitle();
 
+        /** Moves playback to the next display. */
+        void switchDisplay();
+
         void speedChanged(double value);
 
         void loopChanged(boolean enabled);
@@ -124,6 +128,8 @@ final class VideoControls extends JPanel {
     private final JButton mute = control(speaker(false), "ミュート");
 
     private final JButton subtitle = control(subtitleIcon(false), "字幕の表示");
+
+    private final JButton display = control(Icons.of("mdi:monitor", 20, Color.WHITE), "ディスプレイを切り替え");
 
     private final JButton speed = control(speedIcon(1), "再生速度");
 
@@ -185,6 +191,10 @@ final class VideoControls extends JPanel {
         ARXFlexPanel rowLeft = new ARXFlexPanel().gap(6);
         rowLeft.setOpaque(false);
         rowLeft.add(subtitle);
+        // Switching displays only makes sense when more than one is attached; the reference to the
+        // viewer remembers the choice for the next playback.
+        display.setVisible(GraphicsEnvironment.getLocalGraphicsEnvironment().getScreenDevices().length > 1);
+        rowLeft.add(display);
         rowLeft.add(mute);
         rowLeft.add(volume);
         rowLeft.add(time);
@@ -221,6 +231,7 @@ final class VideoControls extends JPanel {
         play.addActionListener(event -> actions.togglePlayback());
         mute.addActionListener(event -> actions.toggleMute());
         subtitle.addActionListener(event -> actions.toggleSubtitle());
+        display.addActionListener(event -> actions.switchDisplay());
         speedPopup = new ARXPopup(speed, () -> {
             JPanel panel = new JPanel(new GridLayout(0, 1, 0, 2));
             panel.setBackground(SPEED_MENU_BACKGROUND);

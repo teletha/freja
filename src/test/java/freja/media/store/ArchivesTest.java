@@ -29,10 +29,10 @@ import freja.media.Folder;
 import freja.media.PhotoFilter;
 import freja.media.scan.LibraryScanner;
 import freja.util.ArchiveSettings;
-import org.apache.commons.compress.archivers.sevenz.SevenZArchiveEntry;
-import org.apache.commons.compress.archivers.sevenz.SevenZOutputFile;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+
+import psychopath.Locator;
 
 class ArchivesTest {
 
@@ -49,25 +49,20 @@ class ArchivesTest {
             output.closeEntry();
         }
         Path seven = directory.resolve("album.7z");
-        try (SevenZOutputFile output = new SevenZOutputFile(seven.toFile())) {
-            SevenZArchiveEntry entry = output.createArchiveEntry(directory.resolve("album.zip"), "photos/photo.jpg");
-            output.putArchiveEntry(entry);
-            output.write(jpeg);
-            output.closeArchiveEntry();
-        }
+        writeSevenZip(seven, "photos/photo.jpg", jpeg);
 
         assertTrue(Archives.isArchive(zip));
         assertTrue(Archives.isArchive(seven));
-        assertEquals(Archives.ZIP, Archives.type(zip));
-        assertEquals(Archives.SEVEN_Z, Archives.type(seven));
+        assertEquals(Archives.PSYCHO, Archives.type(zip));
+        assertEquals(Archives.PSYCHO, Archives.type(seven));
 
         assertEquals(1, Archives.entries(zip).size());
         assertEquals("nested/photo.jpg", Archives.entries(zip).getFirst().name());
         assertEquals(1, Archives.entries(seven).size());
         assertEquals("photos/photo.jpg", Archives.entries(seven).getFirst().name());
 
-        assertEquals(jpeg.length, Archives.read(zip, Archives.ZIP, "nested/photo.jpg").length);
-        assertEquals(jpeg.length, Archives.read(seven, Archives.SEVEN_Z, "photos/photo.jpg").length);
+        assertEquals(jpeg.length, Archives.read(zip, Archives.PSYCHO, "nested/photo.jpg").length);
+        assertEquals(jpeg.length, Archives.read(seven, Archives.PSYCHO, "photos/photo.jpg").length);
     }
 
     @Test
@@ -128,6 +123,31 @@ class ArchivesTest {
             output.write(jpeg());
             output.closeEntry();
         }
+    }
+
+    /** Builds the 7z fixture through psychopath, the same engine the application uses. */
+    private static void writeSevenZip(Path file, String entry, byte[] bytes) throws Exception {
+        Path source = Files.createTempDirectory("freja-7z-source-");
+        try {
+            Path item = source.resolve(entry);
+            Files.createDirectories(item.getParent());
+            Files.write(item, bytes);
+            Locator.directory(source).observePackingTo(Locator.file(file), option -> option.strip()).to(ignored -> {
+            });
+        } finally {
+            delete(source);
+        }
+    }
+
+    private static void delete(Path path) throws Exception {
+        if (Files.isDirectory(path)) {
+            try (var children = Files.list(path)) {
+                for (Path child : children.toList()) {
+                    delete(child);
+                }
+            }
+        }
+        Files.deleteIfExists(path);
     }
 
     private static byte[] jpeg() throws Exception {

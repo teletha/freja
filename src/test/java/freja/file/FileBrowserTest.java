@@ -22,10 +22,10 @@ import java.util.concurrent.TimeUnit;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
-import org.apache.commons.compress.archivers.sevenz.SevenZArchiveEntry;
-import org.apache.commons.compress.archivers.sevenz.SevenZOutputFile;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+
+import psychopath.Locator;
 
 class FileBrowserTest {
 
@@ -73,13 +73,7 @@ class FileBrowserTest {
     @Test
     void listsNonImageFilesInsideSevenZip(@TempDir Path folder) throws Exception {
         Path archive = folder.resolve("album.7z");
-        try (var output = new SevenZOutputFile(archive.toFile())) {
-            var entry = new SevenZArchiveEntry();
-            entry.setName("nested/notes.txt");
-            output.putArchiveEntry(entry);
-            output.write("notes".getBytes(StandardCharsets.UTF_8));
-            output.closeArchiveEntry();
-        }
+        writeSevenZip(archive, "nested/notes.txt", "notes".getBytes(StandardCharsets.UTF_8));
         var browser = new FileBrowser();
         var nested = list(browser, archive).getFirst();
         try (var mount = nested.path().getFileSystem()) {
@@ -124,6 +118,31 @@ class FileBrowserTest {
             output.putNextEntry(new ZipEntry(name));
             output.write(bytes);
         }
+    }
+
+    /** Builds the fixture through psychopath so the tests use the same archive engine as the app. */
+    private static void writeSevenZip(Path target, String name, byte[] bytes) throws Exception {
+        Path source = Files.createTempDirectory("freja-7z-source-");
+        try {
+            Path file = source.resolve(name);
+            Files.createDirectories(file.getParent());
+            Files.write(file, bytes);
+            Locator.directory(source).observePackingTo(Locator.file(target), option -> option.strip()).to(item -> {
+            });
+        } finally {
+            delete(source);
+        }
+    }
+
+    private static void delete(Path path) throws Exception {
+        if (Files.isDirectory(path)) {
+            try (var children = Files.list(path)) {
+                for (Path child : children.toList()) {
+                    delete(child);
+                }
+            }
+        }
+        Files.deleteIfExists(path);
     }
 
     private static List<FileBrowser.Entry> list(FileBrowser browser, Path path) throws Exception {

@@ -31,8 +31,8 @@ public final class PathUtil {
     private static final Set<String> VIDEO_EXTENSIONS = Set.of("mp4", "m4v", "mov", "mkv", "webm", "avi", "wmv",
             "flv", "mpg", "mpeg", "m2ts", "ts", "3gp", "ogv", "vob");
 
-    /** Archive containers the file manager can browse. */
-    private static final Set<String> ARCHIVE_EXTENSIONS = Set.of("zip", "7z", "jar", "war", "apk");
+    /** Archive containers psychopath can browse, including the single-suffix tar variants. */
+    private static final Set<String> ARCHIVE_EXTENSIONS = Set.of("zip", "7z", "rar", "jar", "war", "apk", "tar", "tgz", "tbz", "tbz2", "txz", "tlz", "taz", "cab", "cpio", "lzh", "lha");
 
     /** The folder separator as it appears in normalized path keys. */
     public static final String SEPARATOR = File.separator;
@@ -131,7 +131,17 @@ public final class PathUtil {
      * @return true when the extension belongs to a supported archive format
      */
     public static boolean isArchive(Path path) {
-        return ARCHIVE_EXTENSIONS.contains(extension(path));
+        if (ARCHIVE_EXTENSIONS.contains(extension(path))) {
+            return true;
+        }
+        // A compressed tar has two suffixes; the last one alone (gz, bz2, ...) is not a directory.
+        Path name = path.getFileName();
+        if (name == null) {
+            return false;
+        }
+        String lower = name.toString().toLowerCase(Locale.ROOT);
+        return lower.endsWith(".tar.gz") || lower.endsWith(".tar.bz2") || lower.endsWith(".tar.xz") || lower
+                .endsWith(".tar.lzma") || lower.endsWith(".tar.z");
     }
 
     /**

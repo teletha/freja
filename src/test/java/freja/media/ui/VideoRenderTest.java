@@ -186,6 +186,10 @@ class VideoRenderTest {
         }
 
         @Override
+        public void switchDisplay() {
+        }
+
+        @Override
         public ViewerListener listener() {
             return (photo, favorite) -> {
             };
