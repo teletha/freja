@@ -100,7 +100,7 @@ final class NewItemDialog {
 
     private final ARXLabel hint = new ARXLabel().font(Theme.font(Font.PLAIN, 11)).color(Theme.MUTED);
 
-    private final ARXLabel summary = new ARXLabel().font(Theme.font(Font.PLAIN, 11)).color(Theme.MUTED);
+    private final ARXLabel summary = new ARXLabel(" ").font(Theme.font(Font.PLAIN, 11)).color(Theme.MUTED);
 
     private final ARXLabel error = new ARXLabel(" ");
 
@@ -206,11 +206,13 @@ final class NewItemDialog {
                 dialog.acceptConfirmation();
             }
         });
+        updateInput();
     }
 
     private void open() {
         dialog.show();
         SwingUtilities.invokeLater(() -> {
+            dialog.relayout();
             name.requestFocusInWindow();
             name.selectAll();
         });
