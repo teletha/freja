@@ -24,9 +24,11 @@ import java.nio.file.attribute.DosFileAttributes;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -60,6 +62,16 @@ public final class FileBrowser {
     }
 
     private static final Pattern NETWORK_LINE = Pattern.compile("^\\s*\\S+\\s+([A-Za-z]:)\\s+(\\\\\\\\[^\\s]+)");
+
+    /** One key per mapped drive under {@code HKCU\Network}. */
+    private static final Pattern NETWORK_KEY = Pattern.compile("^HKEY_CURRENT_USER\\\\Network\\\\([A-Za-z])$",
+            Pattern.CASE_INSENSITIVE);
+
+    private static final Pattern NETWORK_REMOTE = Pattern.compile("^\\s*RemotePath\\s+REG_SZ\\s+(.+)$");
+
+    /** A persisted drive mapping, readable even from a process which cannot see the connection. */
+    private record MappedDrive(char letter, Path remote) {
+    }
 
     public record ArchiveLocation(Path file, Path root) {
 
@@ -177,8 +189,12 @@ public final class FileBrowser {
             Exception failure = null;
             try {
                 List<Entry> drives = new ArrayList<>();
+                Set<String> roots = new HashSet<>();
                 FileSystemView view = FileSystemView.getFileSystemView();
                 for (Path root : FileSystems.getDefault().getRootDirectories()) {
+                    if (!roots.add(root.toString().toUpperCase(Locale.ROOT))) {
+                        continue;
+                    }
                     String name = view.getSystemDisplayName(root.toFile());
                     if (name == null || name.isBlank()) {
                         name = root.toString();
@@ -194,7 +210,12 @@ public final class FileBrowser {
                     }
                     drives.add(new Entry(root, name, true, false, total, 0, "", "ドライブ", free, total));
                 }
-                drives.sort(Comparator.comparing(entry -> entry.path().toString(), String.CASE_INSENSITIVE_ORDER));
+                // An elevated process cannot see the network drives mapped in the user's normal
+                // session. The persisted mappings are still in the registry, so add the ones the
+                // root scan missed and browse them through their UNC path.
+                drives.addAll(registryDrives(roots));
+                drives.sort(Comparator.comparingInt(FileBrowser::driveOrder)
+                        .thenComparing(entry -> entry.name(), String.CASE_INSENSITIVE_ORDER));
                 result.addAll(drives);
                 List<Entry> network = networkLocations();
                 network.sort(Comparator.comparing(Entry::name, String.CASE_INSENSITIVE_ORDER));
@@ -208,10 +229,23 @@ public final class FileBrowser {
         });
     }
 
+    /** Drive letters sort in Explorer order; registry-only entries keep the letter in the name. */
+    private static int driveOrder(Entry entry) {
+        String path = entry.path().toString();
+        if (path.length() >= 2 && path.charAt(1) == ':') {
+            return Character.toUpperCase(path.charAt(0));
+        }
+        String name = entry.name();
+        if (name.length() >= 2 && name.charAt(1) == ':') {
+            return Character.toUpperCase(name.charAt(0));
+        }
+        return Integer.MAX_VALUE;
+    }
+
     /** Mapped network drives on Windows; other systems have no equivalent shell location. */
     private static List<Entry> networkLocations() {
         List<Entry> result = new ArrayList<>();
-        if (!System.getProperty("os.name", "").toLowerCase(Locale.ROOT).startsWith("windows")) {
+        if (!isWindows()) {
             return result;
         }
         Process process = null;
@@ -238,6 +272,85 @@ public final class FileBrowser {
             }
         }
         return result;
+    }
+
+    /** Persisted drive mappings which the current process could not enumerate as a root. */
+    private static List<Entry> registryDrives(Set<String> roots) {
+        List<Entry> result = new ArrayList<>();
+        if (!isWindows()) {
+            return result;
+        }
+        for (MappedDrive drive : registryMappings()) {
+            String letter = drive.letter() + ":\\";
+            if (!roots.add(letter.toUpperCase(Locale.ROOT))) {
+                continue;
+            }
+            String remote = drive.remote().toString();
+            if (remote.endsWith("\\")) {
+                remote = remote.substring(0, remote.length() - 1);
+            }
+            result.add(new Entry(drive.remote(), mappedDriveName(drive, remote), true, false, 0, 0, "", "ドライブ", 0, 0));
+        }
+        return result;
+    }
+
+    /** A short label which keeps the drive letter first so truncation never hides it. */
+    private static String mappedDriveName(MappedDrive drive, String remote) {
+        String body = remote.startsWith("\\\\") ? remote.substring(2) : remote;
+        int separator = body.indexOf('\\');
+        if (separator < 0) {
+            return drive.letter() + ": " + body;
+        }
+        return drive.letter() + ": " + body.substring(separator + 1) + " (\\\\" + body.substring(0, separator) + ")";
+    }
+
+    /** Reads {@code HKCU\Network} because it survives the token split caused by elevation. */
+    private static List<MappedDrive> registryMappings() {
+        List<MappedDrive> result = new ArrayList<>();
+        Process process = null;
+        try {
+            process = new ProcessBuilder("reg", "query", "HKCU\\Network", "/s").redirectErrorStream(true).start();
+            if (!process.waitFor(3, TimeUnit.SECONDS)) {
+                return result;
+            }
+            try (BufferedReader reader = new BufferedReader(
+                    new InputStreamReader(process.getInputStream(), Charset.defaultCharset()))) {
+                char letter = 0;
+                for (String line; (line = reader.readLine()) != null;) {
+                    Matcher key = NETWORK_KEY.matcher(line.stripTrailing());
+                    if (key.matches()) {
+                        letter = key.group(1).charAt(0);
+                        continue;
+                    }
+                    if (letter == 0) {
+                        continue;
+                    }
+                    Matcher remote = NETWORK_REMOTE.matcher(line);
+                    if (remote.matches()) {
+                        String path = remote.group(1).strip();
+                        if (path.startsWith("\\\\")) {
+                            try {
+                                result.add(new MappedDrive(letter, Path.of(path)));
+                            } catch (InvalidPathException ignored) {
+                                // A malformed registry value is not a location we can open.
+                            }
+                        }
+                        letter = 0;
+                    }
+                }
+            }
+        } catch (Exception ignored) {
+            // No reg.exe or no mapped drives: the drives section simply keeps the roots it has.
+        } finally {
+            if (process != null && process.isAlive()) {
+                process.destroyForcibly();
+            }
+        }
+        return result;
+    }
+
+    private static boolean isWindows() {
+        return System.getProperty("os.name", "").toLowerCase(Locale.ROOT).startsWith("windows");
     }
 
     private static List<Entry> listDirectory(Path directory) throws IOException, InterruptedException {

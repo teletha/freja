@@ -362,15 +362,19 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         if (up != null) {
             selectAfterGoingUp = FileBrowser.displayPath(up.previous());
             tabs.navigate(up.directory());
-        } else if (isWindowsDriveRoot(folder.path())) {
+        } else if (isFileSystemRoot(folder.path())) {
             tabs.navigate(FileLocation.Home.INSTANCE);
         }
     }
 
-    private static boolean isWindowsDriveRoot(Path path) {
-        return System.getProperty("os.name", "").toLowerCase(Locale.ROOT).startsWith("windows") && path.getParent() == null && path
-                .toString()
-                .matches("(?i)^[A-Za-z]:\\\\?$");
+    /** A drive letter or a UNC share root: going up from either lands on the virtual HOME. */
+    private static boolean isFileSystemRoot(Path path) {
+        if (!System.getProperty("os.name", "").toLowerCase(Locale.ROOT).startsWith("windows") || path
+                .getParent() != null) {
+            return false;
+        }
+        String text = path.toString();
+        return text.matches("(?i)^[A-Za-z]:\\\\?$") || text.startsWith("\\\\");
     }
 
     private void goBack() {
@@ -892,7 +896,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         back.setEnabled(active != null && active.canBack());
         forward.setEnabled(active != null && active.canForward());
         up.setEnabled(active != null && active.current() instanceof FileLocation.Folder folder
-                && (FileBrowser.up(folder.path()) != null || isWindowsDriveRoot(folder.path())));
+                && (FileBrowser.up(folder.path()) != null || isFileSystemRoot(folder.path())));
         for (JButton button : fileActions) {
             button.setEnabled(!home);
         }
