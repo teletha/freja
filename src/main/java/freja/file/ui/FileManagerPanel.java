@@ -1172,42 +1172,41 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
 
     /** Creates a folder in the current directory and selects it once it appears. */
     private void newFolder() {
-        FileTab active = tabs.active();
-        if (active == null || !(active.current() instanceof FileLocation.Folder folder)) {
-            return;
-        }
-        Path parent = folder.path();
-        if (FileBrowser.archiveLocation(parent) != null) {
-            new ARXToast(this).show("アーカイブ内にはフォルダを作成できません。");
-            return;
-        }
-        NewItemDialog.show(this, parent, NewItemDialog.Kind.FOLDER, uniqueFolderName(parent),
-                FileManagerPanel::folderNameProblem, (targets, completed) -> operations.createDirectories(targets, error -> {
-                    if (error == null) {
-                        selectCreated(parent, targets);
-                    }
-                    completed.accept(error);
-                }));
+        createNewItem(NewItemDialog.Kind.FOLDER);
     }
 
     /** Creates an empty file in the current directory and selects it once it appears. */
     private void newFile() {
+        createNewItem(NewItemDialog.Kind.FILE);
+    }
+
+    private void createNewItem(NewItemDialog.Kind kind) {
         FileTab active = tabs.active();
         if (active == null || !(active.current() instanceof FileLocation.Folder folder)) {
             return;
         }
         Path parent = folder.path();
         if (FileBrowser.archiveLocation(parent) != null) {
-            new ARXToast(this).show("アーカイブ内にはファイルを作成できません。");
+            new ARXToast(this).show(kind == NewItemDialog.Kind.FILE
+                    ? "アーカイブ内にはファイルを作成できません。"
+                    : "アーカイブ内にはフォルダを作成できません。");
             return;
         }
-        NewItemDialog.show(this, parent, NewItemDialog.Kind.FILE, uniqueFileName(parent),
-                FileManagerPanel::folderNameProblem, (targets, completed) -> operations.createFiles(targets, error -> {
-                    if (error == null) {
-                        selectCreated(parent, targets);
+        NewItemDialog.show(this, parent, kind,
+                selected -> selected == NewItemDialog.Kind.FILE ? uniqueFileName(parent) : uniqueFolderName(parent),
+                FileManagerPanel::folderNameProblem, (selectedKind, targets, completed) -> {
+                    java.util.function.Consumer<Exception> done = error -> {
+                        if (error == null) {
+                            selectCreated(parent, targets);
+                        }
+                        completed.accept(error);
+                    };
+                    if (selectedKind == NewItemDialog.Kind.FILE) {
+                        operations.createFiles(targets, done);
+                    } else {
+                        operations.createDirectories(targets, done);
                     }
-                    completed.accept(error);
-                }));
+                });
     }
 
     private void selectCreated(Path parent, List<Path> targets) {

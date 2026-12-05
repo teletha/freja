@@ -10,6 +10,7 @@
 package freja.file.ui;
 
 import java.awt.Component;
+import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.event.ActionEvent;
 import java.awt.event.InputEvent;
@@ -33,6 +34,7 @@ import javax.swing.event.DocumentListener;
 
 import kiss.I;
 import laevatain.component.ARXCheckBox;
+import laevatain.component.ARXComboBox;
 import laevatain.component.ARXDialog;
 import laevatain.component.ARXLabel;
 import laevatain.component.ARXScrollPane;
@@ -47,12 +49,23 @@ final class NewItemDialog {
 
     /** What the dialog creates. */
     enum Kind {
-        FOLDER, FILE
+        FOLDER("フォルダ"), FILE("ファイル");
+
+        private final String label;
+
+        Kind(String label) {
+            this.label = label;
+        }
+
+        @Override
+        public String toString() {
+            return label;
+        }
     }
 
     /** Creates the requested paths and reports the first failure, if any. */
     interface Creator {
-        void create(List<Path> targets, Consumer<Exception> completed);
+        void create(Kind kind, List<Path> targets, Consumer<Exception> completed);
     }
 
     private final ARXDialog dialog;
@@ -64,6 +77,10 @@ final class NewItemDialog {
     private final ARXScrollPane batchScroll;
 
     private final ARXCheckBox batchToggle = new ARXCheckBox("複数作成");
+
+    private final ARXComboBox<Kind> kindCombo = new ARXComboBox<>(Kind.values());
+
+    private final ARXLabel nameLabel = new ARXLabel();
 
     private final ARXLabel destination = new ARXLabel().font(Theme.font(Font.PLAIN, 11)).color(Theme.MUTED);
 
@@ -77,11 +94,15 @@ final class NewItemDialog {
 
     private final Path parent;
 
-    private final Kind kind;
+    private final Function<Kind, String> initialNames;
 
     private final Function<String, String> validate;
 
     private final Creator creator;
+
+    private Kind kind;
+
+    private String initialName;
 
     private boolean submitted;
 
@@ -90,22 +111,24 @@ final class NewItemDialog {
     /**
      * @param owner the component whose window hosts the overlay
      * @param parent the directory the items are created in
-     * @param kind whether to create folders or empty files
-     * @param initialName the name shown and selected when the dialog opens
+     * @param kind whether to start with folders or empty files
+     * @param initialNames supplies the suggested name for each kind
      * @param validate returns a problem message for one path segment, or null when it is valid
      * @param creator creates all target paths and reports completion
      */
-    static void show(Component owner, Path parent, Kind kind, String initialName,
+    static void show(Component owner, Path parent, Kind kind, Function<Kind, String> initialNames,
             Function<String, String> validate, Creator creator) {
-        new NewItemDialog(owner, parent, kind, initialName, validate, creator).open();
+        new NewItemDialog(owner, parent, kind, initialNames, validate, creator).open();
     }
 
-    private NewItemDialog(Component owner, Path parent, Kind kind, String initialName,
+    private NewItemDialog(Component owner, Path parent, Kind kind, Function<Kind, String> initialNames,
             Function<String, String> validate, Creator creator) {
         this.parent = parent;
         this.kind = kind;
+        this.initialNames = initialNames;
         this.validate = validate;
         this.creator = creator;
+        this.initialName = initialNames.apply(kind);
 
         name.setText(initialName);
         batch.setText(initialName);
@@ -113,6 +136,9 @@ final class NewItemDialog {
         batchScroll.setBorder(BorderFactory.createLineBorder(Theme.BORDER));
         batchScroll.setVisible(false);
 
+        kindCombo.setSelectedItem(kind);
+        kindCombo.setPreferredSize(new Dimension(104, 32));
+        kindCombo.addActionListener(event -> setKind((Kind) kindCombo.getSelectedItem()));
         batchToggle.addActionListener(event -> applyMode());
 
         DocumentListener changes = new DocumentListener() {
@@ -139,10 +165,12 @@ final class NewItemDialog {
         error.setForeground(Theme.DANGER);
         hint.setText("Enterで作成");
 
-        JPanel nameHeader = new JPanel(new MigLayout("insets 0, fillx", "[grow,fill][]"));
+        JPanel nameHeader = new JPanel(new MigLayout("insets 0, fillx", "[grow,fill][][]"));
         nameHeader.setOpaque(false);
-        nameHeader.add(new ARXLabel(I.translate(kind == Kind.FILE ? "File name" : "Folder name")));
+        nameHeader.add(nameLabel, "gapright 8");
+        nameHeader.add(kindCombo, "w 104!, gapright 8");
         nameHeader.add(batchToggle);
+        updateKindText();
 
         content.setOpaque(false);
         content.add(destination, "growx, wmin 0, gapbottom 2");
@@ -172,6 +200,30 @@ final class NewItemDialog {
             name.requestFocusInWindow();
             name.selectAll();
         });
+    }
+
+    private void setKind(Kind next) {
+        if (next == null || next == kind) {
+            return;
+        }
+        String previous = initialName;
+        kind = next;
+        initialName = initialNames.apply(next);
+        if (name.getText().isBlank() || name.getText().equals(previous)) {
+            name.setText(initialName);
+        }
+        if (batch.getText().isBlank() || batch.getText().equals(previous)) {
+            batch.setText(initialName);
+        }
+        updateKindText();
+        applyMode();
+    }
+
+    private void updateKindText() {
+        nameLabel.setText(I.translate(kind == Kind.FILE ? "File name" : "Folder name"));
+        if (dialog != null) {
+            dialog.title(I.translate(kind == Kind.FILE ? "New file" : "New folder").get());
+        }
     }
 
     private void applyMode() {
@@ -240,7 +292,7 @@ final class NewItemDialog {
         setInputsEnabled(false);
         summary.setText("作成中...");
         try {
-            creator.create(targets, failure -> {
+            creator.create(kind, targets, failure -> {
                 creating = false;
                 setInputsEnabled(true);
                 if (failure == null) {
