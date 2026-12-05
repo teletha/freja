@@ -11,6 +11,7 @@ package laevatain.component;
 
 import java.awt.BasicStroke;
 import java.awt.Color;
+import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.FontMetrics;
 import java.awt.Graphics;
@@ -29,7 +30,9 @@ import java.util.function.Consumer;
 
 import javax.swing.AbstractAction;
 import javax.swing.JComponent;
+import javax.swing.JLabel;
 import javax.swing.KeyStroke;
+import javax.swing.SwingConstants;
 import javax.swing.UIManager;
 
 import laevatain.api.ComponentHelper;
@@ -53,6 +56,8 @@ public final class ARXToggleButton<T> extends JComponent implements ComponentHel
 
     private final List<Consumer<T>> listeners = new ArrayList<>();
 
+    private final List<JLabel> labels = new ArrayList<>();
+
     private int selectedIndex;
 
     private int hoverIndex = -1;
@@ -75,7 +80,19 @@ public final class ARXToggleButton<T> extends JComponent implements ComponentHel
         this.items = List.copyOf(items);
         setFocusable(true);
         setOpaque(false);
+        setLayout(null);
+        setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         setFont(UIManager.getFont("Button.font"));
+        for (T item : this.items) {
+            JLabel label = new JLabel(String.valueOf(item), SwingConstants.CENTER);
+            label.setOpaque(false);
+            label.setFocusable(false);
+            label.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+            label.setFont(getFont());
+            labels.add(label);
+            add(label);
+        }
+        updateLabels();
         addMouseListener(new MouseAdapter() {
             @Override
             public void mousePressed(MouseEvent event) {
@@ -151,10 +168,69 @@ public final class ARXToggleButton<T> extends JComponent implements ComponentHel
             return;
         }
         selectedIndex = index;
+        updateLabels();
         repaint();
         T selected = items.get(index);
         for (Consumer<T> listener : listeners) {
             listener.accept(selected);
+        }
+    }
+
+    @Override
+    public void setFont(java.awt.Font font) {
+        super.setFont(font);
+        if (labels != null) {
+            for (JLabel label : labels) {
+                label.setFont(font);
+            }
+        }
+    }
+
+    @Override
+    public void setEnabled(boolean enabled) {
+        super.setEnabled(enabled);
+        Cursor cursor = Cursor.getPredefinedCursor(enabled ? Cursor.HAND_CURSOR : Cursor.DEFAULT_CURSOR);
+        setCursor(cursor);
+        if (labels != null) {
+            for (JLabel label : labels) {
+                label.setCursor(cursor);
+            }
+            updateLabels();
+            repaint();
+        }
+    }
+
+    @Override
+    public void doLayout() {
+        int width = getWidth();
+        if (width <= 0) {
+            return;
+        }
+        for (int index = 0; index < labels.size(); index++) {
+            int left = Math.round((float) width * index / labels.size());
+            int right = Math.round((float) width * (index + 1) / labels.size());
+            labels.get(index).setBounds(left, 0, right - left, getHeight());
+        }
+    }
+
+    @Override
+    public void layout() {
+        super.layout();
+        doLayout();
+    }
+
+    @Override
+    public void updateUI() {
+        super.updateUI();
+        updateLabels();
+        repaint();
+    }
+
+    private void updateLabels() {
+        Color selectedForeground = isEnabled() ? selectedText() : Theme.MUTED;
+        Color unselectedForeground = isEnabled() ? Theme.ACCENT_DARK : Theme.MUTED;
+        for (int index = 0; index < labels.size(); index++) {
+            labels.get(index).setForeground(index == selectedIndex ? selectedForeground : unselectedForeground);
         }
     }
 
@@ -237,7 +313,6 @@ public final class ARXToggleButton<T> extends JComponent implements ComponentHel
             float segment = (float) width / items.size();
             Color accent = isEnabled() ? Theme.ACCENT : Theme.FAINT;
             Color surface = isEnabled() ? Theme.SURFACE : Theme.BACKGROUND;
-            Color selectedForeground = isEnabled() ? selectedText() : Theme.MUTED;
             Color unselectedForeground = isEnabled() ? Theme.ACCENT_DARK : Theme.MUTED;
 
             g.setColor(surface);
@@ -260,16 +335,6 @@ public final class ARXToggleButton<T> extends JComponent implements ComponentHel
             g.setColor(accent);
             g.setStroke(new BasicStroke(1.2f));
             g.draw(frame);
-
-            FontMetrics metrics = g.getFontMetrics();
-            for (int index = 0; index < items.size(); index++) {
-                String label = String.valueOf(items.get(index));
-                int center = Math.round(segment * index + segment / 2);
-                int x = center - metrics.stringWidth(label) / 2;
-                int y = (height - metrics.getHeight()) / 2 + metrics.getAscent();
-                g.setColor(index == selectedIndex ? selectedForeground : unselectedForeground);
-                g.drawString(label, x, y);
-            }
 
             if (isFocusOwner()) {
                 g.setColor(unselectedForeground);

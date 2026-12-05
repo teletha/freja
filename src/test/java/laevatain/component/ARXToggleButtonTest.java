@@ -13,6 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.awt.Cursor;
 import java.awt.Insets;
 import java.awt.event.ActionEvent;
 import java.awt.event.KeyEvent;
@@ -64,6 +65,18 @@ class ARXToggleButtonTest {
             assertEquals(0, toggle.getSelectedIndex());
             assertTrue(toggle.getPreferredSize().width > 0);
             assertTrue(toggle.getPreferredSize().height > 0);
+        });
+    }
+
+    @Test
+    void usesAHandCursorWhileEnabled() throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            ARXToggleButton<String> toggle = new ARXToggleButton<>("Return", "One way");
+            assertEquals(Cursor.HAND_CURSOR, toggle.getCursor().getType());
+            toggle.setEnabled(false);
+            assertEquals(Cursor.DEFAULT_CURSOR, toggle.getCursor().getType());
+            toggle.setEnabled(true);
+            assertEquals(Cursor.HAND_CURSOR, toggle.getCursor().getType());
         });
     }
 
