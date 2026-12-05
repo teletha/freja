@@ -73,6 +73,20 @@ public final class FileOperations {
         });
     }
 
+    /** Creates one directory on the operation thread so a slow network share cannot freeze the UI. */
+    public void createDirectory(Path directory, Consumer<Exception> completed) {
+        worker.execute(() -> {
+            Exception failure = null;
+            try {
+                Files.createDirectory(directory);
+            } catch (Exception e) {
+                failure = e;
+            }
+            Exception error = failure;
+            SwingUtilities.invokeLater(() -> completed.accept(error));
+        });
+    }
+
     /** Writes the selected paths into a ZIP archive. */
     public void pack(List<Path> sources, Path archive, Listener listener) {
         run(listener, () -> {

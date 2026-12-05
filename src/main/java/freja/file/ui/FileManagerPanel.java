@@ -261,6 +261,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
                 .bind(ActionId.FILE_FORWARD, this::goForward)
                 .bind(ActionId.FILE_REFRESH, () -> refresh())
                 .bind(ActionId.FILE_ADD_TAB, this::addTab)
+                .bind(ActionId.FILE_NEW_FOLDER, this::newFolder)
                 .bind(ActionId.FILE_TOGGLE_FAVORITE, this::toggleSelectedFavorites)
                 .bind(ActionId.FILE_COPY_NAME, () -> copySelectedPath(false))
                 .bind(ActionId.FILE_COPY_PATH, () -> copySelectedPath(true))
@@ -510,6 +511,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
 
         bar.add(Box.createHorizontalStrut(12));
         fileActions = List.of(
+                toolbarButton(ActionId.FILE_NEW_FOLDER, Icons.of("mdi:folder-plus"), this::newFolder),
                 toolbarButton(ActionId.FILE_COPY, Icons.clipboard(), () -> transfer(false)),
                 toolbarButton(ActionId.FILE_MOVE, Icons.of("mdi:export"), () -> transfer(true)),
                 toolbarButton(ActionId.FILE_RENAME, Icons.pencil(), this::renameSelected),
@@ -555,14 +557,8 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
             int row = table.rowAtPoint(event.getPoint());
             return row < 0 ? null : entries.get(table.convertRowIndexToModel(row));
         });
-        installFileMenu(contentList, event -> {
-            int index = contentList.locationToIndex(event.getPoint());
-            return index < 0 ? null : entryListModel.get(index);
-        });
-        installFileMenu(tileList, event -> {
-            int index = tileList.locationToIndex(event.getPoint());
-            return index < 0 ? null : entryListModel.get(index);
-        });
+        installFileMenu(contentList, event -> entryAt(contentList, event));
+        installFileMenu(tileList, event -> entryAt(tileList, event));
         panel.stretch(bar);
         panel.fill(listScroll);
         status.setOpaque(true);
@@ -710,15 +706,35 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         });
     }
 
+    /** The row under the pointer, or null for the blank space below the last item. */
+    private FileBrowser.Entry entryAt(JList<FileBrowser.Entry> list, MouseEvent event) {
+        int index = list.locationToIndex(event.getPoint());
+        if (index < 0) {
+            return null;
+        }
+        Rectangle bounds = list.getCellBounds(index, index);
+        return bounds == null || !bounds.contains(event.getPoint()) ? null : entryListModel.get(index);
+    }
+
     /** Keeps a multi-selection intact, but moves a single selection to the right-clicked row. */
     private void openFileMenu(MouseEvent event, FileBrowser.Entry entry) {
         if (entry == null) {
+            folderMenu().show(event.getComponent(), event.getX(), event.getY());
             return;
         }
         if (!selectedPaths().contains(entry.path())) {
             restoreSelection(List.of(entry.path()));
         }
         fileMenu(entry).show(event.getComponent(), event.getX(), event.getY());
+    }
+
+    /** The blank-area menu: create a folder or reload the current directory. */
+    private JPopupMenu folderMenu() {
+        return ARXContextMenu.of(m -> {
+            fileMenuItem(m, ActionId.FILE_NEW_FOLDER, Icons.of("mdi:folder-plus")).action(this::newFolder);
+            m.separator();
+            fileMenuItem(m, ActionId.FILE_REFRESH, Icons.refresh()).action(this::refresh);
+        });
     }
 
     private JPopupMenu fileMenu(FileBrowser.Entry entry) {
@@ -746,6 +762,8 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
                     }
                 }
             });
+            m.separator();
+            fileMenuItem(m, ActionId.FILE_NEW_FOLDER, Icons.of("mdi:folder-plus")).action(this::newFolder);
             m.separator();
             m.menu(I.translate("Copy path"), Icons.clipboard(), copy -> {
                 fileMenuItem(copy, ActionId.FILE_COPY_NAME, null).action(() -> copyPath(path, false));
@@ -989,6 +1007,64 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         if (!changes.isEmpty()) {
             operations.rename(changes, showOperationProgress(I.translate("Rename").get()));
         }
+    }
+
+    /** Creates a folder in the current directory and selects it once it appears. */
+    private void newFolder() {
+        FileTab active = tabs.active();
+        if (active == null || !(active.current() instanceof FileLocation.Folder folder)) {
+            return;
+        }
+        Path parent = folder.path();
+        if (FileBrowser.archiveLocation(parent) != null) {
+            JOptionPane.showMessageDialog(this, "アーカイブ内にはフォルダを作成できません。", I.translate("New folder")
+                    .get(), JOptionPane.INFORMATION_MESSAGE);
+            return;
+        }
+        NewFolderDialog.show(this, parent, uniqueFolderName(parent), name -> {
+            String problem = folderNameProblem(name);
+            if (problem == null && Files.exists(parent.resolve(name))) {
+                problem = "同名の項目が既に存在します。";
+            }
+            return problem;
+        }, target -> operations.createDirectory(target, error -> {
+            if (error != null) {
+                JOptionPane.showMessageDialog(this, "フォルダを作成できませんでした: " + error
+                        .getMessage(), I.translate("New folder").get(), JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+            refresh(FileBrowser.displayPath(target));
+        }));
+    }
+
+    private static String uniqueFolderName(Path parent) {
+        String base = I.translate("New folder").get();
+        String name = base;
+        for (int suffix = 2; Files.exists(parent.resolve(name)); suffix++) {
+            name = base + " (" + suffix + ")";
+        }
+        return name;
+    }
+
+    /** Windows itself rejects these names, so catch them before createDirectory reports a vague error. */
+    private static String folderNameProblem(String name) {
+        if (name.isEmpty()) {
+            return "フォルダ名を入力してください。";
+        }
+        if (name.equals(".") || name.equals("..")) {
+            return "この名前は使用できません。";
+        }
+        if (name.endsWith(".")) {
+            return "名前の末尾にピリオドは使用できません。";
+        }
+        if (name.matches(".*[\\\\/:*?\"<>|\\p{Cntrl}].*")) {
+            return "名前に使用できない文字が含まれています。";
+        }
+        String stem = name.split("\\.", 2)[0].toUpperCase(Locale.ROOT);
+        if (stem.matches("CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9]")) {
+            return "この名前は予約されています。";
+        }
+        return null;
     }
 
     private void deleteSelected() {
