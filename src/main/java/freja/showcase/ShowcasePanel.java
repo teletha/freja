@@ -447,12 +447,35 @@ public final class ShowcasePanel extends JPanel {
             ARXToast.setMaxToasts(maximum.intValue());
             showScreenNotice((ARXToast.Corner) corner.getSelectedItem(), seconds(seconds));
         }));
-        column.add(actions, "growx");
+        column.add(actions, "growx, wrap");
+
+        column.add(fieldLabel("重大度"), "wrap");
+        JPanel severities = transparent(new MigLayout("insets 0, gap 8",
+                "[grow,fill,sg severity][grow,fill,sg severity][grow,fill,sg severity][grow,fill,sg severity]"));
+        for (ARXToast.Severity severity : ARXToast.Severity.values()) {
+            severities.add(new ARXButton(I.translate(severity.label()).get(), severity.icon(14),
+                    ARXButton.Variant.SECONDARY, () -> {
+                        ARXToast.setMaxToasts(maximum.intValue());
+                        showSeverity(severity, (ARXToast.Corner) corner.getSelectedItem(), seconds(seconds));
+                    }));
+        }
+        column.add(severities, "growx");
         return column;
     }
 
     private static int seconds(ARXSpinner spinner) {
         return spinner.intValue() * 1000;
+    }
+
+    private void showSeverity(ARXToast.Severity severity, ARXToast.Corner corner, int timeout) {
+        String message = switch (severity) {
+        case INFO -> "通常のお知らせです。";
+        case SUCCESS -> "処理が完了しました。";
+        case WARNING -> "確認が必要な項目があります。";
+        case ERROR -> "操作に失敗しました。";
+        };
+        new ARXToast(this, corner == null ? ARXToast.Corner.BOTTOM_RIGHT : corner).timeout(timeout)
+                .show(severity, message);
     }
 
     private void showNotice(ARXToast.Corner corner, int timeout) {

@@ -106,6 +106,10 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
         /** Called when the file manager's hidden-file filter changes. */
         default void onHiddenFilesChanged() {
         }
+
+        /** Called when the file size unit step changes. */
+        default void onSizeUnitsChanged() {
+        }
     }
 
     private static final String APPEARANCE = "appearance";
@@ -451,7 +455,7 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
 
     /** Publishes a notice using the settings currently shown on this page. */
     private void showTestNotification() {
-        new ARXToast(this).show(I.translate("This is a test notification.").get());
+        new ARXToast(this).show(ARXToast.Severity.INFO, I.translate("This is a test notification.").get());
     }
 
     /** The font section: family and size controls plus a live preview card. */
@@ -515,6 +519,7 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
                 .of("Choose which items appear in the file manager list."), Icons.folder());
         PreferenceControls.addRows(section, settings);
         settings.hideHidden.observe().to(value -> listener.onHiddenFilesChanged());
+        settings.sizeUnit.observe().to(value -> listener.onSizeUnitsChanged());
     }
 
     /** Focuses the search field for the current settings section. */

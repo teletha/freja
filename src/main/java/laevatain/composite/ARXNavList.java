@@ -11,6 +11,7 @@ package laevatain.composite;
 
 import static laevatain.preference.Theme.Key.*;
 
+import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Component;
 import java.awt.Cursor;
@@ -173,6 +174,8 @@ public final class ARXNavList extends JPanel implements ComponentHelper<ARXNavLi
 
         private boolean hovered;
 
+        private boolean dropHighlight;
+
         Row(String key, String text, Icon icon) {
             this.key = key;
             // Opaque so a deselected row erases its own highlight; transparent rows left stale
@@ -280,6 +283,13 @@ public final class ARXNavList extends JPanel implements ComponentHelper<ARXNavLi
             }
         }
 
+        void setDropHighlight(boolean value) {
+            if (dropHighlight != value) {
+                dropHighlight = value;
+                repaint();
+            }
+        }
+
         @Override
         protected void paintComponent(Graphics graphics) {
             super.paintComponent(graphics);
@@ -290,6 +300,15 @@ public final class ARXNavList extends JPanel implements ComponentHelper<ARXNavLi
                     // A rounded wash over the whole row bar a hairline: the Fluent selection style.
                     g.setColor(selected ? selectionColor() : hoverColor());
                     g.fill(new RoundRectangle2D.Float(1, 1, getWidth() - 2, getHeight() - 2, 9, 9));
+                }
+                if (dropHighlight) {
+                    // A clear accent frame while a dragged file hovers over this row.
+                    Color accent = accentColor();
+                    g.setColor(new Color(accent.getRed(), accent.getGreen(), accent.getBlue(), 48));
+                    g.fill(new RoundRectangle2D.Float(1, 1, getWidth() - 2, getHeight() - 2, 9, 9));
+                    g.setColor(accent);
+                    g.setStroke(new BasicStroke(2f));
+                    g.draw(new RoundRectangle2D.Float(1.5f, 1.5f, getWidth() - 3, getHeight() - 3, 9, 9));
                 }
             } finally {
                 g.dispose();
@@ -315,6 +334,8 @@ public final class ARXNavList extends JPanel implements ComponentHelper<ARXNavLi
     private Function<Row, JPopupMenu> menu;
 
     private String selected;
+
+    private Row dropTarget;
 
     private JLabel section;
 
@@ -543,6 +564,20 @@ public final class ARXNavList extends JPanel implements ComponentHelper<ARXNavLi
     /** The row registered under the key, or null. */
     public Row row(String key) {
         return rows.get(key);
+    }
+
+    /** Highlights one row as the receiver of a drag; null clears the highlight. */
+    public void setDropTarget(Row row) {
+        if (dropTarget == row) {
+            return;
+        }
+        if (dropTarget != null) {
+            dropTarget.setDropHighlight(false);
+        }
+        dropTarget = row;
+        if (row != null) {
+            row.setDropHighlight(true);
+        }
     }
 
     /** The keys in display order. */
@@ -838,6 +873,10 @@ public final class ARXNavList extends JPanel implements ComponentHelper<ARXNavLi
 
     private static Color mutedColor() {
         return color(TEXT_MUTED, "Label.disabledForeground", new Color(0x7B818B));
+    }
+
+    private static Color accentColor() {
+        return color("Component.accentColor", "Component.focusColor", new Color(0x2E6BE6));
     }
 
     private static Color color(String key, String fallbackKey, Color fallback) {

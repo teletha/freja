@@ -27,6 +27,7 @@ import java.awt.Graphics2D;
 import java.awt.GraphicsConfiguration;
 import java.awt.GraphicsDevice;
 import java.awt.GraphicsEnvironment;
+import java.awt.KeyboardFocusManager;
 import java.awt.MouseInfo;
 import java.awt.Point;
 import java.awt.Rectangle;
@@ -207,11 +208,15 @@ public final class ViewerWindow extends JDialog implements ViewerHost {
     /** Set by {@link #dispose()}, so a pending reveal never shows a closed window. */
     private boolean closed;
 
+    /** The component that had keyboard focus when the viewer opened, such as the file list. */
+    private final Component focusBeforeOpen;
+
     private long lastWheelMove;
 
     private ViewerWindow(Window owner, int itemCount, int start, PhotoLoader source, boolean loadInBackground,
             ViewerListener listener, Function<Photo, BufferedImage> placeholderProvider) {
         super(owner, "Freja Viewer", ModalityType.MODELESS);
+        focusBeforeOpen = KeyboardFocusManager.getCurrentKeyboardFocusManager().getFocusOwner();
         setIconImages(AppIcon.applicationImages());
         this.itemCount = itemCount;
         this.source = source;
@@ -896,12 +901,34 @@ public final class ViewerWindow extends JDialog implements ViewerHost {
         setAlwaysOnTop(false);
         super.dispose();
         listener.onClose(photo);
-        if (owner instanceof Frame frame) {
-            frame.toFront();
-            frame.requestFocusInWindow();
-        } else if (owner != null) {
+        if (owner != null) {
             owner.toFront();
         }
+        restoreFocus(owner, focusBeforeOpen);
+    }
+
+    /**
+     * Returns keyboard focus to the component that opened the viewer once the owner window is
+     * active again. The request is deferred because the owner cannot take focus in the same event
+     * as the dialog's disposal on every platform.
+     */
+    private static void restoreFocus(Window owner, Component preferred) {
+        if (owner == null) {
+            return;
+        }
+        Component target = preferred != null && preferred.isShowing() ? preferred : owner;
+        SwingUtilities.invokeLater(() -> {
+            if (!target.isShowing()) {
+                return;
+            }
+            if (owner instanceof Frame frame) {
+                frame.toFront();
+            }
+            if (!target.requestFocusInWindow()) {
+                // Windows may still be activating the owner, so try again on the next pass.
+                SwingUtilities.invokeLater(target::requestFocusInWindow);
+            }
+        });
     }
 
     private static JButton button(Icon icon, String tooltip) {

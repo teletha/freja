@@ -20,6 +20,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 
 import freja.util.PathUtil;
+import freja.util.SizeFormat;
 
 /**
  * One photo managed by the library.
@@ -200,16 +201,7 @@ public record Photo(long id, long folderId, String folderPath, Path path, String
      * @return a compact label
      */
     public static String formatSize(long bytes) {
-        if (bytes < 1024) {
-            return bytes + " B";
-        }
-        if (bytes < 1024 * 1024) {
-            return String.format(Locale.ROOT, "%.0f KB", bytes / 1024.0);
-        }
-        if (bytes < 1024L * 1024 * 1024) {
-            return String.format(Locale.ROOT, "%.1f MB", bytes / (1024.0 * 1024));
-        }
-        return String.format(Locale.ROOT, "%.2f GB", bytes / (1024.0 * 1024 * 1024));
+        return SizeFormat.format(bytes);
     }
 
     /**

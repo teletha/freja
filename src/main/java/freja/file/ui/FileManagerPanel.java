@@ -25,6 +25,7 @@ import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.KeyboardFocusManager;
 import java.awt.LayoutManager;
+import java.awt.Point;
 import java.awt.Rectangle;
 import java.awt.RenderingHints;
 import java.awt.Toolkit;
@@ -50,6 +51,7 @@ import java.util.function.Function;
 import javax.swing.Box;
 import javax.swing.BorderFactory;
 import javax.swing.DefaultListModel;
+import javax.swing.DropMode;
 import javax.swing.Icon;
 import javax.swing.JButton;
 import javax.swing.JComponent;
@@ -62,14 +64,17 @@ import javax.swing.JPanel;
 import javax.swing.JPopupMenu;
 import javax.swing.JScrollPane;
 import javax.swing.JSplitPane;
+import javax.swing.JTable;
 import javax.swing.JViewport;
 import javax.swing.ListCellRenderer;
+import javax.swing.ListModel;
 import javax.swing.ListSelectionModel;
 import javax.swing.RowSorter.SortKey;
 import javax.swing.Scrollable;
 import javax.swing.SortOrder;
 import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
+import javax.swing.TransferHandler;
 import javax.swing.UIManager;
 import javax.swing.filechooser.FileSystemView;
 import javax.swing.table.AbstractTableModel;
@@ -96,6 +101,7 @@ import freja.setting.FavoriteFolders;
 import freja.setting.WindowSettings;
 import freja.util.FileIcons;
 import freja.util.PathUtil;
+import freja.util.SizeFormat;
 import laevatain.component.ARXToast;
 import kiss.I;
 import laevatain.action.ActionBindings;
@@ -210,9 +216,9 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
 
     private final DefaultListModel<FileBrowser.Entry> entryListModel = new DefaultListModel<>();
 
-    private final ARXList<FileBrowser.Entry> contentList = new ARXList<>(entryListModel);
+    private final FileList contentList = new FileList(entryListModel);
 
-    private final ARXList<FileBrowser.Entry> tileList = new ARXList<>(entryListModel);
+    private final FileList tileList = new FileList(entryListModel);
 
     private final ARXButton back = toolbarButton(ActionId.FILE_BACK, Icons.chevron(true), this::goBack);
 
@@ -252,6 +258,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         add(split, "grow, push");
         tabsChanged();
         installKeys();
+        installFileDrag();
         SHORTCUTS.onChange(this::buildHome);
         InspectorSupport.register(this);
     }
@@ -294,6 +301,139 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
                     .bind(ActionId.FILE_CUT_TO_CLIPBOARD, this::cutToClipboard)
                     .bind(ActionId.FILE_PASTE, this::pasteFromClipboard);
         }
+    }
+
+    /** Drags files out and moves them onto folders, including another pinned tab. */
+    private void installFileDrag() {
+        FileDragTransferHandler drag = new FileDragTransferHandler(this::draggedPaths,
+                () -> new ARXToast(this).show(ARXToast.Severity.WARNING,
+                        "アーカイブ内の項目はドラッグできません。"),
+                this::dropFolder,
+                this::moveDropped,
+                this::highlightDropTarget);
+        table.setDragEnabled(true);
+        table.setTransferHandler(drag);
+        table.setDropMode(DropMode.ON);
+        for (FileList list : List.of(contentList, tileList)) {
+            list.setDragEnabled(true);
+            list.setTransferHandler(drag);
+            list.setDropMode(DropMode.ON);
+        }
+        tabList.setTransferHandler(drag);
+
+        FileDragStart tableDrag = new FileDragStart(table, event -> table.rowAtPoint(event.getPoint()) >= 0);
+        tableDrag.install();
+        table.dragStart(tableDrag);
+        for (FileList list : List.of(contentList, tileList)) {
+            FileDragStart listDrag = new FileDragStart(list, event -> list.containsItem(event.getPoint()));
+            listDrag.install();
+            list.dragStart(listDrag);
+        }
+    }
+
+    /** The paths selected in the view where the drag started. */
+    private List<Path> draggedPaths(JComponent source) {
+        List<Path> paths = new ArrayList<>();
+        if (source == table) {
+            for (int row : table.getSelectedRows()) {
+                paths.add(entries.get(table.convertRowIndexToModel(row)).path());
+            }
+        } else if (source instanceof JList<?> list) {
+            for (Object value : list.getSelectedValuesList()) {
+                if (value instanceof FileBrowser.Entry entry) {
+                    paths.add(entry.path());
+                }
+            }
+        }
+        return paths;
+    }
+
+    /** The real folder under a drag, or null when the drop would not move files anywhere. */
+    private Path dropFolder(TransferHandler.TransferSupport support) {
+        Component component = support.getComponent();
+        Point point = support.getDropLocation().getDropPoint();
+        if (component == tabList) {
+            return tabFolder(point);
+        }
+        return listFolder(component, point);
+    }
+
+    private Path listFolder(Component component, Point point) {
+        FileBrowser.Entry entry;
+        if (component == table) {
+            int row = table.rowAtPoint(point);
+            if (row < 0) {
+                return null;
+            }
+            entry = entries.get(table.convertRowIndexToModel(row));
+        } else if (component instanceof JList<?> list) {
+            int index = list.locationToIndex(point);
+            if (index < 0 || !list.getCellBounds(index, index).contains(point)) {
+                return null;
+            }
+            if (!(list.getModel().getElementAt(index) instanceof FileBrowser.Entry found)) {
+                return null;
+            }
+            entry = found;
+        } else {
+            return null;
+        }
+        return entry.directory() && FileBrowser.archiveLocation(entry.path()) == null ? entry.path() : null;
+    }
+
+    private Path tabFolder(Point point) {
+        Component hit = SwingUtilities.getDeepestComponentAt(tabList, point.x, point.y);
+        while (hit != null && hit != tabList && !(hit instanceof ARXNavList.Row)) {
+            hit = hit.getParent();
+        }
+        if (!(hit instanceof ARXNavList.Row row)) {
+            return null;
+        }
+        int index = indexOfTab(row.key());
+        if (index < 0) {
+            return null;
+        }
+        FileTab tab = tabs.tabs().get(index);
+        if (tab.isHome() || !(tab.current() instanceof FileLocation.Folder folder)) {
+            return null;
+        }
+        return folder.path();
+    }
+
+    /** Moves dropped files into the folder, confirming once when a name already exists. */
+    private void moveDropped(List<Path> sources, Path folder) {
+        Path target = folder.toAbsolutePath().normalize();
+        List<Path> movable = sources.stream()
+                .map(path -> path.toAbsolutePath().normalize())
+                .filter(path -> !target.equals(path.getParent()))
+                .toList();
+        if (movable.isEmpty()) {
+            return;
+        }
+        boolean replace = movable.stream().anyMatch(path -> Files.exists(target.resolve(path.getFileName())));
+        Runnable move = () -> operations.move(movable, target, replace, showOperationProgress("移動"));
+        if (replace) {
+            new ARXDialog(this, new ARXLabel("同名の項目が既にあります。置換しますか？"))
+                    .title("ファイル操作").focusConfirmation().confirm(move).show();
+        } else {
+            move.run();
+        }
+    }
+
+    /** Highlights the pinned tab for the folder a drag would move its files into. */
+    private void highlightDropTarget(Path folder) {
+        ARXNavList.Row row = null;
+        if (folder != null) {
+            Path target = folder.toAbsolutePath().normalize();
+            for (FileTab tab : tabs.tabs()) {
+                if (!tab.isHome() && tab.current() instanceof FileLocation.Folder current
+                        && target.equals(current.path().toAbsolutePath().normalize())) {
+                    row = tabList.row(tab.id());
+                    break;
+                }
+            }
+        }
+        tabList.setDropTarget(row);
     }
 
     /**
@@ -1021,22 +1161,22 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         List<Path> paths = selectedPaths();
         if (paths.isEmpty()) return;
         if (paths.stream().anyMatch(path -> FileBrowser.archiveLocation(path) != null)) {
-            new ARXToast(this).show("アーカイブ内の項目はコピーできません。");
+            new ARXToast(this).show(ARXToast.Severity.WARNING, "アーカイブ内の項目はコピーできません。");
             return;
         }
         try { FileClipboard.copy(java.awt.Toolkit.getDefaultToolkit().getSystemClipboard(), paths); }
-        catch (Exception e) { new ARXToast(this).show("クリップボードへコピーできませんでした。"); }
+        catch (Exception e) { new ARXToast(this).show(ARXToast.Severity.ERROR, "クリップボードへコピーできませんでした。"); }
     }
 
     private void cutToClipboard() {
         List<Path> paths = selectedPaths();
         if (paths.isEmpty()) return;
         if (paths.stream().anyMatch(path -> FileBrowser.archiveLocation(path) != null)) {
-            new ARXToast(this).show("アーカイブ内の項目は切り取りできません。");
+            new ARXToast(this).show(ARXToast.Severity.WARNING, "アーカイブ内の項目は切り取りできません。");
             return;
         }
         try { FileClipboard.cut(Toolkit.getDefaultToolkit().getSystemClipboard(), paths); }
-        catch (Exception e) { new ARXToast(this).show("クリップボードへ切り取りできませんでした。"); }
+        catch (Exception e) { new ARXToast(this).show(ARXToast.Severity.ERROR, "クリップボードへ切り取りできませんでした。"); }
     }
 
     private void pasteFromClipboard() {
@@ -1044,7 +1184,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         if (active == null || !(active.current() instanceof FileLocation.Folder folder)) return;
         Path target = folder.path();
         if (FileBrowser.archiveLocation(target) != null) {
-            new ARXToast(this).show("アーカイブ内には貼り付けできません。");
+            new ARXToast(this).show(ARXToast.Severity.WARNING, "アーカイブ内には貼り付けできません。");
             return;
         }
         try {
@@ -1061,30 +1201,30 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
             List<Path> outputs = new ArrayList<>();
             Set<Path> reserved = new HashSet<>();
             if (!Files.isDirectory(target)) {
-                new ARXToast(this).show("貼り付け先フォルダがありません。");
+                new ARXToast(this).show(ARXToast.Severity.ERROR, "貼り付け先フォルダがありません。");
                 return;
             }
             for (Path source : sources) {
                 if (!source.getFileSystem().equals(target.getFileSystem()) || !Files.exists(source)
                         || source.getFileName() == null) {
-                    new ARXToast(this).show("コピー元のパスが無効です。");
+                    new ARXToast(this).show(ARXToast.Severity.ERROR, "コピー元のパスが無効です。");
                     return;
                 }
                 Path normalized = source.toAbsolutePath().normalize();
                 Path output = destination.resolve(source.getFileName()).normalize();
                 if (normalized.equals(output)) {
                     if (cut) {
-                        new ARXToast(this).show("切り取った項目は同じフォルダに貼り付けできません。");
+                        new ARXToast(this).show(ARXToast.Severity.WARNING, "切り取った項目は同じフォルダに貼り付けできません。");
                         return;
                     }
                     output = uniqueCopyPath(source, destination, reserved);
                     renamed = true;
                 } else if (normalized.equals(destination) || destination.startsWith(normalized)) {
-                    new ARXToast(this).show("コピー元またはその配下には貼り付けできません。");
+                    new ARXToast(this).show(ARXToast.Severity.WARNING, "コピー元またはその配下には貼り付けできません。");
                     return;
                 }
                 if (FileBrowser.archiveLocation(source) != null) {
-                    new ARXToast(this).show("アーカイブ内の項目は貼り付けできません。");
+                    new ARXToast(this).show(ARXToast.Severity.WARNING, "アーカイブ内の項目は貼り付けできません。");
                     return;
                 }
                 if (Files.exists(output)) {
@@ -1104,7 +1244,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
                 paste.run();
             }
         } catch (Exception e) {
-            new ARXToast(this).show("クリップボードにファイルがありません。");
+            new ARXToast(this).show(ARXToast.Severity.WARNING, "クリップボードにファイルがありません。");
         }
     }
 
@@ -1187,7 +1327,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         }
         Path parent = folder.path();
         if (FileBrowser.archiveLocation(parent) != null) {
-            new ARXToast(this).show(kind == NewItemDialog.Kind.FILE
+            new ARXToast(this).show(ARXToast.Severity.WARNING, kind == NewItemDialog.Kind.FILE
                     ? "アーカイブ内にはファイルを作成できません。"
                     : "アーカイブ内にはフォルダを作成できません。");
             return;
@@ -1935,16 +2075,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
     }
 
     private static String humanSize(long bytes) {
-        if (bytes < 1024) {
-            return bytes + " B";
-        }
-        if (bytes < 1024L * 1024) {
-            return String.format(Locale.ROOT, "%.1f KB", bytes / 1024.0);
-        }
-        if (bytes < 1024L * 1024 * 1024) {
-            return String.format(Locale.ROOT, "%.1f MB", bytes / (1024.0 * 1024));
-        }
-        return String.format(Locale.ROOT, "%.1f GB", bytes / (1024.0 * 1024 * 1024));
+        return SizeFormat.format(bytes);
     }
 
     private static String date(long millis) {
@@ -1954,8 +2085,48 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         return DATE.format(Instant.ofEpochMilli(millis).atZone(ZoneId.systemDefault()));
     }
 
+    /** Starts a file drag before the selection gesture can extend the selected rows. */
+    static final class FileList extends ARXList<FileBrowser.Entry> {
+
+        private FileDragStart dragStart;
+
+        FileList(ListModel<FileBrowser.Entry> model) {
+            super(model);
+        }
+
+        void dragStart(FileDragStart start) {
+            dragStart = start;
+        }
+
+        boolean containsItem(Point point) {
+            int index = locationToIndex(point);
+            return index >= 0 && getCellBounds(index, index).contains(point);
+        }
+
+        @Override
+        protected void processMouseMotionEvent(MouseEvent event) {
+            if (dragStart != null && dragStart.dragged(event)) {
+                return;
+            }
+            super.processMouseMotionEvent(event);
+        }
+
+        @Override
+        protected void paintComponent(Graphics graphics) {
+            super.paintComponent(graphics);
+            JList.DropLocation location = getDropLocation();
+            if (location != null) {
+                FileDropPaint.highlight((Graphics2D) graphics,
+                        getCellBounds(location.getIndex(), location.getIndex()));
+            }
+        }
+    }
+
     /** Only the file name grows with the viewport; the other columns fit their contents. */
     static final class FileTable extends ARXTable {
+
+        private FileDragStart dragStart;
+
         FileTable(TableModel model) {
             super(model);
             setAutoResizeMode(AUTO_RESIZE_ALL_COLUMNS);
@@ -1966,6 +2137,30 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
             DefaultTableCellRenderer sizeHeading = new DefaultTableCellRenderer();
             sizeHeading.setHorizontalAlignment(SwingConstants.CENTER);
             getColumnModel().getColumn(2).setHeaderRenderer(sizeHeading);
+        }
+
+        void dragStart(FileDragStart start) {
+            dragStart = start;
+        }
+
+        @Override
+        protected void processMouseMotionEvent(MouseEvent event) {
+            if (dragStart != null && dragStart.dragged(event)) {
+                return;
+            }
+            super.processMouseMotionEvent(event);
+        }
+
+        @Override
+        protected void paintComponent(Graphics graphics) {
+            super.paintComponent(graphics);
+            JTable.DropLocation location = getDropLocation();
+            if (location != null && location.getRow() >= 0) {
+                Rectangle bounds = getCellRect(location.getRow(), 0, false);
+                bounds.x = 0;
+                bounds.width = getWidth();
+                FileDropPaint.highlight((Graphics2D) graphics, bounds);
+            }
         }
 
         void fitColumns(long largestFile) {

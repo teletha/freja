@@ -9,15 +9,37 @@
  */
 package freja.setting;
 
+import laevatain.preference.Labeled;
 import laevatain.preference.Preferences;
 
 /** File manager preferences shared by the settings page and the browser. */
 public class FileSettings extends Preferences {
 
+    /** Whether size units step up at 1024 (binary) or 1000 (decimal). */
+    public enum SizeUnit implements Labeled {
+        BINARY("1024 (binary)"), DECIMAL("1000 (decimal)");
+
+        private final String label;
+
+        SizeUnit(String label) {
+            this.label = label;
+        }
+
+        @Override
+        public String label() {
+            return label;
+        }
+    }
+
     public final Preference<Boolean> hideHidden = initialize(true)
             .label("Hide hidden files")
             .description("Exclude items with the hidden attribute from the file list.")
             .keywords("hidden", "files", "folders", "filter", "file manager");
+
+    public final Preference<SizeUnit> sizeUnit = initialize(SizeUnit.BINARY)
+            .label("File size units")
+            .description("Choose whether file sizes step up at 1024 (binary) or 1000 (decimal).")
+            .keywords("size", "file size", "units", "1024", "1000", "kb", "mb", "gb");
 
     public static FileSettings get() {
         return Preferences.of(FileSettings.class);
@@ -30,5 +52,10 @@ public class FileSettings extends Preferences {
 
     public static void hideHidden(boolean enabled) {
         get().hideHidden.set(enabled);
+    }
+
+    /** The size unit used by every byte-count label. */
+    public static SizeUnit sizeUnit() {
+        return get().sizeUnit.get();
     }
 }

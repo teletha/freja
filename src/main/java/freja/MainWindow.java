@@ -369,6 +369,14 @@ public final class MainWindow extends JFrame {
             }
 
             @Override
+            public void onSizeUnitsChanged() {
+                if (fileManager != null) {
+                    fileManager.refresh();
+                }
+                repaint();
+            }
+
+            @Override
             public void onUiInspectorChanged(boolean enabled) {
                 applyUiInspector(enabled);
             }
