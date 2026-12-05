@@ -20,7 +20,6 @@ import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 
 import kiss.I;
-import laevatain.component.ARXButton;
 import laevatain.component.ARXDialog;
 import laevatain.component.ARXLabel;
 import laevatain.component.ARXTextField;
@@ -89,14 +88,8 @@ final class NewFolderDialog {
         content.add(name, "hmin 34");
         content.add(error, "hmin 18");
 
-        JPanel actions = new JPanel(new MigLayout("insets 0, gap 8, align right", "[][]"));
-        actions.setOpaque(false);
-        actions.add(new ARXButton(I.translate("Cancel"), null, ARXButton.Variant.SECONDARY, this::close).focusable(true));
-        actions.add(new ARXButton(I.translate("Create"), Icons.check(16, null), ARXButton.Variant.PRIMARY, this::submit)
-                .focusable(true));
-        content.add(actions, "growx, gaptop 2");
-
-        dialog = new ARXDialog(owner, content).title(I.translate("New folder").get()).size(380, -1);
+        dialog = new ARXDialog(owner, content).title(I.translate("New folder").get()).size(380, -1)
+                .confirmIf(I.translate("Create").get(), Icons.check(16, null), this::submit);
     }
 
     private void open() {
@@ -107,29 +100,25 @@ final class NewFolderDialog {
         });
     }
 
-    private void submit() {
+    private boolean submit() {
         if (submitted) {
-            return;
+            return true;
         }
         String requested = name.getText().strip();
         String problem = validate.apply(requested);
         if (problem != null) {
             error.setText(problem);
             name.requestFocusInWindow();
-            return;
+            return false;
         }
         submitted = true;
-        close();
         created.accept(parent.resolve(requested));
+        return true;
     }
 
     private void clearError() {
         if (!" ".equals(error.getText())) {
             error.setText(" ");
         }
-    }
-
-    private void close() {
-        dialog.close();
     }
 }

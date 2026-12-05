@@ -15,6 +15,7 @@ import java.awt.Color;
 import java.awt.Component;
 import java.awt.Cursor;
 import java.awt.Dimension;
+import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
@@ -24,8 +25,10 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.geom.Ellipse2D;
 import java.awt.geom.Line2D;
+import java.util.function.BooleanSupplier;
 
 import javax.swing.BorderFactory;
+import javax.swing.Icon;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JLayeredPane;
@@ -35,6 +38,8 @@ import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
 
+import kiss.I;
+import kiss.Variable;
 import laevatain.preference.Theme.Key;
 import laevatain.util.ThemedColor;
 
@@ -79,6 +84,20 @@ public final class ARXDialog {
 
     private final JPanel body = new JPanel(new BorderLayout());
 
+    private final JPanel panel = new JPanel(new BorderLayout(0, 12));
+
+    private final JPanel footer = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
+
+    private final ARXButton cancelButton = new ARXButton(I.translate("Cancel"), null, ARXButton.Variant.SECONDARY,
+            this::close).pill();
+
+    private final ARXButton confirmButton = new ARXButton(I.translate("OK"), null, ARXButton.Variant.PRIMARY,
+            this::acceptConfirmation).pill();
+
+    private BooleanSupplier confirmation = () -> true;
+
+    private boolean footerInstalled;
+
     private boolean closable = true;
 
     private int width = -1;
@@ -109,7 +128,6 @@ public final class ARXDialog {
         body.setOpaque(false);
         body.add(content, BorderLayout.CENTER);
 
-        JPanel panel = new JPanel(new BorderLayout(0, 12));
         panel.setOpaque(false);
         panel.setBorder(BorderFactory.createEmptyBorder(18, 20, 18, 20));
         panel.add(header, BorderLayout.NORTH);
@@ -202,6 +220,68 @@ public final class ARXDialog {
     /** @return the dialog's content component */
     public JComponent content() {
         return layer.content();
+    }
+
+    /**
+     * Adds the standard Cancel and OK buttons to the dialog. OK runs the action and then closes the
+     * dialog.
+     */
+    public ARXDialog confirm(Runnable action) {
+        return installFooter(true, I.translate("OK"), null, () -> {
+            action.run();
+            return true;
+        });
+    }
+
+    /**
+     * Adds the standard Cancel button and a confirm button with a custom label. The confirm button
+     * runs the action and then closes the dialog.
+     */
+    public ARXDialog confirm(String label, Icon icon, Runnable action) {
+        return installFooter(true, Variable.of(label), icon, () -> {
+            action.run();
+            return true;
+        });
+    }
+
+    /**
+     * Adds the standard Cancel button and a confirm button which closes the dialog only when the
+     * action returns true. Returning false keeps it open, e.g. while an input still needs fixing.
+     */
+    public ARXDialog confirmIf(String label, Icon icon, BooleanSupplier action) {
+        return installFooter(true, Variable.of(label), icon, action);
+    }
+
+    /** Adds a single OK button. OK runs the action and then closes the dialog. */
+    public ARXDialog acknowledge(Runnable action) {
+        return installFooter(false, I.translate("OK"), null, () -> {
+            action.run();
+            return true;
+        });
+    }
+
+    private ARXDialog installFooter(boolean showCancel, Variable<String> label, Icon icon, BooleanSupplier action) {
+        confirmation = action;
+        confirmButton.setText(label);
+        confirmButton.setIcon(icon);
+        cancelButton.setVisible(showCancel);
+        if (!footerInstalled) {
+            footerInstalled = true;
+            footer.setOpaque(false);
+            cancelButton.focusable(true);
+            confirmButton.focusable(true);
+            footer.add(cancelButton);
+            footer.add(confirmButton);
+            panel.add(footer, BorderLayout.SOUTH);
+            panel.revalidate();
+        }
+        return this;
+    }
+
+    private void acceptConfirmation() {
+        if (confirmation.getAsBoolean()) {
+            close();
+        }
     }
 
     /** The header is only worth its space when there is a title or a close button. */

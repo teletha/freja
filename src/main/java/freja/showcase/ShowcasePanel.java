@@ -408,22 +408,17 @@ public final class ShowcasePanel extends JPanel {
     }
 
     private void messageDialog(String title, String message, boolean confirm) {
-        ARXDialog[] holder = new ARXDialog[1];
-        JPanel content = transparent(new MigLayout("insets 4, gap 12", "[grow,fill]", "[][]"));
-        content.add(label(message, Theme.font(Font.PLAIN, 13), Theme.TEXT), "wrap");
+        JPanel content = transparent(new MigLayout("insets 4, gap 12", "[grow,fill]"));
+        content.add(label(message, Theme.font(Font.PLAIN, 13), Theme.TEXT));
 
-        JPanel actions = transparent(new MigLayout("insets 0, gap 10, align right", "[][]"));
+        ARXDialog dialog = new ARXDialog(this, content).title(title);
+        Runnable ok = () -> report("ダイアログ: OK を押しました");
         if (confirm) {
-            actions.add(new ARXButton("キャンセル", null, ARXButton.Variant.SECONDARY, () -> holder[0].close()).pill());
+            dialog.confirm(ok);
+        } else {
+            dialog.acknowledge(ok);
         }
-        actions.add(new ARXButton("OK", null, ARXButton.Variant.PRIMARY, () -> {
-            report("ダイアログ: OK を押しました");
-            holder[0].close();
-        }).pill());
-        content.add(actions, "growx");
-
-        holder[0] = new ARXDialog(this, content).title(title);
-        holder[0].show();
+        dialog.show();
     }
 
     private JComponent toastDemo() {
