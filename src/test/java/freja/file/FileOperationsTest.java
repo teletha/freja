@@ -19,6 +19,7 @@ import java.lang.foreign.Arena;
 import java.lang.foreign.SymbolLookup;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -37,6 +38,110 @@ class FileOperationsTest {
 
     @TempDir
     Path temporary;
+
+    @Test
+    void copiesEmptyDirectoryAndKeepsSource() throws Exception {
+        Path source = Files.createDirectory(temporary.resolve("test"));
+        Path target = Files.createDirectory(temporary.resolve("destination"));
+
+        Completion result = transfer(source, target, false);
+
+        assertNull(result.error.get());
+        assertEquals(1, result.doneCount.get());
+        assertTrue(Files.isDirectory(target.resolve("test")));
+        assertTrue(Files.isDirectory(source));
+    }
+
+    @Test
+    void copiesMultipleEmptyDirectories() throws Exception {
+        Path first = Files.createDirectory(temporary.resolve("first"));
+        Path second = Files.createDirectory(temporary.resolve("second"));
+        Path target = Files.createDirectory(temporary.resolve("destination"));
+        CountDownLatch done = new CountDownLatch(1);
+        AtomicReference<Exception> error = new AtomicReference<>();
+        new FileOperations().copy(List.of(first, second), target, false, new FileOperations.Listener() {
+            @Override
+            public void progress(psychopath.Progress progress) {}
+
+            @Override
+            public void done(Exception failure) {
+                error.set(failure);
+                done.countDown();
+            }
+        });
+        assertTrue(done.await(10, TimeUnit.SECONDS));
+        assertNull(error.get());
+        assertTrue(Files.isDirectory(target.resolve("first")));
+        assertTrue(Files.isDirectory(target.resolve("second")));
+    }
+
+    @Test
+    void copiesNestedEmptyDirectoriesAlongsideFiles() throws Exception {
+        Path source = Files.createDirectory(temporary.resolve("tree"));
+        Files.createDirectories(source.resolve("empty/nested"));
+        Files.writeString(source.resolve("note.txt"), "content");
+        Path target = Files.createDirectory(temporary.resolve("destination"));
+
+        Completion result = transfer(source, target, false);
+
+        assertNull(result.error.get());
+        assertTrue(Files.isDirectory(target.resolve("tree/empty/nested")));
+        assertEquals("content", Files.readString(target.resolve("tree/note.txt")));
+        assertTrue(Files.isDirectory(source.resolve("empty/nested")));
+    }
+
+    @Test
+    void movesEmptyDirectory() throws Exception {
+        Path source = Files.createDirectory(temporary.resolve("test"));
+        Path target = Files.createDirectory(temporary.resolve("destination"));
+
+        Completion result = transfer(source, target, true);
+
+        assertNull(result.error.get());
+        assertEquals(1, result.doneCount.get());
+        assertTrue(Files.isDirectory(target.resolve("test")));
+        assertFalse(Files.exists(source));
+    }
+
+    @Test
+    void movesNestedEmptyDirectoriesAlongsideFiles() throws Exception {
+        Path source = Files.createDirectory(temporary.resolve("tree"));
+        Files.createDirectories(source.resolve("empty/nested"));
+        Files.writeString(source.resolve("note.txt"), "content");
+        Path target = Files.createDirectory(temporary.resolve("destination"));
+
+        Completion result = transfer(source, target, true);
+
+        assertNull(result.error.get());
+        assertTrue(Files.isDirectory(target.resolve("tree/empty/nested")));
+        assertEquals("content", Files.readString(target.resolve("tree/note.txt")));
+        assertFalse(Files.exists(source));
+    }
+
+    private Completion transfer(Path source, Path target, boolean move) throws Exception {
+        CountDownLatch done = new CountDownLatch(1);
+        AtomicReference<Exception> error = new AtomicReference<>();
+        AtomicInteger doneCount = new AtomicInteger();
+        FileOperations.Listener listener = new FileOperations.Listener() {
+            @Override
+            public void progress(psychopath.Progress progress) {}
+
+            @Override
+            public void done(Exception failure) {
+                error.set(failure);
+                doneCount.incrementAndGet();
+                done.countDown();
+            }
+        };
+        FileOperations operations = new FileOperations();
+        if (move) {
+            operations.move(List.of(source), target, false, listener);
+        } else {
+            operations.copy(List.of(source), target, false, listener);
+        }
+        assertTrue(done.await(10, TimeUnit.SECONDS));
+        return new Completion(error, doneCount);
+    }
 
     @Test
     void extractsAllSevenZipEntries() throws Exception {

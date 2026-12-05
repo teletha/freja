@@ -52,7 +52,6 @@ import javax.swing.DefaultListModel;
 import javax.swing.Icon;
 import javax.swing.JButton;
 import javax.swing.JComponent;
-import javax.swing.JDialog;
 import javax.swing.JLabel;
 import javax.swing.JList;
 import javax.swing.JMenu;
@@ -60,7 +59,6 @@ import javax.swing.MenuSelectionManager;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JPopupMenu;
-import javax.swing.JProgressBar;
 import javax.swing.JScrollPane;
 import javax.swing.JSplitPane;
 import javax.swing.JViewport;
@@ -85,6 +83,7 @@ import com.formdev.flatlaf.util.SystemFileChooser.FileNameExtensionFilter;
 import com.formdev.flatlaf.util.UIScale;
 
 import freja.file.FileBrowser;
+import freja.file.FileClipboard;
 import freja.file.FileLocation;
 import freja.file.FileOperations;
 import freja.file.FileRename;
@@ -96,6 +95,7 @@ import freja.setting.FavoriteFolders;
 import freja.setting.WindowSettings;
 import freja.util.FileIcons;
 import freja.util.PathUtil;
+import laevatain.component.ARXToast;
 import kiss.I;
 import laevatain.action.ActionBindings;
 import laevatain.api.ComponentHelper;
@@ -272,6 +272,9 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
                 .bind(ActionId.FILE_SELECT_APP, () -> openSelectedExternally(true))
                 .bind(ActionId.FILE_RUN_AS_ADMIN, this::runSelectedAsAdministrator)
                 .bind(ActionId.FILE_COPY, () -> transfer(false))
+                .bind(ActionId.FILE_COPY_TO_CLIPBOARD, this::copyToClipboard)
+                .bind(ActionId.FILE_CUT_TO_CLIPBOARD, this::cutToClipboard)
+                .bind(ActionId.FILE_PASTE, this::pasteFromClipboard)
                 .bind(ActionId.FILE_MOVE, () -> transfer(true))
                 .bind(ActionId.FILE_RENAME, this::renameSelected)
                 .bind(ActionId.FILE_DELETE, this::deleteSelected)
@@ -283,7 +286,10 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         }
         for (JComponent list : List.of(table, contentList, tileList)) {
             REGISTRY.on(list, ActionSurface.FILE_MANAGER, JComponent.WHEN_FOCUSED, this::shortcutsActive)
-                    .bind(ActionId.FILE_OPEN, this::openSelected);
+                    .bind(ActionId.FILE_OPEN, this::openSelected)
+                    .bind(ActionId.FILE_COPY_TO_CLIPBOARD, this::copyToClipboard)
+                    .bind(ActionId.FILE_CUT_TO_CLIPBOARD, this::cutToClipboard)
+                    .bind(ActionId.FILE_PASTE, this::pasteFromClipboard);
         }
     }
 
@@ -736,6 +742,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
     private JPopupMenu folderMenu() {
         return ARXContextMenu.of(m -> {
             fileMenuItem(m, ActionId.FILE_NEW_FOLDER, Icons.of("mdi:folder-plus")).action(this::newFolder);
+            fileMenuItem(m, ActionId.FILE_PASTE, null).action(this::pasteFromClipboard);
             m.separator();
             fileMenuItem(m, ActionId.FILE_REFRESH, Icons.refresh()).action(this::refresh);
         });
@@ -774,6 +781,9 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
                 fileMenuItem(copy, ActionId.FILE_COPY_PATH, null).action(() -> copyPath(path, true));
             });
             fileMenuItem(m, ActionId.FILE_COPY, Icons.folder()).action(() -> transfer(false));
+            fileMenuItem(m, ActionId.FILE_COPY_TO_CLIPBOARD, Icons.clipboard()).action(this::copyToClipboard);
+            fileMenuItem(m, ActionId.FILE_CUT_TO_CLIPBOARD, null).action(this::cutToClipboard);
+            fileMenuItem(m, ActionId.FILE_PASTE, null).action(this::pasteFromClipboard);
             fileMenuItem(m, ActionId.FILE_MOVE, Icons.of("mdi:export"))
                     .action(() -> transfer(true));
             fileMenuItem(m, ActionId.FILE_RENAME, Icons.pencil()).action(this::renameSelected);
@@ -1001,6 +1011,111 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         }
     }
 
+    private void copyToClipboard() {
+        List<Path> paths = selectedPaths();
+        if (paths.isEmpty()) return;
+        if (paths.stream().anyMatch(path -> FileBrowser.archiveLocation(path) != null)) {
+            new ARXToast(this).show("アーカイブ内の項目はコピーできません。");
+            return;
+        }
+        try { FileClipboard.copy(java.awt.Toolkit.getDefaultToolkit().getSystemClipboard(), paths); }
+        catch (Exception e) { new ARXToast(this).show("クリップボードへコピーできませんでした。"); }
+    }
+
+    private void cutToClipboard() {
+        List<Path> paths = selectedPaths();
+        if (paths.isEmpty()) return;
+        if (paths.stream().anyMatch(path -> FileBrowser.archiveLocation(path) != null)) {
+            new ARXToast(this).show("アーカイブ内の項目は切り取りできません。");
+            return;
+        }
+        try { FileClipboard.cut(Toolkit.getDefaultToolkit().getSystemClipboard(), paths); }
+        catch (Exception e) { new ARXToast(this).show("クリップボードへ切り取りできませんでした。"); }
+    }
+
+    private void pasteFromClipboard() {
+        FileTab active = tabs.active();
+        if (active == null || !(active.current() instanceof FileLocation.Folder folder)) return;
+        Path target = folder.path();
+        if (FileBrowser.archiveLocation(target) != null) {
+            new ARXToast(this).show("アーカイブ内には貼り付けできません。");
+            return;
+        }
+        try {
+            var clipboard = Toolkit.getDefaultToolkit().getSystemClipboard();
+            var transferable = clipboard.getContents(null);
+            boolean cut = FileClipboard.isCut(transferable);
+            List<Path> sources = FileClipboard.read(transferable);
+            if (sources.isEmpty()) {
+                return;
+            }
+            boolean collision = false;
+            Path destination = target.toAbsolutePath().normalize();
+            if (!Files.isDirectory(target)) {
+                new ARXToast(this).show("貼り付け先フォルダがありません。");
+                return;
+            }
+            for (Path source : sources) {
+                if (!source.getFileSystem().equals(target.getFileSystem()) || !Files.exists(source)
+                        || source.getFileName() == null) {
+                    new ARXToast(this).show("コピー元のパスが無効です。");
+                    return;
+                }
+                Path normalized = source.toAbsolutePath().normalize();
+                Path output = destination.resolve(source.getFileName()).normalize();
+                if (normalized.equals(output) || normalized.equals(destination) || destination.startsWith(normalized)) {
+                    new ARXToast(this).show("コピー元またはその配下には貼り付けできません。");
+                    return;
+                }
+                if (FileBrowser.archiveLocation(source) != null) {
+                    new ARXToast(this).show("アーカイブ内の項目は貼り付けできません。");
+                    return;
+                }
+                if (Files.exists(output)) {
+                    collision = true;
+                }
+            }
+            boolean hasCollision = collision;
+            Runnable paste = () -> startClipboardPaste(sources, target, cut, clipboard, transferable);
+            if (hasCollision) {
+                new ARXDialog(this, new ARXLabel("同名の項目が既にあります。置換しますか？"))
+                        .title("ファイル操作").focusConfirmation().confirm(paste).show();
+            } else {
+                paste.run();
+            }
+        } catch (Exception e) {
+            new ARXToast(this).show("クリップボードにファイルがありません。");
+        }
+    }
+
+    private void startClipboardPaste(List<Path> sources, Path target, boolean cut,
+            java.awt.datatransfer.Clipboard clipboard, java.awt.datatransfer.Transferable transferable) {
+        FileOperations.Listener listener = showOperationProgress(cut ? "移動" : "コピー");
+        FileOperations.Listener completion = new FileOperations.Listener() {
+            @Override
+            public void progress(Progress progress) {
+                listener.progress(progress);
+            }
+
+            @Override
+            public void done(Exception error) {
+                listener.done(error);
+                if (error == null && cut) {
+                    try {
+                        FileClipboard.clearIfSame(clipboard, transferable);
+                    } catch (IllegalStateException ignored) {
+                        // Keep clipboard contents if the system clipboard is temporarily busy.
+                    }
+                }
+            }
+        };
+        if (cut) {
+            operations.move(sources, target, true, completion);
+        } else {
+            operations.copy(sources, target, true, completion);
+        }
+    }
+
     private void renameSelected() {
         List<FileRename.Item> items = selectedEntries().stream()
                 .map(entry -> new FileRename.Item(entry.path(), entry.directory())).toList();
@@ -1115,41 +1230,26 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
     }
 
     private FileOperations.Listener showOperationProgress(String title) {
-        JDialog progressDialog = new JDialog(SwingUtilities.getWindowAncestor(this), title, java.awt.Dialog.ModalityType.MODELESS);
-        JLabel progressLabel = new ARXLabel("準備中...");
-        JProgressBar progressBar = new JProgressBar(0, 100);
-        ARXFlexPanel body = new ARXFlexPanel().vertical().gap(8).padding(12);
-        body.setOpaque(true);
-        body.stretch(progressLabel);
-        body.fill(progressBar);
-        progressDialog.add(body);
-        progressDialog.pack();
-        progressDialog.setLocationRelativeTo(this);
-        progressDialog.setVisible(true);
+        ARXToast progressToast = new ARXToast(this);
+        progressToast.showProgress(title);
         return new FileOperations.Listener() {
             @Override
             public void progress(Progress progress) {
                 if (progress == null) {
-                    progressBar.setIndeterminate(true);
-                    progressLabel.setText("処理中...");
+                    progressToast.updateProgress(-1, "処理中...");
                     return;
                 }
-                progressBar.setIndeterminate(false);
                 long size = progress.totalSize;
                 int percent = size > 0 ? (int) (progress.completedSize() * 100 / size)
                         : (progress.totalFiles > 0 ? progress.completedFiles() * 100 / progress.totalFiles : 0);
-                progressBar.setValue(Math.max(0, Math.min(100, percent)));
-                progressLabel.setText(String.format(Locale.ROOT, "%1$d / %2$d  ·  %3$s / %4$s", progress
-                        .completedFiles(), progress.totalFiles, humanSize(progress.completedSize()), humanSize(size)));
+                String status = String.format(Locale.ROOT, "%1$d / %2$d  ·  %3$s / %4$s", progress
+                        .completedFiles(), progress.totalFiles, humanSize(progress.completedSize()), humanSize(size));
+                progressToast.updateProgress(Math.max(0, Math.min(100, percent)), status);
             }
 
             @Override
             public void done(Exception error) {
-                progressDialog.dispose();
-                if (error != null) {
-                    JOptionPane.showMessageDialog(FileManagerPanel.this, "操作に失敗しました: " + error
-                            .getMessage(), "ファイル", JOptionPane.ERROR_MESSAGE);
-                }
+                progressToast.completeProgress(error);
                 refresh();
                 listener.filesChanged();
             }

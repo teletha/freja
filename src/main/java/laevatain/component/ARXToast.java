@@ -156,6 +156,10 @@ public final class ARXToast {
 
     private boolean counted;
 
+    private JProgressBar manualProgressBar;
+
+    private JLabel manualStatus;
+
     /**
      * @param owner the component whose window hosts the toast
      */
@@ -297,6 +301,55 @@ public final class ARXToast {
         open(timeout);
     }
 
+    /** Shows a persistent progress toast updated by explicit callbacks. */
+    public void showProgress(String title) {
+        clearContent();
+        JPanel panel = content();
+        panel.add(caption(title == null ? "処理中" : title), "wrap");
+        manualProgressBar = new JProgressBar(0, 100);
+        manualProgressBar.setIndeterminate(true);
+        manualProgressBar.setStringPainted(true);
+        panel.add(manualProgressBar, "wrap, growx");
+        manualStatus = detail("準備中…");
+        panel.add(manualStatus, "wrap");
+        open(0);
+    }
+
+    /** Updates a manually controlled progress toast; a negative percentage is indeterminate. */
+    public void updateProgress(int percent, String status) {
+        if (manualProgressBar == null || manualStatus == null) {
+            return;
+        }
+        manualProgressBar.setIndeterminate(percent < 0);
+        if (percent >= 0) {
+            int value = Math.max(0, Math.min(100, percent));
+            manualProgressBar.setValue(value);
+            manualProgressBar.setString(value + "%");
+        }
+        manualStatus.setText(status == null ? "" : status);
+        layer.relayout();
+    }
+
+    /** Completes a manually controlled progress toast and dismisses it after existing notice timeouts. */
+    public void completeProgress(Exception error) {
+        if (manualProgressBar == null || manualStatus == null) {
+            return;
+        }
+        manualProgressBar.setIndeterminate(false);
+        if (error == null) {
+            manualProgressBar.setValue(100);
+            manualProgressBar.setString("100%");
+            manualStatus.setText("完了しました");
+            closeSoon(1400);
+        } else {
+            manualStatus.setText("失敗: " + (error.getMessage() == null ? "操作に失敗しました" : error.getMessage()));
+            closeSoon(3000);
+        }
+        layer.relayout();
+        manualProgressBar = null;
+        manualStatus = null;
+    }
+
     /** Shows progress for a worker, with a cancel button and automatic completion feedback. */
     public void show(SwingWorker<?, ?> worker, String title) {
         if (worker == null) {
@@ -423,6 +476,12 @@ public final class ARXToast {
 
     /** Removes the widgets of a previous notice so the panel can be reused. */
     private void clearContent() {
+        if (dismissTimer != null) {
+            dismissTimer.stop();
+            dismissTimer = null;
+        }
+        manualProgressBar = null;
+        manualStatus = null;
         content().removeAll();
     }
 

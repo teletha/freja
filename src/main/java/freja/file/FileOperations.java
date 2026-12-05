@@ -12,8 +12,13 @@ package freja.file;
 import java.awt.Desktop;
 import java.io.IOException;
 import java.nio.file.Files;
+import java.nio.file.FileVisitResult;
+import java.nio.file.LinkOption;
 import java.nio.file.Path;
+import java.nio.file.SimpleFileVisitor;
 import java.nio.file.StandardCopyOption;
+import java.nio.file.attribute.BasicFileAttributes;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.ExecutorService;
@@ -47,11 +52,41 @@ public final class FileOperations {
     });
 
     public void copy(List<Path> sources, Path target, boolean replace, Listener listener) {
-        run(listener, () -> sources(sources).trackCopyingTo(Locator.directory(target), conflict(replace)));
+        List<Path> requested = List.copyOf(sources);
+        List<Path> directories = new ArrayList<>();
+        run(listener, () -> {
+            try {
+                captureDirectories(requested, target, directories);
+            } catch (IOException e) {
+                throw new java.io.UncheckedIOException(e);
+            }
+            return sources(requested).trackCopyingTo(Locator.directory(target), conflict(replace));
+        }, () -> {
+            try {
+                restoreDirectories(directories, replace);
+            } catch (IOException e) {
+                throw new java.io.UncheckedIOException(e);
+            }
+        });
     }
 
     public void move(List<Path> sources, Path target, boolean replace, Listener listener) {
-        run(listener, () -> sources(sources).trackMovingTo(Locator.directory(target), conflict(replace)));
+        List<Path> requested = List.copyOf(sources);
+        List<Path> directories = new ArrayList<>();
+        run(listener, () -> {
+            try {
+                captureDirectories(requested, target, directories);
+            } catch (IOException e) {
+                throw new java.io.UncheckedIOException(e);
+            }
+            return sources(requested).trackMovingTo(Locator.directory(target), conflict(replace));
+        }, () -> {
+            try {
+                restoreDirectories(directories, replace);
+            } catch (IOException e) {
+                throw new java.io.UncheckedIOException(e);
+            }
+        });
     }
 
     public void delete(List<Path> sources, Listener listener) {
@@ -222,6 +257,12 @@ public final class FileOperations {
     }
 
     private void run(Listener listener, java.util.function.Supplier<kiss.Signal<Progress>> operation) {
+        run(listener, operation, () -> {
+        });
+    }
+
+    private void run(Listener listener, java.util.function.Supplier<kiss.Signal<Progress>> operation,
+            Runnable afterSuccess) {
         worker.execute(() -> {
             Exception[] failure = new Exception[1];
             try {
@@ -232,8 +273,56 @@ public final class FileOperations {
             } catch (Exception e) {
                 failure[0] = e;
             }
+            if (failure[0] == null) {
+                try {
+                    afterSuccess.run();
+                } catch (Exception e) {
+                    failure[0] = e;
+                }
+            }
             Exception error = failure[0];
             SwingUtilities.invokeLater(() -> listener.done(error));
         });
+    }
+
+    /**
+     * Psychopath removes empty directories during traversal. Capture the source directory layout
+     * before transfer (move may remove it), then restore it after a successful transfer.
+     */
+    private static void captureDirectories(List<Path> sources, Path target, List<Path> directories)
+            throws IOException {
+        for (Path source : sources) {
+            if (Files.isDirectory(source, LinkOption.NOFOLLOW_LINKS)) {
+                Path name = source.getFileName();
+                if (name == null) {
+                    continue;
+                }
+                Path destination = target.resolve(name);
+                Files.walkFileTree(source, new SimpleFileVisitor<>() {
+                    @Override
+                    public FileVisitResult preVisitDirectory(Path directory, BasicFileAttributes attributes) {
+                        directories.add(destination.resolve(source.relativize(directory)));
+                        return FileVisitResult.CONTINUE;
+                    }
+                });
+            }
+        }
+    }
+
+    private static void restoreDirectories(List<Path> directories, boolean replace) throws IOException {
+        List<Path> blocked = new ArrayList<>();
+        for (Path directory : directories) {
+            if (blocked.stream().anyMatch(directory::startsWith)) {
+                continue;
+            }
+            if (Files.exists(directory) && !Files.isDirectory(directory)) {
+                if (!replace) {
+                    blocked.add(directory);
+                    continue;
+                }
+                Files.delete(directory);
+            }
+            Files.createDirectories(directory);
+        }
     }
 }
