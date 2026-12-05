@@ -291,6 +291,11 @@ const root = {
 			"type": "Class"
 		},
 		{
+			"name": "ARXToast.Severity",
+			"packageName": "laevatain.component",
+			"type": "Enum"
+		},
+		{
 			"name": "ARXToast.Display",
 			"packageName": "laevatain.component",
 			"type": "Enum"
@@ -551,6 +556,11 @@ const root = {
 			"type": "Class"
 		},
 		{
+			"name": "SizeFormat",
+			"packageName": "freja.util",
+			"type": "Class"
+		},
+		{
 			"name": "ArchiveSettings",
 			"packageName": "freja.util",
 			"type": "Class"
@@ -764,6 +774,11 @@ const root = {
 			"name": "FileSettings",
 			"packageName": "freja.setting",
 			"type": "Class"
+		},
+		{
+			"name": "FileSettings.SizeUnit",
+			"packageName": "freja.setting",
+			"type": "Enum"
 		},
 		{
 			"name": "FavoriteFolders",

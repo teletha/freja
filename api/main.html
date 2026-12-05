@@ -19,10 +19,10 @@
 		<link href="https://cdn.jsdelivr.net/npm/ress@4.0.0/dist/ress.min.css" rel="stylesheet"/>
 		<link href="main.css" rel="stylesheet"/>
 	</head>
-	<body class="k">
-		<header class="X" date="2026-12-05">
-			<h1 class="Y"><a href="index.html"><code>Freja</code></a></h1>
-			<nav class="Z"><a href="api/main.html" id="API"><svg class="package">
+	<body class="AB">
+		<header class="s" date="2026-12-05">
+			<h1 class="J"><a href="index.html"><code>Freja</code></a></h1>
+			<nav class="M"><a href="api/main.html" id="API"><svg class="package">
 						<use href="main.svg#package"/>
 					</svg>
 				</a><a href="doc/changelog.html" id="Activity"><svg class="activity">
@@ -35,16 +35,16 @@
 						<use href="main.svg#github"/>
 					</svg>
 				</a></nav>
-			<div class="S"><a aria-label="Change color scheme" id="theme"><svg class="sun">
+			<div class="c"><a aria-label="Change color scheme" id="theme"><svg class="sun">
 						<use href="main.svg#sun"/>
 					</svg><svg class="moon">
 						<use href="main.svg#moon"/>
 					</svg>
 				</a></div>
 		</header>
-		<nav class="m"></nav>
-		<article class="f" id="Article">
-			<div class="g">
+		<nav class="BB"></nav>
+		<article class="q" id="Article">
+			<div class="GB">
 				<section class="A">
 					<h2>Freja API Overview</h2>
 					<p>This page provides a concise overview of the available APIs, including their purpose, key functionalities, and usage patterns. It serves as a starting point for developers to understand how to integrate and interact with the system effectively.</p>
@@ -546,6 +546,10 @@ tagged with them, e.g. 【旅行】(２０２４) 写真 yields 旅行 and 2024.
 								<td>Path normalization helpers shared by the database and the scanner.</td>
 							</tr>
 							<tr>
+								<td><code><a href="api/freja.util.SizeFormat.html">SizeFormat</a></code></td>
+								<td>Formats byte counts with the unit step chosen in the file settings.</td>
+							</tr>
+							<tr>
 								<td><code><a href="api/freja.util.ArchiveSettings.html">ArchiveSettings</a></code></td>
 								<td>The user&apos;s preference for indexing images inside ZIP and 7z containers.</td>
 							</tr>
@@ -724,6 +728,10 @@ below the archive and all reads of the original bytes go through #read(Photo).</
 						<h4>🛠️ Enum</h4>
 						<table>
 							<tr>
+								<td><code><a href="api/laevatain.component.ARXToast.Severity.html">ARXToast.Severity</a></code></td>
+								<td>The kind of notice; chooses its icon, accent colour and default title.</td>
+							</tr>
+							<tr>
 								<td><code><a href="api/laevatain.component.ARXToast.Display.html">ARXToast.Display</a></code></td>
 								<td>Where a notice is shown: inside the app window, or on one of the display edges.</td>
 							</tr>
@@ -793,6 +801,10 @@ variants for small sizes and HiDPI screens instead of shrinking a single 128px b
 							<tr>
 								<td><code><a href="api/freja.file.FileRename.Scope.html">FileRename.Scope</a></code></td>
 								<td>no description</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/freja.setting.FileSettings.SizeUnit.html">FileSettings.SizeUnit</a></code></td>
+								<td>Whether size units step up at 1024 (binary) or 1000 (decimal).</td>
 							</tr>
 							<tr>
 								<td><code><a href="api/freja.media.PhotoFilter.SortOrder.html">PhotoFilter.SortOrder</a></code></td>
@@ -934,8 +946,8 @@ carry a short id, IntelliJ themes their look and feel class name.</td>
 				</section>
 			</div>
 		</article>
-		<aside class="n"></aside>
-		<footer class="l">
+		<aside class="y"></aside>
+		<footer class="k">
 			<p>Powered by <a href="https://github.com/teletha/evergarden" target="_">Evergarden</a></p>
 		</footer>
 	</body>
