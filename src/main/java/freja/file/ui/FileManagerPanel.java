@@ -267,6 +267,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
                 .bind(ActionId.FILE_REFRESH, () -> refresh())
                 .bind(ActionId.FILE_ADD_TAB, this::addTab)
                 .bind(ActionId.FILE_NEW_FOLDER, this::newFolder)
+                .bind(ActionId.FILE_NEW_FILE, this::newFile)
                 .bind(ActionId.FILE_TOGGLE_FAVORITE, this::toggleSelectedFavorites)
                 .bind(ActionId.FILE_COPY_NAME, () -> copySelectedPath(false))
                 .bind(ActionId.FILE_COPY_PATH, () -> copySelectedPath(true))
@@ -524,6 +525,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         bar.add(Box.createHorizontalStrut(12));
         fileActions = List.of(
                 toolbarButton(ActionId.FILE_NEW_FOLDER, Icons.of("mdi:folder-plus"), this::newFolder),
+                toolbarButton(ActionId.FILE_NEW_FILE, Icons.of("mdi:file-plus"), this::newFile),
                 toolbarButton(ActionId.FILE_COPY, Icons.clipboard(), () -> transfer(false)),
                 toolbarButton(ActionId.FILE_MOVE, Icons.of("mdi:export"), () -> transfer(true)),
                 toolbarButton(ActionId.FILE_RENAME, Icons.pencil(), this::renameSelected),
@@ -744,6 +746,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
     private JPopupMenu folderMenu() {
         return ARXContextMenu.of(m -> {
             fileMenuItem(m, ActionId.FILE_NEW_FOLDER, Icons.of("mdi:folder-plus")).action(this::newFolder);
+            fileMenuItem(m, ActionId.FILE_NEW_FILE, Icons.of("mdi:file-plus")).action(this::newFile);
             fileMenuItem(m, ActionId.FILE_PASTE, null).action(this::pasteFromClipboard);
             m.separator();
             fileMenuItem(m, ActionId.FILE_REFRESH, Icons.refresh()).action(this::refresh);
@@ -777,6 +780,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
             });
             m.separator();
             fileMenuItem(m, ActionId.FILE_NEW_FOLDER, Icons.of("mdi:folder-plus")).action(this::newFolder);
+            fileMenuItem(m, ActionId.FILE_NEW_FILE, Icons.of("mdi:file-plus")).action(this::newFile);
             m.separator();
             m.menu(I.translate("Copy path"), Icons.clipboard(), copy -> {
                 fileMenuItem(copy, ActionId.FILE_COPY_NAME, null).action(() -> copyPath(path, false));
@@ -1177,20 +1181,54 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
             new ARXToast(this).show("アーカイブ内にはフォルダを作成できません。");
             return;
         }
-        NewFolderDialog.show(this, parent, uniqueFolderName(parent), FileManagerPanel::folderNameProblem,
-                (targets, completed) -> operations.createDirectories(targets, error -> {
+        NewItemDialog.show(this, parent, NewItemDialog.Kind.FOLDER, uniqueFolderName(parent),
+                FileManagerPanel::folderNameProblem, (targets, completed) -> operations.createDirectories(targets, error -> {
                     if (error == null) {
-                        Path selection = targets.stream()
-                                .filter(target -> parent.equals(target.getParent()))
-                                .findFirst().orElse(null);
-                        if (selection == null) {
-                            refresh();
-                        } else {
-                            refresh(FileBrowser.displayPath(selection));
-                        }
+                        selectCreated(parent, targets);
                     }
                     completed.accept(error);
                 }));
+    }
+
+    /** Creates an empty file in the current directory and selects it once it appears. */
+    private void newFile() {
+        FileTab active = tabs.active();
+        if (active == null || !(active.current() instanceof FileLocation.Folder folder)) {
+            return;
+        }
+        Path parent = folder.path();
+        if (FileBrowser.archiveLocation(parent) != null) {
+            new ARXToast(this).show("アーカイブ内にはファイルを作成できません。");
+            return;
+        }
+        NewItemDialog.show(this, parent, NewItemDialog.Kind.FILE, uniqueFileName(parent),
+                FileManagerPanel::folderNameProblem, (targets, completed) -> operations.createFiles(targets, error -> {
+                    if (error == null) {
+                        selectCreated(parent, targets);
+                    }
+                    completed.accept(error);
+                }));
+    }
+
+    private void selectCreated(Path parent, List<Path> targets) {
+        Path selection = targets.stream()
+                .filter(target -> parent.equals(target.getParent()))
+                .findFirst().orElse(null);
+        if (selection == null) {
+            refresh();
+        } else {
+            refresh(FileBrowser.displayPath(selection));
+        }
+    }
+
+    private static String uniqueFileName(Path parent) {
+        String base = I.translate("New file").get();
+        String extension = ".txt";
+        String name = base + extension;
+        for (int suffix = 2; Files.exists(parent.resolve(name)); suffix++) {
+            name = base + " (" + suffix + ")" + extension;
+        }
+        return name;
     }
 
     private static String uniqueFolderName(Path parent) {

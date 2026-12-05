@@ -42,12 +42,17 @@ import laevatain.preference.Icons;
 import laevatain.preference.Theme;
 import net.miginfocom.swing.MigLayout;
 
-/** The ARX-styled prompt used to name one or more new folders inside the file manager window. */
-final class NewFolderDialog {
+/** The ARX-styled prompt used to name one or more new folders or files in the file manager. */
+final class NewItemDialog {
 
-    /** Creates the requested directory paths and reports the first failure, if any. */
+    /** What the dialog creates. */
+    enum Kind {
+        FOLDER, FILE
+    }
+
+    /** Creates the requested paths and reports the first failure, if any. */
     interface Creator {
-        void create(List<Path> directories, Consumer<Exception> completed);
+        void create(List<Path> targets, Consumer<Exception> completed);
     }
 
     private final ARXDialog dialog;
@@ -72,6 +77,8 @@ final class NewFolderDialog {
 
     private final Path parent;
 
+    private final Kind kind;
+
     private final Function<String, String> validate;
 
     private final Creator creator;
@@ -82,19 +89,21 @@ final class NewFolderDialog {
 
     /**
      * @param owner the component whose window hosts the overlay
-     * @param parent the directory the folders are created in
+     * @param parent the directory the items are created in
+     * @param kind whether to create folders or empty files
      * @param initialName the name shown and selected when the dialog opens
      * @param validate returns a problem message for one path segment, or null when it is valid
      * @param creator creates all target paths and reports completion
      */
-    static void show(Component owner, Path parent, String initialName, Function<String, String> validate,
-            Creator creator) {
-        new NewFolderDialog(owner, parent, initialName, validate, creator).open();
+    static void show(Component owner, Path parent, Kind kind, String initialName,
+            Function<String, String> validate, Creator creator) {
+        new NewItemDialog(owner, parent, kind, initialName, validate, creator).open();
     }
 
-    private NewFolderDialog(Component owner, Path parent, String initialName, Function<String, String> validate,
-            Creator creator) {
+    private NewItemDialog(Component owner, Path parent, Kind kind, String initialName,
+            Function<String, String> validate, Creator creator) {
         this.parent = parent;
+        this.kind = kind;
         this.validate = validate;
         this.creator = creator;
 
@@ -132,7 +141,7 @@ final class NewFolderDialog {
 
         JPanel nameHeader = new JPanel(new MigLayout("insets 0, fillx", "[grow,fill][]"));
         nameHeader.setOpaque(false);
-        nameHeader.add(new ARXLabel(I.translate("Folder name")));
+        nameHeader.add(new ARXLabel(I.translate(kind == Kind.FILE ? "File name" : "Folder name")));
         nameHeader.add(batchToggle);
 
         content.setOpaque(false);
@@ -144,7 +153,8 @@ final class NewFolderDialog {
         content.add(summary, "growx, wmin 0, gapbottom -2");
         content.add(error, "growx, wmin 0, hmin 18");
 
-        dialog = new ARXDialog(owner, content).title(I.translate("New folder").get()).size(520, -1)
+        dialog = new ARXDialog(owner, content).title(I.translate(kind == Kind.FILE ? "New file" : "New folder").get())
+                .size(520, -1)
                 .confirmIf(I.translate("Create").get(), Icons.check(16, null), this::submit);
         name.addActionListener(event -> dialog.acceptConfirmation());
         batch.getInputMap().put(KeyStroke.getKeyStroke(KeyEvent.VK_ENTER, InputEvent.CTRL_DOWN_MASK), "create");
@@ -168,7 +178,11 @@ final class NewFolderDialog {
         boolean multiple = batchToggle.isSelected();
         name.setVisible(!multiple);
         batchScroll.setVisible(multiple);
-        hint.setText(multiple ? "1行に1つ。 / で階層を作成。Ctrl+Enterで作成" : "Enterで作成");
+        hint.setText(multiple
+                ? kind == Kind.FILE
+                        ? "1行に1つ。 / で階層を指定。Ctrl+Enterで作成"
+                        : "1行に1つ。 / で階層を作成。Ctrl+Enterで作成"
+                : "Enterで作成");
         content.revalidate();
         dialog.relayout();
         SwingUtilities.invokeLater(this::focusInput);
@@ -198,7 +212,7 @@ final class NewFolderDialog {
             return false;
         }
         if (inputText().isBlank()) {
-            error.setText("フォルダ名を入力してください。");
+            error.setText(kind == Kind.FILE ? "ファイル名を入力してください。" : "フォルダ名を入力してください。");
             focusInput();
             return false;
         }
@@ -217,7 +231,7 @@ final class NewFolderDialog {
             focusInput();
             return false;
         }
-        if (newDirectories.isEmpty()) {
+        if (newDirectories.isEmpty() && kind == Kind.FOLDER) {
             error.setText("作成するフォルダがありません。");
             focusInput();
             return false;
@@ -262,7 +276,10 @@ final class NewFolderDialog {
                     newDirectories.add(current);
                 }
             }
-            if (!multiple && Files.exists(target)) {
+            if (!multiple && Files.exists(target) && kind == Kind.FOLDER) {
+                return "同名の項目が既に存在します。";
+            }
+            if (kind == Kind.FILE && Files.exists(target)) {
                 return "同名の項目が既に存在します。";
             }
         }
@@ -304,7 +321,7 @@ final class NewFolderDialog {
             targets.add(target.normalize());
         }
         if (targets.isEmpty()) {
-            throw problem(multiple, 0, "フォルダ名を入力してください。");
+            throw problem(multiple, 0, kind == Kind.FILE ? "ファイル名を入力してください。" : "フォルダ名を入力してください。");
         }
         return List.copyOf(new LinkedHashSet<>(targets));
     }

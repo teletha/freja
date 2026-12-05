@@ -165,6 +165,28 @@ public final class FileOperations {
         });
     }
 
+    /** Creates empty files, including any missing parent directories. */
+    public void createFiles(List<Path> files, Consumer<Exception> completed) {
+        List<Path> requested = List.copyOf(files);
+        worker.execute(() -> {
+            Exception failure = null;
+            for (Path file : requested) {
+                try {
+                    Files.createDirectories(file.getParent());
+                    Files.createFile(file);
+                } catch (Exception e) {
+                    if (failure == null) {
+                        failure = e;
+                    } else {
+                        failure.addSuppressed(e);
+                    }
+                }
+            }
+            Exception error = failure;
+            SwingUtilities.invokeLater(() -> completed.accept(error));
+        });
+    }
+
     /** Writes the selected paths into a ZIP archive. */
     public void pack(List<Path> sources, Path archive, Listener listener) {
         run(listener, () -> {

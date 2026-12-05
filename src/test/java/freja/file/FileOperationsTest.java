@@ -58,6 +58,24 @@ class FileOperationsTest {
     }
 
     @Test
+    void createsEmptyFilesAndParentDirectories() throws Exception {
+        Path first = temporary.resolve("docs/readme.txt");
+        Path second = temporary.resolve("images/photo.png");
+        CountDownLatch done = new CountDownLatch(1);
+        AtomicReference<Exception> error = new AtomicReference<>();
+        new FileOperations().createFiles(List.of(first, second), failure -> {
+            error.set(failure);
+            done.countDown();
+        });
+        assertTrue(done.await(10, TimeUnit.SECONDS));
+        assertNull(error.get());
+        assertTrue(Files.isRegularFile(first));
+        assertTrue(Files.isRegularFile(second));
+        assertEquals(0, Files.size(first));
+        assertEquals(0, Files.size(second));
+    }
+
+    @Test
     void copiesToExplicitNamesAndPreservesDirectories() throws Exception {
         Path file = Files.writeString(temporary.resolve("report.txt"), "report");
         Path folder = Files.createDirectory(temporary.resolve("photos"));

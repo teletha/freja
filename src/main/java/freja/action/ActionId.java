@@ -40,6 +40,7 @@ public enum ActionId implements ActionDefinition {
     FILE_OPEN(ActionCategory.FILE, ActionSurface.FILE_MANAGER, "Open", "ENTER"),
     FILE_ADD_TAB(ActionCategory.FILE, ActionSurface.FILE_MANAGER, "Add folder as a tab"),
     FILE_NEW_FOLDER(ActionCategory.FILE, ActionSurface.FILE_MANAGER, "New folder", "K"),
+    FILE_NEW_FILE(ActionCategory.FILE, ActionSurface.FILE_MANAGER, "New file", "shift K"),
     FILE_TOGGLE_FAVORITE(ActionCategory.FILE, ActionSurface.FILE_MANAGER, "Add to favorites"),
     FILE_COPY_NAME(ActionCategory.FILE, ActionSurface.FILE_MANAGER, "Copy file name"),
     FILE_COPY_PATH(ActionCategory.FILE, ActionSurface.FILE_MANAGER, "Copy full path"),
