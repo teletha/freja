@@ -102,6 +102,7 @@ import laevatain.api.ComponentHelper;
 import laevatain.component.ARXButton;
 import laevatain.component.ARXComboBox;
 import laevatain.component.ARXContextMenu;
+import laevatain.component.ARXDialog;
 import laevatain.component.ARXFileChooser;
 import laevatain.component.ARXFlexPanel;
 import laevatain.component.ARXLabel;
@@ -203,6 +204,8 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
 
     private List<JButton> fileActions = List.of();
 
+    private ARXDialog deleteConfirmation;
+
     private final DefaultListModel<FileBrowser.Entry> entryListModel = new DefaultListModel<>();
 
     private final ARXList<FileBrowser.Entry> contentList = new ARXList<>(entryListModel);
@@ -291,6 +294,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
     private boolean shortcutsActive() {
         Component focus = KeyboardFocusManager.getCurrentKeyboardFocusManager().getFocusOwner();
         return isShowing() && !(focus instanceof JTextComponent) && !table.isEditing()
+                && (deleteConfirmation == null || !deleteConfirmation.content().isShowing())
                 && MenuSelectionManager.defaultManager().getSelectedPath().length == 0;
     }
 
@@ -1072,12 +1076,11 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         if (paths.isEmpty()) {
             return;
         }
-        int confirm = JOptionPane
-                .showConfirmDialog(this, paths.size() + " 件を削除しますか？", "削除", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
-        if (confirm != JOptionPane.YES_OPTION) {
-            return;
-        }
-        operations.delete(paths, showOperationProgress("削除"));
+        ARXLabel message = new ARXLabel(paths.size() + " 件を削除しますか？");
+        deleteConfirmation = new ARXDialog(this, message).title("削除").focusConfirmation()
+                .confirm("削除", Icons.foreground("mdi:trash-can", 16),
+                        () -> operations.delete(paths, showOperationProgress("削除")));
+        deleteConfirmation.show();
     }
 
     private void packSelected() {

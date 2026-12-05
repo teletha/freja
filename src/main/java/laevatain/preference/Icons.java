@@ -154,6 +154,16 @@ public final class Icons {
         return load(iconifyName, size, null);
     }
 
+    /** Loads a monochrome icon that follows the foreground of the component painting it. */
+    public static Icon foreground(String iconifyName, int size) {
+        Icon icon = of(iconifyName, size, Theme.TEXT);
+        if (icon instanceof FlatSVGIcon svg) {
+            svg.setColorFilter(new FlatSVGIcon.ColorFilter((component, color) ->
+                    component == null ? Theme.TEXT : component.getForeground()));
+        }
+        return icon;
+    }
+
     private static Icon load(String iconifyName, int size, Color color) {
         if (iconifyName == null) {
             return fallback(size, color);

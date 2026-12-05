@@ -59,7 +59,7 @@ public enum ActionId implements ActionDefinition {
     FILE_COPY(ActionCategory.FILE, ActionSurface.FILE_MANAGER, "Copy to folder…", "C"),
     FILE_MOVE(ActionCategory.FILE, ActionSurface.FILE_MANAGER, "Move selected items", "M"),
     FILE_RENAME(ActionCategory.FILE, ActionSurface.FILE_MANAGER, "Rename", "R"),
-    FILE_DELETE(ActionCategory.FILE, ActionSurface.FILE_MANAGER, "Delete"),
+    FILE_DELETE(ActionCategory.FILE, ActionSurface.FILE_MANAGER, "Delete", "D"),
     FILE_COMPRESS(ActionCategory.FILE, ActionSurface.FILE_MANAGER, "Compress to ZIP", "P"),
     FILE_EXTRACT(ActionCategory.FILE, ActionSurface.FILE_MANAGER, "Extract here", "U"),
 

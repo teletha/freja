@@ -21,12 +21,15 @@ import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
 import java.awt.RenderingHints;
+import java.awt.event.ActionEvent;
+import java.awt.event.KeyEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.geom.Ellipse2D;
 import java.awt.geom.Line2D;
 import java.util.function.BooleanSupplier;
 
+import javax.swing.AbstractAction;
 import javax.swing.BorderFactory;
 import javax.swing.Icon;
 import javax.swing.JComponent;
@@ -34,6 +37,7 @@ import javax.swing.JLabel;
 import javax.swing.JLayeredPane;
 import javax.swing.JPanel;
 import javax.swing.JRootPane;
+import javax.swing.KeyStroke;
 import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
@@ -88,15 +92,16 @@ public final class ARXDialog {
 
     private final JPanel footer = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
 
-    private final ARXButton cancelButton = new ARXButton(I.translate("Cancel"), null, ARXButton.Variant.SECONDARY,
-            this::close).pill();
+    private final ARXButton cancelButton = new ARXButton(I.translate("Cancel"), null, ARXButton.Variant.SECONDARY, this::close).pill();
 
-    private final ARXButton confirmButton = new ARXButton(I.translate("OK"), null, ARXButton.Variant.PRIMARY,
-            this::acceptConfirmation).pill();
+    private final ARXButton confirmButton = new ARXButton(I.translate("OK"), null, ARXButton.Variant.PRIMARY, this::acceptConfirmation)
+            .pill();
 
     private BooleanSupplier confirmation = () -> true;
 
     private boolean footerInstalled;
+
+    private boolean focusConfirmation;
 
     private boolean closable = true;
 
@@ -140,8 +145,6 @@ public final class ARXDialog {
                 .duration(220, 150)
                 .easing(ARXLayer.Easing.EASE_OUT_QUART, ARXLayer.Easing.EASE_IN_QUART)
                 .animateDistance(0, 8)
-                .scale(0.96f)
-                .scaleOrigin(0.5f, 0.5f)
                 .round(28)
                 .shadow(ARXLayer.Shadow.LARGE)
                 .background(ThemedColor.of(Key.SURFACE, ThemedColor.of(BACKGROUND_KEY, BACKGROUND_FALLBACK)))
@@ -197,9 +200,22 @@ public final class ARXDialog {
         return this;
     }
 
+    /** Focuses the confirm button rather than Cancel when the dialog opens. */
+    public ARXDialog focusConfirmation() {
+        focusConfirmation = true;
+        return this;
+    }
+
     /** Opens the dialog. */
     public void show() {
+        if (isShowing()) {
+            return;
+        }
         layer.show();
+        if (footerInstalled && isShowing()) {
+            ARXButton initialFocus = focusConfirmation || !cancelButton.isVisible() ? confirmButton : cancelButton;
+            initialFocus.requestFocusInWindow();
+        }
     }
 
     /** Closes the dialog with its close animation. */
@@ -268,8 +284,9 @@ public final class ARXDialog {
         if (!footerInstalled) {
             footerInstalled = true;
             footer.setOpaque(false);
-            cancelButton.focusable(true);
-            confirmButton.focusable(true);
+            panel.setFocusCycleRoot(true);
+            enableFooterKeys(cancelButton, KeyEvent.VK_RIGHT, confirmButton);
+            enableFooterKeys(confirmButton, KeyEvent.VK_LEFT, cancelButton);
             footer.add(cancelButton);
             footer.add(confirmButton);
             panel.add(footer, BorderLayout.SOUTH);
@@ -278,8 +295,30 @@ public final class ARXDialog {
         return this;
     }
 
-    private void acceptConfirmation() {
-        if (confirmation.getAsBoolean()) {
+    private static void enableFooterKeys(ARXButton button, int direction, ARXButton otherButton) {
+        button.setFocusable(true);
+        var keys = button.getInputMap(JComponent.WHEN_FOCUSED);
+        keys.put(KeyStroke.getKeyStroke(KeyEvent.VK_ENTER, 0, true), "activate");
+        keys.put(KeyStroke.getKeyStroke(direction, 0), "switchButton");
+        button.getActionMap().put("activate", new AbstractAction() {
+            @Override
+            public void actionPerformed(ActionEvent event) {
+                button.doClick(0);
+            }
+        });
+        button.getActionMap().put("switchButton", new AbstractAction() {
+            @Override
+            public void actionPerformed(ActionEvent event) {
+                if (otherButton.isVisible()) {
+                    otherButton.requestFocusInWindow();
+                }
+            }
+        });
+    }
+
+    /** Runs the confirm button's action for an open dialog, closing it if the action succeeds. */
+    public void acceptConfirmation() {
+        if (isShowing() && footerInstalled && confirmation.getAsBoolean()) {
             close();
         }
     }

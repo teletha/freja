@@ -165,7 +165,7 @@ public final class ARXLayer {
 
     private Shadow shadow = Shadow.NONE;
 
-    private float scale = 0.96f;
+    private float scale = 1f;
 
     private float originX = 0.5f;
 

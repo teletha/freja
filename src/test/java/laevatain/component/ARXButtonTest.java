@@ -16,6 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.awt.Color;
 import java.awt.Insets;
 import java.awt.event.MouseEvent;
+import java.awt.event.FocusEvent;
 import java.awt.image.BufferedImage;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -32,6 +33,33 @@ import com.formdev.flatlaf.FlatLightLaf;
 import laevatain.preference.Theme;
 
 class ARXButtonTest {
+
+    @Test
+    void usesNeutralRestingAndPrimaryFocusedFillsForEveryVariant() throws Exception {
+        var previousLaf = UIManager.getLookAndFeel();
+        Map<String, Object> previousDefaults = new LinkedHashMap<>();
+        try {
+            SwingUtilities.invokeAndWait(() -> {
+                FlatLightLaf.setup();
+                previousDefaults.put("Button.background", UIManager.put("Button.background", Color.GRAY));
+                previousDefaults.put("Button.defaultBackground", UIManager.put("Button.defaultBackground", Color.BLUE));
+                previousDefaults.put(Theme.Key.BUTTON_PADDING, UIManager.put(Theme.Key.BUTTON_PADDING, new Insets(7, 6, 7, 6)));
+                for (ARXButton.Variant variant : ARXButton.Variant.values()) {
+                    FocusableButton button = new FocusableButton(variant);
+                    assertEquals(Color.GRAY, button.getBackground(), variant + " resting fill");
+                    button.focused = true;
+                    button.fireFocusEvent(FocusEvent.FOCUS_GAINED);
+                    assertEquals(Color.BLUE, button.getBackground(), variant + " focused fill");
+                    button.focused = false;
+                    button.fireFocusEvent(FocusEvent.FOCUS_LOST);
+                    assertEquals(Color.GRAY, button.getBackground(), variant + " focus-lost fill");
+                }
+            });
+        } finally {
+            previousDefaults.forEach(UIManager::put);
+            UIManager.setLookAndFeel(previousLaf);
+        }
+    }
 
     @Test
     void paintsDistinctFillsAfterSwitchingBetweenLightAndDarkSurfaces() throws Exception {
@@ -87,5 +115,29 @@ class ARXButtonTest {
             graphics.dispose();
         }
         return new Color(image.getRGB(8, button.getHeight() / 2));
+    }
+
+    private static final class FocusableButton extends ARXButton {
+        private boolean focused;
+
+        private FocusableButton(Variant variant) {
+            super("Action", null, variant, () -> {});
+        }
+
+        @Override
+        public boolean isFocusOwner() {
+            return focused;
+        }
+
+        private void fireFocusEvent(int id) {
+            FocusEvent event = new FocusEvent(this, id);
+            for (var listener : getFocusListeners()) {
+                if (id == FocusEvent.FOCUS_GAINED) {
+                    listener.focusGained(event);
+                } else {
+                    listener.focusLost(event);
+                }
+            }
+        }
     }
 }

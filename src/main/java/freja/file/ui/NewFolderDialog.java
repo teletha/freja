@@ -62,7 +62,6 @@ final class NewFolderDialog {
         this.validate = validate;
         this.created = created;
         name.setText(initialName);
-        name.addActionListener(event -> submit());
         name.getDocument().addDocumentListener(new DocumentListener() {
             @Override
             public void insertUpdate(DocumentEvent event) {
@@ -90,6 +89,7 @@ final class NewFolderDialog {
 
         dialog = new ARXDialog(owner, content).title(I.translate("New folder").get()).size(380, -1)
                 .confirmIf(I.translate("Create").get(), Icons.check(16, null), this::submit);
+        name.addActionListener(event -> dialog.acceptConfirmation());
     }
 
     private void open() {

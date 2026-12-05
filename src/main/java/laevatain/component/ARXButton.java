@@ -128,6 +128,17 @@ public class ARXButton extends JButton implements ComponentHelper<ARXButton>, Bu
             hovering = false;
             applyStyle();
         });
+        addFocusListener(new java.awt.event.FocusAdapter() {
+            @Override
+            public void focusGained(java.awt.event.FocusEvent event) {
+                applyStyle();
+            }
+
+            @Override
+            public void focusLost(java.awt.event.FocusEvent event) {
+                applyStyle();
+            }
+        });
         addHierarchyListener(event -> {
             if ((event.getChangeFlags() & HierarchyEvent.PARENT_CHANGED) != 0) {
                 applyStyle();
@@ -157,6 +168,8 @@ public class ARXButton extends JButton implements ComponentHelper<ARXButton>, Bu
     /** Makes the button fully rounded with the given minimum width in pixels. */
     public ARXButton pill(int minWidth) {
         horizontalPadding = PILL_HORIZONTAL_PADDING;
+        // Let the dialog surface show through outside the rounded button fill.
+        setOpaque(false);
         arc(PILL_ARC);
         return minWidth(minWidth);
     }
@@ -266,8 +279,16 @@ public class ARXButton extends JButton implements ComponentHelper<ARXButton>, Bu
     }
 
     private Color fillAgainst(Color surface) {
+        if (!selected && isFocusOwner()) {
+            Color primary = color("Button.defaultBackground", "Button.background");
+            return backgroundForSurface(primary, surface, RESTING_CONTRAST);
+        }
         if (blendWithParent && !selected && !hovering) {
             return surface;
+        }
+        if (!selected && !hovering) {
+            return backgroundForSurface(color("Button.background", "Button.background"), surface,
+                    neutralContrast(BUTTON_NEUTRAL_RESTING_CONTRAST, RESTING_CONTRAST));
         }
         double restingContrast = neutralContrast(BUTTON_NEUTRAL_RESTING_CONTRAST, RESTING_CONTRAST);
         double minimum = hovering ? neutralContrast(BUTTON_NEUTRAL_HOVER_CONTRAST, HOVER_CONTRAST) : restingContrast;
@@ -282,8 +303,7 @@ public class ARXButton extends JButton implements ComponentHelper<ARXButton>, Bu
     }
 
     private double neutralContrast(String key, double fallback) {
-        if (!selected && (variant == Variant.SECONDARY || variant == Variant.DANGER)
-                && UIManager.get(key) instanceof Number contrast) {
+        if (!selected && UIManager.get(key) instanceof Number contrast) {
             return contrast.doubleValue();
         }
         return fallback;
@@ -294,7 +314,7 @@ public class ARXButton extends JButton implements ComponentHelper<ARXButton>, Bu
             return color(hover ? BUTTON_SELECTED_HOVER_BACKGROUND : BUTTON_SELECTED_BACKGROUND, BUTTON_TINTED_BACKGROUND);
         }
         if (variant == Variant.PRIMARY) {
-            return color(hover ? "Button.defaultHoverBackground" : "Button.defaultBackground", "Button.background");
+            return color(hover ? "Button.hoverBackground" : "Button.background", "Button.background");
         }
         if (variant == Variant.TINTED) {
             return color(hover ? BUTTON_TINTED_HOVER_BACKGROUND : BUTTON_TINTED_BACKGROUND, "Button.background");
@@ -309,6 +329,12 @@ public class ARXButton extends JButton implements ComponentHelper<ARXButton>, Bu
     private Color foreground() {
         if (selected) {
             return color(BUTTON_SELECTED_FOREGROUND, BUTTON_TINTED_FOREGROUND);
+        }
+        if (isFocusOwner()) {
+            return color("Button.defaultForeground", "Button.foreground");
+        }
+        if (!hovering && variant != Variant.DANGER) {
+            return color("Button.foreground", "Button.foreground");
         }
         if (variant == Variant.DANGER) {
             return color("Component.error.borderColor", "Button.foreground");
