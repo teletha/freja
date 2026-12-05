@@ -10,7 +10,6 @@
 package freja.file.ui;
 
 import java.awt.Component;
-import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.event.ActionEvent;
 import java.awt.event.InputEvent;
@@ -33,8 +32,8 @@ import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 
 import kiss.I;
+import laevatain.component.ARXButton;
 import laevatain.component.ARXCheckBox;
-import laevatain.component.ARXComboBox;
 import laevatain.component.ARXDialog;
 import laevatain.component.ARXLabel;
 import laevatain.component.ARXScrollPane;
@@ -78,7 +77,11 @@ final class NewItemDialog {
 
     private final ARXCheckBox batchToggle = new ARXCheckBox("複数作成");
 
-    private final ARXComboBox<Kind> kindCombo = new ARXComboBox<>(Kind.values());
+    private final ARXButton folderToggle = new ARXButton("フォルダ", null, ARXButton.Variant.SECONDARY,
+            () -> setKind(Kind.FOLDER)).pill(80).focusable(true);
+
+    private final ARXButton fileToggle = new ARXButton("ファイル", null, ARXButton.Variant.SECONDARY,
+            () -> setKind(Kind.FILE)).pill(80).focusable(true);
 
     private final ARXLabel nameLabel = new ARXLabel();
 
@@ -136,9 +139,8 @@ final class NewItemDialog {
         batchScroll.setBorder(BorderFactory.createLineBorder(Theme.BORDER));
         batchScroll.setVisible(false);
 
-        kindCombo.setSelectedItem(kind);
-        kindCombo.setPreferredSize(new Dimension(104, 32));
-        kindCombo.addActionListener(event -> setKind((Kind) kindCombo.getSelectedItem()));
+        folderToggle.setSelected(kind == Kind.FOLDER);
+        fileToggle.setSelected(kind == Kind.FILE);
         batchToggle.addActionListener(event -> applyMode());
 
         DocumentListener changes = new DocumentListener() {
@@ -165,10 +167,15 @@ final class NewItemDialog {
         error.setForeground(Theme.DANGER);
         hint.setText("Enterで作成");
 
+        JPanel kindToggle = new JPanel(new MigLayout("insets 0, gap 4", "[][]"));
+        kindToggle.setOpaque(false);
+        kindToggle.add(folderToggle);
+        kindToggle.add(fileToggle);
+
         JPanel nameHeader = new JPanel(new MigLayout("insets 0, fillx", "[grow,fill][][]"));
         nameHeader.setOpaque(false);
         nameHeader.add(nameLabel, "gapright 8");
-        nameHeader.add(kindCombo, "w 104!, gapright 8");
+        nameHeader.add(kindToggle, "gapright 8");
         nameHeader.add(batchToggle);
         updateKindText();
 
@@ -215,6 +222,8 @@ final class NewItemDialog {
         if (batch.getText().isBlank() || batch.getText().equals(previous)) {
             batch.setText(initialName);
         }
+        folderToggle.setSelected(kind == Kind.FOLDER);
+        fileToggle.setSelected(kind == Kind.FILE);
         updateKindText();
         applyMode();
     }
