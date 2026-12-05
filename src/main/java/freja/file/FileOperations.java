@@ -70,6 +70,28 @@ public final class FileOperations {
         });
     }
 
+    /** Copies each source to its explicit destination, used when a copy needs a new name. */
+    public void copyAs(List<Path> sources, List<Path> destinations, boolean replace, Listener listener) {
+        List<Path> requestedSources = List.copyOf(sources);
+        List<Path> requestedDestinations = List.copyOf(destinations);
+        if (requestedSources.size() != requestedDestinations.size()) {
+            throw new IllegalArgumentException("sources and destinations must have the same size");
+        }
+        worker.execute(() -> {
+            SwingUtilities.invokeLater(() -> listener.progress(null));
+            Exception failure = null;
+            try {
+                for (int index = 0; index < requestedSources.size(); index++) {
+                    copyTree(requestedSources.get(index), requestedDestinations.get(index), replace);
+                }
+            } catch (Exception e) {
+                failure = e;
+            }
+            Exception error = failure;
+            SwingUtilities.invokeLater(() -> listener.done(error));
+        });
+    }
+
     public void move(List<Path> sources, Path target, boolean replace, Listener listener) {
         List<Path> requested = List.copyOf(sources);
         List<Path> directories = new ArrayList<>();
@@ -344,6 +366,67 @@ public final class FileOperations {
                 Files.delete(directory);
             }
             Files.createDirectories(directory);
+        }
+    }
+
+    private static void copyTree(Path source, Path destination, boolean replace) throws IOException {
+        boolean existed = Files.exists(destination);
+        try {
+            if (Files.isDirectory(source, LinkOption.NOFOLLOW_LINKS)) {
+                if (existed && !Files.isDirectory(destination)) {
+                    if (!replace) {
+                        throw new IOException("Destination already exists: " + destination);
+                    }
+                    Files.delete(destination);
+                }
+                Files.walkFileTree(source, new SimpleFileVisitor<>() {
+                    @Override
+                    public FileVisitResult preVisitDirectory(Path directory, BasicFileAttributes attributes)
+                            throws IOException {
+                        Files.createDirectories(destination.resolve(source.relativize(directory)));
+                        return FileVisitResult.CONTINUE;
+                    }
+
+                    @Override
+                    public FileVisitResult visitFile(Path file, BasicFileAttributes attributes) throws IOException {
+                        Path output = destination.resolve(source.relativize(file));
+                        if (replace) {
+                            Files.copy(file, output, StandardCopyOption.COPY_ATTRIBUTES,
+                                    StandardCopyOption.REPLACE_EXISTING);
+                        } else {
+                            Files.copy(file, output, StandardCopyOption.COPY_ATTRIBUTES);
+                        }
+                        return FileVisitResult.CONTINUE;
+                    }
+                });
+            } else {
+                if (replace) {
+                    Files.copy(source, destination, StandardCopyOption.COPY_ATTRIBUTES,
+                            StandardCopyOption.REPLACE_EXISTING);
+                } else {
+                    Files.copy(source, destination, StandardCopyOption.COPY_ATTRIBUTES);
+                }
+            }
+        } catch (Exception error) {
+            if (!existed) {
+                deleteTree(destination);
+            }
+            throw error;
+        }
+    }
+
+    private static void deleteTree(Path path) {
+        try {
+            if (Files.isDirectory(path, LinkOption.NOFOLLOW_LINKS)) {
+                try (var children = Files.list(path)) {
+                    for (Path child : children.toList()) {
+                        deleteTree(child);
+                    }
+                }
+            }
+            Files.deleteIfExists(path);
+        } catch (IOException ignored) {
+            // Best-effort cleanup of an incomplete copy.
         }
     }
 }

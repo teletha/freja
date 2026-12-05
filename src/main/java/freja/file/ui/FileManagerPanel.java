@@ -1052,7 +1052,10 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
                 return;
             }
             boolean collision = false;
+            boolean renamed = false;
             Path destination = target.toAbsolutePath().normalize();
+            List<Path> outputs = new ArrayList<>();
+            Set<Path> reserved = new HashSet<>();
             if (!Files.isDirectory(target)) {
                 new ARXToast(this).show("貼り付け先フォルダがありません。");
                 return;
@@ -1065,7 +1068,14 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
                 }
                 Path normalized = source.toAbsolutePath().normalize();
                 Path output = destination.resolve(source.getFileName()).normalize();
-                if (normalized.equals(output) || normalized.equals(destination) || destination.startsWith(normalized)) {
+                if (normalized.equals(output)) {
+                    if (cut) {
+                        new ARXToast(this).show("切り取った項目は同じフォルダに貼り付けできません。");
+                        return;
+                    }
+                    output = uniqueCopyPath(source, destination, reserved);
+                    renamed = true;
+                } else if (normalized.equals(destination) || destination.startsWith(normalized)) {
                     new ARXToast(this).show("コピー元またはその配下には貼り付けできません。");
                     return;
                 }
@@ -1076,9 +1086,13 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
                 if (Files.exists(output)) {
                     collision = true;
                 }
+                outputs.add(output);
             }
             boolean hasCollision = collision;
-            Runnable paste = () -> startClipboardPaste(sources, target, cut, clipboard, transferable);
+            boolean hasRenamed = renamed;
+            List<Path> destinations = List.copyOf(outputs);
+            Runnable paste = () -> startClipboardPaste(sources, destinations, target, cut, hasRenamed, hasCollision,
+                    clipboard, transferable);
             if (hasCollision) {
                 new ARXDialog(this, new ARXLabel("同名の項目が既にあります。置換しますか？"))
                         .title("ファイル操作").focusConfirmation().confirm(paste).show();
@@ -1090,8 +1104,28 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         }
     }
 
-    private void startClipboardPaste(List<Path> sources, Path target, boolean cut,
-            java.awt.datatransfer.Clipboard clipboard, java.awt.datatransfer.Transferable transferable) {
+    private Path uniqueCopyPath(Path source, Path destination, Set<Path> reserved) {
+        String name = source.getFileName().toString();
+        String extension = "";
+        if (Files.isRegularFile(source)) {
+            int dot = name.lastIndexOf('.');
+            if (dot > 0 && dot < name.length() - 1) {
+                extension = name.substring(dot);
+                name = name.substring(0, dot);
+            }
+        }
+        String stem = name + " - コピー";
+        Path candidate = destination.resolve(stem + extension).normalize();
+        for (int suffix = 2; Files.exists(candidate) || reserved.contains(candidate); suffix++) {
+            candidate = destination.resolve(stem + " (" + suffix + ")" + extension).normalize();
+        }
+        reserved.add(candidate);
+        return candidate;
+    }
+
+    private void startClipboardPaste(List<Path> sources, List<Path> destinations, Path target, boolean cut,
+            boolean renamed, boolean replace, java.awt.datatransfer.Clipboard clipboard,
+            java.awt.datatransfer.Transferable transferable) {
         FileOperations.Listener listener = showOperationProgress(cut ? "移動" : "コピー");
         FileOperations.Listener completion = new FileOperations.Listener() {
             @Override
@@ -1111,7 +1145,9 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
                 }
             }
         };
-        if (cut) {
+        if (renamed) {
+            operations.copyAs(sources, destinations, replace, completion);
+        } else if (cut) {
             operations.move(sources, target, true, completion);
         } else {
             operations.copy(sources, target, true, completion);

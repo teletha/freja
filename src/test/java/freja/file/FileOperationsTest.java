@@ -58,6 +58,36 @@ class FileOperationsTest {
     }
 
     @Test
+    void copiesToExplicitNamesAndPreservesDirectories() throws Exception {
+        Path file = Files.writeString(temporary.resolve("report.txt"), "report");
+        Path folder = Files.createDirectory(temporary.resolve("photos"));
+        Files.createDirectories(folder.resolve("empty/nested"));
+        Files.writeString(folder.resolve("note.txt"), "note");
+        Path fileCopy = temporary.resolve("report - コピー.txt");
+        Path folderCopy = temporary.resolve("photos - コピー");
+        CountDownLatch done = new CountDownLatch(1);
+        AtomicReference<Exception> error = new AtomicReference<>();
+        new FileOperations().copyAs(List.of(file, folder), List.of(fileCopy, folderCopy), false,
+                new FileOperations.Listener() {
+            @Override
+            public void progress(psychopath.Progress progress) {}
+
+            @Override
+            public void done(Exception failure) {
+                error.set(failure);
+                done.countDown();
+            }
+        });
+        assertTrue(done.await(10, TimeUnit.SECONDS));
+        assertNull(error.get());
+        assertEquals("report", Files.readString(fileCopy));
+        assertEquals("note", Files.readString(folderCopy.resolve("note.txt")));
+        assertTrue(Files.isDirectory(folderCopy.resolve("empty/nested")));
+        assertTrue(Files.exists(file));
+        assertTrue(Files.isDirectory(folder));
+    }
+
+    @Test
     void copiesEmptyDirectoryAndKeepsSource() throws Exception {
         Path source = Files.createDirectory(temporary.resolve("test"));
         Path target = Files.createDirectory(temporary.resolve("destination"));
