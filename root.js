@@ -276,6 +276,11 @@ const root = {
 			"type": "Class"
 		},
 		{
+			"name": "ARXToggleButton",
+			"packageName": "laevatain.component",
+			"type": "Class"
+		},
+		{
 			"name": "ARXToggle",
 			"packageName": "laevatain.component",
 			"type": "Class"
