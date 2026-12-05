@@ -32,13 +32,12 @@ import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 
 import kiss.I;
-import laevatain.component.ARXButton;
-import laevatain.component.ARXCheckBox;
 import laevatain.component.ARXDialog;
 import laevatain.component.ARXLabel;
 import laevatain.component.ARXScrollPane;
 import laevatain.component.ARXTextArea;
 import laevatain.component.ARXTextField;
+import laevatain.component.ARXToggleButton;
 import laevatain.preference.Icons;
 import laevatain.preference.Theme;
 import net.miginfocom.swing.MigLayout;
@@ -62,6 +61,22 @@ final class NewItemDialog {
         }
     }
 
+    /** How many paths the dialog accepts. */
+    enum Mode {
+        SINGLE("単一作成"), MULTIPLE("複数作成");
+
+        private final String label;
+
+        Mode(String label) {
+            this.label = label;
+        }
+
+        @Override
+        public String toString() {
+            return label;
+        }
+    }
+
     /** Creates the requested paths and reports the first failure, if any. */
     interface Creator {
         void create(Kind kind, List<Path> targets, Consumer<Exception> completed);
@@ -75,13 +90,9 @@ final class NewItemDialog {
 
     private final ARXScrollPane batchScroll;
 
-    private final ARXCheckBox batchToggle = new ARXCheckBox("複数作成");
+    private final ARXToggleButton<Kind> kindToggle = new ARXToggleButton<>(Kind.values());
 
-    private final ARXButton folderToggle = new ARXButton("フォルダ", null, ARXButton.Variant.SECONDARY,
-            () -> setKind(Kind.FOLDER)).pill(80).focusable(true);
-
-    private final ARXButton fileToggle = new ARXButton("ファイル", null, ARXButton.Variant.SECONDARY,
-            () -> setKind(Kind.FILE)).pill(80).focusable(true);
+    private final ARXToggleButton<Mode> modeToggle = new ARXToggleButton<>(Mode.values());
 
     private final ARXLabel nameLabel = new ARXLabel();
 
@@ -139,9 +150,10 @@ final class NewItemDialog {
         batchScroll.setBorder(BorderFactory.createLineBorder(Theme.BORDER));
         batchScroll.setVisible(false);
 
-        folderToggle.setSelected(kind == Kind.FOLDER);
-        fileToggle.setSelected(kind == Kind.FILE);
-        batchToggle.addActionListener(event -> applyMode());
+        kindToggle.setSelectedItem(kind);
+        kindToggle.onSelected(this::setKind);
+        modeToggle.setSelectedIndex(0);
+        modeToggle.onSelected(mode -> applyMode());
 
         DocumentListener changes = new DocumentListener() {
             @Override
@@ -167,16 +179,11 @@ final class NewItemDialog {
         error.setForeground(Theme.DANGER);
         hint.setText("Enterで作成");
 
-        JPanel kindToggle = new JPanel(new MigLayout("insets 0, gap 4", "[][]"));
-        kindToggle.setOpaque(false);
-        kindToggle.add(folderToggle);
-        kindToggle.add(fileToggle);
-
         JPanel nameHeader = new JPanel(new MigLayout("insets 0, fillx", "[grow,fill][][]"));
         nameHeader.setOpaque(false);
         nameHeader.add(nameLabel, "gapright 8");
         nameHeader.add(kindToggle, "gapright 8");
-        nameHeader.add(batchToggle);
+        nameHeader.add(modeToggle);
         updateKindText();
 
         content.setOpaque(false);
@@ -222,8 +229,9 @@ final class NewItemDialog {
         if (batch.getText().isBlank() || batch.getText().equals(previous)) {
             batch.setText(initialName);
         }
-        folderToggle.setSelected(kind == Kind.FOLDER);
-        fileToggle.setSelected(kind == Kind.FILE);
+        if (kindToggle.getSelectedItem() != kind) {
+            kindToggle.setSelectedItem(kind);
+        }
         updateKindText();
         applyMode();
     }
@@ -236,7 +244,7 @@ final class NewItemDialog {
     }
 
     private void applyMode() {
-        boolean multiple = batchToggle.isSelected();
+        boolean multiple = multiple();
         name.setVisible(!multiple);
         batchScroll.setVisible(multiple);
         hint.setText(multiple
@@ -262,10 +270,10 @@ final class NewItemDialog {
         }
         String problem = syntaxProblem();
         error.setText(problem == null ? " " : problem);
-        long count = batchToggle.isSelected()
+        long count = multiple()
                 ? text.lines().map(String::strip).filter(line -> !line.isEmpty()).count()
                 : 1;
-        summary.setText(batchToggle.isSelected() && count > 0 ? "入力: " + count + " 件" : " ");
+        summary.setText(multiple() && count > 0 ? "入力: " + count + " 件" : " ");
     }
 
     private boolean submit() {
@@ -324,7 +332,7 @@ final class NewItemDialog {
     }
 
     private String existenceProblem(List<Path> targets, Set<Path> newDirectories) {
-        boolean multiple = batchToggle.isSelected();
+        boolean multiple = multiple();
         for (Path target : targets) {
             Path current = parent;
             for (Path segment : parent.relativize(target)) {
@@ -348,7 +356,7 @@ final class NewItemDialog {
     }
 
     private List<Path> parseTargets() {
-        boolean multiple = batchToggle.isSelected();
+        boolean multiple = multiple();
         List<Path> targets = new ArrayList<>();
         List<String> lines = List.of(inputText().split("\\R", -1));
         int lineNumber = 0;
@@ -391,8 +399,12 @@ final class NewItemDialog {
         return new IllegalArgumentException(multiple && line > 0 ? line + "行目: " + message : message);
     }
 
+    private boolean multiple() {
+        return modeToggle.getSelectedItem() == Mode.MULTIPLE;
+    }
+
     private String inputText() {
-        return batchToggle.isSelected() ? batch.getText() : name.getText();
+        return multiple() ? batch.getText() : name.getText();
     }
 
     private String syntaxProblem() {
@@ -407,11 +419,12 @@ final class NewItemDialog {
     private void setInputsEnabled(boolean enabled) {
         name.setEnabled(enabled);
         batch.setEnabled(enabled);
-        batchToggle.setEnabled(enabled);
+        kindToggle.setEnabled(enabled);
+        modeToggle.setEnabled(enabled);
     }
 
     private void focusInput() {
-        if (batchToggle.isSelected()) {
+        if (multiple()) {
             batch.requestFocusInWindow();
         } else {
             name.requestFocusInWindow();
