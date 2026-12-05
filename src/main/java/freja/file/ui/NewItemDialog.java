@@ -63,7 +63,7 @@ final class NewItemDialog {
 
     /** How many paths the dialog accepts. */
     enum Mode {
-        SINGLE("単一作成"), MULTIPLE("複数作成");
+        SINGLE("単一"), MULTIPLE("複数");
 
         private final String label;
 
