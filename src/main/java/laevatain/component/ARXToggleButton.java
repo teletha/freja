@@ -311,11 +311,9 @@ public final class ARXToggleButton<T> extends JComponent implements ComponentHel
 
             Shape frame = new RoundRectangle2D.Float(0.5f, 0.5f, width - 1f, height - 1f, ARC, ARC);
             float segment = (float) width / items.size();
-            Color selectedFill = isEnabled() ? Theme.ACCENT_SOFT : Theme.BACKGROUND;
+            Color accent = isEnabled() ? Theme.ACCENT : Theme.FAINT;
             Color surface = isEnabled() ? Theme.SURFACE : Theme.BACKGROUND;
-            Color border = Theme.BORDER;
-            Color selectedForeground = isEnabled() ? Theme.TEXT : Theme.MUTED;
-            Color unselectedForeground = isEnabled() ? Theme.MUTED : Theme.FAINT;
+            Color unselectedForeground = isEnabled() ? Theme.ACCENT_DARK : Theme.MUTED;
 
             g.setColor(surface);
             g.fill(frame);
@@ -323,23 +321,23 @@ public final class ARXToggleButton<T> extends JComponent implements ComponentHel
             if (isEnabled() && hoverIndex >= 0 && hoverIndex != selectedIndex) {
                 Shape old = g.getClip();
                 g.clip(frame);
-                g.setColor(Theme.HOVER);
+                g.setColor(Theme.ACCENT_SOFT);
                 g.fillRect(Math.round(segment * hoverIndex), 0, Math.round(segment), height);
                 g.setClip(old);
             }
 
             Shape old = g.getClip();
             g.clip(frame);
-            g.setColor(selectedFill);
+            g.setColor(accent);
             g.fillRect(Math.round(segment * selectedIndex), 0, Math.round(segment), height);
             g.setClip(old);
 
-            g.setColor(border);
+            g.setColor(accent);
             g.setStroke(new BasicStroke(1.2f));
             g.draw(frame);
 
             if (isFocusOwner()) {
-                g.setColor(Theme.MUTED);
+                g.setColor(unselectedForeground);
                 g.setStroke(new BasicStroke(1.2f));
                 g.draw(new RoundRectangle2D.Float(3.5f, 3.5f, width - 7f, height - 7f, ARC - 3, ARC - 3));
             }
