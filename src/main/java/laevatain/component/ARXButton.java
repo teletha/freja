@@ -14,6 +14,7 @@ import static laevatain.preference.Theme.Key.*;
 import java.awt.Color;
 import java.awt.Container;
 import java.awt.Dimension;
+import java.awt.Insets;
 import java.awt.event.HierarchyEvent;
 
 import javax.swing.Icon;
@@ -48,6 +49,9 @@ public class ARXButton extends JButton implements ComponentHelper<ARXButton>, Bu
     /** A comfortable width so a short label still reads as a pill rather than a tiny capsule. */
     private static final int PILL_MIN_WIDTH = 88;
 
+    /** Extra horizontal breathing room between a pill's label and its rounded ends. */
+    private static final int PILL_HORIZONTAL_PADDING = 16;
+
     private static final double RESTING_CONTRAST = 1.5;
 
     private static final double HOVER_CONTRAST = 1.8;
@@ -61,6 +65,9 @@ public class ARXButton extends JButton implements ComponentHelper<ARXButton>, Bu
 
     /** -1 follows the label; a non-negative value becomes the lower bound of the button width. */
     private int minWidth = -1;
+
+    /** -1 keeps the theme's horizontal padding; a non-negative value overrides it. */
+    private int horizontalPadding = -1;
 
     /**
      * When true, the resting state blends into the enclosing panel and only hover paints a colour.
@@ -149,6 +156,7 @@ public class ARXButton extends JButton implements ComponentHelper<ARXButton>, Bu
 
     /** Makes the button fully rounded with the given minimum width in pixels. */
     public ARXButton pill(int minWidth) {
+        horizontalPadding = PILL_HORIZONTAL_PADDING;
         arc(PILL_ARC);
         return minWidth(minWidth);
     }
@@ -241,8 +249,12 @@ public class ARXButton extends JButton implements ComponentHelper<ARXButton>, Bu
         background(fill).color(readableForeground(foreground(), fill));
         // A zero-width flat line border supplies the arc FlatLaf paints the background with. The
         // active theme is expected to publish its padding under BUTTON_PADDING.
-        border(new FlatLineBorder(UIManager.getInsets(BUTTON_PADDING), fill, 0,
-                arc >= 0 ? arc : UIManager.getInt("Button.arc")));
+        Insets padding = UIManager.getInsets(BUTTON_PADDING);
+        if (horizontalPadding >= 0) {
+            padding = new Insets(padding.top, Math.max(padding.left, horizontalPadding), padding.bottom,
+                    Math.max(padding.right, horizontalPadding));
+        }
+        border(new FlatLineBorder(padding, fill, 0, arc >= 0 ? arc : UIManager.getInt("Button.arc")));
     }
 
     @Override
