@@ -48,6 +48,7 @@ import java.util.Set;
 import java.util.function.Function;
 
 import javax.swing.Box;
+import javax.swing.BorderFactory;
 import javax.swing.DefaultListModel;
 import javax.swing.Icon;
 import javax.swing.JButton;
@@ -110,6 +111,7 @@ import laevatain.component.ARXList;
 import laevatain.component.ARXScrollPane;
 import laevatain.component.ARXSplitPane;
 import laevatain.component.ARXTable;
+import laevatain.component.ARXTextArea;
 import laevatain.composite.ARXNavList;
 import laevatain.composite.ARXSectionListPanel;
 import laevatain.preference.Icons;
@@ -1191,7 +1193,18 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
             return;
         }
         ARXLabel message = new ARXLabel(paths.size() + " 件を削除しますか？");
-        deleteConfirmation = new ARXDialog(this, message).title("削除").focusConfirmation()
+        ARXTextArea targets = new ARXTextArea(Math.min(8, Math.max(3, paths.size())), 52);
+        targets.setText(String.join("\n", paths.stream().map(Path::toString).toList()));
+        targets.setEditable(false);
+        targets.setFocusable(false);
+        targets.setFont(Theme.font(Font.PLAIN, 11));
+        ARXScrollPane targetScroll = new ARXScrollPane(targets);
+        targetScroll.setBorder(BorderFactory.createLineBorder(Theme.BORDER));
+        JPanel content = new JPanel(new MigLayout("insets 2, fillx, wrap 1, gap 8", "[grow,fill]"));
+        content.setOpaque(false);
+        content.add(message);
+        content.add(targetScroll, "hmin 90");
+        deleteConfirmation = new ARXDialog(this, content).title("削除").size(560, -1).focusConfirmation()
                 .confirm("削除", Icons.foreground("mdi:trash-can", 16),
                         () -> operations.delete(paths, showOperationProgress("削除")));
         deleteConfirmation.show();
