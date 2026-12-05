@@ -122,6 +122,27 @@ public final class FileOperations {
         });
     }
 
+    /** Creates nested directory trees, reporting the first failure after attempting every path. */
+    public void createDirectories(List<Path> directories, Consumer<Exception> completed) {
+        List<Path> requested = List.copyOf(directories);
+        worker.execute(() -> {
+            Exception failure = null;
+            for (Path directory : requested) {
+                try {
+                    Files.createDirectories(directory);
+                } catch (Exception e) {
+                    if (failure == null) {
+                        failure = e;
+                    } else {
+                        failure.addSuppressed(e);
+                    }
+                }
+            }
+            Exception error = failure;
+            SwingUtilities.invokeLater(() -> completed.accept(error));
+        });
+    }
+
     /** Writes the selected paths into a ZIP archive. */
     public void pack(List<Path> sources, Path archive, Listener listener) {
         run(listener, () -> {

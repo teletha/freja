@@ -10,86 +10,150 @@
 package freja.file.ui;
 
 import java.awt.Component;
+import java.awt.Font;
+import java.awt.event.ActionEvent;
+import java.awt.event.InputEvent;
+import java.awt.event.KeyEvent;
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Function;
 
+import javax.swing.AbstractAction;
+import javax.swing.BorderFactory;
 import javax.swing.JPanel;
+import javax.swing.KeyStroke;
 import javax.swing.SwingUtilities;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 
 import kiss.I;
+import laevatain.component.ARXCheckBox;
 import laevatain.component.ARXDialog;
 import laevatain.component.ARXLabel;
+import laevatain.component.ARXScrollPane;
+import laevatain.component.ARXTextArea;
 import laevatain.component.ARXTextField;
 import laevatain.preference.Icons;
 import laevatain.preference.Theme;
 import net.miginfocom.swing.MigLayout;
 
-/** The ARX-styled prompt used to name a new folder inside the file manager window. */
+/** The ARX-styled prompt used to name one or more new folders inside the file manager window. */
 final class NewFolderDialog {
+
+    /** Creates the requested directory paths and reports the first failure, if any. */
+    interface Creator {
+        void create(List<Path> directories, Consumer<Exception> completed);
+    }
 
     private final ARXDialog dialog;
 
     private final ARXTextField name = new ARXTextField(24);
 
+    private final ARXTextArea batch = new ARXTextArea(6, 28);
+
+    private final ARXScrollPane batchScroll;
+
+    private final ARXCheckBox batchToggle = new ARXCheckBox("複数作成");
+
+    private final ARXLabel destination = new ARXLabel().font(Theme.font(Font.PLAIN, 11)).color(Theme.MUTED);
+
+    private final ARXLabel hint = new ARXLabel().font(Theme.font(Font.PLAIN, 11)).color(Theme.MUTED);
+
+    private final ARXLabel summary = new ARXLabel().font(Theme.font(Font.PLAIN, 11)).color(Theme.MUTED);
+
     private final ARXLabel error = new ARXLabel(" ");
+
+    private final JPanel content = new JPanel(new MigLayout("insets 2, fillx, wrap 1, gap 8", "[grow,fill]"));
 
     private final Path parent;
 
     private final Function<String, String> validate;
 
-    private final Consumer<Path> created;
+    private final Creator creator;
 
     private boolean submitted;
 
+    private boolean creating;
+
     /**
      * @param owner the component whose window hosts the overlay
-     * @param parent the directory the folder is created in
+     * @param parent the directory the folders are created in
      * @param initialName the name shown and selected when the dialog opens
-     * @param validate returns a problem message for an unusable name, or null when it is valid
-     * @param created receives the resolved folder path after confirmation
+     * @param validate returns a problem message for one path segment, or null when it is valid
+     * @param creator creates all target paths and reports completion
      */
     static void show(Component owner, Path parent, String initialName, Function<String, String> validate,
-            Consumer<Path> created) {
-        new NewFolderDialog(owner, parent, initialName, validate, created).open();
+            Creator creator) {
+        new NewFolderDialog(owner, parent, initialName, validate, creator).open();
     }
 
     private NewFolderDialog(Component owner, Path parent, String initialName, Function<String, String> validate,
-            Consumer<Path> created) {
+            Creator creator) {
         this.parent = parent;
         this.validate = validate;
-        this.created = created;
+        this.creator = creator;
+
         name.setText(initialName);
-        name.getDocument().addDocumentListener(new DocumentListener() {
+        batch.setText(initialName);
+        batchScroll = new ARXScrollPane(batch);
+        batchScroll.setBorder(BorderFactory.createLineBorder(Theme.BORDER));
+        batchScroll.setVisible(false);
+
+        batchToggle.addActionListener(event -> applyMode());
+
+        DocumentListener changes = new DocumentListener() {
             @Override
             public void insertUpdate(DocumentEvent event) {
-                clearError();
+                updateInput();
             }
 
             @Override
             public void removeUpdate(DocumentEvent event) {
-                clearError();
+                updateInput();
             }
 
             @Override
             public void changedUpdate(DocumentEvent event) {
-                clearError();
+                updateInput();
             }
-        });
+        };
+        name.getDocument().addDocumentListener(changes);
+        batch.getDocument().addDocumentListener(changes);
 
+        destination.setText("作成先: " + compact(parent));
+        destination.setToolTipText(parent.toString());
         error.setForeground(Theme.DANGER);
+        hint.setText("Enterで作成");
 
-        JPanel content = new JPanel(new MigLayout("insets 2, fillx, wrap 1, gap 8", "[grow,fill]"));
+        JPanel nameHeader = new JPanel(new MigLayout("insets 0, fillx", "[grow,fill][]"));
+        nameHeader.setOpaque(false);
+        nameHeader.add(new ARXLabel(I.translate("Folder name")));
+        nameHeader.add(batchToggle);
+
         content.setOpaque(false);
-        content.add(new ARXLabel(I.translate("Folder name")), "gapbottom -2");
-        content.add(name, "hmin 34");
-        content.add(error, "hmin 18");
+        content.add(destination, "growx, wmin 0, gapbottom 2");
+        content.add(nameHeader, "growx");
+        content.add(name, "hmin 34, hidemode 3");
+        content.add(batchScroll, "hmin 140, hidemode 3");
+        content.add(hint, "growx, wmin 0, gapbottom -2");
+        content.add(summary, "growx, wmin 0, gapbottom -2");
+        content.add(error, "growx, wmin 0, hmin 18");
 
-        dialog = new ARXDialog(owner, content).title(I.translate("New folder").get()).size(380, -1)
+        dialog = new ARXDialog(owner, content).title(I.translate("New folder").get()).size(520, -1)
                 .confirmIf(I.translate("Create").get(), Icons.check(16, null), this::submit);
         name.addActionListener(event -> dialog.acceptConfirmation());
+        batch.getInputMap().put(KeyStroke.getKeyStroke(KeyEvent.VK_ENTER, InputEvent.CTRL_DOWN_MASK), "create");
+        batch.getActionMap().put("create", new AbstractAction() {
+            @Override
+            public void actionPerformed(ActionEvent event) {
+                dialog.acceptConfirmation();
+            }
+        });
     }
 
     private void open() {
@@ -100,25 +164,184 @@ final class NewFolderDialog {
         });
     }
 
-    private boolean submit() {
-        if (submitted) {
-            return true;
-        }
-        String requested = name.getText().strip();
-        String problem = validate.apply(requested);
-        if (problem != null) {
-            error.setText(problem);
-            name.requestFocusInWindow();
-            return false;
-        }
-        submitted = true;
-        created.accept(parent.resolve(requested));
-        return true;
+    private void applyMode() {
+        boolean multiple = batchToggle.isSelected();
+        name.setVisible(!multiple);
+        batchScroll.setVisible(multiple);
+        hint.setText(multiple ? "1行に1つ。 / で階層を作成。Ctrl+Enterで作成" : "Enterで作成");
+        content.revalidate();
+        dialog.relayout();
+        SwingUtilities.invokeLater(this::focusInput);
+        updateInput();
     }
 
-    private void clearError() {
-        if (!" ".equals(error.getText())) {
-            error.setText(" ");
+    private void updateInput() {
+        if (creating) {
+            return;
         }
+        String text = inputText();
+        if (text.isBlank()) {
+            error.setText(" ");
+            summary.setText(" ");
+            return;
+        }
+        String problem = syntaxProblem();
+        error.setText(problem == null ? " " : problem);
+        long count = batchToggle.isSelected()
+                ? text.lines().map(String::strip).filter(line -> !line.isEmpty()).count()
+                : 1;
+        summary.setText(batchToggle.isSelected() && count > 0 ? "入力: " + count + " 件" : " ");
+    }
+
+    private boolean submit() {
+        if (submitted || creating) {
+            return false;
+        }
+        if (inputText().isBlank()) {
+            error.setText("フォルダ名を入力してください。");
+            focusInput();
+            return false;
+        }
+        List<Path> targets;
+        try {
+            targets = parseTargets();
+        } catch (IllegalArgumentException problem) {
+            error.setText(problem.getMessage());
+            focusInput();
+            return false;
+        }
+        Set<Path> newDirectories = new LinkedHashSet<>();
+        String problem = existenceProblem(targets, newDirectories);
+        if (problem != null) {
+            error.setText(problem);
+            focusInput();
+            return false;
+        }
+        if (newDirectories.isEmpty()) {
+            error.setText("作成するフォルダがありません。");
+            focusInput();
+            return false;
+        }
+        creating = true;
+        setInputsEnabled(false);
+        summary.setText("作成中...");
+        try {
+            creator.create(targets, failure -> {
+                creating = false;
+                setInputsEnabled(true);
+                if (failure == null) {
+                    submitted = true;
+                    dialog.close();
+                } else {
+                    summary.setText(" ");
+                    error.setText("作成できませんでした: "
+                            + (failure.getMessage() == null ? "不明なエラー" : failure.getMessage()));
+                    focusInput();
+                }
+            });
+        } catch (RuntimeException failure) {
+            creating = false;
+            setInputsEnabled(true);
+            summary.setText(" ");
+            error.setText("作成できませんでした: " + failure.getMessage());
+        }
+        return false;
+    }
+
+    private String existenceProblem(List<Path> targets, Set<Path> newDirectories) {
+        boolean multiple = batchToggle.isSelected();
+        for (Path target : targets) {
+            Path current = parent;
+            for (Path segment : parent.relativize(target)) {
+                current = current.resolve(segment);
+                if (Files.exists(current)) {
+                    if (!Files.isDirectory(current)) {
+                        return "同名のファイルがあります: " + current.getFileName();
+                    }
+                } else {
+                    newDirectories.add(current);
+                }
+            }
+            if (!multiple && Files.exists(target)) {
+                return "同名の項目が既に存在します。";
+            }
+        }
+        return null;
+    }
+
+    private List<Path> parseTargets() {
+        boolean multiple = batchToggle.isSelected();
+        List<Path> targets = new ArrayList<>();
+        List<String> lines = List.of(inputText().split("\\R", -1));
+        int lineNumber = 0;
+        for (String raw : lines) {
+            lineNumber++;
+            String line = raw.strip();
+            if (line.isEmpty()) {
+                continue;
+            }
+            if (line.matches("^[A-Za-z]:.*") || line.startsWith("/") || line.startsWith("\\")) {
+                throw problem(multiple, lineNumber, "絶対パスは指定できません。");
+            }
+            String normalized = line.replace('\\', '/');
+            while (normalized.endsWith("/")) {
+                normalized = normalized.substring(0, normalized.length() - 1);
+            }
+            if (normalized.isEmpty()) {
+                throw problem(multiple, lineNumber, "フォルダ名を入力してください。");
+            }
+            Path target = parent;
+            for (String segment : normalized.split("/", -1)) {
+                if (segment.isEmpty()) {
+                    throw problem(multiple, lineNumber, "空の階層名があります。");
+                }
+                String segmentProblem = validate.apply(segment);
+                if (segmentProblem != null) {
+                    throw problem(multiple, lineNumber, segmentProblem);
+                }
+                target = target.resolve(segment);
+            }
+            targets.add(target.normalize());
+        }
+        if (targets.isEmpty()) {
+            throw problem(multiple, 0, "フォルダ名を入力してください。");
+        }
+        return List.copyOf(new LinkedHashSet<>(targets));
+    }
+
+    private static IllegalArgumentException problem(boolean multiple, int line, String message) {
+        return new IllegalArgumentException(multiple && line > 0 ? line + "行目: " + message : message);
+    }
+
+    private String inputText() {
+        return batchToggle.isSelected() ? batch.getText() : name.getText();
+    }
+
+    private String syntaxProblem() {
+        try {
+            parseTargets();
+            return null;
+        } catch (IllegalArgumentException problem) {
+            return problem.getMessage();
+        }
+    }
+
+    private void setInputsEnabled(boolean enabled) {
+        name.setEnabled(enabled);
+        batch.setEnabled(enabled);
+        batchToggle.setEnabled(enabled);
+    }
+
+    private void focusInput() {
+        if (batchToggle.isSelected()) {
+            batch.requestFocusInWindow();
+        } else {
+            name.requestFocusInWindow();
+        }
+    }
+
+    private static String compact(Path path) {
+        String value = path.toString();
+        return value.length() <= 64 ? value : "…" + value.substring(value.length() - 63);
     }
 }

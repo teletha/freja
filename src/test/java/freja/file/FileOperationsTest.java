@@ -40,6 +40,24 @@ class FileOperationsTest {
     Path temporary;
 
     @Test
+    void createsNestedDirectoryTrees() throws Exception {
+        Path first = temporary.resolve("原稿/初稿");
+        Path second = temporary.resolve("原稿/校正");
+        Path third = temporary.resolve("画像");
+        CountDownLatch done = new CountDownLatch(1);
+        AtomicReference<Exception> error = new AtomicReference<>();
+        new FileOperations().createDirectories(List.of(first, second, third), failure -> {
+            error.set(failure);
+            done.countDown();
+        });
+        assertTrue(done.await(10, TimeUnit.SECONDS));
+        assertNull(error.get());
+        assertTrue(Files.isDirectory(first));
+        assertTrue(Files.isDirectory(second));
+        assertTrue(Files.isDirectory(third));
+    }
+
+    @Test
     void copiesEmptyDirectoryAndKeepsSource() throws Exception {
         Path source = Files.createDirectory(temporary.resolve("test"));
         Path target = Files.createDirectory(temporary.resolve("destination"));

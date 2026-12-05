@@ -1136,24 +1136,23 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         }
         Path parent = folder.path();
         if (FileBrowser.archiveLocation(parent) != null) {
-            JOptionPane.showMessageDialog(this, "アーカイブ内にはフォルダを作成できません。", I.translate("New folder")
-                    .get(), JOptionPane.INFORMATION_MESSAGE);
+            new ARXToast(this).show("アーカイブ内にはフォルダを作成できません。");
             return;
         }
-        NewFolderDialog.show(this, parent, uniqueFolderName(parent), name -> {
-            String problem = folderNameProblem(name);
-            if (problem == null && Files.exists(parent.resolve(name))) {
-                problem = "同名の項目が既に存在します。";
-            }
-            return problem;
-        }, target -> operations.createDirectory(target, error -> {
-            if (error != null) {
-                JOptionPane.showMessageDialog(this, "フォルダを作成できませんでした: " + error
-                        .getMessage(), I.translate("New folder").get(), JOptionPane.ERROR_MESSAGE);
-                return;
-            }
-            refresh(FileBrowser.displayPath(target));
-        }));
+        NewFolderDialog.show(this, parent, uniqueFolderName(parent), FileManagerPanel::folderNameProblem,
+                (targets, completed) -> operations.createDirectories(targets, error -> {
+                    if (error == null) {
+                        Path selection = targets.stream()
+                                .filter(target -> parent.equals(target.getParent()))
+                                .findFirst().orElse(null);
+                        if (selection == null) {
+                            refresh();
+                        } else {
+                            refresh(FileBrowser.displayPath(selection));
+                        }
+                    }
+                    completed.accept(error);
+                }));
     }
 
     private static String uniqueFolderName(Path parent) {

@@ -238,6 +238,12 @@ public final class ARXDialog {
         return layer.content();
     }
 
+    /** Recomputes the dialog size after its content has grown or shrunk. */
+    public ARXDialog relayout() {
+        layer.relayout();
+        return this;
+    }
+
     /**
      * Adds the standard Cancel and OK buttons to the dialog. OK runs the action and then closes the
      * dialog.
