@@ -24,7 +24,6 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Function;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
@@ -63,14 +62,12 @@ class FileDragTransferHandlerTest {
 
     @Test
     void emptySelectionDoesNotStartADrag() {
-        AtomicInteger unavailable = new AtomicInteger();
         FileDragTransferHandler handler = new FileDragTransferHandler(component -> List.of(),
-                unavailable::incrementAndGet, support -> null, (sources, target) -> {
+                support -> null, (sources, target) -> {
                 }, folder -> {
                 });
 
         assertNull(handler.createTransferable(new JPanel()));
-        assertEquals(0, unavailable.get());
     }
 
     @Test
@@ -86,9 +83,8 @@ class FileDragTransferHandlerTest {
             assertNotNull(FileBrowser.archiveLocation(entry));
             assertFalse(FileDragTransferHandler.canMove(List.of(real), entry.getParent()),
                     "files cannot be moved into a mounted archive");
-            AtomicInteger unavailable = new AtomicInteger();
             FileDragTransferHandler handler = new FileDragTransferHandler(
-                    component -> List.of(entry, real), unavailable::incrementAndGet, support -> null,
+                    component -> List.of(entry, real), support -> null,
                     (sources, target) -> {
                     }, folder -> {
                     });
@@ -97,15 +93,13 @@ class FileDragTransferHandlerTest {
 
             assertNotNull(payload);
             assertEquals(List.of(real.toFile()), payload.getTransferData(DataFlavor.javaFileListFlavor));
-            assertEquals(0, unavailable.get());
 
             FileDragTransferHandler onlyArchive = new FileDragTransferHandler(
-                    component -> List.of(entry), unavailable::incrementAndGet, support -> null,
+                    component -> List.of(entry), support -> null,
                     (sources, target) -> {
                     }, folder -> {
                     });
             assertNull(onlyArchive.createTransferable(new JPanel()));
-            assertEquals(1, unavailable.get());
         }
     }
 
@@ -139,8 +133,7 @@ class FileDragTransferHandlerTest {
     }
 
     private static FileDragTransferHandler handler(Function<JComponent, List<Path>> selection) {
-        return new FileDragTransferHandler(selection, () -> {
-        }, support -> null, (sources, target) -> {
+        return new FileDragTransferHandler(selection, support -> null, (sources, target) -> {
         }, folder -> {
         });
     }

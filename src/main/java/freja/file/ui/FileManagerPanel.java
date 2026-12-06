@@ -306,8 +306,6 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
     /** Drags files out and moves them onto folders, including another pinned tab. */
     private void installFileDrag() {
         FileDragTransferHandler drag = new FileDragTransferHandler(this::draggedPaths,
-                () -> new ARXToast(this).show(ARXToast.Severity.WARNING,
-                        "アーカイブ内の項目はドラッグできません。"),
                 this::dropFolder,
                 this::moveDropped,
                 this::highlightDropTarget);
@@ -1572,14 +1570,9 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
     /** The virtual home: collapsible drive and network sections, styled like Files. */
     private JPanel homePane() {
         homeContent = new HomeContent();
-        ARXFlexPanel panel = new ARXFlexPanel().background(Theme.BACKGROUND);
-        panel.setOpaque(true);
-        JScrollPane scroll = new ARXScrollPane(homeContent);
-        scroll.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
-        scroll.setBorder(javax.swing.BorderFactory.createEmptyBorder());
-        scroll.setBackground(Theme.BACKGROUND);
-        panel.fill(scroll);
-        return panel;
+        // The panel is the scroll view itself. A nested scroll pane would swallow the wheel: the
+        // Swing wheel handler consumes the event even when its own bars are not visible.
+        return homeContent;
     }
 
     private void buildHome() {

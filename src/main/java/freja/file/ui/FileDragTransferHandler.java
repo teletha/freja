@@ -53,9 +53,6 @@ final class FileDragTransferHandler extends TransferHandler {
 
     private final Function<JComponent, List<Path>> selection;
 
-    /** Explains why a drag could not start when the selected items have no physical paths. */
-    private final Runnable unavailable;
-
     private final Function<TransferSupport, Path> dropTarget;
 
     private final BiConsumer<List<Path>, Path> move;
@@ -63,11 +60,10 @@ final class FileDragTransferHandler extends TransferHandler {
     /** Highlights the tab which would receive the drop; null clears the highlight. */
     private final Consumer<Path> highlight;
 
-    FileDragTransferHandler(Function<JComponent, List<Path>> selection, Runnable unavailable,
+    FileDragTransferHandler(Function<JComponent, List<Path>> selection,
             Function<TransferSupport, Path> dropTarget, BiConsumer<List<Path>, Path> move,
             Consumer<Path> highlight) {
         this.selection = selection;
-        this.unavailable = unavailable;
         this.dropTarget = dropTarget;
         this.move = move;
         this.highlight = highlight;
@@ -85,9 +81,7 @@ final class FileDragTransferHandler extends TransferHandler {
         List<Path> selected = selection.apply(component);
         List<Path> paths = selected.stream().filter(path -> FileBrowser.archiveLocation(path) == null).toList();
         if (paths.isEmpty()) {
-            if (!selected.isEmpty()) {
-                unavailable.run();
-            }
+            // Archive entries have no physical path, so they cannot be dragged out; stay silent.
             return null;
         }
         setDragImage(FileDragImage.create(paths));
