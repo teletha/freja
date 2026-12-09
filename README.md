@@ -20,6 +20,16 @@ Freja runs on all major operating systems and requires only [Java version 25](ht
 To check, please run `java -version` on your terminal.
 <p align="right"><a href="#top">back to top</a></p>
 
+## Terminal
+On Windows x64 and ARM64, use **Open terminal here** in the file manager to open
+Command Prompt in a local folder. Freja downloads the official
+[libghostty-vt](https://lib.ghostty.org/vt/installing.html) DLL the first time you
+open a terminal, verifies it with SHA-256, and reuses the cached copy offline.
+If launching Freja directly with `java`, pass `--enable-native-access=ALL-UNNAMED`.
+
+To run the tests that download the real DLL and open a Windows pseudo-console,
+run `mvn "-Dfreja.test.terminal=true" test`.
+
 ## Install
 For any code snippet below, please substitute the version given with the version of Freja you wish to use.
 #### [Maven](https://maven.apache.org/)

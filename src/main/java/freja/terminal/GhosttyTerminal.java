@@ -1,0 +1,426 @@
+/*
+ * Copyright (C) 2026 The FREJA Development Team
+ *
+ * Licensed under the MIT License (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *          https://opensource.org/licenses/MIT
+ */
+package freja.terminal;
+
+import static java.lang.foreign.MemorySegment.NULL;
+import static java.lang.foreign.ValueLayout.ADDRESS;
+import static java.lang.foreign.ValueLayout.JAVA_BOOLEAN;
+import static java.lang.foreign.ValueLayout.JAVA_BYTE;
+import static java.lang.foreign.ValueLayout.JAVA_INT;
+import static java.lang.foreign.ValueLayout.JAVA_LONG;
+import static java.lang.foreign.ValueLayout.JAVA_SHORT;
+
+import java.lang.foreign.Arena;
+import java.lang.foreign.MemorySegment;
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
+import java.lang.invoke.MethodType;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Consumer;
+
+import freja.terminal.TerminalFrame.Cell;
+import freja.terminal.TerminalFrame.Cursor;
+import freja.terminal.TerminalSession.Key;
+import freja.terminal.TerminalSession.Size;
+
+/** Thread-confined terminal, render state, and key encoder backed by libghostty-vt. */
+final class GhosttyTerminal implements AutoCloseable {
+
+    private static final int OUT_OF_SPACE = -3;
+    private static final int NO_VALUE = -4;
+    private static final int UNSUPPORTED = -8;
+
+    // The option and data identifiers below are from the headers in the pinned 1.0.2 ZIP.
+    private static final int WRITE_PTY = 2;
+    private static final int DEFAULT_FOREGROUND = 12;
+    private static final int DEFAULT_BACKGROUND = 13;
+    private static final int KITTY_IMAGE_STORAGE_LIMIT = 16;
+    private static final int TERMINAL_MODE = 37;
+    private static final short BRACKETED_PASTE = 2004;
+
+    private static final int RENDER_COLUMNS = 1;
+    private static final int RENDER_ROWS = 2;
+    private static final int RENDER_ROW_ITERATOR = 4;
+    private static final int RENDER_CURSOR = 18;
+    private static final int RENDER_COLORS = 19;
+    private static final int ROW_CELLS = 3;
+    private static final int CELL_RAW = 1;
+    private static final int CELL_STYLE = 2;
+    private static final int CELL_GRAPHEMES = 4;
+    private static final int CELL_BACKGROUND = 5;
+    private static final int CELL_FOREGROUND = 6;
+    private static final int CELL_WIDE = 3;
+    private static final int BOLD = 1;
+    private static final int ITALIC = 1 << 1;
+    private static final int FAINT = 1 << 2;
+    private static final int INVERSE = 1 << 4;
+    private static final int INVISIBLE = 1 << 5;
+    private static final int STRIKE = 1 << 6;
+    private static final int UNDERLINE = 7 << 8;
+
+    private static final int GRAPHEME_CAPACITY = 128;
+    private static final MethodHandle PTY_REPLY = replyHandle();
+
+    private final GhosttyBindings api;
+    private final Consumer<byte[]> replies;
+    private final Arena arena = Arena.ofConfined();
+    private final MemorySegment pointer = arena.allocate(ADDRESS);
+    private final MemorySegment number = arena.allocate(JAVA_LONG);
+    private final MemorySegment scroll = arena.allocate(GhosttyBindings.SCROLL_LAYOUT);
+    private final MemorySegment vtBytes = arena.allocate(8192);
+    private final MemorySegment keyBytes = arena.allocate(128);
+    private final MemorySegment rgb = arena.allocate(3);
+    // Sized GhosttyRenderStateColors and GhosttyRenderStateCursor (8-byte aligned).
+    private final MemorySegment colors = arena.allocate(792, 8);
+    private final MemorySegment cursor = arena.allocate(24, 8);
+    // GhosttyStyle (three 4-byte colors, uint16_t flags, uint16_t reserved).
+    private final MemorySegment style = arena.allocate(16, 2);
+    private final MemorySegment codepoints = arena.allocate(JAVA_INT, GRAPHEME_CAPACITY);
+    private final MemorySegment graphemes = arena.allocate(24, 8);
+    private final MemorySegment mode = arena.allocate(4, 2);
+
+    private MemorySegment terminal = NULL;
+    private MemorySegment render = NULL;
+    private MemorySegment rows = NULL;
+    private MemorySegment cells = NULL;
+    private MemorySegment encoder = NULL;
+    private MemorySegment keyEvent = NULL;
+    private Throwable replyFailure;
+
+    GhosttyTerminal(GhosttyBindings api, Size size, Consumer<byte[]> replies) {
+        this.api = api;
+        this.replies = replies;
+        try {
+            check("terminal_new", (int) api.terminalNew.invokeExact(NULL, pointer, (short) size.columns(), (short) size.rows()));
+            terminal = pointer.get(ADDRESS, 0);
+            render = create("render_state_new", api.renderNew);
+            rows = create("row_iterator_new", api.rowIteratorNew);
+            cells = create("row_cells_new", api.cellsNew);
+            encoder = create("key_encoder_new", api.keyEncoderNew);
+            keyEvent = create("key_event_new", api.keyEventNew);
+            check("key_event_set_action", (int) api.keyEventAction.invokeExact(keyEvent, 1)); // press
+            set(WRITE_PTY, GhosttyBindings.LINKER.upcallStub(PTY_REPLY.bindTo(this), GhosttyBindings.WRITE_PTY_CALLBACK, arena));
+            setColor(DEFAULT_FOREGROUND, 0xe4e5e7);
+            setColor(DEFAULT_BACKGROUND, 0x16171a);
+            // This surface draws text only. Do not accept or store Kitty images.
+            number.set(JAVA_LONG, 0, 0);
+            int images = query(api.terminalSet, terminal, KITTY_IMAGE_STORAGE_LIMIT, number);
+            if (images != UNSUPPORTED) {
+                check("kitty_image_storage_limit", images);
+            }
+            colors.set(JAVA_LONG, 0, colors.byteSize());
+            cursor.set(JAVA_LONG, 0, cursor.byteSize());
+            graphemes.set(ADDRESS, 0, codepoints);
+            graphemes.set(JAVA_LONG, 8, GRAPHEME_CAPACITY);
+            resize(size);
+        } catch (Throwable e) {
+            try {
+                close();
+            } catch (RuntimeException | Error cleanup) {
+                e.addSuppressed(cleanup);
+            }
+            throw unchecked(e);
+        }
+    }
+
+    void write(byte[] bytes) {
+        try {
+            MemorySegment source = MemorySegment.ofArray(bytes);
+            int offset = 0;
+            while (offset < bytes.length) {
+                long length = Math.min(vtBytes.byteSize(), bytes.length - offset);
+                MemorySegment.copy(source, offset, vtBytes, 0, length);
+                api.terminalWrite.invokeExact(terminal, vtBytes, length);
+                checkReply();
+                offset += (int) length;
+            }
+        } catch (Throwable e) {
+            throw unchecked(e);
+        }
+    }
+
+    void resize(Size size) {
+        try {
+            check("terminal_resize", (int) api.terminalResize.invokeExact(terminal, (short) size.columns(),
+                    (short) size.rows(), size.cellWidth(), size.cellHeight()));
+            checkReply();
+        } catch (Throwable e) {
+            throw unchecked(e);
+        }
+    }
+
+    void scroll(int rows) {
+        scroll(2, rows); // GHOSTTY_TERMINAL_SCROLL_VIEWPORT_DELTA
+    }
+
+    void scrollToBottom() {
+        scroll(1, 0); // GHOSTTY_TERMINAL_SCROLL_VIEWPORT_BOTTOM
+    }
+
+    private void scroll(int tag, long delta) {
+        scroll.set(JAVA_INT, 0, tag);
+        scroll.set(JAVA_LONG, 8, delta);
+        try {
+            check("terminal_scroll_viewport", (int) api.terminalScroll.invokeExact(terminal, scroll));
+        } catch (Throwable e) {
+            throw unchecked(e);
+        }
+    }
+
+    TerminalFrame frame() {
+        try {
+            check("render_state_update", (int) api.renderUpdate.invokeExact(render, terminal));
+            int columns = dimension(RENDER_COLUMNS);
+            int rowCount = dimension(RENDER_ROWS);
+            renderGet(RENDER_COLORS, colors);
+            int background = rgb(colors, 8);
+            int foreground = rgb(colors, 11);
+            int cursorColor = colors.get(JAVA_BOOLEAN, 17) ? rgb(colors, 14) : foreground;
+            renderGet(RENDER_CURSOR, cursor);
+            boolean hasCursor = cursor.get(JAVA_BOOLEAN, 8) && cursor.get(JAVA_BOOLEAN, 15);
+            int cursorColumn = hasCursor ? Short.toUnsignedInt(cursor.get(JAVA_SHORT, 10)) : -1;
+            int cursorRow = hasCursor ? Short.toUnsignedInt(cursor.get(JAVA_SHORT, 12)) : -1;
+            Cursor shape = !hasCursor ? Cursor.HIDDEN : switch (cursor.get(JAVA_INT, 20)) {
+            case 0 -> Cursor.BAR;
+            case 2 -> Cursor.UNDERLINE;
+            default -> Cursor.BLOCK;
+            };
+
+            List<Cell> grid = new ArrayList<>(columns * rowCount);
+            Cell blank = new Cell("", foreground, background, 1, false, false, false, false);
+            pointer.set(ADDRESS, 0, rows);
+            renderGet(RENDER_ROW_ITERATOR, pointer);
+            while ((boolean) api.rowNext.invokeExact(rows)) {
+                pointer.set(ADDRESS, 0, cells);
+                check("render_state_row_get", query(api.rowGet, rows, ROW_CELLS, pointer));
+                while ((boolean) api.cellsNext.invokeExact(cells)) {
+                    grid.add(readCell(blank));
+                }
+            }
+            check("render_state_clean", (int) api.renderClean.invokeExact(render));
+            return new TerminalFrame(columns, rowCount, foreground, background, cursorColor, cursorColumn,
+                    cursorRow, shape, grid);
+        } catch (Throwable e) {
+            throw unchecked(e);
+        }
+    }
+
+    private Cell readCell(Cell blank) throws Throwable {
+        check("row_cells_raw", query(api.cellsGet, cells, CELL_RAW, number));
+        long raw = number.get(JAVA_LONG, 0);
+        check("cell_wide", (int) api.cellGet.invokeExact(raw, CELL_WIDE, number));
+        int width = switch (number.get(JAVA_INT, 0)) {
+        case 1 -> 2;
+        case 2, 3 -> 0;
+        default -> 1;
+        };
+        int fg = cellColor(CELL_FOREGROUND, blank.foreground());
+        int bg = cellColor(CELL_BACKGROUND, blank.background());
+        check("row_cells_style", query(api.cellsGet, cells, CELL_STYLE, style));
+        int flags = Short.toUnsignedInt(style.get(JAVA_SHORT, 12));
+        if ((flags & INVERSE) != 0) {
+            int oldForeground = fg;
+            fg = bg;
+            bg = oldForeground;
+        }
+        if ((flags & FAINT) != 0) {
+            fg = ((fg & 0xfefefe) >>> 1) + ((bg & 0xfefefe) >>> 1);
+        }
+        String text = width == 0 || (flags & INVISIBLE) != 0 ? "" : grapheme();
+        if (text.isEmpty() && flags == 0 && width == 1 && fg == blank.foreground() && bg == blank.background()) {
+            return blank;
+        }
+        return new Cell(text, fg, bg, width, (flags & BOLD) != 0, (flags & ITALIC) != 0,
+                (flags & UNDERLINE) != 0, (flags & STRIKE) != 0);
+    }
+
+    private String grapheme() throws Throwable {
+        int result = query(api.cellsGet, cells, CELL_GRAPHEMES, graphemes);
+        if (result != OUT_OF_SPACE) {
+            check("row_cells_graphemes", result);
+        }
+        int length = (int) Math.min(graphemes.get(JAVA_LONG, 16), GRAPHEME_CAPACITY);
+        if (length == 0) {
+            return "";
+        }
+        if (length == 1) {
+            return Character.toString(codepoints.getAtIndex(JAVA_INT, 0));
+        }
+        StringBuilder text = new StringBuilder(length);
+        for (int i = 0; i < length; i++) {
+            text.appendCodePoint(codepoints.getAtIndex(JAVA_INT, i));
+        }
+        return text.toString();
+    }
+
+    byte[] key(Key key, boolean shift, boolean alt, boolean control) {
+        short modifiers = (short) ((shift ? 1 : 0) | (control ? 2 : 0) | (alt ? 4 : 0));
+        try {
+            check("key_encoder_set_from_terminal", (int) api.keyEncoderSetFromTerminal.invokeExact(encoder, terminal));
+            check("key_event_set_key", (int) api.keyEventKey.invokeExact(keyEvent, nativeKey(key)));
+            check("key_event_set_mods", (int) api.keyEventMods.invokeExact(keyEvent, modifiers));
+            check("key_encoder_encode", (int) api.keyEncode.invokeExact(encoder, keyEvent, keyBytes,
+                    keyBytes.byteSize(), number));
+            return keyBytes.asSlice(0, number.get(JAVA_LONG, 0)).toArray(JAVA_BYTE);
+        } catch (Throwable e) {
+            throw unchecked(e);
+        }
+    }
+
+    private static int nativeKey(Key key) {
+        return switch (key) {
+        case BACKSPACE -> 53;
+        case ENTER -> 58;
+        case TAB -> 64;
+        case DELETE -> 68;
+        case END -> 69;
+        case HOME -> 71;
+        case INSERT -> 72;
+        case PAGE_DOWN -> 73;
+        case PAGE_UP -> 74;
+        case DOWN -> 75;
+        case LEFT -> 76;
+        case RIGHT -> 77;
+        case UP -> 78;
+        case ESCAPE -> 120;
+        case F1, F2, F3, F4, F5, F6, F7, F8, F9, F10, F11, F12 -> 121 + key.ordinal() - Key.F1.ordinal();
+        };
+    }
+
+    byte[] paste(String text) {
+        byte[] bytes = text.getBytes(StandardCharsets.UTF_8);
+        if (bytes.length == 0) {
+            return bytes;
+        }
+        try (Arena temporary = Arena.ofConfined()) {
+            mode.set(JAVA_SHORT, 0, BRACKETED_PASTE);
+            check("terminal_get_mode", query(api.terminalGet, terminal, TERMINAL_MODE, mode));
+            boolean bracketed = mode.get(JAVA_BOOLEAN, 2);
+            MemorySegment source = temporary.allocateFrom(JAVA_BYTE, bytes);
+            // Bracketed paste adds two six-byte delimiters.
+            MemorySegment encoded = temporary.allocate(bytes.length + (bracketed ? 12L : 0L));
+            check("paste_encode", (int) api.pasteEncode.invokeExact(source, source.byteSize(), bracketed, encoded,
+                    encoded.byteSize(), number));
+            return encoded.asSlice(0, number.get(JAVA_LONG, 0)).toArray(JAVA_BYTE);
+        } catch (Throwable e) {
+            throw unchecked(e);
+        }
+    }
+
+    private MemorySegment create(String name, MethodHandle create) throws Throwable {
+        check(name, (int) create.invokeExact(NULL, pointer));
+        return pointer.get(ADDRESS, 0);
+    }
+
+    private void set(int option, MemorySegment value) throws Throwable {
+        check("terminal_set(" + option + ")", query(api.terminalSet, terminal, option, value));
+    }
+
+    private void setColor(int option, int color) throws Throwable {
+        rgb.set(JAVA_BYTE, 0, (byte) (color >>> 16));
+        rgb.set(JAVA_BYTE, 1, (byte) (color >>> 8));
+        rgb.set(JAVA_BYTE, 2, (byte) color);
+        set(option, rgb);
+    }
+
+    private void renderGet(int data, MemorySegment out) throws Throwable {
+        check("render_state_get", query(api.renderGet, render, data, out));
+    }
+
+    private int dimension(int data) throws Throwable {
+        renderGet(data, number);
+        return Short.toUnsignedInt(number.get(JAVA_SHORT, 0));
+    }
+
+    private int cellColor(int data, int fallback) throws Throwable {
+        int result = query(api.cellsGet, cells, data, rgb);
+        if (result == NO_VALUE) {
+            return fallback;
+        }
+        check("row_cells_color", result);
+        return rgb(rgb, 0);
+    }
+
+    private static int query(MethodHandle function, MemorySegment object, int type, MemorySegment out) throws Throwable {
+        return (int) function.invokeExact(object, type, out);
+    }
+
+    private static int rgb(MemorySegment buffer, long offset) {
+        return (Byte.toUnsignedInt(buffer.get(JAVA_BYTE, offset)) << 16)
+                | (Byte.toUnsignedInt(buffer.get(JAVA_BYTE, offset + 1)) << 8)
+                | Byte.toUnsignedInt(buffer.get(JAVA_BYTE, offset + 2));
+    }
+
+    private static void check(String operation, int result) {
+        if (result != 0) {
+            throw new IllegalStateException("libghostty-vt " + operation + ": " + result);
+        }
+    }
+
+    private void reply(MemorySegment ignoredTerminal, MemorySegment ignoredUserdata, MemorySegment bytes, long length) {
+        try {
+            if (replyFailure == null && length > 0) {
+                replies.accept(bytes.reinterpret(length).toArray(JAVA_BYTE));
+            }
+        } catch (Throwable e) {
+            // An upcall cannot unwind through the native parser. Report the error after it returns.
+            replyFailure = e;
+        }
+    }
+
+    private void checkReply() {
+        if (replyFailure != null) {
+            Throwable error = replyFailure;
+            replyFailure = null;
+            throw unchecked(error);
+        }
+    }
+
+    private static MethodHandle replyHandle() {
+        try {
+            return MethodHandles.lookup().findVirtual(GhosttyTerminal.class, "reply", MethodType.methodType(void.class,
+                    MemorySegment.class, MemorySegment.class, MemorySegment.class, long.class));
+        } catch (ReflectiveOperationException e) {
+            throw new ExceptionInInitializerError(e);
+        }
+    }
+
+    private static RuntimeException unchecked(Throwable error) {
+        if (error instanceof RuntimeException runtime) {
+            return runtime;
+        }
+        if (error instanceof Error fatal) {
+            throw fatal;
+        }
+        return new IllegalStateException("libghostty-vt の呼び出しに失敗しました。", error);
+    }
+
+    @Override
+    public void close() {
+        if (!arena.scope().isAlive()) {
+            return;
+        }
+        try {
+            // The C destructors accept NULL, including after partially successful construction.
+            api.keyEventFree.invokeExact(keyEvent);
+            api.keyEncoderFree.invokeExact(encoder);
+            api.cellsFree.invokeExact(cells);
+            api.rowIteratorFree.invokeExact(rows);
+            api.renderFree.invokeExact(render);
+            api.terminalFree.invokeExact(terminal);
+        } catch (Throwable e) {
+            throw unchecked(e);
+        } finally {
+            arena.close();
+        }
+    }
+}

@@ -139,6 +139,10 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         /** Called when the visible file manager's divider moves. */
         default void dividerMoved(int location) {
         }
+
+        /** Opens a terminal in a real filesystem directory. */
+        default void openTerminal(Path directory) {
+        }
     }
 
     private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("yyyy/MM/dd HH:mm");
@@ -211,6 +215,8 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
     private boolean homeReady;
 
     private List<JButton> fileActions = List.of();
+
+    private JButton terminalButton;
 
     private ARXDialog deleteConfirmation;
 
@@ -290,6 +296,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
                 .bind(ActionId.FILE_DELETE, this::deleteSelected)
                 .bind(ActionId.FILE_COMPRESS, this::packSelected)
                 .bind(ActionId.FILE_EXTRACT, this::extractSelected);
+        actions.bind(ActionId.FILE_OPEN_TERMINAL, this::openTerminal);
         for (int key = 0; key <= 9; key++) {
             int slot = key;
             actions.bind(ActionId.valueOf("FILE_OPEN_FAVORITE_" + key), () -> goFavoriteByKey(slot));
@@ -661,7 +668,9 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         bar.add(views);
 
         bar.add(Box.createHorizontalStrut(12));
+        terminalButton = toolbarButton(ActionId.FILE_OPEN_TERMINAL, Icons.of("mdi:console"), this::openTerminal);
         fileActions = List.of(
+                terminalButton,
                 toolbarButton(ActionId.FILE_NEW_FOLDER, Icons.of("mdi:folder-plus"), this::newFolder),
                 toolbarButton(ActionId.FILE_NEW_FILE, Icons.of("mdi:file-plus"), this::newFile),
                 toolbarButton(ActionId.FILE_COPY, Icons.clipboard(), () -> transfer(false)),
@@ -882,7 +891,13 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
 
     /** The blank-area menu: create a folder or reload the current directory. */
     private JPopupMenu folderMenu() {
+        Path terminalDirectory = terminalLocation();
         return ARXContextMenu.of(m -> {
+            if (terminalDirectory != null) {
+                fileMenuItem(m, ActionId.FILE_OPEN_TERMINAL, Icons.of("mdi:console"))
+                        .action(() -> listener.openTerminal(terminalDirectory));
+                m.separator();
+            }
             fileMenuItem(m, ActionId.FILE_NEW_FOLDER, Icons.of("mdi:folder-plus")).action(this::newFolder);
             fileMenuItem(m, ActionId.FILE_NEW_FILE, Icons.of("mdi:file-plus")).action(this::newFile);
             fileMenuItem(m, ActionId.FILE_PASTE, null).action(this::pasteFromClipboard);
@@ -917,6 +932,11 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
                 }
             });
             m.separator();
+            if (entry.directory() && !entry.archive() && terminalLocation() != null) {
+                fileMenuItem(m, ActionId.FILE_OPEN_TERMINAL, Icons.of("mdi:console"))
+                        .action(() -> listener.openTerminal(path));
+                m.separator();
+            }
             fileMenuItem(m, ActionId.FILE_NEW_FOLDER, Icons.of("mdi:folder-plus")).action(this::newFolder);
             fileMenuItem(m, ActionId.FILE_NEW_FILE, Icons.of("mdi:file-plus")).action(this::newFile);
             m.separator();
@@ -946,6 +966,23 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
                         buildHome();
                     });
         });
+    }
+
+    private void openTerminal() {
+        Path current = terminalLocation();
+        if (current == null) return;
+        List<FileBrowser.Entry> selected = selectedEntries();
+        FileBrowser.Entry chosen = selected.size() == 1 ? selected.getFirst() : null;
+        Path directory = chosen != null && chosen.directory() && !chosen.archive() ? chosen.path() : current;
+        listener.openTerminal(directory);
+    }
+
+    /** Current path only; an archive-backed filesystem is virtual, not a shell working directory. */
+    private Path terminalLocation() {
+        FileTab active = tabs.active();
+        if (active == null || !(active.current() instanceof FileLocation.Folder folder)
+                || FileBrowser.archiveLocation(folder.path()) != null || PathUtil.isArchive(folder.path())) return null;
+        return folder.path();
     }
 
     private static ARXContextMenu.MenuEntry fileMenuItem(ARXContextMenu menu, ActionId action, Icon icon) {
@@ -1077,6 +1114,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
             button.setEnabled(!home);
         }
         FileLocation location = active == null ? null : active.current();
+        if (terminalButton != null) terminalButton.setEnabled(terminalLocation() != null);
         boolean focusFiles = location instanceof FileLocation.Folder && !location.equals(lastTabLocation);
         lastTabLocation = location;
         refresh(selection);

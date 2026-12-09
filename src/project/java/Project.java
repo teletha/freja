@@ -26,6 +26,7 @@ public class Project extends bee.api.Project {
         require("com.miglayout", "miglayout-swing");
         require("org.xerial", "sqlite-jdbc");
         require("org.tukaani", "xz");
+        require("org.jetbrains.pty4j", "pty4j", "0.14.0");
         require("io.github.teletha", "antibug").atTest();
     }
 }

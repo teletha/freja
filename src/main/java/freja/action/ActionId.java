@@ -66,6 +66,7 @@ public enum ActionId implements ActionDefinition {
     FILE_DELETE(ActionCategory.FILE, ActionSurface.FILE_MANAGER, "Delete", "D"),
     FILE_COMPRESS(ActionCategory.FILE, ActionSurface.FILE_MANAGER, "Compress to ZIP", "P"),
     FILE_EXTRACT(ActionCategory.FILE, ActionSurface.FILE_MANAGER, "Extract here", "U"),
+    FILE_OPEN_TERMINAL(ActionCategory.FILE, ActionSurface.FILE_MANAGER, "Open terminal here"),
 
     LIBRARY_OPEN(ActionCategory.LIBRARY, ActionSurface.LIBRARY, "Open", "ENTER", "SPACE"),
     LIBRARY_FAVORITE(ActionCategory.LIBRARY, ActionSurface.LIBRARY, "Add to favorites"),

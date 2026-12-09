@@ -90,6 +90,7 @@ import freja.media.ui.ViewerListener;
 import freja.media.ui.ViewerWindow;
 import freja.setting.WindowSettings;
 import freja.setting.ui.SettingsPanel;
+import freja.terminal.ui.TerminalWindow;
 import freja.showcase.ShowcasePanel;
 import freja.util.PathUtil;
 import imagify.Imagify;
@@ -214,6 +215,8 @@ public final class MainWindow extends JFrame {
     private Photo inspectorPhoto;
 
     private ViewerWindow viewer;
+
+    private final List<TerminalWindow> terminalWindows = new ArrayList<>();
 
     private boolean refreshScheduled;
 
@@ -415,6 +418,11 @@ public final class MainWindow extends JFrame {
             public void dividerMoved(int location) {
                 syncSidebarDivider(location);
             }
+
+            @Override
+            public void openTerminal(Path directory) {
+                openTerminalWindow(directory);
+            }
         });
         fileManager.setDividerLocation(sidebarDivider);
         panes.add(fileManager, "files");
@@ -430,6 +438,13 @@ public final class MainWindow extends JFrame {
         // Apply the saved visibility before the window is shown. Doing it in start() let a hidden
         // inspector appear for one frame and then disappear once the scanner had started.
         setInspectorVisible(WindowSettings.get().inspectorVisible.get());
+    }
+
+    private void openTerminalWindow(Path directory) {
+        TerminalWindow window = new TerminalWindow(this, directory);
+        terminalWindows.add(window);
+        window.termination().whenComplete((ignored, error) -> SwingUtilities.invokeLater(() -> terminalWindows.remove(window)));
+        window.setVisible(true);
     }
 
     /** Enables or disables both development inspectors for this window. */
@@ -2250,6 +2265,12 @@ public final class MainWindow extends JFrame {
         if (viewer != null) {
             viewer.dispose();
         }
+        List<TerminalWindow> closingTerminals = List.copyOf(terminalWindows);
+        List<java.util.concurrent.CompletableFuture<Void>> terminalTerminations =
+                closingTerminals.stream().map(TerminalWindow::termination).toList();
+        for (TerminalWindow terminal : closingTerminals) {
+            terminal.closeForApplicationExit();
+        }
         // Close the UI on the event dispatch thread first: a scanner thread stuck in filesystem
         // I/O must never keep the window on screen.
         dispose();
@@ -2265,6 +2286,15 @@ public final class MainWindow extends JFrame {
         watchdog.setDaemon(true);
         watchdog.start();
         Thread cleanup = new Thread(() -> {
+            long terminalDeadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(2);
+            for (java.util.concurrent.CompletableFuture<Void> termination : terminalTerminations) {
+                long remaining = terminalDeadline - System.nanoTime();
+                if (remaining <= 0) break;
+                try {
+                    termination.get(remaining, TimeUnit.NANOSECONDS);
+                } catch (Exception ignored) {
+                }
+            }
             try {
                 tasks.close();
             } catch (RuntimeException ignored) {

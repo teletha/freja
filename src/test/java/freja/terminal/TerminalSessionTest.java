@@ -1,0 +1,126 @@
+/*
+ * Copyright (C) 2026 The FREJA Development Team
+ *
+ * Licensed under the MIT License (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *          https://opensource.org/licenses/MIT
+ */
+package freja.terminal;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Locale;
+import java.util.Set;
+import java.util.concurrent.TimeUnit;
+import java.util.function.BooleanSupplier;
+import java.util.stream.Collectors;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
+import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
+import org.junit.jupiter.api.condition.EnabledOnOs;
+import org.junit.jupiter.api.condition.OS;
+import org.junit.jupiter.api.io.TempDir;
+
+import freja.terminal.TerminalSession.Key;
+import freja.terminal.TerminalSession.Size;
+import freja.terminal.TerminalSession.State;
+
+class TerminalSessionTest {
+
+    @TempDir
+    Path directory;
+
+    @Test
+    void invalidWorkingDirectoryFailsWithoutStartingAnything() throws Exception {
+        try (TerminalSession session = TerminalSession.open(directory.resolve("missing"), new Size(80, 24, 9, 18))) {
+            session.termination().get(5, TimeUnit.SECONDS);
+            assertEquals(State.FAILED, session.state());
+            assertTrue(session.error().contains("missing"));
+        }
+    }
+
+    @Test
+    @Timeout(60)
+    @EnabledOnOs(OS.WINDOWS)
+    @EnabledIfSystemProperty(named = "freja.test.terminal", matches = "true")
+    void runsShellInRequestedDirectoryWithLiveInputOutputAndResize() throws Exception {
+        assumeTrue(GhosttyNative.supported());
+        Path cwd = Files.createDirectory(directory.resolve("Freja 端末 project"));
+        try (TerminalSession session = TerminalSession.open(cwd, new Size(120, 24, 9, 18))) {
+            await(session, () -> session.state() == State.RUNNING);
+            command(session, "echo FREJA_CWD=%CD%");
+            await(session, () -> screen(session).contains("FREJA_CWD=" + cwd));
+
+            session.resize(new Size(113, 31, 9, 18));
+            await(session, () -> session.frame().columns() == 113 && session.frame().rows() == 31);
+            command(session, "powershell.exe -NoProfile -Command \"'FREJA_SIZE=' + [Console]::WindowWidth + 'x' + [Console]::WindowHeight\"");
+            await(session, () -> screen(session).contains("FREJA_SIZE=113x31"));
+
+            command(session, "exit 7");
+            session.termination().get(5, TimeUnit.SECONDS);
+            assertEquals(State.EXITED, session.state(), session.error());
+            assertEquals(7, session.exitCode());
+        }
+    }
+
+    @Test
+    @Timeout(60)
+    @EnabledOnOs(OS.WINDOWS)
+    @EnabledIfSystemProperty(named = "freja.test.terminal", matches = "true")
+    void closingSessionTerminatesItsShell() throws Exception {
+        assumeTrue(GhosttyNative.supported());
+        Set<Long> children = ProcessHandle.current().children().map(ProcessHandle::pid).collect(Collectors.toSet());
+        try (TerminalSession session = TerminalSession.open(directory, new Size(80, 24, 9, 18))) {
+            await(session, () -> session.state() == State.RUNNING);
+            ProcessHandle shell = ProcessHandle.current().children()
+                    .filter(child -> !children.contains(child.pid()))
+                    .filter(child -> child.info().command().orElse("").toLowerCase(Locale.ROOT).endsWith("\\cmd.exe"))
+                    .findFirst().orElseThrow();
+            session.close();
+            session.termination().get(5, TimeUnit.SECONDS);
+            assertEquals(State.CLOSED, session.state());
+            assertFalse(shell.isAlive());
+        }
+    }
+
+    private static void command(TerminalSession session, String command) {
+        session.text(command);
+        session.key(Key.ENTER, false, false, false);
+    }
+
+    private static String screen(TerminalSession session) {
+        StringBuilder text = new StringBuilder();
+        TerminalFrame frame = session.frame();
+        if (frame != null) {
+            for (int i = 0; i < frame.cells().size(); i++) {
+                TerminalFrame.Cell cell = frame.cells().get(i);
+                if (i != 0 && i % frame.columns() == 0) {
+                    text.append('\n');
+                }
+                if (cell.width() != 0) {
+                    text.append(cell.text().isEmpty() ? " " : cell.text());
+                }
+            }
+        }
+        return text.toString();
+    }
+
+    private static void await(TerminalSession session, BooleanSupplier condition) throws InterruptedException {
+        long timeout = System.nanoTime() + TimeUnit.SECONDS.toNanos(35);
+        while (!condition.getAsBoolean()) {
+            if (session.state() == State.FAILED || session.state() == State.EXITED || System.nanoTime() >= timeout) {
+                fail("Terminal state: " + session.state() + ", error: " + session.error() + "\n" + screen(session));
+            }
+            Thread.sleep(20);
+        }
+    }
+}

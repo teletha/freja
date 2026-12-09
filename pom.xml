@@ -83,6 +83,11 @@
 			<scope>compile</scope>
 			<exclusions/>
 		</dependency>
+		<dependency>
+			<groupId>org.jetbrains.pty4j</groupId>
+			<artifactId>pty4j</artifactId>
+			<version>0.14.0</version>
+		</dependency>
 	</dependencies>
 	<repositories>
 		<repository>
