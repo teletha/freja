@@ -489,10 +489,10 @@ public final class MainWindow extends JFrame {
         bar.setBorder(BorderFactory.createMatteBorder(0, 0, 0, 1, Theme.BORDER));
         bar.setPreferredSize(new Dimension(48, 0));
         bar.add(Box.createVerticalStrut(8));
-        activityButtons.add(new ActivityButton("viewer", Icons.grid(20, Theme.MUTED), "写真ライブラリ", () -> switchPane("viewer")));
         activityButtons.add(new ActivityButton("files", Icons.folder(20, Theme.MUTED), "ファイル", () -> switchPane("files")));
         activityButtons
                 .add(new ActivityButton("console", Icons.of("mdi:console", 20, Theme.MUTED), "コンソール", () -> switchPane("console")));
+        activityButtons.add(new ActivityButton("viewer", Icons.grid(20, Theme.MUTED), "写真ライブラリ", () -> switchPane("viewer")));
         activityButtons.add(new ActivityButton("settings", Icons.settings(20, Theme.MUTED), "設定", () -> switchPane("settings")));
         activityButtons
                 .add(new ActivityButton("showcase", Icons.of("mdi:monitor", 20, Theme.MUTED), "UI ショーケース", () -> switchPane("showcase")));
@@ -731,6 +731,7 @@ public final class MainWindow extends JFrame {
         file.add(PRESENTATION.menuItem(ActionId.SCAN_ALL, () -> performApplicationAction(ActionId.SCAN_ALL)));
         file.add(PRESENTATION.menuItem(ActionId.OPEN_SETTINGS, () -> performApplicationAction(ActionId.OPEN_SETTINGS)));
         file.addSeparator();
+        file.add(PRESENTATION.menuItem(ActionId.RESTART, () -> performApplicationAction(ActionId.RESTART)));
         file.add(PRESENTATION.menuItem(ActionId.QUIT, () -> performApplicationAction(ActionId.QUIT)));
         bar.add(file);
         JMenu view = new ARXMenu("表示");
@@ -776,6 +777,7 @@ public final class MainWindow extends JFrame {
         case OPEN_SCAN_FOLDERS -> openScanFolders();
         case SCAN_ALL -> scanner.scanAll();
         case OPEN_SETTINGS -> switchPane("settings");
+        case RESTART -> Freja.restart();
         case QUIT -> shutdown();
         case SHOW_ALL_PHOTOS -> selectMode(Sidebar.Mode.ALL, -1);
         case SHOW_FAVORITES -> selectMode(Sidebar.Mode.FAVORITES, -1);
@@ -2298,6 +2300,9 @@ public final class MainWindow extends JFrame {
         uiWatchdogRunning = false;
         heartbeat.stop();
         refreshTimer.stop();
+        if (consolePanel != null) {
+            consolePanel.flushState();
+        }
         savePreferences();
         Preferences.storeAll();
         refresher.shutdownNow();

@@ -50,6 +50,9 @@ public final class ConsolePanel extends JPanel {
     /** The program whose presence swaps the tab icon and title. */
     private static final String RUNNING_PROGRAM = "opencode";
 
+    /** How long a restored tab may take to report its opencode process before it is treated as gone. */
+    private static final long LAUNCH_GRACE = 15_000;
+
     private final ARXNavList tabList = new ARXNavList();
 
     private final JPanel host = new JPanel(new BorderLayout());
@@ -120,14 +123,56 @@ public final class ConsolePanel extends JPanel {
 
     /** Shows which tabs run opencode by polling the shell process tree once a second. */
     private void updateProcessBadges() {
+        long now = System.currentTimeMillis();
+        boolean changed = false;
         for (ConsoleTab tab : List.copyOf(tabs)) {
-            boolean running = tab.surface != null && tab.surface.isRunning(RUNNING_PROGRAM);
+            if (tab.surface == null) {
+                // A restored tab which was not selected yet keeps its saved opencode state.
+                continue;
+            }
+            boolean running = tab.surface.isRunning(RUNNING_PROGRAM);
+            if (!running && tab.opencode && now < tab.opencodeGraceUntil) {
+                // The restored shell is still starting the program.
+                continue;
+            }
+            if (running) {
+                tab.opencodeGraceUntil = 0;
+            }
             if (running == tab.opencode) {
                 continue;
             }
             tab.opencode = running;
+            if (!running) {
+                tab.opencodeSession = null;
+            }
             updateTabAppearance(tab);
+            changed = true;
         }
+        if (changed) {
+            save();
+        }
+    }
+
+    /** Refreshes the process state and persists it before the application exits. */
+    public void flushState() {
+        updateProcessBadges();
+        for (ConsoleTab tab : tabs) {
+            if (tab.opencode && tab.surface != null) {
+                String session = OpenCodeSessions.latest(tab.directory);
+                if (session != null) {
+                    tab.opencodeSession = session;
+                }
+            }
+        }
+        save();
+    }
+
+    /** Reopens the exact session when it still exists, otherwise the last session in the folder. */
+    private static String opencodeCommand(String session) {
+        if (session != null && session.matches("[A-Za-z0-9_-]{1,128}") && OpenCodeSessions.exists(session)) {
+            return RUNNING_PROGRAM + " --session " + session;
+        }
+        return RUNNING_PROGRAM + " --continue";
     }
 
     /** The leading icon and title carry the opencode state; the subtitle keeps the directory. */
@@ -159,7 +204,15 @@ public final class ConsolePanel extends JPanel {
 
     /** Adds the tab row and model without starting its shell; the shell starts when selected. */
     private ConsoleTab addTab(Path folder) {
+        return addTab(folder, false, null);
+    }
+
+    /** Adds a tab, optionally restoring the opencode session which was on screen. */
+    private ConsoleTab addTab(Path folder, boolean opencode, String session) {
         ConsoleTab tab = new ConsoleTab(folder);
+        tab.opencode = opencode;
+        tab.launchOpencode = opencode;
+        tab.opencodeSession = opencode ? session : null;
         tabs.add(tab);
         ARXNavList.Row row = tabList.add(tab.id, label(folder), Icons.of("mdi:console", 16, Theme.MUTED));
         row.setSubtitle(folder.toString());
@@ -172,6 +225,9 @@ public final class ConsolePanel extends JPanel {
                 }
             }
         });
+        if (opencode) {
+            updateTabAppearance(tab);
+        }
         return tab;
     }
 
@@ -268,6 +324,11 @@ public final class ConsolePanel extends JPanel {
         active = tab;
         tabList.setSelected(id);
         TerminalSurface surface = surface(tab);
+        if (tab.launchOpencode) {
+            tab.launchOpencode = false;
+            tab.opencodeGraceUntil = System.currentTimeMillis() + LAUNCH_GRACE;
+            surface.startProgram(opencodeCommand(tab.opencodeSession));
+        }
         host.removeAll();
         host.add(surface, BorderLayout.CENTER);
         host.revalidate();
@@ -326,8 +387,12 @@ public final class ConsolePanel extends JPanel {
                 if (line.isBlank()) {
                     continue;
                 }
+                String[] fields = line.split("\t", -1);
                 try {
-                    addTab(Path.of(line).toAbsolutePath().normalize());
+                    Path folder = Path.of(fields[0]).toAbsolutePath().normalize();
+                    boolean opencode = fields.length > 1 && Boolean.parseBoolean(fields[1].trim());
+                    String session = fields.length > 2 ? fields[2].trim() : "";
+                    addTab(folder, opencode, session);
                 } catch (InvalidPathException e) {
                     // A path written on another platform simply has no tab here.
                 }
@@ -349,7 +414,8 @@ public final class ConsolePanel extends JPanel {
         ConsoleSettings settings = ConsoleSettings.get();
         StringBuilder text = new StringBuilder();
         for (ConsoleTab tab : tabs) {
-            text.append(tab.directory).append('\n');
+            text.append(tab.directory).append('\t').append(tab.opencode).append('\t')
+                    .append(tab.opencodeSession == null ? "" : tab.opencodeSession).append('\n');
         }
         settings.tabs.set(text.toString());
         settings.selected.set(active == null ? 0 : Math.max(0, tabs.indexOf(active)));
@@ -404,6 +470,15 @@ public final class ConsolePanel extends JPanel {
 
         /** True while the process tree contains opencode. */
         private boolean opencode;
+
+        /** True for a restored tab which must start opencode the first time it is selected. */
+        private boolean launchOpencode;
+
+        /** While opencode boots, a missing process is not an exit yet. */
+        private long opencodeGraceUntil;
+
+        /** The opencode session which was on screen; restored with {@code --session}. */
+        private String opencodeSession;
 
         ConsoleTab(Path directory) {
             this.directory = directory;

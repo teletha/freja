@@ -73,6 +73,8 @@ final class TerminalSurface extends JPanel {
     private boolean closed;
     private boolean exitControlsShown;
     private char pendingHighSurrogate;
+    /** A program to run as soon as the shell is ready, e.g. opencode restored with its tab. */
+    private String startupCommand;
     /** The directory the shell last reported, mirrored to the owning tab. */
     private volatile Path workingDirectory;
     private volatile Consumer<Path> directoryListener = path -> {
@@ -143,8 +145,16 @@ final class TerminalSurface extends JPanel {
         return current != null && current.isRunning(command);
     }
 
+    /** Queues a command which is sent once the shell reports that it is running. */
+    void startProgram(String command) {
+        if (command != null && !command.isBlank()) {
+            startupCommand = command;
+        }
+    }
+
     /** Follows the shell's working directory so the owning console tab can update its caption. */
-    void onDirectoryChange(Consumer<Path> listener) {        Consumer<Path> chosen = listener == null ? path -> {
+    void onDirectoryChange(Consumer<Path> listener) {
+        Consumer<Path> chosen = listener == null ? path -> {
         } : listener;
         directoryListener = chosen;
         Path current = workingDirectory;
@@ -244,6 +254,12 @@ final class TerminalSurface extends JPanel {
     private void refresh() {
         TerminalSession current = session;
         if (current == null) return;
+        if (startupCommand != null && current.state() == TerminalSession.State.RUNNING) {
+            String command = startupCommand;
+            startupCommand = null;
+            current.text(command);
+            current.key(TerminalSession.Key.ENTER, false, false, false);
+        }
         TerminalSession.State state = current.state();
         TerminalFrame frame = current.frame();
         if (frame != null && frame != lastFrame) {
@@ -294,6 +310,7 @@ final class TerminalSurface extends JPanel {
     void close() {
         if (closed) return;
         closed = true;
+        startupCommand = null;
         Theme.removeOnChange(themeListener);
         for (Disposable subscription : settingsSubscriptions) {
             subscription.dispose();
