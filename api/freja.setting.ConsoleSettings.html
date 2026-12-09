@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8"/>
+		<meta content="width=device-width, initial-scale=1" name="viewport"/>
+		<meta content="Explains how to use Freja and its API. " name="description"/>
+		<link href="https://cdn.jsdelivr.net" rel="preconnect"/>
+		<link href="https://fonts.googleapis.com" rel="preconnect"/>
+		<link crossorigin="null" href="https://fonts.gstatic.com" rel="preconnect"/>
+		<link as="style" fetchpriority="high" href="https://fonts.googleapis.com/css2?display=swap&amp;family=Inter" rel="preload"/>
+		<link href="https://fonts.googleapis.com/css2?display=swap&amp;family=Inter" media="print" onload="this.media=&apos;all&apos;" rel="stylesheet"/>
+		<link as="style" fetchpriority="high" href="https://fonts.googleapis.com/css2?display=swap&amp;family=Material+Icons" rel="preload"/>
+		<link href="https://fonts.googleapis.com/css2?display=swap&amp;family=Material+Icons" media="print" onload="this.media=&apos;all&apos;" rel="stylesheet"/>
+		<link as="style" fetchpriority="high" href="https://fonts.googleapis.com/css2?display=swap&amp;family=Vollkorn" rel="preload"/>
+		<link href="https://fonts.googleapis.com/css2?display=swap&amp;family=Vollkorn" media="print" onload="this.media=&apos;all&apos;" rel="stylesheet"/>
+		<title>Freja API</title>
+		<base href="../"/>
+		<script src="mimic.js" type="module"></script>
+		<link href="https://cdn.jsdelivr.net/npm/ress@4.0.0/dist/ress.min.css" rel="stylesheet"/>
+		<link href="main.css" rel="stylesheet"/>
+	</head>
+	<body class="v">
+		<header class="w" date="2026-12-09">
+			<h1 class="r"><a href="index.html"><code>Freja</code></a></h1>
+			<nav class="O"><a href="api/main.html" id="API"><svg class="package">
+						<use href="main.svg#package"/>
+					</svg>
+				</a><a href="doc/changelog.html" id="Activity"><svg class="activity">
+						<use href="main.svg#activity"/>
+					</svg>
+				</a><a href="https://github.com/teletha/freja/discussions" id="Community" target="_blank"><svg class="user">
+						<use href="main.svg#user"/>
+					</svg>
+				</a><a href="https://github.com/teletha/freja" id="Repository" target="_blank"><svg class="github">
+						<use href="main.svg#github"/>
+					</svg>
+				</a></nav>
+			<div class="CB"><a aria-label="Change color scheme" id="theme"><svg class="sun">
+						<use href="main.svg#sun"/>
+					</svg><svg class="moon">
+						<use href="main.svg#moon"/>
+					</svg>
+				</a></div>
+		</header>
+		<nav class="x"></nav>
+		<article class="j" id="Article">
+			<section class="c"><code class="d">freja.setting</code>
+				<h2 class="Class AB"><code class="K">ConsoleSettings</code></h2>
+				<div class="p">
+					<ul class="E G">
+						<li><code><a aria-label="laevatain.preference.Preferences" href="api/laevatain.preference.Preferences.html">Preferences</a></code></li>
+					</ul>
+					<ul class="E H">
+						<li><code>kiss.Storable<code class="parameters"><code><a aria-label="laevatain.preference.Preferences" href="api/laevatain.preference.Preferences.html">Preferences</a></code></code></code></li>
+					</ul>
+				</div><span class="A"><p>Persisted console tabs and the tab which was selected.</p></span></section>
+			<section class="c" id="tabs">
+				<h2 class="f"><i class="FINAL"><i class="PUBLIC"></i></i><code class="K">tabs</code><i class="o"><code class="return"><a aria-label="laevatain.preference.Preferences.Preference" href="api/laevatain.preference.Preferences.Preference.html">Preference</a><code class="parameters"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></code></code></i></h2><span class="A"><p>One absolute working directory per line.</p></span></section>
+			<section class="c" id="selected">
+				<h2 class="f"><i class="FINAL"><i class="PUBLIC"></i></i><code class="K">selected</code><i class="o"><code class="return"><a aria-label="laevatain.preference.Preferences.IntPreference" href="api/laevatain.preference.Preferences.IntPreference.html">IntPreference</a></code></i></h2>
+			</section>
+			<section class="c" id="fontFamily">
+				<h2 class="f"><i class="FINAL"><i class="PUBLIC"></i></i><code class="K">fontFamily</code><i class="o"><code class="return"><a aria-label="laevatain.preference.Preferences.Preference" href="api/laevatain.preference.Preferences.Preference.html">Preference</a><code class="parameters"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></code></code></i></h2><span class="A"><p>Empty means the automatic monospace family.</p></span></section>
+			<section class="c" id="fontSize">
+				<h2 class="f"><i class="FINAL"><i class="PUBLIC"></i></i><code class="K">fontSize</code><i class="o"><code class="return"><a aria-label="laevatain.preference.Preferences.IntPreference" href="api/laevatain.preference.Preferences.IntPreference.html">IntPreference</a></code></i></h2>
+			</section>
+			<section class="c" id="initialized">
+				<h2 class="f"><i class="FINAL"><i class="PUBLIC"></i></i><code class="K">initialized</code><i class="o"><code class="return"><a aria-label="laevatain.preference.Preferences.Preference" href="api/laevatain.preference.Preferences.Preference.html">Preference</a><code class="parameters"><code><a aria-label="java.lang.Boolean 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Boolean.html">Boolean</a></code></code></code></i></h2><span class="A"><p>False only before the first console, so a fresh install still opens one tab.</p></span></section>
+			<section class="c" id="ConsoleSettings()">
+				<h2 class="f"><i class="PUBLIC"></i><code class="K">ConsoleSettings</code><code class="T">()</code></h2>
+			</section>
+			<section class="c" id="get()">
+				<h2 class="f"><i class="PUBLIC STATIC"></i><code class="K">get</code><code class="T">()</code><i class="o"><code><a aria-label="freja.setting.ConsoleSettings" href="api/freja.setting.ConsoleSettings.html">ConsoleSettings</a></code></i></h2>
+				<table class="n">
+					<tr class="BB">
+						<td><code><a aria-label="freja.setting.ConsoleSettings" href="api/freja.setting.ConsoleSettings.html">ConsoleSettings</a></code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+		</article>
+		<aside class="W">
+			<div class="Q">
+				<h5 class="a">Constructors</h5>
+				<ul>
+					<li class="J"><i class="PUBLIC"></i><code><a href="api/freja.setting.ConsoleSettings.html#ConsoleSettings()">ConsoleSettings</a></code><code class="T">()</code></li>
+				</ul>
+				<h5 class="a">Fields</h5>
+				<ul>
+					<li class="J"><i class="FINAL"><i class="PUBLIC"></i></i><code><a href="api/freja.setting.ConsoleSettings.html#tabs">tabs</a></code><i class="S"><code class="return"><a aria-label="laevatain.preference.Preferences.Preference" href="api/laevatain.preference.Preferences.Preference.html">Preference</a><code class="parameters"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></code></code></i></li>
+					<li class="J"><i class="FINAL"><i class="PUBLIC"></i></i><code><a href="api/freja.setting.ConsoleSettings.html#selected">selected</a></code><i class="S"><code class="return"><a aria-label="laevatain.preference.Preferences.IntPreference" href="api/laevatain.preference.Preferences.IntPreference.html">IntPreference</a></code></i></li>
+					<li class="J"><i class="FINAL"><i class="PUBLIC"></i></i><code><a href="api/freja.setting.ConsoleSettings.html#fontFamily">fontFamily</a></code><i class="S"><code class="return"><a aria-label="laevatain.preference.Preferences.Preference" href="api/laevatain.preference.Preferences.Preference.html">Preference</a><code class="parameters"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></code></code></i></li>
+					<li class="J"><i class="FINAL"><i class="PUBLIC"></i></i><code><a href="api/freja.setting.ConsoleSettings.html#fontSize">fontSize</a></code><i class="S"><code class="return"><a aria-label="laevatain.preference.Preferences.IntPreference" href="api/laevatain.preference.Preferences.IntPreference.html">IntPreference</a></code></i></li>
+					<li class="J"><i class="FINAL"><i class="PUBLIC"></i></i><code><a href="api/freja.setting.ConsoleSettings.html#initialized">initialized</a></code><i class="S"><code class="return"><a aria-label="laevatain.preference.Preferences.Preference" href="api/laevatain.preference.Preferences.Preference.html">Preference</a><code class="parameters"><code><a aria-label="java.lang.Boolean 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Boolean.html">Boolean</a></code></code></code></i></li>
+				</ul>
+				<h5 class="a">Static Methods</h5>
+				<ul>
+					<li class="J"><i class="PUBLIC STATIC"></i><code><a href="api/freja.setting.ConsoleSettings.html#get()">get</a></code><code class="T">()</code><i class="S"><code><a aria-label="freja.setting.ConsoleSettings" href="api/freja.setting.ConsoleSettings.html">ConsoleSettings</a></code></i></li>
+				</ul>
+			</div>
+		</aside>
+		<footer class="l">
+			<p>Powered by <a href="https://github.com/teletha/evergarden" target="_">Evergarden</a></p>
+		</footer>
+	</body>
+	<script src="root.js"></script>
+	<script src="main.js" type="module"></script>
+</html>

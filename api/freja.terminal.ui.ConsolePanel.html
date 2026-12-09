@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8"/>
+		<meta content="width=device-width, initial-scale=1" name="viewport"/>
+		<meta content="Explains how to use Freja and its API. " name="description"/>
+		<link href="https://cdn.jsdelivr.net" rel="preconnect"/>
+		<link href="https://fonts.googleapis.com" rel="preconnect"/>
+		<link crossorigin="null" href="https://fonts.gstatic.com" rel="preconnect"/>
+		<link as="style" fetchpriority="high" href="https://fonts.googleapis.com/css2?display=swap&amp;family=Inter" rel="preload"/>
+		<link href="https://fonts.googleapis.com/css2?display=swap&amp;family=Inter" media="print" onload="this.media=&apos;all&apos;" rel="stylesheet"/>
+		<link as="style" fetchpriority="high" href="https://fonts.googleapis.com/css2?display=swap&amp;family=Material+Icons" rel="preload"/>
+		<link href="https://fonts.googleapis.com/css2?display=swap&amp;family=Material+Icons" media="print" onload="this.media=&apos;all&apos;" rel="stylesheet"/>
+		<link as="style" fetchpriority="high" href="https://fonts.googleapis.com/css2?display=swap&amp;family=Vollkorn" rel="preload"/>
+		<link href="https://fonts.googleapis.com/css2?display=swap&amp;family=Vollkorn" media="print" onload="this.media=&apos;all&apos;" rel="stylesheet"/>
+		<title>Freja API</title>
+		<base href="../"/>
+		<script src="mimic.js" type="module"></script>
+		<link href="https://cdn.jsdelivr.net/npm/ress@4.0.0/dist/ress.min.css" rel="stylesheet"/>
+		<link href="main.css" rel="stylesheet"/>
+	</head>
+	<body class="v">
+		<header class="w" date="2026-12-09">
+			<h1 class="r"><a href="index.html"><code>Freja</code></a></h1>
+			<nav class="O"><a href="api/main.html" id="API"><svg class="package">
+						<use href="main.svg#package"/>
+					</svg>
+				</a><a href="doc/changelog.html" id="Activity"><svg class="activity">
+						<use href="main.svg#activity"/>
+					</svg>
+				</a><a href="https://github.com/teletha/freja/discussions" id="Community" target="_blank"><svg class="user">
+						<use href="main.svg#user"/>
+					</svg>
+				</a><a href="https://github.com/teletha/freja" id="Repository" target="_blank"><svg class="github">
+						<use href="main.svg#github"/>
+					</svg>
+				</a></nav>
+			<div class="CB"><a aria-label="Change color scheme" id="theme"><svg class="sun">
+						<use href="main.svg#sun"/>
+					</svg><svg class="moon">
+						<use href="main.svg#moon"/>
+					</svg>
+				</a></div>
+		</header>
+		<nav class="x"></nav>
+		<article class="j" id="Article">
+			<section class="c"><code class="d">freja.terminal.ui</code>
+				<h2 class="Class AB"><code class="K">ConsolePanel</code></h2>
+				<div class="p">
+					<ul class="E G">
+						<li><code><a aria-label="javax.swing.JPanel 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/JPanel.html">JPanel</a></code></li>
+						<li><code><a aria-label="javax.swing.JComponent 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/JComponent.html">JComponent</a></code></li>
+						<li><code><a aria-label="java.awt.Container 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Container.html">Container</a></code></li>
+						<li><code><a aria-label="java.awt.Component 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Component.html">Component</a></code></li>
+					</ul>
+					<ul class="E H">
+						<li><code><a aria-label="javax.accessibility.Accessible 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/accessibility/Accessible.html">Accessible</a></code></li>
+						<li><code><a aria-label="javax.swing.TransferHandler.HasGetTransferHandler 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/TransferHandler.HasGetTransferHandler.html">HasGetTransferHandler</a></code></li>
+						<li><code><a aria-label="java.awt.image.ImageObserver 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/ImageObserver.html">ImageObserver</a></code></li>
+						<li><code><a aria-label="java.awt.MenuContainer 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/MenuContainer.html">MenuContainer</a></code></li>
+						<li><code><a aria-label="java.io.Serializable 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/io/Serializable.html">Serializable</a></code></li>
+					</ul>
+				</div><span class="A"><p>The console activity: shell sessions managed as a vertical tab strip.</p></span></section>
+			<section class="c" id="ConsolePanel(java.util.function.Supplier)">
+				<h2 class="f"><i class="PUBLIC"></i><code class="K">ConsolePanel</code><code class="T">(<code><a aria-label="java.util.function.Supplier 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/function/Supplier.html">Supplier</a><code class="parameters"><code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code></code></code><code class="parameterName">defaultDirectory</code>)</code></h2>
+				<table class="n">
+					<tr class="k">
+						<td><code><a aria-label="java.util.function.Supplier 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/function/Supplier.html">Supplier</a><code class="parameters"><code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code></code></code><code class="parameterName">defaultDirectory</code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="c" id="ensureOpen()">
+				<h2 class="f"><i class="PUBLIC"></i><code class="K">ensureOpen</code><code class="T">()</code><i class="o"><code>void</code></i></h2><span class="A"><p>Restores the saved tabs when the activity is first shown, or re-activates the current one.</p></span></section>
+			<section class="c" id="deactivate()">
+				<h2 class="f"><i class="PUBLIC"></i><code class="K">deactivate</code><code class="T">()</code><i class="o"><code>void</code></i></h2><span class="A"><p>Stops polling while another activity covers this pane; the shells keep running.</p></span></section>
+			<section class="c" id="open(java.nio.file.Path)">
+				<h2 class="f"><i class="PUBLIC"></i><code class="K">open</code><code class="T">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">directory</code>)</code><i class="o"><code>void</code></i></h2>
+				<table class="n">
+					<tr class="k">
+						<td><code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">directory</code></td>
+						<td></td>
+					</tr>
+				</table><span class="A"><p>Opens a console in the folder (or the user&apos;s home) and selects its tab.</p></span></section>
+			<section class="c" id="closeAll()">
+				<h2 class="f"><i class="PUBLIC"></i><code class="K">closeAll</code><code class="T">()</code><i class="o"><code><a aria-label="java.util.List 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/List.html">List</a><code class="parameters"><code><a aria-label="java.util.concurrent.CompletableFuture 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/concurrent/CompletableFuture.html">CompletableFuture</a><code class="parameters"><code><a aria-label="java.lang.Void 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Void.html">Void</a></code></code></code></code></code></i></h2>
+				<table class="n">
+					<tr class="BB">
+						<td><code><a aria-label="java.util.List 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/List.html">List</a><code class="parameters"><code><a aria-label="java.util.concurrent.CompletableFuture 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/concurrent/CompletableFuture.html">CompletableFuture</a><code class="parameters"><code><a aria-label="java.lang.Void 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Void.html">Void</a></code></code></code></code></code></td>
+						<td></td>
+					</tr>
+				</table><span class="A"><p>Closes every shell; the returned futures complete when their processes exit.</p></span></section>
+		</article>
+		<aside class="W">
+			<div class="Q">
+				<h5 class="a">Constructors</h5>
+				<ul>
+					<li class="J"><i class="PUBLIC"></i><code><a href="api/freja.terminal.ui.ConsolePanel.html#ConsolePanel(java.util.function.Supplier)">ConsolePanel</a></code><code class="T">(<code><a aria-label="java.util.function.Supplier 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/function/Supplier.html">Supplier</a><code class="parameters"><code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code></code></code><code class="parameterName">defaultDirectory</code>)</code></li>
+				</ul>
+				<h5 class="a">Methods</h5>
+				<ul>
+					<li class="J"><i class="PUBLIC"></i><code><a href="api/freja.terminal.ui.ConsolePanel.html#ensureOpen()">ensureOpen</a></code><code class="T">()</code><i class="S"><code>void</code></i></li>
+					<li class="J"><i class="PUBLIC"></i><code><a href="api/freja.terminal.ui.ConsolePanel.html#deactivate()">deactivate</a></code><code class="T">()</code><i class="S"><code>void</code></i></li>
+					<li class="J"><i class="PUBLIC"></i><code><a href="api/freja.terminal.ui.ConsolePanel.html#open(java.nio.file.Path)">open</a></code><code class="T">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">directory</code>)</code><i class="S"><code>void</code></i></li>
+					<li class="J"><i class="PUBLIC"></i><code><a href="api/freja.terminal.ui.ConsolePanel.html#closeAll()">closeAll</a></code><code class="T">()</code><i class="S"><code><a aria-label="java.util.List 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/List.html">List</a><code class="parameters"><code><a aria-label="java.util.concurrent.CompletableFuture 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/concurrent/CompletableFuture.html">CompletableFuture</a><code class="parameters"><code><a aria-label="java.lang.Void 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Void.html">Void</a></code></code></code></code></code></i></li>
+				</ul>
+			</div>
+		</aside>
+		<footer class="l">
+			<p>Powered by <a href="https://github.com/teletha/evergarden" target="_">Evergarden</a></p>
+		</footer>
+	</body>
+	<script src="root.js"></script>
+	<script src="main.js" type="module"></script>
+</html>

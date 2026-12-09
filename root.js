@@ -2,107 +2,44 @@ const root = {
 	"docs": [],
 	"modules": [],
 	"packages": [
+		"laevatain.composite",
+		"laevatain.util",
 		"laevatain.action",
 		"laevatain.action.ui",
-		"laevatain.util",
-		"laevatain",
-		"laevatain.composite",
-		"laevatain.component",
-		"laevatain.api",
 		"laevatain.preference",
-		"freja.action",
-		"freja.util",
-		"freja.mpv",
-		"freja",
-		"freja.showcase",
-		"freja.file",
-		"freja.file.ui",
+		"laevatain.api",
+		"laevatain",
+		"laevatain.component",
 		"freja.setting",
 		"freja.setting.ui",
-		"freja.media.scan",
+		"freja.util",
+		"freja.mpv",
+		"freja.terminal",
+		"freja.terminal.ui",
+		"freja.action",
+		"freja.file",
+		"freja.file.ui",
+		"freja.showcase",
+		"freja",
+		"freja.media.store",
 		"freja.media",
-		"freja.media.ui",
-		"freja.media.store"
+		"freja.media.scan",
+		"freja.media.ui"
 	],
 	"types": [
 		{
-			"name": "ActionBindings",
-			"packageName": "laevatain.action",
+			"name": "ARXNavList",
+			"packageName": "laevatain.composite",
 			"type": "Class"
 		},
 		{
-			"name": "ActionScope",
-			"packageName": "laevatain.action",
-			"type": "Functional"
-		},
-		{
-			"name": "ActionPresentation",
-			"packageName": "laevatain.action",
+			"name": "ARXNavList.Row",
+			"packageName": "laevatain.composite",
 			"type": "Class"
 		},
 		{
-			"name": "ActionRegistry",
-			"packageName": "laevatain.action",
-			"type": "Class"
-		},
-		{
-			"name": "ActionDefinition",
-			"packageName": "laevatain.action",
-			"type": "Interface"
-		},
-		{
-			"name": "ShortcutSettings",
-			"packageName": "laevatain.action",
-			"type": "Class"
-		},
-		{
-			"name": "ShortcutSettings.Conflict",
-			"packageName": "laevatain.action",
-			"type": "Record"
-		},
-		{
-			"name": "ShortcutPanel",
-			"packageName": "laevatain.action.ui",
-			"type": "Class"
-		},
-		{
-			"name": "AutoFont",
-			"packageName": "laevatain.util",
-			"type": "Class"
-		},
-		{
-			"name": "InspectorSupport",
-			"packageName": "laevatain.util",
-			"type": "Class"
-		},
-		{
-			"name": "ThemedColor",
-			"packageName": "laevatain.util",
-			"type": "Class"
-		},
-		{
-			"name": "Colors",
-			"packageName": "laevatain.util",
-			"type": "Class"
-		},
-		{
-			"name": "CheckThreadViolationRepaintManager",
-			"packageName": "laevatain.util",
-			"type": "Class"
-		},
-		{
-			"name": "Language",
-			"packageName": "laevatain.util",
-			"type": "Class"
-		},
-		{
-			"name": "Language.Supported",
-			"packageName": "laevatain.util",
-			"type": "Record"
-		},
-		{
-			"name": "ARXTextBinding",
-			"packageName": "laevatain",
+			"name": "ARXSectionHeader",
+			"packageName": "laevatain.composite",
 			"type": "Class"
 		},
 		{
@@ -146,333 +83,78 @@ const root = {
 			"type": "Class"
 		},
 		{
-			"name": "ARXNavList",
-			"packageName": "laevatain.composite",
+			"name": "ThemedColor",
+			"packageName": "laevatain.util",
 			"type": "Class"
 		},
 		{
-			"name": "ARXNavList.Row",
-			"packageName": "laevatain.composite",
+			"name": "Colors",
+			"packageName": "laevatain.util",
 			"type": "Class"
 		},
 		{
-			"name": "ARXSectionHeader",
-			"packageName": "laevatain.composite",
+			"name": "AutoFont",
+			"packageName": "laevatain.util",
 			"type": "Class"
 		},
 		{
-			"name": "ARXCheckBox",
-			"packageName": "laevatain.component",
+			"name": "InspectorSupport",
+			"packageName": "laevatain.util",
 			"type": "Class"
 		},
 		{
-			"name": "ARXFlexPanel",
-			"packageName": "laevatain.component",
+			"name": "CheckThreadViolationRepaintManager",
+			"packageName": "laevatain.util",
 			"type": "Class"
 		},
 		{
-			"name": "ARXSearchField",
-			"packageName": "laevatain.component",
+			"name": "Language",
+			"packageName": "laevatain.util",
 			"type": "Class"
 		},
 		{
-			"name": "ARXPanel",
-			"packageName": "laevatain.component",
-			"type": "Class"
-		},
-		{
-			"name": "ARXRadioButtonMenuItem",
-			"packageName": "laevatain.component",
-			"type": "Class"
-		},
-		{
-			"name": "ARXMenuItem",
-			"packageName": "laevatain.component",
-			"type": "Class"
-		},
-		{
-			"name": "ARXDivider",
-			"packageName": "laevatain.component",
-			"type": "Class"
-		},
-		{
-			"name": "ARXFileChooser",
-			"packageName": "laevatain.component",
-			"type": "Class"
-		},
-		{
-			"name": "ARXFileChooser.ChooserLocations",
-			"packageName": "laevatain.component",
-			"type": "Class"
-		},
-		{
-			"name": "ARXComboBox",
-			"packageName": "laevatain.component",
-			"type": "Class"
-		},
-		{
-			"name": "ARXSpinner",
-			"packageName": "laevatain.component",
-			"type": "Class"
-		},
-		{
-			"name": "ARXTable",
-			"packageName": "laevatain.component",
-			"type": "Class"
-		},
-		{
-			"name": "ARXDialog",
-			"packageName": "laevatain.component",
-			"type": "Class"
-		},
-		{
-			"name": "ARXContextMenu",
-			"packageName": "laevatain.component",
-			"type": "Class"
-		},
-		{
-			"name": "ARXContextMenu.RadioEntry",
-			"packageName": "laevatain.component",
-			"type": "Class"
-		},
-		{
-			"name": "ARXContextMenu.CheckEntry",
-			"packageName": "laevatain.component",
-			"type": "Class"
-		},
-		{
-			"name": "ARXContextMenu.MenuEntry",
-			"packageName": "laevatain.component",
-			"type": "Class"
-		},
-		{
-			"name": "ARXContextMenu.Entry",
-			"packageName": "laevatain.component",
-			"type": "Class"
-		},
-		{
-			"name": "ARXTextField",
-			"packageName": "laevatain.component",
-			"type": "Class"
-		},
-		{
-			"name": "ARXCheckBoxMenuItem",
-			"packageName": "laevatain.component",
-			"type": "Class"
-		},
-		{
-			"name": "ARXList",
-			"packageName": "laevatain.component",
-			"type": "Class"
-		},
-		{
-			"name": "ARXTextArea",
-			"packageName": "laevatain.component",
-			"type": "Class"
-		},
-		{
-			"name": "ARXMultiComboBox",
-			"packageName": "laevatain.component",
-			"type": "Class"
-		},
-		{
-			"name": "ARXToggleButton",
-			"packageName": "laevatain.component",
-			"type": "Class"
-		},
-		{
-			"name": "ARXToggle",
-			"packageName": "laevatain.component",
-			"type": "Class"
-		},
-		{
-			"name": "ARXToast",
-			"packageName": "laevatain.component",
-			"type": "Class"
-		},
-		{
-			"name": "ARXToast.Severity",
-			"packageName": "laevatain.component",
-			"type": "Enum"
-		},
-		{
-			"name": "ARXToast.Display",
-			"packageName": "laevatain.component",
-			"type": "Enum"
-		},
-		{
-			"name": "ARXToast.Corner",
-			"packageName": "laevatain.component",
-			"type": "Enum"
-		},
-		{
-			"name": "ARXButton",
-			"packageName": "laevatain.component",
-			"type": "Class"
-		},
-		{
-			"name": "ARXButton.Variant",
-			"packageName": "laevatain.component",
-			"type": "Enum"
-		},
-		{
-			"name": "ARXWrapLabel",
-			"packageName": "laevatain.component",
-			"type": "Class"
-		},
-		{
-			"name": "ARXSplitPane",
-			"packageName": "laevatain.component",
-			"type": "Class"
-		},
-		{
-			"name": "ARXLayer",
-			"packageName": "laevatain.component",
-			"type": "Class"
-		},
-		{
-			"name": "ARXLayer.Easing",
-			"packageName": "laevatain.component",
-			"type": "Enum"
-		},
-		{
-			"name": "ARXLayer.Shadow",
-			"packageName": "laevatain.component",
-			"type": "Enum"
-		},
-		{
-			"name": "ARXMenu",
-			"packageName": "laevatain.component",
-			"type": "Class"
-		},
-		{
-			"name": "ARXPopup",
-			"packageName": "laevatain.component",
-			"type": "Class"
-		},
-		{
-			"name": "ARXPopup.Animation",
-			"packageName": "laevatain.component",
-			"type": "Enum"
-		},
-		{
-			"name": "ARXPopup.Shadow",
-			"packageName": "laevatain.component",
-			"type": "Enum"
-		},
-		{
-			"name": "ARXPopup.Side",
-			"packageName": "laevatain.component",
-			"type": "Enum"
-		},
-		{
-			"name": "ARXScrollPane",
-			"packageName": "laevatain.component",
-			"type": "Class"
-		},
-		{
-			"name": "ARXLabel",
-			"packageName": "laevatain.component",
-			"type": "Class"
-		},
-		{
-			"name": "SizeHelper",
-			"packageName": "laevatain.api",
-			"type": "Interface"
-		},
-		{
-			"name": "ContextMenuHelper",
-			"packageName": "laevatain.api",
-			"type": "Interface"
-		},
-		{
-			"name": "ContextMenuHelper.Definition",
-			"packageName": "laevatain.api",
-			"type": "Class"
-		},
-		{
-			"name": "ContextMenuHelper.MenuSet",
-			"packageName": "laevatain.api",
-			"type": "Class"
-		},
-		{
-			"name": "TextHelper",
-			"packageName": "laevatain.api",
-			"type": "Interface"
-		},
-		{
-			"name": "DisableHelper",
-			"packageName": "laevatain.api",
-			"type": "Interface"
-		},
-		{
-			"name": "ButtonHelper",
-			"packageName": "laevatain.api",
-			"type": "Interface"
-		},
-		{
-			"name": "ActionHelper",
-			"packageName": "laevatain.api",
-			"type": "Interface"
-		},
-		{
-			"name": "LabelHelper",
-			"packageName": "laevatain.api",
-			"type": "Interface"
-		},
-		{
-			"name": "ComponentHelper",
-			"packageName": "laevatain.api",
-			"type": "Interface"
-		},
-		{
-			"name": "ContainerHelper",
-			"packageName": "laevatain.api",
-			"type": "Interface"
-		},
-		{
-			"name": "LayoutHelper",
-			"packageName": "laevatain.api",
-			"type": "Interface"
-		},
-		{
-			"name": "StyleHelper",
-			"packageName": "laevatain.api",
-			"type": "Interface"
-		},
-		{
-			"name": "InteractionHelper",
-			"packageName": "laevatain.api",
-			"type": "Interface"
-		},
-		{
-			"name": "Theme",
-			"packageName": "laevatain.preference",
-			"type": "Class"
-		},
-		{
-			"name": "Theme.Key",
-			"packageName": "laevatain.preference",
-			"type": "Class"
-		},
-		{
-			"name": "Theme.Preview",
-			"packageName": "laevatain.preference",
+			"name": "Language.Supported",
+			"packageName": "laevatain.util",
 			"type": "Record"
 		},
 		{
-			"name": "Theme.ThemeInfo",
-			"packageName": "laevatain.preference",
-			"type": "Record"
+			"name": "ActionDefinition",
+			"packageName": "laevatain.action",
+			"type": "Interface"
 		},
 		{
-			"name": "ThemeSettings",
-			"packageName": "laevatain.preference",
+			"name": "ActionPresentation",
+			"packageName": "laevatain.action",
 			"type": "Class"
 		},
 		{
-			"name": "Icons",
-			"packageName": "laevatain.preference",
+			"name": "ActionRegistry",
+			"packageName": "laevatain.action",
+			"type": "Class"
+		},
+		{
+			"name": "ShortcutPanel",
+			"packageName": "laevatain.action.ui",
+			"type": "Class"
+		},
+		{
+			"name": "ActionScope",
+			"packageName": "laevatain.action",
+			"type": "Functional"
+		},
+		{
+			"name": "ShortcutSettings",
+			"packageName": "laevatain.action",
+			"type": "Class"
+		},
+		{
+			"name": "ShortcutSettings.Conflict",
+			"packageName": "laevatain.action",
+			"type": "Record"
+		},
+		{
+			"name": "ActionBindings",
+			"packageName": "laevatain.action",
 			"type": "Class"
 		},
 		{
@@ -506,38 +188,383 @@ const root = {
 			"type": "Class"
 		},
 		{
+			"name": "ThemeSettings",
+			"packageName": "laevatain.preference",
+			"type": "Class"
+		},
+		{
+			"name": "Theme",
+			"packageName": "laevatain.preference",
+			"type": "Class"
+		},
+		{
+			"name": "Theme.Key",
+			"packageName": "laevatain.preference",
+			"type": "Class"
+		},
+		{
+			"name": "Theme.Preview",
+			"packageName": "laevatain.preference",
+			"type": "Record"
+		},
+		{
+			"name": "Theme.ThemeInfo",
+			"packageName": "laevatain.preference",
+			"type": "Record"
+		},
+		{
+			"name": "Icons",
+			"packageName": "laevatain.preference",
+			"type": "Class"
+		},
+		{
 			"name": "Labeled",
 			"packageName": "laevatain.preference",
 			"type": "Functional"
 		},
 		{
-			"name": "FrejaActions",
-			"packageName": "freja.action",
+			"name": "ContainerHelper",
+			"packageName": "laevatain.api",
+			"type": "Interface"
+		},
+		{
+			"name": "DisableHelper",
+			"packageName": "laevatain.api",
+			"type": "Interface"
+		},
+		{
+			"name": "LabelHelper",
+			"packageName": "laevatain.api",
+			"type": "Interface"
+		},
+		{
+			"name": "ComponentHelper",
+			"packageName": "laevatain.api",
+			"type": "Interface"
+		},
+		{
+			"name": "ActionHelper",
+			"packageName": "laevatain.api",
+			"type": "Interface"
+		},
+		{
+			"name": "StyleHelper",
+			"packageName": "laevatain.api",
+			"type": "Interface"
+		},
+		{
+			"name": "LayoutHelper",
+			"packageName": "laevatain.api",
+			"type": "Interface"
+		},
+		{
+			"name": "SizeHelper",
+			"packageName": "laevatain.api",
+			"type": "Interface"
+		},
+		{
+			"name": "ButtonHelper",
+			"packageName": "laevatain.api",
+			"type": "Interface"
+		},
+		{
+			"name": "TextHelper",
+			"packageName": "laevatain.api",
+			"type": "Interface"
+		},
+		{
+			"name": "ContextMenuHelper",
+			"packageName": "laevatain.api",
+			"type": "Interface"
+		},
+		{
+			"name": "ContextMenuHelper.Definition",
+			"packageName": "laevatain.api",
 			"type": "Class"
 		},
 		{
-			"name": "ActionCategory",
-			"packageName": "freja.action",
-			"type": "Enum"
-		},
-		{
-			"name": "ActionId",
-			"packageName": "freja.action",
-			"type": "Enum"
-		},
-		{
-			"name": "ActionSurface",
-			"packageName": "freja.action",
-			"type": "Enum"
-		},
-		{
-			"name": "PicasaTags",
-			"packageName": "freja.util",
+			"name": "ContextMenuHelper.MenuSet",
+			"packageName": "laevatain.api",
 			"type": "Class"
 		},
 		{
-			"name": "FileIcons",
-			"packageName": "freja.util",
+			"name": "InteractionHelper",
+			"packageName": "laevatain.api",
+			"type": "Interface"
+		},
+		{
+			"name": "ARXTextBinding",
+			"packageName": "laevatain",
+			"type": "Class"
+		},
+		{
+			"name": "ARXToast",
+			"packageName": "laevatain.component",
+			"type": "Class"
+		},
+		{
+			"name": "ARXToast.Severity",
+			"packageName": "laevatain.component",
+			"type": "Enum"
+		},
+		{
+			"name": "ARXToast.Display",
+			"packageName": "laevatain.component",
+			"type": "Enum"
+		},
+		{
+			"name": "ARXToast.Corner",
+			"packageName": "laevatain.component",
+			"type": "Enum"
+		},
+		{
+			"name": "ARXSplitPane",
+			"packageName": "laevatain.component",
+			"type": "Class"
+		},
+		{
+			"name": "ARXRadioButtonMenuItem",
+			"packageName": "laevatain.component",
+			"type": "Class"
+		},
+		{
+			"name": "ARXCheckBox",
+			"packageName": "laevatain.component",
+			"type": "Class"
+		},
+		{
+			"name": "ARXSpinner",
+			"packageName": "laevatain.component",
+			"type": "Class"
+		},
+		{
+			"name": "ARXFileChooser",
+			"packageName": "laevatain.component",
+			"type": "Class"
+		},
+		{
+			"name": "ARXFileChooser.ChooserLocations",
+			"packageName": "laevatain.component",
+			"type": "Class"
+		},
+		{
+			"name": "ARXComboBox",
+			"packageName": "laevatain.component",
+			"type": "Class"
+		},
+		{
+			"name": "ARXWrapLabel",
+			"packageName": "laevatain.component",
+			"type": "Class"
+		},
+		{
+			"name": "ARXTextArea",
+			"packageName": "laevatain.component",
+			"type": "Class"
+		},
+		{
+			"name": "ARXSearchField",
+			"packageName": "laevatain.component",
+			"type": "Class"
+		},
+		{
+			"name": "ARXScrollPane",
+			"packageName": "laevatain.component",
+			"type": "Class"
+		},
+		{
+			"name": "ARXTable",
+			"packageName": "laevatain.component",
+			"type": "Class"
+		},
+		{
+			"name": "ARXLabel",
+			"packageName": "laevatain.component",
+			"type": "Class"
+		},
+		{
+			"name": "ARXFlexPanel",
+			"packageName": "laevatain.component",
+			"type": "Class"
+		},
+		{
+			"name": "ARXButton",
+			"packageName": "laevatain.component",
+			"type": "Class"
+		},
+		{
+			"name": "ARXButton.Variant",
+			"packageName": "laevatain.component",
+			"type": "Enum"
+		},
+		{
+			"name": "ARXPopup",
+			"packageName": "laevatain.component",
+			"type": "Class"
+		},
+		{
+			"name": "ARXPopup.Animation",
+			"packageName": "laevatain.component",
+			"type": "Enum"
+		},
+		{
+			"name": "ARXPopup.Shadow",
+			"packageName": "laevatain.component",
+			"type": "Enum"
+		},
+		{
+			"name": "ARXPopup.Side",
+			"packageName": "laevatain.component",
+			"type": "Enum"
+		},
+		{
+			"name": "ARXTextField",
+			"packageName": "laevatain.component",
+			"type": "Class"
+		},
+		{
+			"name": "ARXLayer",
+			"packageName": "laevatain.component",
+			"type": "Class"
+		},
+		{
+			"name": "ARXLayer.Easing",
+			"packageName": "laevatain.component",
+			"type": "Enum"
+		},
+		{
+			"name": "ARXLayer.Shadow",
+			"packageName": "laevatain.component",
+			"type": "Enum"
+		},
+		{
+			"name": "ARXToggle",
+			"packageName": "laevatain.component",
+			"type": "Class"
+		},
+		{
+			"name": "ARXMenu",
+			"packageName": "laevatain.component",
+			"type": "Class"
+		},
+		{
+			"name": "ARXDialog",
+			"packageName": "laevatain.component",
+			"type": "Class"
+		},
+		{
+			"name": "ARXPanel",
+			"packageName": "laevatain.component",
+			"type": "Class"
+		},
+		{
+			"name": "ARXToggleButton",
+			"packageName": "laevatain.component",
+			"type": "Class"
+		},
+		{
+			"name": "ARXMenuItem",
+			"packageName": "laevatain.component",
+			"type": "Class"
+		},
+		{
+			"name": "ARXContextMenu",
+			"packageName": "laevatain.component",
+			"type": "Class"
+		},
+		{
+			"name": "ARXContextMenu.RadioEntry",
+			"packageName": "laevatain.component",
+			"type": "Class"
+		},
+		{
+			"name": "ARXContextMenu.CheckEntry",
+			"packageName": "laevatain.component",
+			"type": "Class"
+		},
+		{
+			"name": "ARXContextMenu.MenuEntry",
+			"packageName": "laevatain.component",
+			"type": "Class"
+		},
+		{
+			"name": "ARXContextMenu.Entry",
+			"packageName": "laevatain.component",
+			"type": "Class"
+		},
+		{
+			"name": "ARXDivider",
+			"packageName": "laevatain.component",
+			"type": "Class"
+		},
+		{
+			"name": "ARXCheckBoxMenuItem",
+			"packageName": "laevatain.component",
+			"type": "Class"
+		},
+		{
+			"name": "ARXList",
+			"packageName": "laevatain.component",
+			"type": "Class"
+		},
+		{
+			"name": "ARXMultiComboBox",
+			"packageName": "laevatain.component",
+			"type": "Class"
+		},
+		{
+			"name": "FavoriteFolders",
+			"packageName": "freja.setting",
+			"type": "Class"
+		},
+		{
+			"name": "ConsoleSettings",
+			"packageName": "freja.setting",
+			"type": "Class"
+		},
+		{
+			"name": "FileTabsSettings",
+			"packageName": "freja.setting",
+			"type": "Class"
+		},
+		{
+			"name": "SettingsBackup",
+			"packageName": "freja.setting",
+			"type": "Class"
+		},
+		{
+			"name": "FileSettings",
+			"packageName": "freja.setting",
+			"type": "Class"
+		},
+		{
+			"name": "FileSettings.SizeUnit",
+			"packageName": "freja.setting",
+			"type": "Enum"
+		},
+		{
+			"name": "WindowSettings",
+			"packageName": "freja.setting",
+			"type": "Class"
+		},
+		{
+			"name": "NotificationSettings",
+			"packageName": "freja.setting",
+			"type": "Class"
+		},
+		{
+			"name": "SettingsPanel",
+			"packageName": "freja.setting.ui",
+			"type": "Class"
+		},
+		{
+			"name": "SettingsPanel.Listener",
+			"packageName": "freja.setting.ui",
+			"type": "Interface"
+		},
+		{
+			"name": "AppIconSettings",
+			"packageName": "freja.setting",
 			"type": "Class"
 		},
 		{
@@ -546,7 +573,7 @@ const root = {
 			"type": "Class"
 		},
 		{
-			"name": "SmartTags",
+			"name": "ArchiveSettings",
 			"packageName": "freja.util",
 			"type": "Class"
 		},
@@ -561,12 +588,22 @@ const root = {
 			"type": "Class"
 		},
 		{
-			"name": "ArchiveSettings",
+			"name": "ImageTransforms",
 			"packageName": "freja.util",
 			"type": "Class"
 		},
 		{
-			"name": "ImageTransforms",
+			"name": "PicasaTags",
+			"packageName": "freja.util",
+			"type": "Class"
+		},
+		{
+			"name": "SmartTags",
+			"packageName": "freja.util",
+			"type": "Class"
+		},
+		{
+			"name": "FileIcons",
 			"packageName": "freja.util",
 			"type": "Class"
 		},
@@ -596,94 +633,89 @@ const root = {
 			"type": "Exception"
 		},
 		{
-			"name": "AppIcon",
-			"packageName": "freja",
+			"name": "TerminalSession",
+			"packageName": "freja.terminal",
+			"type": "Class"
+		},
+		{
+			"name": "TerminalSession.Size",
+			"packageName": "freja.terminal",
+			"type": "Record"
+		},
+		{
+			"name": "TerminalSession.MouseAction",
+			"packageName": "freja.terminal",
 			"type": "Enum"
 		},
 		{
-			"name": "ShowcasePanel",
-			"packageName": "freja.showcase",
-			"type": "Class"
-		},
-		{
-			"name": "FileBrowser",
-			"packageName": "freja.file",
-			"type": "Class"
-		},
-		{
-			"name": "FileBrowser.Callback",
-			"packageName": "freja.file",
-			"type": "Functional"
-		},
-		{
-			"name": "FileBrowser.Up",
-			"packageName": "freja.file",
-			"type": "Record"
-		},
-		{
-			"name": "FileBrowser.ArchiveLocation",
-			"packageName": "freja.file",
-			"type": "Record"
-		},
-		{
-			"name": "FileBrowser.Entry",
-			"packageName": "freja.file",
-			"type": "Record"
-		},
-		{
-			"name": "FileLocation",
-			"packageName": "freja.file",
-			"type": "Interface"
-		},
-		{
-			"name": "FileLocation.Home",
-			"packageName": "freja.file",
+			"name": "TerminalSession.MouseButton",
+			"packageName": "freja.terminal",
 			"type": "Enum"
 		},
 		{
-			"name": "FileLocation.Folder",
-			"packageName": "freja.file",
+			"name": "TerminalSession.Key",
+			"packageName": "freja.terminal",
+			"type": "Enum"
+		},
+		{
+			"name": "TerminalSession.State",
+			"packageName": "freja.terminal",
+			"type": "Enum"
+		},
+		{
+			"name": "TerminalFrame",
+			"packageName": "freja.terminal",
 			"type": "Record"
 		},
 		{
-			"name": "FileOperations",
-			"packageName": "freja.file",
-			"type": "Class"
-		},
-		{
-			"name": "FileOperations.Listener",
-			"packageName": "freja.file",
-			"type": "Interface"
-		},
-		{
-			"name": "FileClipboard",
-			"packageName": "freja.file",
-			"type": "Class"
-		},
-		{
-			"name": "WindowsDirectory",
-			"packageName": "freja.file",
-			"type": "Class"
-		},
-		{
-			"name": "WindowsDirectory.Item",
-			"packageName": "freja.file",
+			"name": "TerminalFrame.Mouse",
+			"packageName": "freja.terminal",
 			"type": "Record"
 		},
 		{
-			"name": "FileTab",
-			"packageName": "freja.file",
+			"name": "TerminalFrame.Cell",
+			"packageName": "freja.terminal",
+			"type": "Record"
+		},
+		{
+			"name": "TerminalFrame.Cursor",
+			"packageName": "freja.terminal",
+			"type": "Enum"
+		},
+		{
+			"name": "TerminalFonts",
+			"packageName": "freja.terminal.ui",
 			"type": "Class"
 		},
 		{
-			"name": "FileManagerPanel",
-			"packageName": "freja.file.ui",
+			"name": "TerminalWindow",
+			"packageName": "freja.terminal.ui",
 			"type": "Class"
 		},
 		{
-			"name": "FileManagerPanel.Listener",
-			"packageName": "freja.file.ui",
-			"type": "Functional"
+			"name": "ConsolePanel",
+			"packageName": "freja.terminal.ui",
+			"type": "Class"
+		},
+		{
+			"name": "FrejaActions",
+			"packageName": "freja.action",
+			"type": "Class"
+		},
+		{
+			"name": "ActionSurface",
+			"packageName": "freja.action",
+			"type": "Enum"
+		},
+		{
+			"name": "ActionId",
+			"packageName": "freja.action",
+			"type": "Enum"
+		},
+		{
+			"name": "ActionCategory",
+			"packageName": "freja.action",
+			"type": "Enum"
 		},
 		{
 			"name": "FileRename",
@@ -736,6 +768,36 @@ const root = {
 			"type": "Enum"
 		},
 		{
+			"name": "FileBrowser",
+			"packageName": "freja.file",
+			"type": "Class"
+		},
+		{
+			"name": "FileBrowser.Callback",
+			"packageName": "freja.file",
+			"type": "Functional"
+		},
+		{
+			"name": "FileBrowser.Up",
+			"packageName": "freja.file",
+			"type": "Record"
+		},
+		{
+			"name": "FileBrowser.ArchiveLocation",
+			"packageName": "freja.file",
+			"type": "Record"
+		},
+		{
+			"name": "FileBrowser.Entry",
+			"packageName": "freja.file",
+			"type": "Record"
+		},
+		{
+			"name": "FileClipboard",
+			"packageName": "freja.file",
+			"type": "Class"
+		},
+		{
 			"name": "FileTabs",
 			"packageName": "freja.file",
 			"type": "Class"
@@ -746,8 +808,58 @@ const root = {
 			"type": "Functional"
 		},
 		{
-			"name": "MainWindow",
-			"packageName": "freja",
+			"name": "FileLocation",
+			"packageName": "freja.file",
+			"type": "Interface"
+		},
+		{
+			"name": "FileLocation.Home",
+			"packageName": "freja.file",
+			"type": "Enum"
+		},
+		{
+			"name": "FileLocation.Folder",
+			"packageName": "freja.file",
+			"type": "Record"
+		},
+		{
+			"name": "FileOperations",
+			"packageName": "freja.file",
+			"type": "Class"
+		},
+		{
+			"name": "FileOperations.Listener",
+			"packageName": "freja.file",
+			"type": "Interface"
+		},
+		{
+			"name": "FileManagerPanel",
+			"packageName": "freja.file.ui",
+			"type": "Class"
+		},
+		{
+			"name": "FileManagerPanel.Listener",
+			"packageName": "freja.file.ui",
+			"type": "Functional"
+		},
+		{
+			"name": "WindowsDirectory",
+			"packageName": "freja.file",
+			"type": "Class"
+		},
+		{
+			"name": "WindowsDirectory.Item",
+			"packageName": "freja.file",
+			"type": "Record"
+		},
+		{
+			"name": "FileTab",
+			"packageName": "freja.file",
+			"type": "Class"
+		},
+		{
+			"name": "ShowcasePanel",
+			"packageName": "freja.showcase",
 			"type": "Class"
 		},
 		{
@@ -756,192 +868,12 @@ const root = {
 			"type": "Class"
 		},
 		{
-			"name": "NotificationSettings",
-			"packageName": "freja.setting",
-			"type": "Class"
-		},
-		{
-			"name": "WindowSettings",
-			"packageName": "freja.setting",
-			"type": "Class"
-		},
-		{
-			"name": "SettingsBackup",
-			"packageName": "freja.setting",
-			"type": "Class"
-		},
-		{
-			"name": "FileSettings",
-			"packageName": "freja.setting",
-			"type": "Class"
-		},
-		{
-			"name": "FileSettings.SizeUnit",
-			"packageName": "freja.setting",
-			"type": "Enum"
-		},
-		{
-			"name": "FavoriteFolders",
-			"packageName": "freja.setting",
-			"type": "Class"
-		},
-		{
-			"name": "SettingsPanel",
-			"packageName": "freja.setting.ui",
-			"type": "Class"
-		},
-		{
-			"name": "SettingsPanel.Listener",
-			"packageName": "freja.setting.ui",
-			"type": "Interface"
-		},
-		{
-			"name": "FileTabsSettings",
-			"packageName": "freja.setting",
-			"type": "Class"
-		},
-		{
-			"name": "AppIconSettings",
-			"packageName": "freja.setting",
-			"type": "Class"
-		},
-		{
-			"name": "LibraryScanner",
-			"packageName": "freja.media.scan",
-			"type": "Class"
-		},
-		{
-			"name": "LibraryScanner.Listener",
-			"packageName": "freja.media.scan",
-			"type": "Interface"
-		},
-		{
-			"name": "LibraryScanner.State",
-			"packageName": "freja.media.scan",
-			"type": "Record"
-		},
-		{
-			"name": "LibraryStats",
-			"packageName": "freja.media",
-			"type": "Record"
-		},
-		{
-			"name": "PhotoFilter",
-			"packageName": "freja.media",
-			"type": "Record"
-		},
-		{
-			"name": "PhotoFilter.SortOrder",
-			"packageName": "freja.media",
-			"type": "Enum"
-		},
-		{
-			"name": "Folder",
-			"packageName": "freja.media",
-			"type": "Record"
-		},
-		{
-			"name": "Tag",
-			"packageName": "freja.media",
-			"type": "Record"
-		},
-		{
-			"name": "PhotoInspector",
-			"packageName": "freja.media.ui",
-			"type": "Class"
-		},
-		{
-			"name": "PhotoInspector.Listener",
-			"packageName": "freja.media.ui",
-			"type": "Interface"
-		},
-		{
-			"name": "TagPicker",
-			"packageName": "freja.media.ui",
-			"type": "Class"
-		},
-		{
-			"name": "ViewerWindow",
-			"packageName": "freja.media.ui",
-			"type": "Class"
-		},
-		{
-			"name": "ViewerWindow.PhotoLoader",
-			"packageName": "freja.media.ui",
-			"type": "Functional"
-		},
-		{
-			"name": "PhotoGrid",
-			"packageName": "freja.media.ui",
-			"type": "Class"
-		},
-		{
-			"name": "PhotoGrid.SortOrderListener",
-			"packageName": "freja.media.ui",
-			"type": "Functional"
-		},
-		{
-			"name": "PhotoGrid.GroupMode",
-			"packageName": "freja.media.ui",
-			"type": "Enum"
-		},
-		{
-			"name": "FolderList",
-			"packageName": "freja.media.ui",
-			"type": "Class"
-		},
-		{
-			"name": "ScanFoldersDialog",
-			"packageName": "freja.media.ui",
-			"type": "Class"
-		},
-		{
-			"name": "ScanFoldersDialog.Listener",
-			"packageName": "freja.media.ui",
-			"type": "Interface"
-		},
-		{
-			"name": "TagManager",
-			"packageName": "freja.media.ui",
-			"type": "Class"
-		},
-		{
-			"name": "ViewerListener",
-			"packageName": "freja.media.ui",
-			"type": "Functional"
-		},
-		{
-			"name": "ThumbnailCache",
-			"packageName": "freja.media.ui",
-			"type": "Class"
-		},
-		{
-			"name": "Sidebar",
-			"packageName": "freja.media.ui",
-			"type": "Class"
-		},
-		{
-			"name": "Sidebar.Listener",
-			"packageName": "freja.media.ui",
-			"type": "Interface"
-		},
-		{
-			"name": "Sidebar.Mode",
-			"packageName": "freja.media.ui",
-			"type": "Enum"
-		},
-		{
-			"name": "Photo",
-			"packageName": "freja.media",
-			"type": "Record"
-		},
-		{
-			"name": "PhotoImporter",
+			"name": "LibraryTasks",
 			"packageName": "freja.media.store",
 			"type": "Class"
 		},
 		{
-			"name": "PhotoImporter.AnalyzedPhoto",
+			"name": "LibraryTasks.DeleteResult",
 			"packageName": "freja.media.store",
 			"type": "Record"
 		},
@@ -956,29 +888,19 @@ const root = {
 			"type": "Record"
 		},
 		{
+			"name": "PhotoImporter",
+			"packageName": "freja.media.store",
+			"type": "Class"
+		},
+		{
+			"name": "PhotoImporter.AnalyzedPhoto",
+			"packageName": "freja.media.store",
+			"type": "Record"
+		},
+		{
 			"name": "VideoImporter",
 			"packageName": "freja.media.store",
 			"type": "Class"
-		},
-		{
-			"name": "Archives",
-			"packageName": "freja.media.store",
-			"type": "Class"
-		},
-		{
-			"name": "Archives.Entry",
-			"packageName": "freja.media.store",
-			"type": "Record"
-		},
-		{
-			"name": "LibraryTasks",
-			"packageName": "freja.media.store",
-			"type": "Class"
-		},
-		{
-			"name": "LibraryTasks.DeleteResult",
-			"packageName": "freja.media.store",
-			"type": "Record"
 		},
 		{
 			"name": "Library",
@@ -1004,6 +926,156 @@ const root = {
 			"name": "Library.Thumbnail",
 			"packageName": "freja.media.store",
 			"type": "Record"
+		},
+		{
+			"name": "Archives",
+			"packageName": "freja.media.store",
+			"type": "Class"
+		},
+		{
+			"name": "Archives.Entry",
+			"packageName": "freja.media.store",
+			"type": "Record"
+		},
+		{
+			"name": "LibraryStats",
+			"packageName": "freja.media",
+			"type": "Record"
+		},
+		{
+			"name": "Tag",
+			"packageName": "freja.media",
+			"type": "Record"
+		},
+		{
+			"name": "Folder",
+			"packageName": "freja.media",
+			"type": "Record"
+		},
+		{
+			"name": "PhotoFilter",
+			"packageName": "freja.media",
+			"type": "Record"
+		},
+		{
+			"name": "PhotoFilter.SortOrder",
+			"packageName": "freja.media",
+			"type": "Enum"
+		},
+		{
+			"name": "Photo",
+			"packageName": "freja.media",
+			"type": "Record"
+		},
+		{
+			"name": "LibraryScanner",
+			"packageName": "freja.media.scan",
+			"type": "Class"
+		},
+		{
+			"name": "LibraryScanner.Listener",
+			"packageName": "freja.media.scan",
+			"type": "Interface"
+		},
+		{
+			"name": "LibraryScanner.State",
+			"packageName": "freja.media.scan",
+			"type": "Record"
+		},
+		{
+			"name": "PhotoInspector",
+			"packageName": "freja.media.ui",
+			"type": "Class"
+		},
+		{
+			"name": "PhotoInspector.Listener",
+			"packageName": "freja.media.ui",
+			"type": "Interface"
+		},
+		{
+			"name": "ViewerWindow",
+			"packageName": "freja.media.ui",
+			"type": "Class"
+		},
+		{
+			"name": "ViewerWindow.PhotoLoader",
+			"packageName": "freja.media.ui",
+			"type": "Functional"
+		},
+		{
+			"name": "TagManager",
+			"packageName": "freja.media.ui",
+			"type": "Class"
+		},
+		{
+			"name": "PhotoGrid",
+			"packageName": "freja.media.ui",
+			"type": "Class"
+		},
+		{
+			"name": "PhotoGrid.SortOrderListener",
+			"packageName": "freja.media.ui",
+			"type": "Functional"
+		},
+		{
+			"name": "PhotoGrid.GroupMode",
+			"packageName": "freja.media.ui",
+			"type": "Enum"
+		},
+		{
+			"name": "Sidebar",
+			"packageName": "freja.media.ui",
+			"type": "Class"
+		},
+		{
+			"name": "Sidebar.Listener",
+			"packageName": "freja.media.ui",
+			"type": "Interface"
+		},
+		{
+			"name": "Sidebar.Mode",
+			"packageName": "freja.media.ui",
+			"type": "Enum"
+		},
+		{
+			"name": "FolderList",
+			"packageName": "freja.media.ui",
+			"type": "Class"
+		},
+		{
+			"name": "ViewerListener",
+			"packageName": "freja.media.ui",
+			"type": "Functional"
+		},
+		{
+			"name": "ThumbnailCache",
+			"packageName": "freja.media.ui",
+			"type": "Class"
+		},
+		{
+			"name": "TagPicker",
+			"packageName": "freja.media.ui",
+			"type": "Class"
+		},
+		{
+			"name": "ScanFoldersDialog",
+			"packageName": "freja.media.ui",
+			"type": "Class"
+		},
+		{
+			"name": "ScanFoldersDialog.Listener",
+			"packageName": "freja.media.ui",
+			"type": "Interface"
+		},
+		{
+			"name": "MainWindow",
+			"packageName": "freja",
+			"type": "Class"
+		},
+		{
+			"name": "AppIcon",
+			"packageName": "freja",
+			"type": "Enum"
 		}
 	]
 }
