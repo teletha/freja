@@ -20,16 +20,6 @@ Freja runs on all major operating systems and requires only [Java version 25](ht
 To check, please run `java -version` on your terminal.
 <p align="right"><a href="#top">back to top</a></p>
 
-## Terminal
-On Windows x64 and ARM64, use **Open terminal here** in the file manager to open
-Command Prompt in a local folder. Freja downloads the official
-[libghostty-vt](https://lib.ghostty.org/vt/installing.html) DLL the first time you
-open a terminal, verifies it with SHA-256, and reuses the cached copy offline.
-If launching Freja directly with `java`, pass `--enable-native-access=ALL-UNNAMED`.
-
-To run the tests that download the real DLL and open a Windows pseudo-console,
-run `mvn "-Dfreja.test.terminal=true" test`.
-
 ## Install
 For any code snippet below, please substitute the version given with the version of Freja you wish to use.
 #### [Maven](https://maven.apache.org/)
@@ -110,17 +100,24 @@ If you think something might be a bug, but you're not sure, ask on StackOverflow
 
 ## Dependency
 Freja depends on the following products on runtime.
+* [annotations-26.1.0](https://mvnrepository.com/artifact/org.jetbrains/annotations/26.1.0)
+* [conjure-1.2.2](https://mvnrepository.com/artifact/io.github.teletha/conjure/1.2.2)
 * [flatlaf-3.8](https://mvnrepository.com/artifact/com.formdev/flatlaf/3.8)
 * [flatlaf-extras-3.8](https://mvnrepository.com/artifact/com.formdev/flatlaf-extras/3.8)
 * [flatlaf-intellij-themes-3.8](https://mvnrepository.com/artifact/com.formdev/flatlaf-intellij-themes/3.8)
 * [imagify-1.3.1](https://mvnrepository.com/artifact/io.github.teletha/imagify/1.3.1)
+* [jna-5.19.1](https://mvnrepository.com/artifact/net.java.dev.jna/jna/5.19.1)
+* [jna-platform-5.19.1](https://mvnrepository.com/artifact/net.java.dev.jna/jna-platform/5.19.1)
 * [jsvg-2.2.0](https://mvnrepository.com/artifact/com.github.weisj/jsvg/2.2.0)
+* [kotlin-stdlib-2.4.20](https://mvnrepository.com/artifact/org.jetbrains.kotlin/kotlin-stdlib/2.4.20)
 * [miglayout-core-11.5.2](https://mvnrepository.com/artifact/com.miglayout/miglayout-core/11.5.2)
 * [miglayout-swing-11.5.2](https://mvnrepository.com/artifact/com.miglayout/miglayout-swing/11.5.2)
 * [psychopath-2.4.1](https://mvnrepository.com/artifact/io.github.teletha/psychopath/2.4.1)
+* [pty4j-0.14.0](https://mvnrepository.com/artifact/org.jetbrains.pty4j/pty4j/0.14.0)
 * [sevenzipjbinding-26.06-2.3](https://mvnrepository.com/artifact/net.sf.sevenzipjbinding/sevenzipjbinding/26.06-2.3)
 * [sinobu-4.16.0](https://mvnrepository.com/artifact/io.github.teletha/sinobu/4.16.0)
-* [sqlite-jdbc-3.54.1.0](https://mvnrepository.com/artifact/org.xerial/sqlite-jdbc/3.54.1.0)
+* [slf4j-api-2.1.0-alpha1](https://mvnrepository.com/artifact/org.slf4j/slf4j-api/2.1.0-alpha1)
+* [sqlite-jdbc-3.55.0.0](https://mvnrepository.com/artifact/org.xerial/sqlite-jdbc/3.55.0.0)
 * [xz-1.12](https://mvnrepository.com/artifact/org.tukaani/xz/1.12)
 <p align="right"><a href="#top">back to top</a></p>
 
