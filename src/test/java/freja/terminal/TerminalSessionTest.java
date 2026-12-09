@@ -57,8 +57,9 @@ class TerminalSessionTest {
         Path cwd = Files.createDirectory(directory.resolve("Freja 端末 project"));
         try (TerminalSession session = TerminalSession.open(cwd, new Size(120, 24, 9, 18))) {
             await(session, () -> session.state() == State.RUNNING);
-            command(session, "echo FREJA_CWD=%CD%");
-            await(session, () -> screen(session).contains("FREJA_CWD=" + cwd));
+            command(session, "echo FREJA_INPUT");
+            await(session, () -> screen(session).contains("FREJA_INPUT"));
+            await(session, () -> cwd.equals(session.workingDirectory()));
 
             session.resize(new Size(113, 31, 9, 18));
             await(session, () -> session.frame().columns() == 113 && session.frame().rows() == 31);
@@ -83,7 +84,10 @@ class TerminalSessionTest {
             await(session, () -> session.state() == State.RUNNING);
             ProcessHandle shell = ProcessHandle.current().children()
                     .filter(child -> !children.contains(child.pid()))
-                    .filter(child -> child.info().command().orElse("").toLowerCase(Locale.ROOT).endsWith("\\cmd.exe"))
+                    .filter(child -> {
+                        String command = child.info().command().orElse("").toLowerCase(Locale.ROOT);
+                        return command.endsWith("\\nu.exe") || command.endsWith("\\cmd.exe");
+                    })
                     .findFirst().orElseThrow();
             session.close();
             session.termination().get(5, TimeUnit.SECONDS);

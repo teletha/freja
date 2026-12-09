@@ -164,6 +164,8 @@ public final class ARXNavList extends JPanel implements ComponentHelper<ARXNavLi
 
         private final TruncatedLabel subtitle = new TruncatedLabel(null);
 
+        private final PassthroughLabel iconLabel = new PassthroughLabel();
+
         private final ARXTextBinding titleBinding = new ARXTextBinding();
 
         private final ARXTextBinding tipBinding = new ARXTextBinding();
@@ -186,7 +188,7 @@ public final class ARXNavList extends JPanel implements ComponentHelper<ARXNavLi
                     .cursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR))
                     .focusable(true);
             if (icon != null) {
-                PassthroughLabel iconLabel = new PassthroughLabel(icon);
+                iconLabel.setIcon(icon);
                 iconLabel.setHorizontalAlignment(SwingConstants.CENTER);
                 iconLabel.setVerticalAlignment(SwingConstants.CENTER);
                 Dimension slot = new Dimension(iconSlot(), iconSlot());
@@ -225,6 +227,14 @@ public final class ARXNavList extends JPanel implements ComponentHelper<ARXNavLi
         /** Replaces the row's title. */
         public void setTitle(String text) {
             label.setText(text);
+        }
+
+        /** Replaces the leading icon; null hides it. Rows created without an icon keep no slot. */
+        public void setIcon(Icon icon) {
+            if (iconLabel.getParent() == this) {
+                iconLabel.setIcon(icon);
+                iconLabel.setVisible(icon != null);
+            }
         }
 
         /** Binds the row's title to a live value, e.g. a translation which arrives later. */

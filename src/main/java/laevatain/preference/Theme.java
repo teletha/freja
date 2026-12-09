@@ -91,6 +91,9 @@ public final class Theme {
     public record ThemeInfo(String id, String name, boolean dark, boolean builtin) {
     }
 
+    /** Observers notified after the active palette and look and feel have been applied. */
+    private static final List<Runnable> listeners = new java.util.concurrent.CopyOnWriteArrayList<>();
+
     /** The canvas behind page content and its toolbars and status bars. */
     public static final Color BACKGROUND = dynamic(p -> p.background);
 
@@ -231,6 +234,34 @@ public final class Theme {
     /** The identifier of the active theme: a built-in id or an IntelliJ theme class name. */
     public static String themeId() {
         return themeId;
+    }
+
+    /**
+     * Registers a callback which runs after a new palette and look and feel have been applied.
+     * Custom painted surfaces which cache colours, or push them into a native engine, need this
+     * because a dynamic {@link Color} only resolves when the component repaints itself.
+     *
+     * @param listener the observer, ignored when null
+     */
+    public static void onChange(Runnable listener) {
+        if (listener != null) {
+            listeners.add(listener);
+        }
+    }
+
+    /** Removes an observer registered with {@link #onChange(Runnable)}. */
+    public static void removeOnChange(Runnable listener) {
+        listeners.remove(listener);
+    }
+
+    private static void notifyChanged() {
+        for (Runnable listener : listeners) {
+            try {
+                listener.run();
+            } catch (RuntimeException e) {
+                // A broken observer must not leave the whole application on the old palette.
+            }
+        }
     }
 
     /**
@@ -491,6 +522,9 @@ public final class Theme {
         UIManager.put(Key.NAV_ICON_SIZE, 15);
         UIManager.put(Key.FONT_SECTION, font(Font.BOLD, 11));
         FlatLaf.updateUI();
+        // Dynamic colours already resolve per paint, but owners which cache a palette or copy it
+        // into a native engine only see the change through this notification.
+        notifyChanged();
     }
 
     /** Gives standard Swing controls the same colours as the built-in ARX palette. */

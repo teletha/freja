@@ -1,0 +1,412 @@
+/*
+ * Copyright (C) 2026 The FREJA Development Team
+ *
+ * Licensed under the MIT License (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at:
+ *
+ *          https://opensource.org/licenses/MIT
+ */
+package freja.terminal.ui;
+
+import java.awt.BorderLayout;
+import java.awt.Dimension;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
+import java.nio.file.Files;
+import java.nio.file.InvalidPathException;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.function.Supplier;
+
+import javax.swing.JComponent;
+import javax.swing.JPanel;
+import javax.swing.JPopupMenu;
+import javax.swing.JScrollPane;
+import javax.swing.JSplitPane;
+import javax.swing.JViewport;
+import javax.swing.SwingUtilities;
+import javax.swing.Timer;
+
+import net.miginfocom.swing.MigLayout;
+
+import freja.setting.ConsoleSettings;
+import freja.setting.WindowSettings;
+import laevatain.component.ARXButton;
+import laevatain.component.ARXContextMenu;
+import laevatain.component.ARXLabel;
+import laevatain.component.ARXSplitPane;
+import laevatain.composite.ARXNavList;
+import laevatain.composite.ARXSectionListPanel;
+import laevatain.preference.Icons;
+import laevatain.preference.Theme;
+
+/** The console activity: shell sessions managed as a vertical tab strip. */
+public final class ConsolePanel extends JPanel {
+
+    /** The program whose presence swaps the tab icon and title. */
+    private static final String RUNNING_PROGRAM = "opencode";
+
+    private final ARXNavList tabList = new ARXNavList();
+
+    private final JPanel host = new JPanel(new BorderLayout());
+
+    private final List<ConsoleTab> tabs = new ArrayList<>();
+
+    /** Supplies the folder a new console starts in when no tab is active. */
+    private final Supplier<Path> defaultDirectory;
+
+    private ConsoleTab active;
+
+    /** Polls the shell's process tree so a tab can show that opencode is running. */
+    private final Timer processPoll;
+
+    /** Whether the saved tabs were already restored; restore waits until the activity is shown. */
+    private boolean restored;
+
+    /** True while restoring, so the loaded state is not written back immediately. */
+    private boolean restoring;
+
+    public ConsolePanel(Supplier<Path> defaultDirectory) {
+        this.defaultDirectory = defaultDirectory;
+        setLayout(new MigLayout("insets 0, hideMode 3"));
+        setBackground(Theme.BACKGROUND);
+        host.setOpaque(true);
+        host.setBackground(Theme.BACKGROUND);
+
+        ARXSplitPane split = new ARXSplitPane(JSplitPane.HORIZONTAL_SPLIT, tabPane(), host).lineDivider();
+        split.setBackground(Theme.BACKGROUND);
+        split.setDividerSize(5);
+        split.setResizeWeight(0.0);
+        split.setContinuousLayout(true);
+        split.setBorder(null);
+        split.setDividerLocation(WindowSettings.sidebarDivider());
+        add(split, "grow, push");
+        processPoll = new Timer(1000, event -> updateProcessBadges());
+        showEmptyState();
+    }
+
+    /** Restores the saved tabs when the activity is first shown, or re-activates the current one. */
+    public void ensureOpen() {
+        if (!restored) {
+            restored = true;
+            restore();
+        }
+        if (tabs.isEmpty()) {
+            // A first run (and a fresh install) still deserves one console; an explicitly saved
+            // empty rail stays empty until the user opens a tab again.
+            if (!ConsoleSettings.get().initialized.get()) {
+                open(defaultDirectory == null ? null : defaultDirectory.get());
+            }
+        } else if (active == null) {
+            select(tabs.getFirst().id);
+        } else {
+            surface(active).setActive(true);
+        }
+        processPoll.start();
+        updateProcessBadges();
+    }
+
+    /** Stops polling while another activity covers this pane; the shells keep running. */
+    public void deactivate() {
+        processPoll.stop();
+        if (active != null && active.surface != null) {
+            active.surface.setActive(false);
+        }
+    }
+
+    /** Shows which tabs run opencode by polling the shell process tree once a second. */
+    private void updateProcessBadges() {
+        for (ConsoleTab tab : List.copyOf(tabs)) {
+            boolean running = tab.surface != null && tab.surface.isRunning(RUNNING_PROGRAM);
+            if (running == tab.opencode) {
+                continue;
+            }
+            tab.opencode = running;
+            updateTabAppearance(tab);
+        }
+    }
+
+    /** The leading icon and title carry the opencode state; the subtitle keeps the directory. */
+    private void updateTabAppearance(ConsoleTab tab) {
+        ARXNavList.Row row = tabList.row(tab.id);
+        if (row == null) {
+            return;
+        }
+        if (tab.opencode) {
+            row.setIcon(Icons.of("mdi:code-tags", 16, Theme.ACCENT));
+            row.setTitle(RUNNING_PROGRAM);
+            row.setToolTipText(tab.directory + "  ·  " + RUNNING_PROGRAM);
+        } else {
+            row.setIcon(Icons.of("mdi:console", 16, Theme.MUTED));
+            row.setTitle(label(tab.directory));
+            row.setToolTipText(tab.directory.toString());
+        }
+    }
+
+    /** Opens a console in the folder (or the user's home) and selects its tab. */
+    public void open(Path directory) {
+        Path folder = directory;
+        if (folder == null || !Files.isDirectory(folder)) {
+            folder = Path.of(System.getProperty("user.home"));
+        }
+        folder = folder.toAbsolutePath().normalize();
+        select(addTab(folder).id);
+    }
+
+    /** Adds the tab row and model without starting its shell; the shell starts when selected. */
+    private ConsoleTab addTab(Path folder) {
+        ConsoleTab tab = new ConsoleTab(folder);
+        tabs.add(tab);
+        ARXNavList.Row row = tabList.add(tab.id, label(folder), Icons.of("mdi:console", 16, Theme.MUTED));
+        row.setSubtitle(folder.toString());
+        row.setToolTipText(folder.toString());
+        row.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseReleased(MouseEvent event) {
+                if (event.getButton() == MouseEvent.BUTTON2) {
+                    close(tab);
+                }
+            }
+        });
+        return tab;
+    }
+
+    /** Creates the shell for a tab on first use and wires its directory reports. */
+    private TerminalSurface surface(ConsoleTab tab) {
+        TerminalSurface surface = tab.surface;
+        if (surface == null) {
+            surface = new TerminalSurface(tab.directory);
+            tab.surface = surface;
+            surface.onDirectoryChange(current -> updateDirectory(tab, current));
+        }
+        return surface;
+    }
+
+    /** Keeps the tab caption in step with the shell after the user changes directory inside it. */
+    private void updateDirectory(ConsoleTab tab, Path directory) {
+        tab.directory = directory;
+        ARXNavList.Row row = tabList.row(tab.id);
+        if (row != null) {
+            row.setTitle(tab.opencode ? RUNNING_PROGRAM : label(directory));
+            row.setSubtitle(directory.toString());
+            row.setToolTipText(tab.opencode ? directory + "  ·  " + RUNNING_PROGRAM : directory.toString());
+        }
+        save();
+    }
+
+    /** Closes every shell; the returned futures complete when their processes exit. */
+    public List<CompletableFuture<Void>> closeAll() {
+        processPoll.stop();
+        for (ConsoleTab tab : List.copyOf(tabs)) {
+            if (tab.surface != null) {
+                tab.surface.close();
+            }
+        }
+        List<CompletableFuture<Void>> terminations = tabs.stream()
+                .filter(tab -> tab.surface != null)
+                .map(tab -> tab.surface.termination())
+                .toList();
+        // The open tabs stay in the settings: quitting must not erase the layout being restored.
+        tabs.clear();
+        tabList.clear();
+        active = null;
+        host.removeAll();
+        showEmptyState();
+        return terminations;
+    }
+
+    /** The vertical tab strip on the left, mirroring the file manager's folder rail. */
+    private JPanel tabPane() {
+        Supplier<ARXButton> add = () -> new ARXButton((String) null, Icons.plus(), ARXButton.Variant.SECONDARY, this::openDefault);
+        ARXSectionListPanel panel = new ARXSectionListPanel("コンソール", tabList.scrolled(), List.of(add))
+                .padding(16, 16, 8, 16);
+        panel.scroll().setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
+        panel.setOpaque(true);
+        panel.setBackground(Theme.SIDEBAR);
+        panel.setMinimumSize(new Dimension(160, 0));
+        panel.setPreferredSize(new Dimension(WindowSettings.sidebarDivider(), 0));
+        tabList.setOnSelect(this::select);
+        tabList.setMenu(row -> tabMenu(row.key()));
+        tabList.setOnReorder(this::move);
+        installEmptyAreaDoubleClick(panel.scroll());
+        return panel;
+    }
+
+    /** Double-clicking the blank space below the tabs opens another console, like the folder rail. */
+    private void installEmptyAreaDoubleClick(JScrollPane scroll) {
+        JViewport viewport = scroll.getViewport();
+        for (JComponent target : new JComponent[] {(JComponent) viewport.getView(), viewport}) {
+            target.addMouseListener(new MouseAdapter() {
+                @Override
+                public void mouseClicked(MouseEvent event) {
+                    if (SwingUtilities.isLeftMouseButton(event) && event.getClickCount() == 2) {
+                        openDefault();
+                    }
+                }
+            });
+        }
+    }
+
+    private void openDefault() {
+        Path directory = active != null ? active.directory
+                : defaultDirectory == null ? null : defaultDirectory.get();
+        open(directory);
+    }
+
+    private void select(String id) {
+        ConsoleTab tab = find(id);
+        if (tab == null) {
+            return;
+        }
+        if (active != null && active != tab && active.surface != null) {
+            active.surface.setActive(false);
+        }
+        active = tab;
+        tabList.setSelected(id);
+        TerminalSurface surface = surface(tab);
+        host.removeAll();
+        host.add(surface, BorderLayout.CENTER);
+        host.revalidate();
+        host.repaint();
+        surface.setActive(true);
+        save();
+    }
+
+    private void close(ConsoleTab tab) {
+        int index = tabs.indexOf(tab);
+        if (index < 0) {
+            return;
+        }
+        tabs.remove(index);
+        tabList.remove(tab.id);
+        if (tab.surface != null) {
+            tab.surface.close();
+        }
+        if (tabs.isEmpty()) {
+            active = null;
+            host.removeAll();
+            showEmptyState();
+            host.revalidate();
+            host.repaint();
+        } else if (tab == active) {
+            select(tabs.get(Math.min(index, tabs.size() - 1)).id);
+        }
+        save();
+    }
+
+    private void move(String id, int index) {
+        ConsoleTab tab = find(id);
+        if (tab == null) {
+            return;
+        }
+        int from = tabs.indexOf(tab);
+        int to = Math.max(0, Math.min(tabs.size() - 1, index));
+        if (from == to) {
+            return;
+        }
+        tabs.remove(from);
+        tabs.add(to, tab);
+        tabList.align(tabs.stream().map(item -> item.id).toList());
+        save();
+    }
+
+    /** Rebuilds the rail from the last session; shells start lazily when a tab is selected. */
+    private void restore() {
+        ConsoleSettings settings = ConsoleSettings.get();
+        if (!settings.initialized.get()) {
+            return;
+        }
+        restoring = true;
+        try {
+            for (String line : settings.tabs.get().split("\\R")) {
+                if (line.isBlank()) {
+                    continue;
+                }
+                try {
+                    addTab(Path.of(line).toAbsolutePath().normalize());
+                } catch (InvalidPathException e) {
+                    // A path written on another platform simply has no tab here.
+                }
+            }
+            if (!tabs.isEmpty()) {
+                int index = Math.max(0, Math.min(settings.selected.get(), tabs.size() - 1));
+                select(tabs.get(index).id);
+            }
+        } finally {
+            restoring = false;
+        }
+    }
+
+    /** Persists the working directory of every tab, in order, and the selected index. */
+    private void save() {
+        if (restoring) {
+            return;
+        }
+        ConsoleSettings settings = ConsoleSettings.get();
+        StringBuilder text = new StringBuilder();
+        for (ConsoleTab tab : tabs) {
+            text.append(tab.directory).append('\n');
+        }
+        settings.tabs.set(text.toString());
+        settings.selected.set(active == null ? 0 : Math.max(0, tabs.indexOf(active)));
+        settings.initialized.set(true);
+    }
+
+    private JPopupMenu tabMenu(String id) {
+        ConsoleTab tab = find(id);
+        return ARXContextMenu.of(menu -> {
+            menu.menu("新しいコンソール").action(this::openDefault);
+            if (tab != null) {
+                menu.menu("このフォルダで新しいコンソール").action(() -> open(tab.directory));
+                menu.separator();
+                menu.menu("コンソールを閉じる").action(() -> close(tab));
+            }
+        });
+    }
+
+    private ConsoleTab find(String id) {
+        for (ConsoleTab tab : tabs) {
+            if (tab.id.equals(id)) {
+                return tab;
+            }
+        }
+        return null;
+    }
+
+    private void showEmptyState() {
+        JPanel empty = new JPanel(new MigLayout("insets 24, align center, hideMode 3"));
+        empty.setOpaque(false);
+        ARXLabel label = new ARXLabel("コンソールがありません");
+        label.setForeground(Theme.MUTED);
+        empty.add(label, "wrap");
+        empty.add(new ARXButton("コンソールを開く", Icons.of("mdi:console", 16, Theme.MUTED),
+                ARXButton.Variant.SECONDARY, this::openDefault));
+        host.add(empty, BorderLayout.CENTER);
+    }
+
+    private static String label(Path directory) {
+        Path name = directory.getFileName();
+        return name == null ? directory.toString() : name.toString();
+    }
+
+    /** One tab: its folder, and the live terminal surface while its shell is running. */
+    private static final class ConsoleTab {
+
+        private final String id = UUID.randomUUID().toString();
+
+        private Path directory;
+
+        private TerminalSurface surface;
+
+        /** True while the process tree contains opencode. */
+        private boolean opencode;
+
+        ConsoleTab(Path directory) {
+            this.directory = directory;
+        }
+    }
+}

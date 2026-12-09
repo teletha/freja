@@ -13,7 +13,7 @@ import java.util.List;
 
 /** A copy of the visible terminal grid; safe to paint without holding any native resources. */
 public record TerminalFrame(int columns, int rows, int foreground, int background, int cursorColor,
-        int cursorColumn, int cursorRow, Cursor cursor, List<Cell> cells) {
+        int cursorColumn, int cursorRow, Cursor cursor, List<Cell> cells, Mouse mouse) {
 
     public TerminalFrame {
         cells = List.copyOf(cells);
@@ -29,5 +29,15 @@ public record TerminalFrame(int columns, int rows, int foreground, int backgroun
     /** Colors are packed RGB. Width is 0 for a spacer and 1 or 2 for a drawable grapheme. */
     public record Cell(String text, int foreground, int background, int width, boolean bold,
             boolean italic, boolean underline, boolean strikethrough) {
+    }
+
+    /**
+     * Which mouse protocols the running program enabled. A click is only reported when the program
+     * asked for it, so ordinary shells keep their text selection behaviour.
+     */
+    public record Mouse(boolean tracking, boolean x10, boolean sgr, boolean urxvt, boolean anyMotion,
+            boolean buttonMotion) {
+
+        public static final Mouse NONE = new Mouse(false, false, false, false, false, false);
     }
 }

@@ -985,6 +985,11 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         return folder.path();
     }
 
+    /** The active folder suitable for a shell, or null when the tab shows a virtual location. */
+    public Path terminalDirectory() {
+        return terminalLocation();
+    }
+
     private static ARXContextMenu.MenuEntry fileMenuItem(ARXContextMenu menu, ActionId action, Icon icon) {
         return menu.menu(I.translate(action.label()), icon).shortcut(PRESENTATION.shortcutText(action));
     }

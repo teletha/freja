@@ -29,6 +29,8 @@ import org.junit.jupiter.api.condition.OS;
 import freja.terminal.TerminalFrame.Cell;
 import freja.terminal.TerminalFrame.Cursor;
 import freja.terminal.TerminalSession.Key;
+import freja.terminal.TerminalSession.MouseAction;
+import freja.terminal.TerminalSession.MouseButton;
 import freja.terminal.TerminalSession.Size;
 
 @EnabledOnOs(OS.WINDOWS)
@@ -88,6 +90,32 @@ class GhosttyTerminalTest {
             assertEquals("A", vt.frame().cells().getFirst().text());
             vt.scrollToBottom();
             assertEquals("C", vt.frame().cells().getFirst().text());
+        }
+    }
+
+    @Test
+    void encodesMouseReportsOnlyWhileTheProgramTracksThePointer() throws IOException {
+        try (GhosttyTerminal vt = new GhosttyTerminal(GhosttyNative.bindings(), new Size(20, 4, 8, 16), bytes -> {
+        })) {
+            assertArrayEquals(new byte[0],
+                    vt.mouse(MouseAction.PRESS, MouseButton.LEFT, 2, 3, false, false, false));
+
+            vt.write("\033[?1000h\033[?1006h".getBytes(UTF_8));
+            TerminalFrame frame = vt.frame();
+            assertTrue(frame.mouse().tracking());
+            assertTrue(frame.mouse().sgr());
+            assertArrayEquals("\033[<0;3;4M".getBytes(UTF_8),
+                    vt.mouse(MouseAction.PRESS, MouseButton.LEFT, 2, 3, false, false, false));
+            assertArrayEquals("\033[<0;3;4m".getBytes(UTF_8),
+                    vt.mouse(MouseAction.RELEASE, MouseButton.LEFT, 2, 3, false, false, false));
+            assertArrayEquals("\033[<64;3;4M".getBytes(UTF_8), vt.wheel(-1, 2, 3, false, false, false));
+            assertArrayEquals(new byte[0],
+                    vt.mouse(MouseAction.MOTION, MouseButton.NONE, 2, 3, false, false, false));
+
+            vt.write("\033[?1003h".getBytes(UTF_8));
+            vt.frame();
+            assertArrayEquals("\033[<35;3;4M".getBytes(UTF_8),
+                    vt.mouse(MouseAction.MOTION, MouseButton.NONE, 2, 3, false, false, false));
         }
     }
 }

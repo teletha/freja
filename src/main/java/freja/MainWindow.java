@@ -90,6 +90,7 @@ import freja.media.ui.ViewerListener;
 import freja.media.ui.ViewerWindow;
 import freja.setting.WindowSettings;
 import freja.setting.ui.SettingsPanel;
+import freja.terminal.ui.ConsolePanel;
 import freja.terminal.ui.TerminalWindow;
 import freja.showcase.ShowcasePanel;
 import freja.util.PathUtil;
@@ -173,6 +174,13 @@ public final class MainWindow extends JFrame {
     private SettingsPanel settingsPanel;
 
     private FileManagerPanel fileManager;
+
+    private ConsolePanel consolePanel;
+
+    private String activeActivity;
+
+    /** The number of photos in the current library view, shown while the library activity is active. */
+    private int photoCount;
 
     private javax.swing.JSplitPane split;
 
@@ -426,6 +434,8 @@ public final class MainWindow extends JFrame {
         });
         fileManager.setDividerLocation(sidebarDivider);
         panes.add(fileManager, "files");
+        consolePanel = new ConsolePanel(this::consoleDirectory);
+        panes.add(consolePanel, "console");
         panes.add(new ShowcasePanel(), "showcase");
         add(panes, "grow, push");
         add(activityBar(), "dock west, growy");
@@ -481,6 +491,8 @@ public final class MainWindow extends JFrame {
         bar.add(Box.createVerticalStrut(8));
         activityButtons.add(new ActivityButton("viewer", Icons.grid(20, Theme.MUTED), "写真ライブラリ", () -> switchPane("viewer")));
         activityButtons.add(new ActivityButton("files", Icons.folder(20, Theme.MUTED), "ファイル", () -> switchPane("files")));
+        activityButtons
+                .add(new ActivityButton("console", Icons.of("mdi:console", 20, Theme.MUTED), "コンソール", () -> switchPane("console")));
         activityButtons.add(new ActivityButton("settings", Icons.settings(20, Theme.MUTED), "設定", () -> switchPane("settings")));
         activityButtons
                 .add(new ActivityButton("showcase", Icons.of("mdi:monitor", 20, Theme.MUTED), "UI ショーケース", () -> switchPane("showcase")));
@@ -492,13 +504,39 @@ public final class MainWindow extends JFrame {
     }
 
     private void switchPane(String id) {
+        if ("console".equals(activeActivity) && !"console".equals(id) && consolePanel != null) {
+            consolePanel.deactivate();
+        }
+        activeActivity = id;
         WindowSettings.activity(id);
         ((java.awt.CardLayout) panes.getLayout()).show(panes, id);
         for (ActivityButton button : activityButtons) {
             button.setSelected(id.equals(button.id));
         }
+        if ("console".equals(id) && consolePanel != null) {
+            consolePanel.ensureOpen();
+        }
+        updateWindowTitle();
         panes.revalidate();
         panes.repaint();
+    }
+
+    /** The title describes the active activity instead of always reporting the photo library size. */
+    private void updateWindowTitle() {
+        String activity = activeActivity == null ? "viewer" : activeActivity;
+        setTitle(switch (activity) {
+        case "files" -> "Freja — ファイル";
+        case "console" -> "Freja — コンソール";
+        case "settings" -> "Freja — 設定";
+        case "showcase" -> "Freja — UI ショーケース";
+        default -> "Freja — " + photoCount + " 枚の写真";
+        });
+    }
+
+    /** The folder a new console starts in: the active file manager folder, else the home folder. */
+    private Path consoleDirectory() {
+        Path directory = fileManager == null ? null : fileManager.terminalDirectory();
+        return directory != null ? directory : Path.of(System.getProperty("user.home"));
     }
 
     private void syncSidebarDivider(int location) {
@@ -1965,7 +2003,8 @@ public final class MainWindow extends JFrame {
         sidebar.setData(data.stats(), data.visibleFolders(), data.mode(), data.folderId());
         statusCount.setText(data.stats().photos() + " 枚  ·  " + Photo.formatSize(data.stats().bytes()));
         updateSelectionInfo();
-        setTitle("Freja — " + data.stats().photos() + " 枚の写真");
+        photoCount = data.stats().photos();
+        updateWindowTitle();
         showInspector(grid.selectedPhoto());
         if (data.stats().folders() == 0 && data.mode() == Sidebar.Mode.ALL) {
             centerCards.show(center, "welcome");
@@ -2266,10 +2305,13 @@ public final class MainWindow extends JFrame {
             viewer.dispose();
         }
         List<TerminalWindow> closingTerminals = List.copyOf(terminalWindows);
-        List<java.util.concurrent.CompletableFuture<Void>> terminalTerminations =
-                closingTerminals.stream().map(TerminalWindow::termination).toList();
+        List<java.util.concurrent.CompletableFuture<Void>> terminalTerminations = new ArrayList<>();
         for (TerminalWindow terminal : closingTerminals) {
+            terminalTerminations.add(terminal.termination());
             terminal.closeForApplicationExit();
+        }
+        if (consolePanel != null) {
+            terminalTerminations.addAll(consolePanel.closeAll());
         }
         // Close the UI on the event dispatch thread first: a scanner thread stuck in filesystem
         // I/O must never keep the window on screen.

@@ -1,0 +1,813 @@
+/*
+ * Copyright (C) 2026 The FREJA Development Team
+ *
+ * Licensed under the MIT License (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at:
+ *
+ *          https://opensource.org/licenses/MIT
+ */
+package freja.terminal.ui;
+
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Font;
+import java.awt.FontMetrics;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
+import java.awt.IllegalComponentStateException;
+import java.awt.Insets;
+import java.awt.Point;
+import java.awt.Rectangle;
+import java.awt.RenderingHints;
+import java.awt.event.InputEvent;
+import java.awt.event.InputMethodEvent;
+import java.awt.event.KeyAdapter;
+import java.awt.event.KeyEvent;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
+import java.awt.event.MouseWheelEvent;
+import java.awt.font.TextHitInfo;
+import java.awt.im.InputMethodRequests;
+import java.nio.file.Path;
+import java.text.AttributedCharacterIterator;
+import java.text.AttributedCharacterIterator.Attribute;
+import java.text.AttributedString;
+import java.text.CharacterIterator;
+import java.util.List;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.concurrent.CompletableFuture;
+import java.util.function.Consumer;
+
+import javax.swing.BorderFactory;
+import javax.swing.JComponent;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.SwingUtilities;
+import javax.swing.Timer;
+
+import freja.setting.ConsoleSettings;
+import freja.terminal.TerminalFrame;
+import freja.terminal.TerminalSession;
+import kiss.Disposable;
+import laevatain.preference.Theme;
+
+/** One shell session with its terminal canvas, ready to embed in a window or a tab. */
+final class TerminalSurface extends JPanel {
+    private final Runnable themeListener = this::themeChanged;
+
+    private final Path directory;
+    private final JPanel body = new JPanel(new BorderLayout());
+    private final JLabel message = new JLabel("ターミナルを準備しています…", JLabel.CENTER);
+    private final TerminalCanvas canvas = new TerminalCanvas();
+    private final JPanel footer = new JPanel();
+    private final JLabel exitStatus = new JLabel();
+    private final Timer poll;
+    private TerminalSession session;
+    private final List<CompletableFuture<Void>> sessionTerminations = new ArrayList<>();
+    private final List<Disposable> settingsSubscriptions = new ArrayList<>();
+    private final CompletableFuture<Void> closedAndTerminated = new CompletableFuture<>();
+    private TerminalFrame lastFrame;
+    private boolean closed;
+    private boolean exitControlsShown;
+    private char pendingHighSurrogate;
+    /** The directory the shell last reported, mirrored to the owning tab. */
+    private volatile Path workingDirectory;
+    private volatile Consumer<Path> directoryListener = path -> {
+    };
+
+    TerminalSurface(Path directory) {
+        this.directory = directory.toAbsolutePath().normalize();
+        workingDirectory = this.directory;
+        setLayout(new BorderLayout());
+        setBackground(Theme.BACKGROUND);
+        body.setBackground(Theme.BACKGROUND);
+        message.setForeground(Theme.MUTED);
+        body.add(message, BorderLayout.CENTER);
+        add(body, BorderLayout.CENTER);
+        poll = new Timer(40, event -> refresh());
+        ConsoleSettings console = ConsoleSettings.get();
+        settingsSubscriptions.add(console.fontFamily.observe()
+                .to(ignored -> SwingUtilities.invokeLater(this::applyConsoleFont)));
+        settingsSubscriptions.add(console.fontSize.observe()
+                .to(ignored -> SwingUtilities.invokeLater(this::applyConsoleFont)));
+        Theme.onChange(themeListener);
+        startSession();
+    }
+
+    /** The folder the shell was started in. */
+    Path directory() {
+        return directory;
+    }
+
+    /**
+     * Runs the frame poll only while this surface is the visible console. The shell keeps running
+     * in the background; its latest frame is picked up when the tab is selected again.
+     */
+    void setActive(boolean active) {
+        if (active) {
+            TerminalSession current = session;
+            if (!closed && current != null) {
+                if (current.state() == TerminalSession.State.RUNNING
+                        || current.state() == TerminalSession.State.STARTING) {
+                    if (!poll.isRunning()) {
+                        poll.start();
+                    }
+                } else {
+                    // The shell ended or failed while this tab was hidden; show that state once.
+                    refresh();
+                }
+            }
+            // A font change while the tab was hidden could not resize the pty yet.
+            resizeSession();
+            focusTerminal();
+        } else {
+            poll.stop();
+        }
+    }
+
+    /** Gives the terminal the keyboard focus, e.g. after its tab or window was opened. */
+    void focusTerminal() {
+        SwingUtilities.invokeLater(() -> {
+            if (isShowing()) {
+                canvas.requestFocusInWindow();
+            }
+        });
+    }
+
+    /** Whether a descendant of this console's shell runs the named program. */
+    boolean isRunning(String command) {
+        TerminalSession current = session;
+        return current != null && current.isRunning(command);
+    }
+
+    /** Follows the shell's working directory so the owning console tab can update its caption. */
+    void onDirectoryChange(Consumer<Path> listener) {        Consumer<Path> chosen = listener == null ? path -> {
+        } : listener;
+        directoryListener = chosen;
+        Path current = workingDirectory;
+        if (current != null) {
+            SwingUtilities.invokeLater(() -> chosen.accept(current));
+        }
+    }
+
+    private void directoryChanged(Path path) {
+        workingDirectory = path;
+        Consumer<Path> listener = directoryListener;
+        SwingUtilities.invokeLater(() -> listener.accept(path));
+    }
+
+    /** Pushes the new palette into the native terminal after a light/dark or theme switch. */
+    private void themeChanged() {
+        TerminalSession current = session;
+        if (current != null) {
+            current.reloadTheme();
+        }
+        repaint();
+    }
+
+    /** Rebuilds the canvas font and resizes the pty after a console font setting changed. */
+    private void applyConsoleFont() {
+        if (closed) {
+            return;
+        }
+        canvas.applyFont();
+        resizeSession();
+    }
+
+    /** libghostty preparation is asynchronous inside open(), so retain its handle immediately. */
+    private void startSession() {
+        if (closed) return;
+        poll.stop();
+        lastFrame = null;
+        exitControlsShown = false;
+        pendingHighSurrogate = 0;
+        canvas.clearComposition();
+        body.removeAll();
+        message.setText("ターミナルを準備しています…");
+        body.add(message, BorderLayout.CENTER);
+        body.revalidate();
+        FontMetrics metrics = canvas.getFontMetrics(canvas.getFont());
+        Insets insets = canvas.getInsets();
+        int width = canvas.getWidth() > 0 ? canvas.getWidth() : 884;
+        int height = canvas.getHeight() > 0 ? canvas.getHeight() : 540;
+        TerminalSession.Size size = sizeFor(width, height, insets,
+                metrics.charWidth('M'), metrics.getHeight());
+        try {
+            session = TerminalSession.open(directory, size);
+            session.onDirectoryChange(this::directoryChanged);
+            sessionTerminations.add(session.termination());
+            workingDirectory = directory;
+            SwingUtilities.invokeLater(() -> directoryListener.accept(directory));
+            poll.start();
+        } catch (RuntimeException error) {
+            session = null;
+            showFailure(error.getMessage());
+        }
+    }
+
+    private static TerminalSession.Size sizeFor(int width, int height, Insets insets, int cellWidth, int cellHeight) {
+        int cw = Math.max(1, cellWidth), ch = Math.max(1, cellHeight);
+        int availableWidth = Math.max(cw * 2, width - insets.left - insets.right);
+        int availableHeight = Math.max(ch * 2, height - insets.top - insets.bottom);
+        return new TerminalSession.Size(Math.max(2, Math.min(500, availableWidth / cw)),
+                Math.max(2, Math.min(300, availableHeight / ch)), cw, ch);
+    }
+
+    private void showFailure(String detail) {
+        JPanel failure = new JPanel(new BorderLayout(8, 12));
+        failure.setBorder(BorderFactory.createEmptyBorder(28, 32, 28, 32));
+        failure.setBackground(Theme.SURFACE);
+        JLabel label = new JLabel("<html><div style='text-align:center;width:520px'>"
+                + "ターミナルを起動できませんでした。<br><br>" + escape(detail == null ? "原因を特定できませんでした。" : detail)
+                + "</div></html>", JLabel.CENTER);
+        label.setForeground(Theme.TEXT);
+        javax.swing.JButton retry = new javax.swing.JButton("再試行");
+        retry.addActionListener(event -> startSession());
+        JPanel buttons = new JPanel();
+        buttons.setOpaque(false);
+        buttons.add(retry);
+        failure.add(label, BorderLayout.CENTER);
+        failure.add(buttons, BorderLayout.SOUTH);
+        body.removeAll();
+        body.add(failure);
+        body.revalidate();
+        body.repaint();
+    }
+
+    private static String escape(String text) {
+        return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
+    }
+
+    private void refresh() {
+        TerminalSession current = session;
+        if (current == null) return;
+        TerminalSession.State state = current.state();
+        TerminalFrame frame = current.frame();
+        if (frame != null && frame != lastFrame) {
+            lastFrame = frame;
+                if (body.getComponent(0) != canvas) {
+                    body.removeAll();
+                    body.add(canvas, BorderLayout.CENTER);
+                    body.revalidate();
+                    body.repaint();
+                    SwingUtilities.invokeLater(canvas::requestFocusInWindow);
+                }
+            canvas.setFrame(frame);
+        }
+        if (state == TerminalSession.State.FAILED) {
+            poll.stop();
+            session = null;
+            current.close();
+            showFailure(current.error());
+        } else if (state == TerminalSession.State.EXITED && !exitControlsShown) {
+            poll.stop();
+            exitControlsShown = true;
+            exitStatus.setText("シェルは終了しました（終了コード " + current.exitCode() + "）");
+            javax.swing.JButton restart = new javax.swing.JButton("シェルを再起動");
+            restart.addActionListener(event -> {
+                current.close();
+                session = null;
+                startSession();
+            });
+            footer.removeAll();
+            footer.setBackground(Theme.SURFACE);
+            exitStatus.setForeground(Theme.TEXT);
+            footer.add(exitStatus);
+            footer.add(restart);
+            body.add(footer, BorderLayout.SOUTH);
+            body.revalidate();
+        }
+    }
+
+    private void resizeSession() {
+        if (session == null) return;
+        int width = canvas.getWidth(), height = canvas.getHeight();
+        if (width <= 0 || height <= 0) return;
+        FontMetrics metrics = canvas.getFontMetrics(canvas.getFont());
+        session.resize(sizeFor(width, height, canvas.getInsets(), metrics.charWidth('M'), metrics.getHeight()));
+    }
+
+    /** Stops the shell and the frame poll; sessions already closed are not touched again. */
+    void close() {
+        if (closed) return;
+        closed = true;
+        Theme.removeOnChange(themeListener);
+        for (Disposable subscription : settingsSubscriptions) {
+            subscription.dispose();
+        }
+        settingsSubscriptions.clear();
+        poll.stop();
+        if (session != null) {
+            session.close();
+            session = null;
+        }
+        CompletableFuture<?>[] pending = sessionTerminations.toArray(CompletableFuture[]::new);
+        CompletableFuture.allOf(pending).whenComplete((ignored, error) -> closedAndTerminated.complete(null));
+    }
+
+    /** Completes when every shell started by this surface has terminated. */
+    CompletableFuture<Void> termination() {
+        return closedAndTerminated;
+    }
+
+    private final class TerminalCanvas extends JComponent {
+        private Font terminalFont;
+        private Font boldFont;
+        private Font italicFont;
+        private Font boldItalicFont;
+        /** Fallback faces for glyphs such as Nerd Font icons which the primary face lacks. */
+        private final Map<String, Font> fallbackFonts = new HashMap<>();
+        private final InputMethodRequests inputRequests = new TerminalInputRequests();
+        /** The IME preedit, drawn at the terminal cursor until it is committed. */
+        private String composition = "";
+        private TerminalFrame frame;
+        /** The button held for drag reports; AWT reports NOBUTTON on drag itself. */
+        private TerminalSession.MouseButton pressedButton = TerminalSession.MouseButton.NONE;
+        /** The last visible caret, so composition still lands correctly when the cursor blinks off. */
+        private int lastCursorColumn;
+        private int lastCursorRow;
+        private boolean hasCursorPosition;
+
+        TerminalCanvas() {
+            applyFont();
+            setFocusable(true);
+            setFocusTraversalKeysEnabled(false);
+            setBackground(Theme.BACKGROUND);
+            // An opaque canvas lets Java2D use LCD subpixel antialiasing; the logical monospaced
+            // face is a thin serif which otherwise looks washed out on the dark terminal.
+            setOpaque(true);
+            enableInputMethods(true);
+            // A plain JComponent receives input method events only when they are enabled;
+            // registering no listener would otherwise drop the committed text.
+            enableEvents(java.awt.AWTEvent.INPUT_METHOD_EVENT_MASK);
+            setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
+            addFocusListener(new java.awt.event.FocusAdapter() {
+                @Override public void focusLost(java.awt.event.FocusEvent event) {
+                    clearComposition();
+                }
+            });
+            addComponentListener(new java.awt.event.ComponentAdapter() {
+                @Override public void componentResized(java.awt.event.ComponentEvent event) { resizeSession(); }
+            });
+            addMouseWheelListener(this::wheel);
+            MouseAdapter mouse = new MouseAdapter() {
+                @Override
+                public void mousePressed(MouseEvent event) {
+                    requestFocusInWindow();
+                    pressedButton = mouseButton(event);
+                    reportMouse(event, pressedButton, TerminalSession.MouseAction.PRESS);
+                }
+
+                @Override
+                public void mouseReleased(MouseEvent event) {
+                    TerminalSession.MouseButton button = pressedButton == TerminalSession.MouseButton.NONE
+                            ? mouseButton(event)
+                            : pressedButton;
+                    pressedButton = TerminalSession.MouseButton.NONE;
+                    reportMouse(event, button, TerminalSession.MouseAction.RELEASE);
+                }
+
+                @Override
+                public void mouseDragged(MouseEvent event) {
+                    TerminalFrame current = frame;
+                    if (current != null && (current.mouse().anyMotion()
+                            || (current.mouse().buttonMotion() && pressedButton != TerminalSession.MouseButton.NONE))) {
+                        reportMouse(event, pressedButton, TerminalSession.MouseAction.MOTION);
+                    }
+                }
+
+                @Override
+                public void mouseMoved(MouseEvent event) {
+                    TerminalFrame current = frame;
+                    if (current != null && current.mouse().anyMotion()) {
+                        reportMouse(event, TerminalSession.MouseButton.NONE, TerminalSession.MouseAction.MOTION);
+                    }
+                }
+            };
+            addMouseListener(mouse);
+            addMouseMotionListener(mouse);
+            addKeyListener(new KeyAdapter() {
+                @Override public void keyPressed(KeyEvent event) {
+                    TerminalSession current = session;
+                    if (current == null) return;
+                    boolean shift = event.isShiftDown(), alt = event.isAltDown(), control = event.isControlDown();
+                    if ((event.getKeyCode() == KeyEvent.VK_V && control && shift)
+                            || (event.getKeyCode() == KeyEvent.VK_INSERT && shift)) {
+                        pasteClipboard();
+                        event.consume();
+                        return;
+                    }
+                    TerminalSession.Key key = special(event.getKeyCode());
+                    if (key != null) {
+                        current.key(key, shift, alt, control);
+                        event.consume();
+                    } else if (control && !altGraph(event)
+                            && event.getKeyCode() >= KeyEvent.VK_A && event.getKeyCode() <= KeyEvent.VK_Z) {
+                        current.text(String.valueOf((char) (event.getKeyCode() - KeyEvent.VK_A + 1)));
+                        event.consume();
+                    }
+                }
+
+                @Override public void keyTyped(KeyEvent event) {
+                    char value = event.getKeyChar();
+                    boolean altGraph = altGraph(event);
+                    if (session == null || (event.isControlDown() && !altGraph)
+                            || (event.isAltDown() && !altGraph) || value == KeyEvent.CHAR_UNDEFINED) return;
+                    if (Character.isHighSurrogate(value)) {
+                        pendingHighSurrogate = value;
+                    } else if (Character.isLowSurrogate(value) && pendingHighSurrogate != 0) {
+                        session.text(new String(new char[] {pendingHighSurrogate, value}));
+                        pendingHighSurrogate = 0;
+                    } else if (Character.isLowSurrogate(value)) {
+                        return;
+                    } else if (!Character.isISOControl(value)) {
+                        pendingHighSurrogate = 0;
+                        session.text(String.valueOf(value));
+                    }
+                    event.consume();
+                }
+            });
+        }
+
+        private boolean altGraph(KeyEvent event) {
+            return (event.getModifiersEx() & InputEvent.ALT_GRAPH_DOWN_MASK) != 0;
+        }
+
+        /** Rebuilds the four faces from the console settings when the family or size changes. */
+        void applyFont() {
+            terminalFont = TerminalFonts.font();
+            boldFont = terminalFont.deriveFont(Font.BOLD);
+            italicFont = terminalFont.deriveFont(Font.ITALIC);
+            boldItalicFont = terminalFont.deriveFont(Font.BOLD | Font.ITALIC);
+            fallbackFonts.clear();
+            setFont(terminalFont);
+            revalidate();
+            repaint();
+        }
+
+        private void pasteClipboard() {
+            try {
+                String value = (String) java.awt.Toolkit.getDefaultToolkit().getSystemClipboard()
+                        .getData(java.awt.datatransfer.DataFlavor.stringFlavor);
+                if (value.length() > 100_000) {
+                    javax.swing.JOptionPane.showMessageDialog(this, "クリップボードの内容が長すぎるため貼り付けできません。",
+                            "ターミナル", javax.swing.JOptionPane.WARNING_MESSAGE);
+                    return;
+                }
+                if (value.indexOf('\n') >= 0 || value.indexOf('\r') >= 0) {
+                    if (javax.swing.JOptionPane.showConfirmDialog(this,
+                            "複数行の貼り付けはコマンドを実行することがあります。貼り付けますか？",
+                            "ターミナルへの貼り付け", javax.swing.JOptionPane.YES_NO_OPTION,
+                            javax.swing.JOptionPane.WARNING_MESSAGE) != javax.swing.JOptionPane.YES_OPTION) return;
+                }
+                if (session != null) session.paste(value);
+            } catch (Exception ignored) {
+                // Clipboard access can be denied by the desktop environment.
+            }
+        }
+
+        private TerminalSession.Key special(int code) {
+            return switch (code) {
+            case KeyEvent.VK_ENTER -> TerminalSession.Key.ENTER;
+            case KeyEvent.VK_TAB -> TerminalSession.Key.TAB;
+            case KeyEvent.VK_BACK_SPACE -> TerminalSession.Key.BACKSPACE;
+            case KeyEvent.VK_ESCAPE -> TerminalSession.Key.ESCAPE;
+            case KeyEvent.VK_UP -> TerminalSession.Key.UP;
+            case KeyEvent.VK_DOWN -> TerminalSession.Key.DOWN;
+            case KeyEvent.VK_LEFT -> TerminalSession.Key.LEFT;
+            case KeyEvent.VK_RIGHT -> TerminalSession.Key.RIGHT;
+            case KeyEvent.VK_HOME -> TerminalSession.Key.HOME;
+            case KeyEvent.VK_END -> TerminalSession.Key.END;
+            case KeyEvent.VK_INSERT -> TerminalSession.Key.INSERT;
+            case KeyEvent.VK_DELETE -> TerminalSession.Key.DELETE;
+            case KeyEvent.VK_PAGE_UP -> TerminalSession.Key.PAGE_UP;
+            case KeyEvent.VK_PAGE_DOWN -> TerminalSession.Key.PAGE_DOWN;
+            case KeyEvent.VK_F1 -> TerminalSession.Key.F1; case KeyEvent.VK_F2 -> TerminalSession.Key.F2;
+            case KeyEvent.VK_F3 -> TerminalSession.Key.F3; case KeyEvent.VK_F4 -> TerminalSession.Key.F4;
+            case KeyEvent.VK_F5 -> TerminalSession.Key.F5; case KeyEvent.VK_F6 -> TerminalSession.Key.F6;
+            case KeyEvent.VK_F7 -> TerminalSession.Key.F7; case KeyEvent.VK_F8 -> TerminalSession.Key.F8;
+            case KeyEvent.VK_F9 -> TerminalSession.Key.F9; case KeyEvent.VK_F10 -> TerminalSession.Key.F10;
+            case KeyEvent.VK_F11 -> TerminalSession.Key.F11; case KeyEvent.VK_F12 -> TerminalSession.Key.F12;
+            default -> null;
+            };
+        }
+
+        void setFrame(TerminalFrame value) {
+            frame = value;
+            if (value.cursorColumn() >= 0 && value.cursorRow() >= 0) {
+                lastCursorColumn = value.cursorColumn();
+                lastCursorRow = value.cursorRow();
+                hasCursorPosition = true;
+            }
+            repaint();
+        }
+
+        /** Drops a preedit which can no longer be committed, e.g. after focus or session changes. */
+        void clearComposition() {
+            if (!composition.isEmpty()) {
+                composition = "";
+                repaint();
+            }
+        }
+
+        private int caretColumn() {
+            if (frame != null && frame.cursorColumn() >= 0) {
+                return frame.cursorColumn();
+            }
+            return hasCursorPosition ? lastCursorColumn : 0;
+        }
+
+        private int caretRow() {
+            if (frame != null && frame.cursorRow() >= 0) {
+                return frame.cursorRow();
+            }
+            return hasCursorPosition ? lastCursorRow : 0;
+        }
+
+        @Override
+        public InputMethodRequests getInputMethodRequests() {
+            return inputRequests;
+        }
+
+        @Override
+        protected void processInputMethodEvent(InputMethodEvent event) {
+            if (event.getID() != InputMethodEvent.INPUT_METHOD_TEXT_CHANGED) {
+                // Caret movement inside the preedit does not change the text to draw.
+                return;
+            }
+            AttributedCharacterIterator text = event.getText();
+            StringBuilder value = new StringBuilder();
+            if (text != null) {
+                for (char c = text.first(); c != CharacterIterator.DONE; c = text.next()) {
+                    value.append(c);
+                }
+            }
+            int committed = Math.min(event.getCommittedCharacterCount(), value.length());
+            if (committed > 0) {
+                TerminalSession current = session;
+                if (current != null) {
+                    current.text(value.substring(0, committed));
+                }
+            }
+            composition = committed < value.length() ? value.substring(committed) : "";
+            repaint();
+        }
+
+        /** The cell just after the preedit; the IME opens its candidate window below it. */
+        private Rectangle caretCell() {
+            int cw = cellWidth(), ch = cellHeight();
+            Point origin = gridOrigin(cw, ch);
+            int columns = frame == null ? 1 : Math.max(1, frame.columns());
+            int rows = frame == null ? 1 : Math.max(1, frame.rows());
+            int column = caretColumn();
+            int row = caretRow();
+            int end = column + compositionWidth(cw);
+            row = Math.min(rows - 1, row + end / columns);
+            column = end % columns;
+            return new Rectangle(origin.x + column * cw, origin.y + row * ch, cw, ch);
+        }
+
+        private int cellWidth() {
+            return Math.max(1, getFontMetrics(terminalFont).charWidth('M'));
+        }
+
+        private int cellHeight() {
+            return Math.max(1, getFontMetrics(terminalFont).getHeight());
+        }
+
+        private Point gridOrigin(int cw, int ch) {
+            Insets insets = getInsets();
+            int columns = frame == null ? 1 : frame.columns();
+            int rows = frame == null ? 1 : frame.rows();
+            return new Point(
+                    insets.left + Math.max(0, (getWidth() - insets.left - insets.right - columns * cw) / 2),
+                    insets.top + Math.max(0, (getHeight() - insets.top - insets.bottom - rows * ch) / 2));
+        }
+
+        /** The configured face, or a fallback which can draw an icon the primary lacks. */
+        private Font fontFor(TerminalFrame.Cell cell) {
+            Font primary = cell.bold() ? cell.italic() ? boldItalicFont : boldFont
+                    : cell.italic() ? italicFont : terminalFont;
+            String text = cell.text();
+            if (text == null || text.isEmpty() || text.codePointAt(0) < 0x80 || primary.canDisplayUpTo(text) < 0) {
+                return primary;
+            }
+            String key = (cell.bold() ? "b" : "") + (cell.italic() ? "i" : "") + text;
+            Font cached = fallbackFonts.get(key);
+            if (cached != null) {
+                return cached;
+            }
+            Font fallback = TerminalFonts.fallback(text, cell.bold(), cell.italic());
+            Font chosen = fallback == null ? primary : fallback;
+            fallbackFonts.put(key, chosen);
+            return chosen;
+        }
+
+        /** The grid cell under a component point, or null in the letterbox around the grid. */
+        private Point cellAt(Point point) {
+            TerminalFrame current = frame;
+            if (current == null) {
+                return null;
+            }
+            int cw = cellWidth(), ch = cellHeight();
+            Point origin = gridOrigin(cw, ch);
+            int column = (point.x - origin.x) / cw;
+            int row = (point.y - origin.y) / ch;
+            if (point.x < origin.x || point.y < origin.y || column >= current.columns() || row >= current.rows()) {
+                return null;
+            }
+            return new Point(column, row);
+        }
+
+        /** Reports a click to the running program when it asked for mouse tracking. */
+        private void reportMouse(MouseEvent event, TerminalSession.MouseButton button,
+                TerminalSession.MouseAction action) {
+            TerminalSession current = session;
+            TerminalFrame visible = frame;
+            if (current == null || visible == null) {
+                return;
+            }
+            if (action != TerminalSession.MouseAction.MOTION
+                    && !(visible.mouse().tracking() || visible.mouse().x10())) {
+                return;
+            }
+            Point cell = cellAt(event.getPoint());
+            if (cell == null) {
+                if (action != TerminalSession.MouseAction.RELEASE) {
+                    return;
+                }
+                // Releasing outside the grid must still end the drag the program is tracking.
+                cell = new Point(caretColumn(), caretRow());
+            }
+            current.mouse(action, button, cell.x, cell.y,
+                    event.isShiftDown(), event.isAltDown(), event.isControlDown());
+        }
+
+        /** A tracked wheel scrolls the program; an untracked one scrolls the terminal viewport. */
+        private void wheel(MouseWheelEvent event) {
+            TerminalSession current = session;
+            if (current == null) {
+                return;
+            }
+            Point cell = cellAt(event.getPoint());
+            int column = cell == null ? caretColumn() : cell.x;
+            int row = cell == null ? caretRow() : cell.y;
+            current.wheel(event.getWheelRotation(), column, row,
+                    event.isShiftDown(), event.isAltDown(), event.isControlDown());
+            event.consume();
+        }
+
+        private static TerminalSession.MouseButton mouseButton(MouseEvent event) {
+            return switch (event.getButton()) {
+            case MouseEvent.BUTTON1 -> TerminalSession.MouseButton.LEFT;
+            case MouseEvent.BUTTON2 -> TerminalSession.MouseButton.MIDDLE;
+            case MouseEvent.BUTTON3 -> TerminalSession.MouseButton.RIGHT;
+            default -> TerminalSession.MouseButton.NONE;
+            };
+        }
+
+        /** Width of the preedit in terminal cells, counting full-width characters as two. */
+        private int compositionWidth(int cw) {
+            if (composition.isEmpty()) {
+                return 0;
+            }
+            FontMetrics metrics = getFontMetrics(terminalFont);
+            int cells = 0;
+            for (int i = 0; i < composition.length(); ) {
+                int codePoint = composition.codePointAt(i);
+                cells += Math.max(1, Math.round(metrics.stringWidth(new String(Character.toChars(codePoint))) / (float) cw));
+                i += Character.charCount(codePoint);
+            }
+            return cells;
+        }
+
+        /** Draws the IME preedit at the prompt with an underline and a bar after it. */
+        private void paintComposition(Graphics2D g, int x0, int y0, int cw, int ch, FontMetrics metrics) {
+            int column = caretColumn();
+            int row = caretRow();
+            g.setFont(terminalFont);
+            g.setColor(new Color(frame.foreground() & 0xFFFFFF));
+            for (int i = 0; i < composition.length(); ) {
+                int codePoint = composition.codePointAt(i);
+                String glyph = new String(Character.toChars(codePoint));
+                int cells = Math.max(1, Math.round(metrics.stringWidth(glyph) / (float) cw));
+                if (column + cells > frame.columns()) {
+                    column = 0;
+                    row++;
+                }
+                if (row >= frame.rows()) {
+                    return;
+                }
+                int x = x0 + column * cw, baseline = y0 + row * ch + metrics.getAscent();
+                g.drawString(glyph, x, baseline);
+                g.drawLine(x, baseline + 1, x + cw * cells, baseline + 1);
+                column += cells;
+                i += Character.charCount(codePoint);
+            }
+            if (row < frame.rows()) {
+                g.setColor(new Color(frame.cursorColor() & 0xFFFFFF));
+                g.fillRect(x0 + column * cw, y0 + row * ch, 2, ch);
+            }
+        }
+
+        /** Reports the terminal caret so composition and candidates stay at the prompt. */
+        private final class TerminalInputRequests implements InputMethodRequests {
+            @Override
+            public Rectangle getTextLocation(TextHitInfo offset) {
+                Rectangle caret = caretCell();
+                try {
+                    Point screen = getLocationOnScreen();
+                    caret.translate(screen.x, screen.y);
+                } catch (IllegalComponentStateException e) {
+                    // A hidden window has no screen position; the component rectangle is enough.
+                }
+                return caret;
+            }
+
+            @Override
+            public TextHitInfo getLocationOffset(int x, int y) {
+                return null;
+            }
+
+            @Override
+            public int getInsertPositionOffset() {
+                return 0;
+            }
+
+            @Override
+            public AttributedCharacterIterator getCommittedText(int beginIndex, int endIndex, Attribute[] attributes) {
+                return new AttributedString("").getIterator();
+            }
+
+            @Override
+            public int getCommittedTextLength() {
+                return 0;
+            }
+
+            @Override
+            public AttributedCharacterIterator cancelLatestCommittedText(Attribute[] attributes) {
+                return null;
+            }
+
+            @Override
+            public AttributedCharacterIterator getSelectedText(Attribute[] attributes) {
+                return null;
+            }
+        }
+
+        @Override protected void paintComponent(Graphics graphics) {
+            super.paintComponent(graphics);
+            Graphics2D g = (Graphics2D) graphics.create();
+            try {
+                g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_LCD_HRGB);
+                g.setRenderingHint(RenderingHints.KEY_FRACTIONALMETRICS, RenderingHints.VALUE_FRACTIONALMETRICS_OFF);
+                g.setFont(terminalFont);
+                g.setColor(frame == null ? getBackground() : new Color(frame.background() & 0xFFFFFF));
+                g.fillRect(0, 0, getWidth(), getHeight());
+                if (frame == null) return;
+                FontMetrics metrics = g.getFontMetrics(terminalFont);
+                int cw = Math.max(1, metrics.charWidth('M')), ch = Math.max(1, metrics.getHeight());
+                Insets insets = getInsets();
+                int x0 = insets.left + Math.max(0, (getWidth() - insets.left - insets.right - frame.columns() * cw) / 2);
+                int y0 = insets.top + Math.max(0, (getHeight() - insets.top - insets.bottom - frame.rows() * ch) / 2);
+                List<TerminalFrame.Cell> cells = frame.cells();
+                for (int row = 0; row < frame.rows(); row++) for (int col = 0; col < frame.columns(); col++) {
+                    TerminalFrame.Cell cell = cells.get(row * frame.columns() + col);
+                    g.setColor(new Color(cell.background() & 0xFFFFFF));
+                    g.fillRect(x0 + col * cw, y0 + row * ch, cw, ch);
+                }
+                for (int row = 0; row < frame.rows(); row++) for (int col = 0; col < frame.columns(); col++) {
+                    TerminalFrame.Cell cell = cells.get(row * frame.columns() + col);
+                    if (cell.width() == 0 || cell.text() == null || cell.text().isEmpty()) continue;
+                    int x = x0 + col * cw, baseline = y0 + row * ch + metrics.getAscent();
+                    g.setColor(new Color(cell.foreground() & 0xFFFFFF));
+                    g.setFont(fontFor(cell));
+                    // Block elements are drawn as geometry: a font's block glyph usually leaves a
+                    // hairline of the cell background, which shows up as gaps in pixel-art logos.
+                    if (!TerminalBlocks.paint(g, cell.text(), x, y0 + row * ch, cw * cell.width(), ch)) {
+                        g.drawString(cell.text(), x, baseline);
+                    }
+                    if (cell.underline()) g.drawLine(x, baseline + 1, x + cw * cell.width(), baseline + 1);
+                    if (cell.strikethrough()) g.drawLine(x, baseline - ch / 3, x + cw * cell.width(), baseline - ch / 3);
+                }
+                if (!composition.isEmpty()) {
+                    paintComposition(g, x0, y0, cw, ch, metrics);
+                } else if (frame.cursor() != TerminalFrame.Cursor.HIDDEN) {
+                    int x = x0 + frame.cursorColumn() * cw, y = y0 + frame.cursorRow() * ch;
+                    g.setColor(new Color(frame.cursorColor() & 0xFFFFFF));
+                    switch (frame.cursor()) {
+                    case BLOCK -> { g.setComposite(java.awt.AlphaComposite.SrcOver.derive(.45f)); g.fillRect(x, y, cw, ch); }
+                    case BAR -> g.fillRect(x, y, 2, ch);
+                    case UNDERLINE -> g.fillRect(x, y + ch - 2, cw, 2);
+                    default -> { }
+                    }
+                }
+            } finally {
+                g.dispose();
+            }
+        }
+    }
+}

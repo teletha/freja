@@ -42,12 +42,14 @@ import javax.swing.SwingConstants;
 import javax.swing.filechooser.FileNameExtensionFilter;
 
 import freja.AppIcon;
+import freja.setting.ConsoleSettings;
 import freja.setting.FileSettings;
 import freja.setting.NotificationSettings;
 import freja.setting.SettingsBackup;
 import freja.action.ActionId;
 import freja.action.FrejaActions;
 import freja.setting.WindowSettings;
+import freja.terminal.ui.TerminalFonts;
 import freja.util.ArchiveSettings;
 import freja.util.VideoThumbnailSettings;
 import kiss.I;
@@ -499,6 +501,31 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
         rows.add(ARXSettingsPane.row(ARXSettingsPane.Text.of("Font family"), ARXSettingsPane.Text.of("Typeface to use"), family)
                 .keywords("font", "typeface", "family"));
         rows.addAll(PreferenceControls.rows(settings, Set.of("fontSize", "fileListFontSize", "fileListRowHeight")));
+
+        ConsoleSettings console = ConsoleSettings.get();
+        List<String> consoleChoices = TerminalFonts.choices();
+        ARXComboBox<String> consoleFamily = new ARXComboBox<>(consoleChoices.toArray(String[]::new));
+        String consoleSaved = console.fontFamily.get();
+        if (consoleSaved != null && !consoleSaved.isBlank() && !consoleChoices.contains(consoleSaved)) {
+            // The saved face was uninstalled; fall back to the automatic choice.
+            console.fontFamily.set("");
+            consoleSaved = "";
+        }
+        consoleFamily.setSelectedItem(consoleSaved == null || consoleSaved.isBlank()
+                ? TerminalFonts.AUTOMATIC
+                : consoleSaved);
+        consoleFamily.setFont(Theme.font(Font.PLAIN, 13));
+        consoleFamily.setMinimumSize(new Dimension(240, 30));
+        consoleFamily.setPreferredSize(new Dimension(240, 30));
+        consoleFamily.addActionListener(event -> {
+            if (consoleFamily.getSelectedItem() instanceof String chosen) {
+                console.fontFamily.set(TerminalFonts.AUTOMATIC.equals(chosen) ? "" : chosen);
+            }
+        });
+        rows.add(ARXSettingsPane.row(ARXSettingsPane.Text.of("Console font family"), ARXSettingsPane.Text
+                .of("Typeface used by the terminal"), consoleFamily)
+                .keywords("console", "terminal", "font", "family", "typeface"));
+        rows.addAll(PreferenceControls.rows(console, Set.of("fontSize")));
         rows.add(previewRow);
         section.addCard(rows);
         refreshPreview();

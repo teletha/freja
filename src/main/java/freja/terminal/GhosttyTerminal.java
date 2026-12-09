@@ -43,6 +43,8 @@ final class GhosttyTerminal implements AutoCloseable {
     private static final int WRITE_PTY = 2;
     private static final int DEFAULT_FOREGROUND = 12;
     private static final int DEFAULT_BACKGROUND = 13;
+    private static final int DEFAULT_CURSOR = 14;
+    private static final int COLOR_PALETTE = 15;
     private static final int KITTY_IMAGE_STORAGE_LIMIT = 16;
     private static final int TERMINAL_MODE = 37;
     private static final short BRACKETED_PASTE = 2004;
@@ -69,6 +71,7 @@ final class GhosttyTerminal implements AutoCloseable {
 
     private static final int GRAPHEME_CAPACITY = 128;
     private static final MethodHandle PTY_REPLY = replyHandle();
+    private static final byte[] NO_MOUSE = new byte[0];
 
     private final GhosttyBindings api;
     private final Consumer<byte[]> replies;
@@ -79,6 +82,7 @@ final class GhosttyTerminal implements AutoCloseable {
     private final MemorySegment vtBytes = arena.allocate(8192);
     private final MemorySegment keyBytes = arena.allocate(128);
     private final MemorySegment rgb = arena.allocate(3);
+    private final MemorySegment palette = arena.allocate(TerminalPalette.SIZE * 3L, 1);
     // Sized GhosttyRenderStateColors and GhosttyRenderStateCursor (8-byte aligned).
     private final MemorySegment colors = arena.allocate(792, 8);
     private final MemorySegment cursor = arena.allocate(24, 8);
@@ -109,8 +113,7 @@ final class GhosttyTerminal implements AutoCloseable {
             keyEvent = create("key_event_new", api.keyEventNew);
             check("key_event_set_action", (int) api.keyEventAction.invokeExact(keyEvent, 1)); // press
             set(WRITE_PTY, GhosttyBindings.LINKER.upcallStub(PTY_REPLY.bindTo(this), GhosttyBindings.WRITE_PTY_CALLBACK, arena));
-            setColor(DEFAULT_FOREGROUND, 0xe4e5e7);
-            setColor(DEFAULT_BACKGROUND, 0x16171a);
+            applyTheme();
             // This surface draws text only. Do not accept or store Kitty images.
             number.set(JAVA_LONG, 0, 0);
             int images = query(api.terminalSet, terminal, KITTY_IMAGE_STORAGE_LIMIT, number);
@@ -156,6 +159,123 @@ final class GhosttyTerminal implements AutoCloseable {
         } catch (Throwable e) {
             throw unchecked(e);
         }
+    }
+
+    /** Replaces the default colours and the 256-colour palette with the active Freja theme. */
+    void applyTheme() {
+        try {
+            TerminalPalette theme = TerminalPalette.current();
+            setColor(DEFAULT_FOREGROUND, theme.foreground());
+            setColor(DEFAULT_BACKGROUND, theme.background());
+            setColor(DEFAULT_CURSOR, theme.cursor());
+            byte[] colors = theme.colors();
+            MemorySegment.copy(MemorySegment.ofArray(colors), 0, palette, 0, colors.length);
+            check("color_palette", (int) api.terminalSet.invokeExact(terminal, COLOR_PALETTE, palette));
+        } catch (Throwable e) {
+            throw unchecked(e);
+        }
+    }
+
+    /** Whether the running program turned on the given DEC private mode. */
+    private boolean modeEnabled(int code) throws Throwable {
+        mode.set(JAVA_SHORT, 0, (short) code);
+        int result = query(api.terminalGet, terminal, TERMINAL_MODE, mode);
+        return result == 0 && mode.get(JAVA_BOOLEAN, 2);
+    }
+
+    /** Encodes one pointer event using the mouse protocol the running program selected. */
+    byte[] mouse(TerminalSession.MouseAction action, TerminalSession.MouseButton button, int column, int row,
+            boolean shift, boolean alt, boolean control) {
+        try {
+            boolean x10 = modeEnabled(9);
+            boolean tracking = modeEnabled(1000) || modeEnabled(1002) || modeEnabled(1003);
+            if (!tracking && !(x10 && action == TerminalSession.MouseAction.PRESS)) {
+                return NO_MOUSE;
+            }
+            if (action == TerminalSession.MouseAction.MOTION
+                    && !(modeEnabled(1003) || (modeEnabled(1002) && button != TerminalSession.MouseButton.NONE))) {
+                return NO_MOUSE;
+            }
+            if (action == TerminalSession.MouseAction.RELEASE && !tracking) {
+                return NO_MOUSE; // X10 reports button presses only.
+            }
+            int base = switch (button) {
+            case LEFT -> 0;
+            case MIDDLE -> 1;
+            case RIGHT -> 2;
+            case NONE -> 3;
+            };
+            boolean sgr = modeEnabled(1006);
+            int code;
+            if (action == TerminalSession.MouseAction.MOTION) {
+                code = base | 32;
+            } else if (action == TerminalSession.MouseAction.RELEASE && !sgr) {
+                code = 3;
+            } else {
+                code = base;
+            }
+            if (shift) {
+                code += 4;
+            }
+            if (alt) {
+                code += 8;
+            }
+            if (control) {
+                code += 16;
+            }
+            int x = column + 1, y = row + 1;
+            if (sgr) {
+                return sgrMouse(code, x, y, action == TerminalSession.MouseAction.RELEASE);
+            }
+            if (modeEnabled(1015)) {
+                return urxvtMouse(code, x, y);
+            }
+            return conventionalMouse(code, x, y);
+        } catch (Throwable e) {
+            throw unchecked(e);
+        }
+    }
+
+    /** Encodes a wheel notch when the program tracks the mouse, or an empty array to scroll here. */
+    byte[] wheel(int rows, int column, int row, boolean shift, boolean alt, boolean control) {
+        try {
+            if (rows == 0 || !(modeEnabled(1000) || modeEnabled(1002) || modeEnabled(1003))) {
+                return NO_MOUSE;
+            }
+            int code = rows < 0 ? 64 : 65;
+            if (shift) {
+                code += 4;
+            }
+            if (alt) {
+                code += 8;
+            }
+            if (control) {
+                code += 16;
+            }
+            int x = column + 1, y = row + 1;
+            if (modeEnabled(1006)) {
+                return sgrMouse(code, x, y, false);
+            }
+            if (modeEnabled(1015)) {
+                return urxvtMouse(code, x, y);
+            }
+            return conventionalMouse(code, x, y);
+        } catch (Throwable e) {
+            throw unchecked(e);
+        }
+    }
+
+    private static byte[] sgrMouse(int code, int column, int row, boolean release) {
+        return ("\u001b[<" + code + ";" + column + ";" + row + (release ? "m" : "M"))
+                .getBytes(StandardCharsets.US_ASCII);
+    }
+
+    private static byte[] urxvtMouse(int code, int column, int row) {
+        return ("\u001b[" + code + ";" + column + ";" + row + "M").getBytes(StandardCharsets.US_ASCII);
+    }
+
+    private static byte[] conventionalMouse(int code, int column, int row) {
+        return new byte[] {0x1B, '[', 'M', (byte) (code + 32), (byte) (column + 32), (byte) (row + 32)};
     }
 
     void scroll(int rows) {
@@ -207,8 +327,15 @@ final class GhosttyTerminal implements AutoCloseable {
                 }
             }
             check("render_state_clean", (int) api.renderClean.invokeExact(render));
+            TerminalFrame.Mouse mouse = new TerminalFrame.Mouse(
+                    modeEnabled(1000) || modeEnabled(1002) || modeEnabled(1003),
+                    modeEnabled(9),
+                    modeEnabled(1006),
+                    modeEnabled(1015),
+                    modeEnabled(1003),
+                    modeEnabled(1002));
             return new TerminalFrame(columns, rowCount, foreground, background, cursorColor, cursorColumn,
-                    cursorRow, shape, grid);
+                    cursorRow, shape, grid, mouse);
         } catch (Throwable e) {
             throw unchecked(e);
         }
