@@ -88,6 +88,18 @@
 			<artifactId>pty4j</artifactId>
 			<version>0.14.0</version>
 		</dependency>
+		<!-- pty4j declares slf4j-api with runtime scope, which build classpaths omit. -->
+		<dependency>
+			<groupId>org.slf4j</groupId>
+			<artifactId>slf4j-api</artifactId>
+			<version>2.0.19</version>
+		</dependency>
+		<!-- pty4j only logs diagnostics through SLF4J; keep the NOP fallback quiet. -->
+		<dependency>
+			<groupId>org.slf4j</groupId>
+			<artifactId>slf4j-nop</artifactId>
+			<version>2.0.19</version>
+		</dependency>
 	</dependencies>
 	<repositories>
 		<repository>

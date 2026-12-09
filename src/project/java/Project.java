@@ -20,13 +20,17 @@ public class Project extends bee.api.Project {
         require("io.github.teletha", "sinobu");
         require("io.github.teletha", "psychopath");
         require("io.github.teletha", "imagify");
+        require("io.github.teletha", "conjure");
         require("com.formdev", "flatlaf");
         require("com.formdev", "flatlaf-extras");
         require("com.formdev", "flatlaf-intellij-themes");
         require("com.miglayout", "miglayout-swing");
         require("org.xerial", "sqlite-jdbc");
         require("org.tukaani", "xz");
-        require("org.jetbrains.pty4j", "pty4j", "0.14.0");
+        require("org.jetbrains.pty4j", "pty4j");
+        require("net.java.dev.jna", "jna");
+        require("net.java.dev.jna", "jna-platform");
+        require("org.slf4j", "slf4j-api");
         require("io.github.teletha", "antibug").atTest();
     }
 }
