@@ -623,6 +623,11 @@ const root = {
 			"type": "Class"
 		},
 		{
+			"name": "ConsoleBackgrounds",
+			"packageName": "freja.terminal.ui",
+			"type": "Class"
+		},
+		{
 			"name": "ConsolePanel",
 			"packageName": "freja.terminal.ui",
 			"type": "Class"
