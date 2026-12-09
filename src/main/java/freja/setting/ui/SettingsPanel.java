@@ -21,6 +21,7 @@ import java.awt.RenderingHints;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.geom.RoundRectangle2D;
+import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Path;
@@ -30,8 +31,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import javax.swing.BorderFactory;
 import javax.swing.DefaultListCellRenderer;
 import javax.swing.Icon;
+import javax.swing.ImageIcon;
 import javax.swing.JButton;
 import javax.swing.JFileChooser;
 import javax.swing.JLabel;
@@ -49,6 +52,7 @@ import freja.setting.SettingsBackup;
 import freja.action.ActionId;
 import freja.action.FrejaActions;
 import freja.setting.WindowSettings;
+import freja.terminal.ui.ConsoleBackgrounds;
 import freja.terminal.ui.TerminalFonts;
 import freja.util.ArchiveSettings;
 import freja.util.VideoThumbnailSettings;
@@ -67,6 +71,7 @@ import laevatain.component.ARXToggle;
 import laevatain.composite.ARXSettingsPane;
 import laevatain.composite.PreferenceControls;
 import laevatain.preference.Icons;
+import laevatain.preference.Preferences.Preference;
 import laevatain.preference.Theme;
 import laevatain.preference.ThemeSettings;
 import laevatain.util.InspectorSupport;
@@ -262,6 +267,75 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
         }
     }
 
+    /** Builds a row with a preview and choose/clear controls for one console background setting. */
+    private ARXSettingsPane.Row consoleBackgroundRow(String caption, String description, String theme,
+            Preference<String> preference) {
+        ARXButton choose = new ARXButton(I.translate("Choose image"), Icons.of("mdi:image", 14, Theme.MUTED),
+                ARXButton.Variant.SECONDARY, () -> chooseConsoleBackground(preference));
+        ARXButton clear = new ARXButton(I.translate("Clear"), Icons.of("mdi:close", 14, Theme.MUTED),
+                ARXButton.Variant.SECONDARY, () -> preference.set(""));
+        JPanel buttons = new JPanel(new java.awt.GridLayout(2, 1, 0, 6));
+        buttons.setOpaque(false);
+        buttons.add(choose);
+        buttons.add(clear);
+        JPanel controls = new JPanel(new java.awt.BorderLayout(10, 0));
+        controls.setOpaque(false);
+        controls.add(backgroundPreview(preference), java.awt.BorderLayout.WEST);
+        controls.add(buttons, java.awt.BorderLayout.CENTER);
+        return ARXSettingsPane.row(ARXSettingsPane.Text.of(caption), ARXSettingsPane.Text.of(description), controls)
+                .keywords("console", "terminal", "background", "image", "wallpaper", "picture", theme);
+    }
+
+    /** Shows the picture currently set for a console background, or a placeholder when empty. */
+    private JLabel backgroundPreview(Preference<String> preference) {
+        Dimension size = new Dimension(160, 90);
+        JLabel preview = new JLabel();
+        preview.setHorizontalAlignment(SwingConstants.CENTER);
+        preview.setVerticalAlignment(SwingConstants.CENTER);
+        preview.setPreferredSize(size);
+        preview.setMinimumSize(size);
+        preview.setOpaque(true);
+        preview.setBackground(Theme.SURFACE);
+        preview.setForeground(Theme.MUTED);
+        preview.setBorder(BorderFactory.createLineBorder(Theme.BORDER));
+        updateBackgroundPreview(preview, preference.get());
+        ARXTextBinding.onChange(preference, next -> updateBackgroundPreview(preview, next));
+        return preview;
+    }
+
+    private void updateBackgroundPreview(JLabel preview, String source) {
+        BufferedImage image = ConsoleBackgrounds.load(source);
+        if (image == null) {
+            preview.setIcon(null);
+            preview.setText(I.translate("No image").get());
+            preview.setToolTipText(source == null || source.isBlank() ? null : source);
+            return;
+        }
+        preview.setText(null);
+        preview.setIcon(new ImageIcon(ConsoleBackgrounds.fit(image, 160, 90)));
+        preview.setToolTipText(source);
+    }
+
+    /** Lets the user pick a picture for the given console background setting. */
+    private void chooseConsoleBackground(Preference<String> preference) {
+        JFileChooser chooser = new JFileChooser(ARXFileChooser.ChooserLocations.getOrNull("consoleBackground"));
+        chooser.setFileFilter(new FileNameExtensionFilter("Images", "png", "jpg", "jpeg", "gif", "webp", "bmp"));
+        String current = preference.get();
+        if (current != null && !current.isBlank()) {
+            File file = new File(current);
+            if (file.exists()) {
+                chooser.setSelectedFile(file);
+            }
+        }
+        if (chooser.showOpenDialog(this) == JFileChooser.APPROVE_OPTION) {
+            File chosen = chooser.getSelectedFile();
+            if (chosen != null) {
+                ARXFileChooser.ChooserLocations.remember("consoleBackground", chosen.getParentFile());
+                preference.set(chosen.getAbsolutePath());
+            }
+        }
+    }
+
     /** The appearance section: a dozen preview tiles, opening up to every theme on request. */
     private void appearanceSection() {
         for (Theme.ThemeInfo theme : Theme.availableThemes()) {
@@ -309,9 +383,14 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
         ARXSettingsPane.Row filterRow = ARXSettingsPane
                 .row(ARXSettingsPane.Text.of("Theme selection"), ARXSettingsPane.Text.of("Narrow the candidates by brightness"), themeScope)
                 .keywords("theme", "selection", "filter", "brightness", "light", "dark");
+        ConsoleSettings console = ConsoleSettings.get();
         List<ARXSettingsPane.Row> controls = new ArrayList<>(PreferenceControls.rows(Language.get()));
         controls.add(appIconRow);
         controls.add(filterRow);
+        controls.add(consoleBackgroundRow("Console background (light)",
+                "Picture behind the terminal text in light themes.", "light", console.backgroundImageLight));
+        controls.add(consoleBackgroundRow("Console background (dark)",
+                "Picture behind the terminal text in dark themes.", "dark", console.backgroundImageDark));
         section.addCard(controls);
         themeGrid = new ARXPanel(themeGridLayout()) {
             @Override

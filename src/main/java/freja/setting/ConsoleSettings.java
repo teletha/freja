@@ -27,6 +27,18 @@ public class ConsoleSettings extends Preferences {
             .description("Size of the terminal text, independent of the application font.")
             .keywords("console", "terminal", "font", "size");
 
+    /** A classpath resource or file path for the terminal background in light themes; empty hides it. */
+    public final Preference<String> backgroundImageLight = initialize("images/console-background.jpg")
+            .label("Console background (light)")
+            .description("Picture behind the terminal text in light themes, or empty for a plain background.")
+            .keywords("console", "terminal", "background", "image", "wallpaper", "picture", "light");
+
+    /** A classpath resource or file path for the terminal background in dark themes; empty hides it. */
+    public final Preference<String> backgroundImageDark = initialize("images/console-background.jpg")
+            .label("Console background (dark)")
+            .description("Picture behind the terminal text in dark themes, or empty for a plain background.")
+            .keywords("console", "terminal", "background", "image", "wallpaper", "picture", "dark");
+
     /** False only before the first console, so a fresh install still opens one tab. */
     public final Preference<Boolean> initialized = initialize(false);
 
