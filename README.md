@@ -100,7 +100,9 @@ If you think something might be a bug, but you're not sure, ask on StackOverflow
 
 ## Dependency
 Freja depends on the following products on runtime.
+* [JavaEWAH-1.2.3](https://mvnrepository.com/artifact/com.googlecode.javaewah/JavaEWAH/1.2.3)
 * [annotations-26.1.0](https://mvnrepository.com/artifact/org.jetbrains/annotations/26.1.0)
+* [commons-codec-1.23.0](https://mvnrepository.com/artifact/commons-codec/commons-codec/1.23.0)
 * [conjure-1.2.2](https://mvnrepository.com/artifact/io.github.teletha/conjure/1.2.2)
 * [flatlaf-3.8](https://mvnrepository.com/artifact/com.formdev/flatlaf/3.8)
 * [flatlaf-extras-3.8](https://mvnrepository.com/artifact/com.formdev/flatlaf-extras/3.8)
@@ -112,6 +114,7 @@ Freja depends on the following products on runtime.
 * [kotlin-stdlib-2.4.20](https://mvnrepository.com/artifact/org.jetbrains.kotlin/kotlin-stdlib/2.4.20)
 * [miglayout-core-11.5.2](https://mvnrepository.com/artifact/com.miglayout/miglayout-core/11.5.2)
 * [miglayout-swing-11.5.2](https://mvnrepository.com/artifact/com.miglayout/miglayout-swing/11.5.2)
+* [org.eclipse.jgit-8.0.0.202612020050-r](https://mvnrepository.com/artifact/org.eclipse.jgit/org.eclipse.jgit/8.0.0.202612020050-r)
 * [psychopath-2.4.1](https://mvnrepository.com/artifact/io.github.teletha/psychopath/2.4.1)
 * [pty4j-0.14.0](https://mvnrepository.com/artifact/org.jetbrains.pty4j/pty4j/0.14.0)
 * [sevenzipjbinding-26.06-2.3](https://mvnrepository.com/artifact/net.sf.sevenzipjbinding/sevenzipjbinding/26.06-2.3)
