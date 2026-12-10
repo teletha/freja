@@ -21,6 +21,7 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -50,6 +51,13 @@ final class ImageViewer implements ViewerContent {
 
     private final ExecutorService loader = Executors.newSingleThreadExecutor(runnable -> {
         Thread thread = new Thread(runnable, "freja-image-viewer");
+        thread.setDaemon(true);
+        return thread;
+    });
+
+    /** Prefetch runs on its own thread so it never delays the photo being shown. */
+    private final ExecutorService prefetchLoader = Executors.newSingleThreadExecutor(runnable -> {
+        Thread thread = new Thread(runnable, "freja-image-prefetch");
         thread.setDaemon(true);
         return thread;
     });
@@ -87,6 +95,11 @@ final class ImageViewer implements ViewerContent {
     private double panStartY;
 
     private long generation;
+
+    /** Up to three decoded frames on each side of the current one. */
+    private static final int PREFETCH_LIMIT = 6;
+
+    private final Map<Photo, BufferedImage> prefetched = new LinkedHashMap<>(8, 0.75f, true);
 
     private boolean closed;
 
@@ -149,9 +162,35 @@ final class ImageViewer implements ViewerContent {
             host.ready();
             return;
         }
+        // A frame decoded ahead of time is used without touching the loader queue.
+        BufferedImage ahead = takePrefetched(target);
+        if (ahead != null) {
+            image = ahead;
+            loadedPhoto = target;
+            errorTitle = null;
+            error = null;
+            resetView();
+            canvas.repaint();
+            host.ready();
+            return;
+        }
         // Keep the current frame and its transform until the replacement is ready.
         canvas.repaint();
         loader.execute(() -> {
+            // Show the stored thumbnail immediately, then replace it with the decoded original.
+            BufferedImage quick = placeholder(target);
+            if (quick != null) {
+                SwingUtilities.invokeLater(() -> {
+                    if (token == generation && !closed) {
+                        image = quick;
+                        loadedPhoto = target;
+                        errorTitle = null;
+                        error = null;
+                        resetView();
+                        canvas.repaint();
+                    }
+                });
+            }
             BufferedImage loaded = null;
             String failure = null;
             if (!unreadable.contains(target)) {
@@ -188,6 +227,54 @@ final class ImageViewer implements ViewerContent {
         });
     }
 
+    /** Decodes the next photo on the loader thread while the current one is on screen. */
+    @Override
+    public void prefetch(Photo photo) {
+        if (photo == null || closed || photo.equals(loadedPhoto) || unreadable.contains(photo)) {
+            return;
+        }
+        if (hasPrefetched(photo) || photo.equals(this.photo)) {
+            return;
+        }
+        long expected = generation;
+        prefetchLoader.execute(() -> {
+            if (closed || expected != generation || photo.equals(loadedPhoto)) {
+                return;
+            }
+            try {
+                BufferedImage decoded = loadImage(photo);
+                if (!closed) {
+                    rememberPrefetched(photo, decoded);
+                }
+            } catch (IOException | RuntimeException | Error e) {
+                unreadable.add(photo);
+            }
+        });
+    }
+
+    private synchronized boolean hasPrefetched(Photo photo) {
+        return prefetched.containsKey(photo);
+    }
+
+    /** Takes a decoded frame out of the cache when the matching photo is shown. */
+    private synchronized BufferedImage takePrefetched(Photo target) {
+        BufferedImage image = prefetched.remove(target);
+        return image;
+    }
+
+    /** Keeps the cache bounded, dropping the least recently used frame. */
+    private synchronized void rememberPrefetched(Photo photo, BufferedImage image) {
+        prefetched.put(photo, image);
+        while (prefetched.size() > PREFETCH_LIMIT) {
+            Photo oldest = prefetched.keySet().iterator().next();
+            prefetched.remove(oldest);
+        }
+    }
+
+    private synchronized void clearPrefetched() {
+        prefetched.clear();
+    }
+
     /** Drops any in-progress decode while keeping the displayed frame. */
     void cancelPendingLoad() {
         generation++;
@@ -203,6 +290,7 @@ final class ImageViewer implements ViewerContent {
     @Override
     public void stop() {
         cancelPendingLoad();
+        clearPrefetched();
         image = null;
         loadedPhoto = null;
         photo = null;
@@ -214,7 +302,9 @@ final class ImageViewer implements ViewerContent {
     public void close() {
         closed = true;
         generation++;
+        clearPrefetched();
         loader.shutdownNow();
+        prefetchLoader.shutdownNow();
     }
 
     @Override

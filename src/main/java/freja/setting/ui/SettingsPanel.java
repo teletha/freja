@@ -53,6 +53,7 @@ import javax.swing.filechooser.FileNameExtensionFilter;
 
 import freja.AppIcon;
 import freja.setting.ConsoleSettings;
+import freja.setting.DanbooruSettings;
 import freja.setting.FileSettings;
 import freja.setting.GitSyncSettings;
 import freja.setting.NotificationSettings;
@@ -635,7 +636,43 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
         rows.add(ARXSettingsPane
                 .row(ARXSettingsPane.Text.of("Watched folders"), ARXSettingsPane.Text.of("Add or remove folders and rescan them."), manage)
                 .keywords("folder", "folders", "watch", "watched", "manage", "rescan"));
+        rows.add(danbooruFolderRow(DanbooruSettings.get()));
         section.addCard(rows);
+    }
+
+    /** Lets the user choose the root folder that receives Danbooru downloads. */
+    private ARXSettingsPane.Row danbooruFolderRow(DanbooruSettings settings) {
+        JPanel control = new JPanel(new java.awt.BorderLayout(6, 0));
+        control.setOpaque(false);
+        control.add(PreferenceControls.input(settings.libraryFolder), java.awt.BorderLayout.CENTER);
+        ARXButton browse = new ARXButton("参照", Icons.folder(14, Theme.MUTED), ARXButton.Variant.SECONDARY,
+                () -> chooseDanbooruFolder(settings));
+        JPanel actions = new JPanel(new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT, 6, 0));
+        actions.setOpaque(false);
+        actions.add(browse);
+        control.add(actions, java.awt.BorderLayout.EAST);
+        return ARXSettingsPane.row(ARXSettingsPane.Text.of("Danbooru library folder"), ARXSettingsPane.Text
+                .of("Root folder for pictures collected from Danbooru."), control)
+                .keywords("danbooru", "library", "folder", "download", "image");
+    }
+
+    private void chooseDanbooruFolder(DanbooruSettings settings) {
+        JFileChooser chooser = new JFileChooser(ARXFileChooser.ChooserLocations.getOrNull("danbooruLibrary"));
+        chooser.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);
+        String current = settings.libraryFolder.get();
+        if (current != null && !current.isBlank()) {
+            File folder = new File(current);
+            if (folder.isDirectory()) {
+                chooser.setCurrentDirectory(folder);
+            }
+        }
+        if (chooser.showOpenDialog(this) == JFileChooser.APPROVE_OPTION) {
+            File chosen = chooser.getSelectedFile();
+            if (chosen != null) {
+                ARXFileChooser.ChooserLocations.remember("danbooruLibrary", chosen);
+                settings.libraryFolder.set(chosen.getAbsolutePath());
+            }
+        }
     }
 
     /** The Git sync section: hourly synchronization of the configured repository folder. */

@@ -537,6 +537,39 @@ public final class ViewerWindow extends JDialog implements ViewerHost {
         updateOverlay();
         showOverlay();
         content.show(photo, token);
+        prefetchNeighbours(token, index);
+    }
+
+    /** Decodes up to three still images on each side while the current one is on screen. */
+    private void prefetchNeighbours(long token, int base) {
+        if (itemCount < 2) {
+            return;
+        }
+        int[] offsets = {-3, -2, -1, 1, 2, 3};
+        Runnable supply = () -> {
+            if (closed || token != generation) {
+                return;
+            }
+            for (int offset : offsets) {
+                int target = Math.floorMod(base + offset, itemCount);
+                if (target == base) {
+                    continue;
+                }
+                try {
+                    Photo neighbour = source.load(target);
+                    if (neighbour != null && !neighbour.isVideo()) {
+                        content.prefetch(neighbour);
+                    }
+                } catch (IOException | RuntimeException ignored) {
+                    // Prefetch is best-effort; navigation loads the photo again if needed.
+                }
+            }
+        };
+        if (sourceLoader == null) {
+            supply.run();
+        } else {
+            sourceLoader.submit(supply);
+        }
     }
 
     private void displayLoadError(String detail) {

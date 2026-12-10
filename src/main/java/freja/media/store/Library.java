@@ -10,6 +10,7 @@
 package freja.media.store;
 
 import java.io.IOException;
+import java.io.IOError;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.Connection;
@@ -22,6 +23,7 @@ import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
@@ -236,6 +238,22 @@ public final class Library implements AutoCloseable {
                         data BLOB NOT NULL
                     )
                     """);
+            statement.execute("""
+                    CREATE TABLE IF NOT EXISTS photo_hashes (
+                        photo_id INTEGER PRIMARY KEY REFERENCES photos(id) ON DELETE CASCADE,
+                        hash INTEGER NOT NULL
+                    )
+                    """);
+            statement.execute("CREATE INDEX IF NOT EXISTS photo_hashes_value ON photo_hashes(hash)");
+            statement.execute("""
+                    CREATE TABLE IF NOT EXISTS danbooru_posts (
+                        photo_id INTEGER PRIMARY KEY REFERENCES photos(id) ON DELETE CASCADE,
+                        post_id INTEGER NOT NULL,
+                        rating TEXT NOT NULL,
+                        tag TEXT NOT NULL
+                    )
+                    """);
+            statement.execute("CREATE INDEX IF NOT EXISTS danbooru_posts_tag ON danbooru_posts(tag, rating, post_id)");
             statement.execute("""
                     CREATE TABLE IF NOT EXISTS tags (
                         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -1220,6 +1238,14 @@ public final class Library implements AutoCloseable {
             }
             sql.append("))");
         }
+        if (!filter.photoIds().isEmpty()) {
+            sql.append(" AND p.id IN (");
+            for (int i = 0; i < filter.photoIds().size(); i++) {
+                sql.append(i == 0 ? "?" : ",?");
+                parameters.add(filter.photoIds().get(i));
+            }
+            sql.append(')');
+        }
         sql.append(switch (filter.sort()) {
         case DATE_OLDEST -> " ORDER BY p.captured_at ASC, p.file_name COLLATE NOCASE ASC";
         case NAME -> " ORDER BY p.file_name COLLATE NOCASE ASC, p.captured_at DESC";
@@ -1322,6 +1348,217 @@ public final class Library implements AutoCloseable {
         } catch (SQLException e) {
             throw new LibraryException("Failed to read the thumbnail", e);
         }
+    }
+
+    /**
+     * Finds visually similar photos in the same folder, ordered by increasing hash distance.
+     * Photos catalogued before hashing was introduced are hashed on first use.
+     *
+     * @param photoId the photo to compare against
+     * @param maxDistance highest accepted Hamming distance
+     * @param limit maximum number of results
+     * @return matching photo ids, excluding the source photo
+     */
+    public synchronized List<Long> similarPhotos(long photoId, int maxDistance, int limit) {
+        assertOffUiThread();
+        Photo source = photo(photoId).orElse(null);
+        if (source == null) {
+            return List.of();
+        }
+        long target = photoHash(photoId);
+        if (target == 0) {
+            Optional<Thumbnail> thumbnail = thumbnailInternal(photoId);
+            if (thumbnail.isEmpty()) {
+                return List.of();
+            }
+            target = ImageHashes.dHash(thumbnail.get().data());
+            setPhotoHash(photoId, target);
+        }
+        List<long[]> ranked = new ArrayList<>();
+        for (Map.Entry<Long, Long> entry : folderHashes(source.folderId()).entrySet()) {
+            if (entry.getKey() == photoId) {
+                continue;
+            }
+            int distance = ImageHashes.distance(target, entry.getValue());
+            if (distance <= maxDistance) {
+                ranked.add(new long[] {distance, entry.getKey()});
+            }
+        }
+        ranked.sort(Comparator.comparingLong(entry -> entry[0]));
+        List<Long> result = new ArrayList<>();
+        for (long[] entry : ranked) {
+            result.add(entry[1]);
+            if (result.size() >= limit) {
+                break;
+            }
+        }
+        return List.copyOf(result);
+    }
+
+    /** Returns the photo id in {@code directory} whose hash is closest, or -1 when none is near. */
+    public synchronized long findNearDuplicate(Path directory, long hash, int maxDistance) {
+        assertOffUiThread();
+        String key = PathUtil.key(directory);
+        long bestId = -1;
+        int bestDistance = Integer.MAX_VALUE;
+        try (PreparedStatement statement = reader.prepareStatement("""
+                SELECT p.id, p.path, h.hash FROM photos p JOIN photo_hashes h ON h.photo_id = p.id
+                """);
+                ResultSet results = statement.executeQuery()) {
+            while (results.next()) {
+                Path parent = Path.of(results.getString("path")).getParent();
+                if (parent == null || !key.equals(PathUtil.key(parent))) {
+                    continue;
+                }
+                int distance = ImageHashes.distance(hash, results.getLong("hash"));
+                if (distance <= maxDistance && distance < bestDistance) {
+                    bestDistance = distance;
+                    bestId = results.getLong("id");
+                }
+            }
+        } catch (SQLException e) {
+            throw new LibraryException("Failed to compare image hashes", e);
+        }
+        return bestId;
+    }
+
+    /** Records which Danbooru post produced a catalogued photo. */
+    public synchronized void recordDanbooruPost(long photoId, int postId, String rating, String tag) {
+        assertOffUiThread();
+        try (PreparedStatement statement = connection.prepareStatement("""
+                INSERT INTO danbooru_posts(photo_id, post_id, rating, tag) VALUES(?,?,?,?)
+                ON CONFLICT(photo_id) DO UPDATE SET post_id=excluded.post_id, rating=excluded.rating, tag=excluded.tag
+                """)) {
+            statement.setLong(1, photoId);
+            statement.setInt(2, postId);
+            statement.setString(3, rating == null ? "" : rating);
+            statement.setString(4, tag == null ? "" : tag);
+            statement.executeUpdate();
+        } catch (SQLException e) {
+            throw new LibraryException("Failed to record the Danbooru post id", e);
+        }
+    }
+
+    /** Returns the Danbooru post ids already collected for one tag and rating. */
+    public synchronized List<Integer> danbooruPostIds(String tag, String rating) {
+        assertOffUiThread();
+        List<Integer> ids = new ArrayList<>();
+        try (PreparedStatement statement = reader.prepareStatement("""
+                SELECT post_id FROM danbooru_posts WHERE tag=? AND rating=? ORDER BY post_id
+                """)) {
+            statement.setString(1, tag == null ? "" : tag);
+            statement.setString(2, rating == null ? "" : rating);
+            try (ResultSet results = statement.executeQuery()) {
+                while (results.next()) {
+                    ids.add(results.getInt(1));
+                }
+            }
+        } catch (SQLException e) {
+            throw new LibraryException("Failed to read Danbooru post ids", e);
+        }
+        return List.copyOf(ids);
+    }
+
+    /**
+     * Finds the smaller photos in one folder which are near-duplicates of a larger one.
+     * Photos are considered largest-first, so the first copy of a group is always kept.
+     */
+    public synchronized List<Long> duplicateIdsInFolder(long folderId, int maxDistance) {
+        assertOffUiThread();
+        List<Photo> photos = new ArrayList<>(photosInternal(PhotoFilter.folder(folderId)));
+        photos.sort(Comparator.comparingLong((Photo photo) -> (long) photo.width() * photo.height()).reversed()
+                .thenComparing(Comparator.comparingLong(Photo::byteSize).reversed()));
+        Map<Long, Long> hashes = folderHashes(folderId);
+        List<Long> kept = new ArrayList<>();
+        List<Long> duplicates = new ArrayList<>();
+        for (Photo photo : photos) {
+            Long hash = hashes.get(photo.id());
+            if (hash == null || hash == 0) {
+                continue;
+            }
+            if (ImageHashes.isNearDuplicate(hash, kept, maxDistance)) {
+                duplicates.add(photo.id());
+            } else {
+                kept.add(hash);
+            }
+        }
+        return List.copyOf(duplicates);
+    }
+
+    /** Computes hashes for photos which were catalogued before hashing was introduced. */
+    public synchronized int ensurePhotoHashes() {
+        assertOffUiThread();
+        List<long[]> missing = new ArrayList<>();
+        try (PreparedStatement statement = reader.prepareStatement("""
+                SELECT t.photo_id, t.data FROM thumbnails t
+                LEFT JOIN photo_hashes h ON h.photo_id = t.photo_id
+                WHERE h.photo_id IS NULL
+                """);
+                ResultSet results = statement.executeQuery()) {
+            while (results.next()) {
+                try {
+                    missing.add(new long[] {results.getLong("photo_id"), ImageHashes.dHash(results.getBytes("data"))});
+                } catch (RuntimeException | IOError | LinkageError ignored) {
+                    // Unreadable thumbnails simply stay without a hash.
+                }
+            }
+        } catch (SQLException e) {
+            throw new LibraryException("Failed to read thumbnails for hashing", e);
+        }
+        try (PreparedStatement statement = connection.prepareStatement("""
+                INSERT OR IGNORE INTO photo_hashes(photo_id, hash) VALUES(?,?)
+                """)) {
+            for (long[] entry : missing) {
+                statement.setLong(1, entry[0]);
+                statement.setLong(2, entry[1]);
+                statement.executeUpdate();
+            }
+        } catch (SQLException e) {
+            throw new LibraryException("Failed to save image hashes", e);
+        }
+        return missing.size();
+    }
+
+    private long photoHash(long photoId) {
+        try (PreparedStatement statement = reader.prepareStatement("SELECT hash FROM photo_hashes WHERE photo_id=?")) {
+            statement.setLong(1, photoId);
+            try (ResultSet results = statement.executeQuery()) {
+                return results.next() ? results.getLong(1) : 0;
+            }
+        } catch (SQLException e) {
+            throw new LibraryException("Failed to read the image hash", e);
+        }
+    }
+
+    private void setPhotoHash(long photoId, long hash) {
+        try (PreparedStatement statement = connection.prepareStatement("""
+                INSERT INTO photo_hashes(photo_id, hash) VALUES(?,?)
+                ON CONFLICT(photo_id) DO UPDATE SET hash=excluded.hash
+                """)) {
+            statement.setLong(1, photoId);
+            statement.setLong(2, hash);
+            statement.executeUpdate();
+        } catch (SQLException e) {
+            throw new LibraryException("Failed to save the image hash", e);
+        }
+    }
+
+    private Map<Long, Long> folderHashes(long folderId) {
+        Map<Long, Long> hashes = new HashMap<>();
+        try (PreparedStatement statement = reader.prepareStatement("""
+                SELECT p.id, h.hash FROM photos p JOIN photo_hashes h ON h.photo_id = p.id
+                WHERE p.folder_id = ?
+                """)) {
+            statement.setLong(1, folderId);
+            try (ResultSet results = statement.executeQuery()) {
+                while (results.next()) {
+                    hashes.put(results.getLong("id"), results.getLong("hash"));
+                }
+            }
+        } catch (SQLException e) {
+            throw new LibraryException("Failed to read image hashes", e);
+        }
+        return hashes;
     }
 
     /**
@@ -1743,6 +1980,19 @@ public final class Library implements AutoCloseable {
                     thumb.setInt(3, analyzed.thumbnailHeight());
                     thumb.setBytes(4, analyzed.thumbnail());
                     thumb.executeUpdate();
+                    try {
+                        long hash = ImageHashes.dHash(analyzed.thumbnail());
+                        try (PreparedStatement hashes = connection.prepareStatement("""
+                                INSERT INTO photo_hashes(photo_id, hash) VALUES(?,?)
+                                ON CONFLICT(photo_id) DO UPDATE SET hash=excluded.hash
+                                """)) {
+                            hashes.setLong(1, photoId);
+                            hashes.setLong(2, hash);
+                            hashes.executeUpdate();
+                        }
+                    } catch (RuntimeException | IOError | LinkageError ignored) {
+                        // A thumbnail which cannot be decoded simply has no similarity hash yet.
+                    }
                 }
             } else {
                 try (PreparedStatement thumb = connection.prepareStatement("DELETE FROM thumbnails WHERE photo_id=?")) {

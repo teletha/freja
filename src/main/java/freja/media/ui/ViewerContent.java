@@ -43,6 +43,10 @@ interface ViewerContent {
      */
     void show(Photo photo, long token);
 
+    /** Decodes the following photo in advance so navigation feels immediate. */
+    default void prefetch(Photo photo) {
+    }
+
     /** Stops the current media without discarding the component. */
     void stop();
 

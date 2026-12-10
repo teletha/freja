@@ -215,6 +215,8 @@ public final class ARXToast {
 
     private JLabel manualStatus;
 
+    private JLabel manualTitle;
+
     private JLabel manualPercent;
 
     /**
@@ -381,17 +383,48 @@ public final class ARXToast {
 
     /** Shows a persistent progress toast updated by explicit callbacks. */
     public void showProgress(String title) {
+        showProgress(title, null);
+    }
+
+    /** Shows a progress toast whose close button cancels the running task. */
+    public void showProgress(String title, Runnable onCancel) {
         clearContent();
         JPanel panel = content();
         manualPercent = percentLabel();
-        panel.add(caption(title == null ? "処理中" : title), "split 2, growx");
-        panel.add(manualPercent, "right, wrap");
+        manualStatus = detail("準備中…");
+        JLabel titleLabel = caption(title == null ? "処理中" : title);
+        manualTitle = titleLabel;
+        if (onCancel == null) {
+            panel.add(titleLabel, "split 2, growx");
+            panel.add(manualPercent, "right, wrap");
+        } else {
+            panel.add(titleLabel, "split 3, growx");
+            panel.add(manualPercent, "right");
+            JButton cancel = new JButton("×");
+            cancel.setToolTipText("処理をキャンセル");
+            cancel.setBorderPainted(false);
+            cancel.setContentAreaFilled(false);
+            cancel.setFocusPainted(false);
+            cancel.setForeground(FOREGROUND);
+            cancel.addActionListener(event -> {
+                cancel.setEnabled(false);
+                manualStatus.setText("キャンセル中…");
+                onCancel.run();
+            });
+            panel.add(cancel, "right, wrap");
+        }
         manualProgressBar = progressBar();
         manualProgressBar.setIndeterminate(true);
         panel.add(manualProgressBar, "growx, wrap");
-        manualStatus = detail("準備中…");
         panel.add(manualStatus, "wrap");
         open(0);
+    }
+
+    /** Changes the title of a manual progress toast as the task moves through its phases. */
+    public void updateProgressTitle(String title) {
+        if (manualTitle != null) {
+            manualTitle.setText(title == null ? "" : title);
+        }
     }
 
     /** Updates a manually controlled progress toast; a negative percentage is indeterminate. */
@@ -431,6 +464,7 @@ public final class ARXToast {
         manualProgressBar = null;
         manualStatus = null;
         manualPercent = null;
+        manualTitle = null;
     }
 
     /** A slim notice progress bar; its percentage is shown in a separate readable label. */
@@ -595,6 +629,7 @@ public final class ARXToast {
         }
         manualProgressBar = null;
         manualStatus = null;
+        manualTitle = null;
         content().removeAll();
     }
 
@@ -631,18 +666,16 @@ public final class ARXToast {
                 float scale = UIScale.getUserScaleFactor();
                 int scaledWidth = Math.max(1, Math.round(width * scale));
                 int scaledHeight = Math.max(1, Math.round(height * scale));
-                BufferedImage card = new BufferedImage(scaledWidth, scaledHeight, BufferedImage.TYPE_INT_RGB);
+                BufferedImage card = new BufferedImage(scaledWidth, scaledHeight, BufferedImage.TYPE_INT_ARGB);
                 Graphics2D text = card.createGraphics();
                 try {
                     text.scale(scale, scale);
                     text.setRenderingHint(RenderingHints.KEY_ANTIALIASING,
                             RenderingHints.VALUE_ANTIALIAS_ON);
                     text.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING,
-                            RenderingHints.VALUE_TEXT_ANTIALIAS_LCD_HRGB);
+                            RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
                     text.setRenderingHint(RenderingHints.KEY_FRACTIONALMETRICS,
                             RenderingHints.VALUE_FRACTIONALMETRICS_OFF);
-                    text.setColor(opaque(BACKGROUND));
-                    text.fillRect(0, 0, width, height);
                     String value = getText();
                     if (value != null && value.regionMatches(true, 0, "<html", 0, 5)) {
                         // Let the label lay out any HTML the caller supplied.
@@ -675,11 +708,6 @@ public final class ARXToast {
         label.setFont(font);
         label.setForeground(FOREGROUND);
         return label;
-    }
-
-    /** The same colour without alpha, for the opaque card behind a label's text. */
-    private static Color opaque(Color color) {
-        return new Color(color.getRed(), color.getGreen(), color.getBlue());
     }
 
     private void open(int autoClose) {
