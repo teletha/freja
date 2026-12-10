@@ -128,15 +128,26 @@ public final class ConsoleBackgrounds {
         return ImageTransforms.scale(ImageTransforms.downscale(image, maxEdge * 2), maxEdge);
     }
 
-    /** Scales the picture to cover the target, cropping the overflow instead of distorting it. */
+    /** Scales the picture to cover the target, centring the cropped overflow. */
     public static BufferedImage cover(BufferedImage image, int width, int height) {
+        return cover(image, width, height, .5f, .5f);
+    }
+
+    /**
+     * Scales the picture to cover the target and anchors the cropped overflow.
+     *
+     * @param xAnchor 0 keeps the left edge, 0.5 centres and 1 keeps the right edge
+     * @param yAnchor 0 keeps the top edge, 0.5 centres and 1 keeps the bottom edge
+     */
+    public static BufferedImage cover(BufferedImage image, int width, int height, float xAnchor, float yAnchor) {
         int imageWidth = image.getWidth(), imageHeight = image.getHeight();
         if (imageWidth <= 0 || imageHeight <= 0 || width <= 0 || height <= 0) {
             return null;
         }
         double scale = Math.max(width / (double) imageWidth, height / (double) imageHeight);
         int drawWidth = (int) Math.ceil(imageWidth * scale), drawHeight = (int) Math.ceil(imageHeight * scale);
-        int x = (width - drawWidth) / 2, y = (height - drawHeight) / 2;
+        int x = Math.round((width - drawWidth) * Math.clamp(xAnchor, 0f, 1f));
+        int y = Math.round((height - drawHeight) * Math.clamp(yAnchor, 0f, 1f));
         return scaled(image, width, height, drawWidth, drawHeight, x, y, BufferedImage.TYPE_INT_RGB);
     }
 

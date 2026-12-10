@@ -14,6 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import org.junit.jupiter.api.Test;
 
 import freja.setting.ConsoleSettings.Fit;
+import freja.setting.ConsoleSettings.Position;
 
 class ConsoleSettingsTest {
 
@@ -58,6 +59,30 @@ class ConsoleSettingsTest {
         ConsoleSettings settings = ConsoleSettings.get();
         assertEquals(Fit.COVER, settings.backgroundFitLight.defaultValue());
         assertEquals(Fit.COVER, settings.backgroundFitDark.defaultValue());
+    }
+
+    @Test
+    void backgroundPositionIsStoredPerTheme() {
+        ConsoleSettings settings = ConsoleSettings.get();
+        Position light = settings.backgroundPositionLight.get();
+        Position dark = settings.backgroundPositionDark.get();
+        try {
+            settings.backgroundPositionLight.set(Position.TOP_LEFT);
+            settings.backgroundPositionDark.set(Position.BOTTOM_RIGHT);
+
+            assertEquals(Position.TOP_LEFT, settings.backgroundPosition(false));
+            assertEquals(Position.BOTTOM_RIGHT, settings.backgroundPosition(true));
+        } finally {
+            settings.backgroundPositionLight.set(light);
+            settings.backgroundPositionDark.set(dark);
+        }
+    }
+
+    @Test
+    void backgroundPositionDefaultsToCenter() {
+        ConsoleSettings settings = ConsoleSettings.get();
+        assertEquals(Position.CENTER, settings.backgroundPositionLight.defaultValue());
+        assertEquals(Position.CENTER, settings.backgroundPositionDark.defaultValue());
     }
 
     @Test

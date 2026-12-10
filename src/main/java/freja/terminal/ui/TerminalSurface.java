@@ -112,6 +112,10 @@ final class TerminalSurface extends JPanel {
                 .to(ignored -> SwingUtilities.invokeLater(canvas::applyBackgroundFit)));
         settingsSubscriptions.add(console.backgroundFitDark.observe()
                 .to(ignored -> SwingUtilities.invokeLater(canvas::applyBackgroundFit)));
+        settingsSubscriptions.add(console.backgroundPositionLight.observe()
+                .to(ignored -> SwingUtilities.invokeLater(canvas::applyBackgroundPosition)));
+        settingsSubscriptions.add(console.backgroundPositionDark.observe()
+                .to(ignored -> SwingUtilities.invokeLater(canvas::applyBackgroundPosition)));
         Theme.onChange(themeListener);
         startSession();
     }
@@ -195,6 +199,7 @@ final class TerminalSurface extends JPanel {
         canvas.reloadBackground();
         canvas.applyBackgroundOpacity();
         canvas.applyBackgroundFit();
+        canvas.applyBackgroundPosition();
         repaint();
     }
 
@@ -376,7 +381,9 @@ final class TerminalSurface extends JPanel {
         private String backgroundSource;
         /** How the picture is placed on the canvas. */
         private ConsoleSettings.Fit backgroundFit = ConsoleSettings.Fit.COVER;
-        /** The picture already fitted to the canvas; rebuilt when the size or fit changes. */
+        /** Where the covered picture is anchored. */
+        private ConsoleSettings.Position backgroundPosition = ConsoleSettings.Position.CENTER;
+        /** The picture already fitted to the canvas; rebuilt when the size, fit or position changes. */
         private BufferedImage fittedBackground;
         private int fittedWidth;
         private int fittedHeight;
@@ -386,6 +393,7 @@ final class TerminalSurface extends JPanel {
             reloadBackground();
             applyBackgroundOpacity();
             applyBackgroundFit();
+            applyBackgroundPosition();
             setFocusable(true);
             setFocusTraversalKeysEnabled(false);
             setBackground(Theme.BACKGROUND);
@@ -540,6 +548,13 @@ final class TerminalSurface extends JPanel {
             repaint();
         }
 
+        /** Re-reads where the covered picture is anchored for the active colour scheme. */
+        void applyBackgroundPosition() {
+            backgroundPosition = ConsoleSettings.get().backgroundPosition(Theme.isDark());
+            fittedBackground = null;
+            repaint();
+        }
+
         /** Returns the background fitted to the canvas, reusing the last result across repaints. */
         private BufferedImage fitBackground(int width, int height) {
             BufferedImage source = backgroundImage;
@@ -550,7 +565,8 @@ final class TerminalSurface extends JPanel {
                 return fittedBackground;
             }
             fittedBackground = backgroundFit == ConsoleSettings.Fit.CONTAIN
-                    ? ConsoleBackgrounds.contain(source, width, height) : ConsoleBackgrounds.cover(source, width, height);
+                    ? ConsoleBackgrounds.contain(source, width, height)
+                    : ConsoleBackgrounds.cover(source, width, height, backgroundPosition.x(), backgroundPosition.y());
             fittedWidth = width;
             fittedHeight = height;
             return fittedBackground;

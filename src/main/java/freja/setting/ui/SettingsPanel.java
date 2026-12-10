@@ -22,6 +22,7 @@ import java.awt.RenderingHints;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.geom.RoundRectangle2D;
+import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Path;
@@ -269,12 +270,13 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
         }
     }
 
-    /** Builds a row with a preview, its opacity and its fitting for one console background setting. */
+    /** Builds a row with a preview, its opacity, fitting and cover anchor for one console background setting. */
     private ARXSettingsPane.Row consoleBackgroundRow(String caption, String description, String theme,
-            Preference<String> image, Preference<Integer> opacity, Preference<ConsoleSettings.Fit> fit) {
+            Preference<String> image, Preference<Integer> opacity, Preference<ConsoleSettings.Fit> fit,
+            Preference<ConsoleSettings.Position> position) {
         JPanel controls = new JPanel(new BorderLayout(10, 0));
         controls.setOpaque(false);
-        controls.add(backgroundPreview(image), BorderLayout.WEST);
+        controls.add(backgroundPreview(image, position), BorderLayout.WEST);
 
         JPanel settings = new JPanel(new MigLayout("insets 0, gap 6 10, wrap 2, aligny center", "[]8[]"));
         settings.setOpaque(false);
@@ -284,15 +286,24 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
         JComponent fitInput = PreferenceControls.input(fit);
         fitInput.setPreferredSize(new Dimension(100, 30));
         fitInput.setMinimumSize(new Dimension(100, 30));
+        JComponent positionInput = PreferenceControls.input(position);
+        positionInput.setPreferredSize(new Dimension(100, 30));
+        positionInput.setMinimumSize(new Dimension(100, 30));
+        positionInput.setToolTipText(I.translate("Only applies when the picture is covered.").get());
+        // The anchor only has meaning while the picture covers the canvas.
+        positionInput.setEnabled(fit.get() == ConsoleSettings.Fit.COVER);
+        ARXTextBinding.onChange(fit, value -> positionInput.setEnabled(value == ConsoleSettings.Fit.COVER));
         settings.add(fieldLabel("Opacity"));
         settings.add(opacityInput, "w 100!, h 30!");
         settings.add(fieldLabel("Fit"));
         settings.add(fitInput, "w 100!, h 30!");
+        settings.add(fieldLabel("Position"));
+        settings.add(positionInput, "w 100!, h 30!");
         controls.add(settings, BorderLayout.CENTER);
 
         return ARXSettingsPane.row(ARXSettingsPane.Text.of(caption), ARXSettingsPane.Text.of(description), controls)
                 .keywords("console", "terminal", "background", "image", "wallpaper", "picture", theme, "opacity", "transparency",
-                        "fit", "cover", "contain");
+                        "fit", "cover", "contain", "position", "anchor", "top", "bottom", "left", "right", "center");
     }
 
     /** A small label for the compact controls beside the preview. */
@@ -307,67 +318,101 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
      * Shows the picture currently set for a console background. The picture itself is the chooser;
      * a small close button in its corner clears it without taking a row of its own.
      */
-    private JComponent backgroundPreview(Preference<String> preference) {
-        Dimension size = new Dimension(160, 90);
-        JLabel preview = new JLabel();
-        preview.setHorizontalAlignment(SwingConstants.CENTER);
-        preview.setVerticalAlignment(SwingConstants.CENTER);
-        preview.setOpaque(true);
-        preview.setBackground(Theme.SURFACE);
-        preview.setForeground(Theme.MUTED);
-        preview.setBorder(BorderFactory.createLineBorder(Theme.BORDER));
-        preview.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-        preview.setBounds(0, 0, size.width, size.height);
-        preview.addMouseListener(new MouseAdapter() {
-            @Override
-            public void mouseClicked(MouseEvent event) {
-                if (event.getButton() == MouseEvent.BUTTON1) {
-                    chooseConsoleBackground(preference);
+    private JComponent backgroundPreview(Preference<String> image, Preference<ConsoleSettings.Position> position) {
+        return new BackgroundPreviewTile(image, position);
+    }
+
+    /** One clickable preview which re-crops itself when the cover anchor changes. */
+    private final class BackgroundPreviewTile extends JLayeredPane {
+        private static final int WIDTH = 160;
+        private static final int HEIGHT = 90;
+
+        private final Preference<String> image;
+
+        private final Preference<ConsoleSettings.Position> position;
+
+        private final JLabel picture = new JLabel();
+
+        private final JButton clear;
+
+        /** The reduced source, kept so an anchor change does not decode it again. */
+        private BufferedImage decoded;
+
+        private String decodedSource;
+
+        BackgroundPreviewTile(Preference<String> image, Preference<ConsoleSettings.Position> position) {
+            this.image = image;
+            this.position = position;
+            setOpaque(false);
+            setPreferredSize(new Dimension(WIDTH, HEIGHT));
+            setMinimumSize(new Dimension(WIDTH, HEIGHT));
+
+            picture.setHorizontalAlignment(SwingConstants.CENTER);
+            picture.setVerticalAlignment(SwingConstants.CENTER);
+            picture.setOpaque(true);
+            picture.setBackground(Theme.SURFACE);
+            picture.setForeground(Theme.MUTED);
+            picture.setBorder(BorderFactory.createLineBorder(Theme.BORDER));
+            picture.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+            picture.setBounds(0, 0, WIDTH, HEIGHT);
+            picture.addMouseListener(new MouseAdapter() {
+                @Override
+                public void mouseClicked(MouseEvent event) {
+                    if (event.getButton() == MouseEvent.BUTTON1) {
+                        chooseConsoleBackground(image);
+                    }
                 }
-            }
-        });
+            });
 
-        JButton clear = new PreviewCloseButton(() -> preference.set(""));
-        clear.setBounds(size.width - 24, 2, 20, 20);
-        JLayeredPane layered = new JLayeredPane();
-        layered.setOpaque(false);
-        layered.setPreferredSize(size);
-        layered.setMinimumSize(size);
-        layered.add(preview, JLayeredPane.DEFAULT_LAYER);
-        layered.add(clear, JLayeredPane.PALETTE_LAYER);
+            clear = new PreviewCloseButton(() -> image.set(""));
+            clear.setBounds(WIDTH - 24, 2, 20, 20);
+            add(picture, JLayeredPane.DEFAULT_LAYER);
+            add(clear, JLayeredPane.PALETTE_LAYER);
 
-        updateBackgroundPreview(preview, clear, preference, preference.get());
-        ARXTextBinding.onChange(preference, next -> updateBackgroundPreview(preview, clear, preference, next));
-        return layered;
-    }
-
-    private void updateBackgroundPreview(JLabel preview, JButton clear, Preference<String> preference, String source) {
-        clear.setVisible(source != null && !source.isBlank());
-        if (source == null || source.isBlank()) {
-            showNoBackgroundPreview(preview, source);
-            return;
+            ARXTextBinding.onChange(image, this::show);
+            ARXTextBinding.onChange(position, ignored -> render());
         }
-        // Decoding a camera image takes long enough to freeze the page, so it happens elsewhere.
-        ConsoleBackgrounds.loadAsync(source, 320, image -> {
-            // A slower decode must not overwrite the preview of a newer choice.
-            if (!source.equals(preference.get())) {
-                return;
-            }
-            if (image == null) {
-                showNoBackgroundPreview(preview, source);
-                return;
-            }
-            preview.setText(null);
-            // The tile is filled like the default terminal look, cropping whatever overflows.
-            preview.setIcon(new ImageIcon(ConsoleBackgrounds.cover(image, 160, 90)));
-            preview.setToolTipText(source);
-        });
-    }
 
-    private static void showNoBackgroundPreview(JLabel preview, String source) {
-        preview.setIcon(null);
-        preview.setText(I.translate("No image").get());
-        preview.setToolTipText(source == null || source.isBlank() ? I.translate("Click to choose an image").get() : source);
+        /** Loads a new source, or shows the placeholder when it is empty. */
+        private void show(String source) {
+            clear.setVisible(source != null && !source.isBlank());
+            decoded = null;
+            decodedSource = source;
+            if (source == null || source.isBlank()) {
+                showNo(source);
+                return;
+            }
+            // Decoding a camera image takes long enough to freeze the page, so it happens elsewhere.
+            ConsoleBackgrounds.loadAsync(source, 320, loaded -> {
+                // A slower decode must not overwrite the preview of a newer choice.
+                if (!source.equals(decodedSource) || !source.equals(this.image.get())) {
+                    return;
+                }
+                decoded = loaded;
+                if (loaded == null) {
+                    showNo(source);
+                } else {
+                    render();
+                }
+            });
+        }
+
+        /** Re-crops the already decoded picture for the current cover anchor. */
+        private void render() {
+            if (decoded == null) {
+                return;
+            }
+            ConsoleSettings.Position anchor = position.get();
+            picture.setText(null);
+            picture.setIcon(new ImageIcon(ConsoleBackgrounds.cover(decoded, WIDTH, HEIGHT, anchor.x(), anchor.y())));
+            picture.setToolTipText(decodedSource);
+        }
+
+        private void showNo(String source) {
+            picture.setIcon(null);
+            picture.setText(I.translate("No image").get());
+            picture.setToolTipText(source == null || source.isBlank() ? I.translate("Click to choose an image").get() : source);
+        }
     }
 
     /** Lets the user pick a picture for the given console background setting. */
@@ -443,10 +488,10 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
         controls.add(filterRow);
         controls.add(consoleBackgroundRow("Console background (light)",
                 "Picture behind the terminal text in light themes.", "light", console.backgroundImageLight,
-                console.backgroundOpacityLight, console.backgroundFitLight));
+                console.backgroundOpacityLight, console.backgroundFitLight, console.backgroundPositionLight));
         controls.add(consoleBackgroundRow("Console background (dark)",
                 "Picture behind the terminal text in dark themes.", "dark", console.backgroundImageDark,
-                console.backgroundOpacityDark, console.backgroundFitDark));
+                console.backgroundOpacityDark, console.backgroundFitDark, console.backgroundPositionDark));
         section.addCard(controls);
         themeGrid = new ARXPanel(themeGridLayout()) {
             @Override

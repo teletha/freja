@@ -31,6 +31,46 @@ public class ConsoleSettings extends Preferences {
         }
     }
 
+    /** Where the overflow is anchored when the picture is covered. */
+    public enum Position implements Labeled {
+        TOP_LEFT("Top left", 0, 0),
+        TOP("Top", .5f, 0),
+        TOP_RIGHT("Top right", 1, 0),
+        LEFT("Left", 0, .5f),
+        CENTER("Center", .5f, .5f),
+        RIGHT("Right", 1, .5f),
+        BOTTOM_LEFT("Bottom left", 0, 1),
+        BOTTOM("Bottom", .5f, 1),
+        BOTTOM_RIGHT("Bottom right", 1, 1);
+
+        private final String label;
+
+        private final float x;
+
+        private final float y;
+
+        Position(String label, float x, float y) {
+            this.label = label;
+            this.x = x;
+            this.y = y;
+        }
+
+        @Override
+        public String label() {
+            return label;
+        }
+
+        /** 0 at the left edge, 0.5 in the centre and 1 at the right edge. */
+        public float x() {
+            return x;
+        }
+
+        /** 0 at the top edge, 0.5 in the centre and 1 at the bottom edge. */
+        public float y() {
+            return y;
+        }
+    }
+
     /** One absolute working directory per line. */
     public final Preference<String> tabs = initialize("");
 
@@ -88,6 +128,18 @@ public class ConsoleSettings extends Preferences {
             .description("Cover fills the canvas and crops the overflow; contain keeps the whole picture.")
             .keywords("console", "terminal", "background", "image", "fit", "cover", "contain", "crop", "dark");
 
+    /** Where the covered picture is anchored in light themes. */
+    public final Preference<Position> backgroundPositionLight = initialize(Position.CENTER)
+            .label("Console background position (light)")
+            .description("Where cover anchors the overflowing picture.")
+            .keywords("console", "terminal", "background", "image", "position", "anchor", "top", "bottom", "left", "right", "center", "light");
+
+    /** Where the covered picture is anchored in dark themes. */
+    public final Preference<Position> backgroundPositionDark = initialize(Position.CENTER)
+            .label("Console background position (dark)")
+            .description("Where cover anchors the overflowing picture.")
+            .keywords("console", "terminal", "background", "image", "position", "anchor", "top", "bottom", "left", "right", "center", "dark");
+
     /** False only before the first console, so a fresh install still opens one tab. */
     public final Preference<Boolean> initialized = initialize(false);
 
@@ -109,6 +161,16 @@ public class ConsoleSettings extends Preferences {
      */
     public Fit backgroundFit(boolean dark) {
         return dark ? backgroundFitDark.get() : backgroundFitLight.get();
+    }
+
+    /**
+     * The cover anchor of the terminal picture for one colour scheme.
+     *
+     * @param dark true for dark themes, false for light themes
+     * @return the anchor of the overflow
+     */
+    public Position backgroundPosition(boolean dark) {
+        return dark ? backgroundPositionDark.get() : backgroundPositionLight.get();
     }
 
     public static ConsoleSettings get() {

@@ -149,6 +149,35 @@ class ConsoleBackgroundsTest {
     }
 
     @Test
+    void coverAnchorsTheCroppedOverflow() {
+        BufferedImage wide = new BufferedImage(200, 100, BufferedImage.TYPE_INT_RGB);
+        for (int y = 0; y < wide.getHeight(); y++) {
+            for (int x = 0; x < wide.getWidth(); x++) {
+                wide.setRGB(x, y, new Color(x, y, 0).getRGB());
+            }
+        }
+
+        BufferedImage left = ConsoleBackgrounds.cover(wide, 160, 90, 0f, .5f);
+        BufferedImage center = ConsoleBackgrounds.cover(wide, 160, 90, .5f, .5f);
+        BufferedImage right = ConsoleBackgrounds.cover(wide, 160, 90, 1f, .5f);
+
+        assertEquals(center.getRGB(0, 45), ConsoleBackgrounds.cover(wide, 160, 90).getRGB(0, 45));
+        assertNotEquals(left.getRGB(0, 45), right.getRGB(0, 45));
+
+        BufferedImage tall = new BufferedImage(100, 200, BufferedImage.TYPE_INT_RGB);
+        for (int y = 0; y < tall.getHeight(); y++) {
+            for (int x = 0; x < tall.getWidth(); x++) {
+                tall.setRGB(x, y, new Color(0, y, 0).getRGB());
+            }
+        }
+
+        BufferedImage top = ConsoleBackgrounds.cover(tall, 160, 90, .5f, 0f);
+        BufferedImage bottom = ConsoleBackgrounds.cover(tall, 160, 90, .5f, 1f);
+
+        assertNotEquals(top.getRGB(80, 0), bottom.getRGB(80, 0));
+    }
+
+    @Test
     void containCentersTheWholePictureAndLeavesTransparentMargins() {
         BufferedImage source = new BufferedImage(200, 100, BufferedImage.TYPE_INT_RGB);
         Graphics2D graphics = source.createGraphics();
