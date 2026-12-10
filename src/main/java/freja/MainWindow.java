@@ -92,6 +92,7 @@ import freja.setting.ConsoleSettings;
 import freja.setting.WindowSettings;
 import freja.setting.ui.SettingsPanel;
 import freja.sync.GitSyncService;
+import freja.sync.ui.GitManagementPanel;
 import freja.terminal.ui.ConsolePanel;
 import freja.terminal.ui.TerminalWindow;
 import freja.showcase.ShowcasePanel;
@@ -178,6 +179,8 @@ public final class MainWindow extends JFrame {
     private FileManagerPanel fileManager;
 
     private ConsolePanel consolePanel;
+
+    private GitManagementPanel gitPanel;
 
     private String activeActivity;
 
@@ -411,6 +414,12 @@ public final class MainWindow extends JFrame {
             public void onManageFolders() {
                 openScanFolders();
             }
+
+            @Override
+            public void onGitManagement() {
+                gitPanel.showHistory();
+                switchPane("git");
+            }
         });
         panes.add(settingsPanel, "settings");
         fileManager = new FileManagerPanel(new FileManagerPanel.Listener() {
@@ -438,6 +447,8 @@ public final class MainWindow extends JFrame {
         panes.add(fileManager, "files");
         consolePanel = new ConsolePanel(this::consoleDirectory);
         panes.add(consolePanel, "console");
+        gitPanel = new GitManagementPanel(() -> switchPane("settings"));
+        panes.add(gitPanel, "git");
         panes.add(new ShowcasePanel(), "showcase");
         add(panes, "grow, push");
         add(activityBar(), "dock west, growy");
@@ -495,6 +506,8 @@ public final class MainWindow extends JFrame {
         activityButtons
                 .add(new ActivityButton("console", Icons.of("mdi:console", 20, Theme.MUTED), "コンソール", () -> switchPane("console")));
         activityButtons.add(new ActivityButton("viewer", Icons.grid(20, Theme.MUTED), "写真ライブラリ", () -> switchPane("viewer")));
+        activityButtons.add(new ActivityButton("git", Icons.of("mdi:source-branch", 20, Theme.MUTED), "Git管理",
+                () -> switchPane("git")));
         activityButtons.add(new ActivityButton("settings", Icons.settings(20, Theme.MUTED), "設定", () -> switchPane("settings")));
         activityButtons
                 .add(new ActivityButton("showcase", Icons.of("mdi:monitor", 20, Theme.MUTED), "UI ショーケース", () -> switchPane("showcase")));
@@ -518,6 +531,9 @@ public final class MainWindow extends JFrame {
         if ("console".equals(id) && consolePanel != null) {
             consolePanel.ensureOpen();
         }
+        if ("git".equals(id) && gitPanel != null) {
+            gitPanel.refresh();
+        }
         updateWindowTitle();
         panes.revalidate();
         panes.repaint();
@@ -529,6 +545,7 @@ public final class MainWindow extends JFrame {
         setTitle(switch (activity) {
         case "files" -> "Freja — ファイル";
         case "console" -> "Freja — コンソール";
+        case "git" -> "Freja — Git管理";
         case "settings" -> "Freja — 設定";
         case "showcase" -> "Freja — UI ショーケース";
         default -> "Freja — " + photoCount + " 枚の写真";

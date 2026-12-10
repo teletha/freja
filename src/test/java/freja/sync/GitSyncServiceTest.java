@@ -59,6 +59,29 @@ class GitSyncServiceTest {
     }
 
     @Test
+    void scanReportsTheCurrentState(@TempDir Path directory) throws Exception {
+        Path root = directory.resolve("projects");
+        Path repository = root.resolve("repo");
+        Files.createDirectories(root);
+        try (Git git = Git.init().setDirectory(repository.toFile()).call()) {
+            write(git, repository, "tracked.txt", "one", "first");
+        }
+        Files.writeString(repository.resolve("untracked.txt"), "new");
+
+        var statuses = GitSyncService.scan(root);
+
+        assertEquals(1, statuses.size());
+        var status = statuses.getFirst();
+        assertFalse(status.branch().isBlank());
+        assertFalse(status.clean());
+        assertEquals(0, status.modified());
+        assertEquals(1, status.untracked());
+        assertFalse(status.upstream());
+        assertEquals("SAFE", status.state());
+        assertNull(status.error());
+    }
+
+    @Test
     void fastForwardsCleanRepositoriesAndFetchesDirtyOnes(@TempDir Path directory) throws Exception {
         Path remote = directory.resolve("remote.git");
         try (Git ignored = Git.init().setBare(true).setDirectory(remote.toFile()).call()) {

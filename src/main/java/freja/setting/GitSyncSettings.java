@@ -23,6 +23,12 @@ public class GitSyncSettings extends Preferences {
             .description("Fetch and fast-forward repositories at minute 0 of every hour.")
             .keywords("git", "sync", "pull", "fetch", "repository", "hourly");
 
+    /** When off, periodic synchronization fetches without changing the working tree. */
+    public final Preference<Boolean> autoPull = initialize(true)
+            .label("Update working trees")
+            .description("When off, scheduled synchronization only fetches; pull explicitly instead.")
+            .keywords("git", "pull", "fetch", "update", "working tree", "fast-forward");
+
     /** The folder whose direct children are Git repositories. */
     public final Preference<String> root = initialize(defaultRoot())
             .label("Repository folder")

@@ -13,7 +13,6 @@ import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
 import java.awt.Cursor;
-import java.awt.Desktop;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.FontMetrics;
@@ -28,8 +27,6 @@ import java.awt.geom.RoundRectangle2D;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -49,8 +46,6 @@ import javax.swing.JLayeredPane;
 import javax.swing.JList;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
-import javax.swing.JScrollPane;
-import javax.swing.JTextArea;
 import javax.swing.SwingConstants;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
@@ -120,6 +115,10 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
         }
 
         void onManageFolders();
+
+        /** Called when the user asks to inspect the Git synchronization history. */
+        default void onGitManagement() {
+        }
 
         /** Called when the development UI inspectors are switched on or off. */
         default void onUiInspectorChanged(boolean enabled) {
@@ -649,9 +648,13 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
                 .row(ARXSettingsPane.Text.of("Scheduled sync"), ARXSettingsPane.Text
                         .of("Fetch and fast-forward at minute 0 of every hour."), PreferenceControls.input(settings.enabled))
                 .keywords("git", "sync", "hourly", "schedule", "fetch", "pull"));
+        rows.add(ARXSettingsPane
+                .row(ARXSettingsPane.Text.of("Update working trees"), ARXSettingsPane.Text
+                        .of("When off, scheduled synchronization only fetches."), PreferenceControls.input(settings.autoPull))
+                .keywords("git", "pull", "fetch", "update", "working tree", "fast-forward"));
         rows.add(gitSyncRootRow(settings));
         rows.add(gitSyncManualRow());
-        rows.add(gitSyncLogRow());
+        rows.add(gitSyncHistoryRow());
         section.addCard(rows);
     }
 
@@ -739,78 +742,19 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
                 .keywords("git", "sync", "now", "manual", "fetch", "pull");
     }
 
-    private ARXSettingsPane.Row gitSyncLogRow() {
-        ARXButton open = new ARXButton(I.translate("Open log"), Icons.of("mdi:file-document", 14, Theme.MUTED),
-                ARXButton.Variant.SECONDARY, this::openGitSyncLog);
+    private ARXSettingsPane.Row gitSyncHistoryRow() {
+        ARXButton open = new ARXButton(I.translate("View history"), Icons.of("mdi:source-branch", 14, Theme.MUTED),
+                ARXButton.Variant.SECONDARY, listener::onGitManagement);
         open.setFont(Theme.font(Font.PLAIN, 12));
         return ARXSettingsPane
-                .row(ARXSettingsPane.Text.of("Sync log"), ARXSettingsPane.Text
-                        .of("Synchronization details are written to this file."), open)
-                .keywords("git", "sync", "log", "history");
+                .row(ARXSettingsPane.Text.of("Sync history"), ARXSettingsPane.Text
+                        .of("Inspect recent synchronization results in the Git management activity."), open)
+                .keywords("git", "sync", "log", "history", "results");
     }
 
     private static String gitSyncSummary(GitSyncService.Report report) {
         return I.translate("{0} updated, {1} up to date, {2} skipped, {3} failed", report.updated(), report.upToDate(),
                 report.skipped(), report.failed()).get();
-    }
-
-    private void openGitSyncLog() {
-        Path log = GitSyncService.logFile();
-        if (!Files.exists(log)) {
-            JOptionPane.showMessageDialog(this, I.translate("The log is created after the first sync.").get() + "\n"
-                    + log, I.translate("Sync log").get(), JOptionPane.INFORMATION_MESSAGE);
-            return;
-        }
-        // The .log extension has no association on every machine. Open it with the platform's
-        // plain text editor first, then try the desktop association, then show it inside Freja.
-        if (openWithPlatformEditor(log)) {
-            return;
-        }
-        try {
-            if (Desktop.isDesktopSupported()) {
-                Desktop desktop = Desktop.getDesktop();
-                if (desktop.isSupported(Desktop.Action.EDIT)) {
-                    desktop.edit(log.toFile());
-                    return;
-                }
-                if (desktop.isSupported(Desktop.Action.OPEN)) {
-                    desktop.open(log.toFile());
-                    return;
-                }
-            }
-        } catch (IOException | RuntimeException error) {
-            // Fall through to the built-in viewer.
-        }
-        try {
-            JTextArea text = new JTextArea(Files.readString(log, StandardCharsets.UTF_8));
-            text.setEditable(false);
-            text.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 12));
-            text.setCaretPosition(text.getDocument().getLength());
-            JScrollPane scroll = new JScrollPane(text);
-            scroll.setPreferredSize(new Dimension(760, 420));
-            JOptionPane.showMessageDialog(this, scroll, I.translate("Sync log").get(), JOptionPane.PLAIN_MESSAGE);
-        } catch (IOException error) {
-            JOptionPane.showMessageDialog(this, I.translate("Log file: %1$s", log).get(), I.translate("Sync log").get(),
-                    JOptionPane.INFORMATION_MESSAGE);
-        }
-    }
-
-    private static boolean openWithPlatformEditor(Path log) {
-        String os = System.getProperty("os.name", "").toLowerCase(java.util.Locale.ROOT);
-        String[] command;
-        if (os.contains("win")) {
-            command = new String[] {"notepad.exe", log.toString()};
-        } else if (os.contains("mac")) {
-            command = new String[] {"open", "-e", log.toString()};
-        } else {
-            command = new String[] {"xdg-open", log.toString()};
-        }
-        try {
-            new ProcessBuilder(command).start();
-            return true;
-        } catch (IOException error) {
-            return false;
-        }
     }
 
     /** Toast defaults: the section and its rows are generated from the preferences object. */

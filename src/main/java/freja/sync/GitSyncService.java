@@ -10,16 +10,12 @@
 package freja.sync;
 
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
-import java.nio.file.StandardOpenOption;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
-import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
@@ -33,6 +29,7 @@ import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.Supplier;
 
 import javax.swing.SwingUtilities;
 
@@ -51,7 +48,6 @@ import org.eclipse.jgit.lib.RepositoryState;
 import org.eclipse.jgit.transport.CredentialsProvider;
 
 import freja.setting.GitSyncSettings;
-import laevatain.preference.Preferences;
 
 /**
  * Keeps the configured folder's direct Git repositories up to date.
@@ -66,6 +62,14 @@ public final class GitSyncService {
 
     /** One result for a single repository. */
     public record Result(Path repository, String branch, Outcome outcome, int behind, String detail) {
+    }
+
+    /** The current state of one repository, without changing it. */
+    public record RepositoryStatus(Path path, String branch, int ahead, int behind, int modified, int untracked,
+            String upstreamBranch, boolean clean, boolean trackingKnown, String state, String error) {
+        public boolean upstream() {
+            return !upstreamBranch.isEmpty();
+        }
     }
 
     /** How one repository ended. */
@@ -85,14 +89,6 @@ public final class GitSyncService {
         void syncFinished(Report report);
     }
 
-    private static final DateTimeFormatter LOG_TIME = DateTimeFormatter.ISO_OFFSET_DATE_TIME;
-
-    private static final Path LOG = Preferences.directory().resolve("git-sync.log");
-
-    private static final long LOG_LIMIT = 1_000_000L;
-
-    private static final Object LOG_LOCK = new Object();
-
     private static final List<Listener> LISTENERS = new CopyOnWriteArrayList<>();
 
     private static final ScheduledExecutorService SCHEDULER = Executors.newSingleThreadScheduledExecutor(runnable -> daemon(runnable,
@@ -103,6 +99,9 @@ public final class GitSyncService {
     private static final AtomicBoolean STARTED = new AtomicBoolean();
 
     private static final AtomicBoolean RUNNING = new AtomicBoolean();
+
+    /** The hourly pass and individual actions share the same Git working trees. */
+    private static final Object REPOSITORY_WRITE_LOCK = new Object();
 
     private static volatile ScheduledFuture<?> scheduled;
 
@@ -151,7 +150,7 @@ public final class GitSyncService {
     }
 
     public static Path logFile() {
-        return LOG;
+        return GitSyncLog.get().file();
     }
 
     public static void addListener(Listener listener) {
@@ -191,8 +190,7 @@ public final class GitSyncService {
         }
         Instant now = Instant.now();
         if (!isRunWindow(now, ZoneId.systemDefault())) {
-            appendLog("Skipped scheduled sync at " + LOG_TIME.format(ZonedDateTime.ofInstant(now, ZoneId.systemDefault()))
-                    + ": outside minute 0");
+            GitSyncLog.get().note("Skipped scheduled sync at " + now + ": outside minute 0");
             return;
         }
         launch(true);
@@ -202,7 +200,7 @@ public final class GitSyncService {
     private static void launch(boolean hourly) {
         if (!RUNNING.compareAndSet(false, true)) {
             if (hourly) {
-                appendLog("Skipped scheduled sync: the previous pass is still running");
+                GitSyncLog.get().note("Skipped scheduled sync: the previous pass is still running");
             }
             return;
         }
@@ -218,12 +216,12 @@ public final class GitSyncService {
                     RUNNING.set(false);
                 }
                 lastReport = report;
-                logReport(report);
+                GitSyncLog.get().append(report);
                 notifyFinished(report);
             });
         } catch (RejectedExecutionException error) {
             RUNNING.set(false);
-            appendLog("Skipped sync: the service is shutting down");
+            GitSyncLog.get().note("Skipped sync: the service is shutting down");
         }
     }
 
@@ -262,9 +260,145 @@ public final class GitSyncService {
 
         CredentialsProvider credentials = new GitCredentials();
         for (Path repository : repositories) {
-            results.add(sync(repository, credentials));
+            synchronized (REPOSITORY_WRITE_LOCK) {
+                results.add(sync(repository, credentials));
+            }
         }
         return report(started, results);
+    }
+
+    /** Reads the current state of every direct repository below the folder without changing it. */
+    public static List<RepositoryStatus> scan(Path root) throws IOException {
+        if (root == null) {
+            return List.of();
+        }
+        List<RepositoryStatus> repositories = new ArrayList<>();
+        for (Path directory : discover(root)) {
+            if (Thread.currentThread().isInterrupted()) {
+                break;
+            }
+            repositories.add(scanRepository(directory));
+        }
+        return repositories;
+    }
+
+    private static RepositoryStatus scanRepository(Path directory) {
+        try (Git git = Git.open(directory.toFile())) {
+            Repository repository = git.getRepository();
+            String state = repository.getRepositoryState().name();
+            String fullBranch = repository.getFullBranch();
+            String branch = fullBranch != null && fullBranch.startsWith(Constants.R_HEADS)
+                    ? Repository.shortenRefName(fullBranch) : "";
+            String remoteName = branch.isEmpty() ? null : repository.getConfig()
+                    .getString(ConfigConstants.CONFIG_BRANCH_SECTION, branch, ConfigConstants.CONFIG_KEY_REMOTE);
+            String merge = branch.isEmpty() ? null : repository.getConfig()
+                    .getString(ConfigConstants.CONFIG_BRANCH_SECTION, branch, ConfigConstants.CONFIG_KEY_MERGE);
+            String upstream = remoteName == null || ".".equals(remoteName) || merge == null
+                    ? "" : remoteName + "/" + Repository.shortenRefName(merge);
+            int ahead = 0;
+            int behind = 0;
+            BranchTrackingStatus tracking = upstream.isEmpty() ? null : BranchTrackingStatus.of(repository, branch);
+            if (tracking != null) {
+                ahead = tracking.getAheadCount();
+                behind = tracking.getBehindCount();
+            }
+            Status status = git.status().call();
+            return new RepositoryStatus(directory, branch, ahead, behind, status.getUncommittedChanges().size(),
+                    status.getUntracked().size(), upstream, status.isClean(), tracking != null, state, null);
+        } catch (IOException | GitAPIException | RuntimeException error) {
+            return new RepositoryStatus(directory, "", 0, 0, 0, 0, "", false, false, "", message(error));
+        }
+    }
+
+    /** Fetches one repository without touching its working tree. */
+    public static Result fetch(Path directory) {
+        return runOne(() -> fetchRepository(directory, new GitCredentials(), "Fetched only"));
+    }
+
+    /** Pulls one clean repository with fast-forward only. */
+    public static Result pull(Path directory) {
+        return runOne(() -> pullRepository(directory, new GitCredentials()));
+    }
+
+    private static Result runOne(Supplier<Result> operation) {
+        Instant started = Instant.now();
+        Result result;
+        synchronized (REPOSITORY_WRITE_LOCK) {
+            result = operation.get();
+        }
+        GitSyncLog.get().append(report(started, List.of(result)));
+        return result;
+    }
+
+    private static Result fetchRepository(Path directory, CredentialsProvider credentials, String detail) {
+        try (Git git = Git.open(directory.toFile())) {
+            Repository repository = git.getRepository();
+            String fullBranch = repository.getFullBranch();
+            if (fullBranch == null || !fullBranch.startsWith(Constants.R_HEADS)) {
+                return new Result(directory, "", Outcome.SKIPPED, 0, "Detached HEAD");
+            }
+            String branch = Repository.shortenRefName(fullBranch);
+            String remote = repository.getConfig().getString(ConfigConstants.CONFIG_BRANCH_SECTION, branch,
+                    ConfigConstants.CONFIG_KEY_REMOTE);
+            String merge = repository.getConfig().getString(ConfigConstants.CONFIG_BRANCH_SECTION, branch,
+                    ConfigConstants.CONFIG_KEY_MERGE);
+            if (remote == null || merge == null || ".".equals(remote)) {
+                return new Result(directory, branch, Outcome.SKIPPED, 0, "No remote upstream");
+            }
+            git.fetch().setRemote(remote).setTimeout(60).setCredentialsProvider(credentials).call();
+            BranchTrackingStatus tracking = BranchTrackingStatus.of(repository, branch);
+            return new Result(directory, branch, Outcome.SKIPPED, tracking == null ? 0 : tracking.getBehindCount(),
+                    detail);
+        } catch (IOException | GitAPIException | RuntimeException error) {
+            return new Result(directory, "", Outcome.FAILED, 0, message(error));
+        }
+    }
+
+    private static Result pullRepository(Path directory, CredentialsProvider credentials) {
+        try (Git git = Git.open(directory.toFile())) {
+            Repository repository = git.getRepository();
+            RepositoryState state = repository.getRepositoryState();
+            if (state != RepositoryState.SAFE) {
+                return new Result(directory, "", Outcome.SKIPPED, 0, "Repository is busy: " + state.name());
+            }
+            String fullBranch = repository.getFullBranch();
+            if (fullBranch == null || !fullBranch.startsWith(Constants.R_HEADS)) {
+                return new Result(directory, "", Outcome.SKIPPED, 0, "Detached HEAD");
+            }
+            String branch = Repository.shortenRefName(fullBranch);
+            String remote = repository.getConfig().getString(ConfigConstants.CONFIG_BRANCH_SECTION, branch,
+                    ConfigConstants.CONFIG_KEY_REMOTE);
+            String merge = repository.getConfig().getString(ConfigConstants.CONFIG_BRANCH_SECTION, branch,
+                    ConfigConstants.CONFIG_KEY_MERGE);
+            if (remote == null || merge == null || ".".equals(remote)) {
+                return new Result(directory, branch, Outcome.SKIPPED, 0, "No remote upstream");
+            }
+            Status status = git.status().call();
+            if (!status.isClean()) {
+                return fetchRepository(directory, credentials, "Local changes; fetched only");
+            }
+            PullResult pulled = git.pull()
+                    .setRemote(remote)
+                    .setRebase(false)
+                    .setFastForward(FastForwardMode.FF_ONLY)
+                    .setTimeout(60)
+                    .setCredentialsProvider(credentials)
+                    .call();
+            MergeResult mergeResult = pulled.getMergeResult();
+            MergeStatus mergeStatus = mergeResult == null ? null : mergeResult.getMergeStatus();
+            if (mergeStatus == MergeStatus.FAST_FORWARD) {
+                return new Result(directory, branch, Outcome.UPDATED, 0, null);
+            }
+            if (mergeStatus == MergeStatus.ALREADY_UP_TO_DATE) {
+                return new Result(directory, branch, Outcome.UP_TO_DATE, 0, null);
+            }
+            if (mergeStatus == MergeStatus.ABORTED) {
+                return new Result(directory, branch, Outcome.SKIPPED, 0, "Not fast-forward");
+            }
+            return new Result(directory, branch, Outcome.FAILED, 0, "Merge ended with " + mergeStatus);
+        } catch (IOException | GitAPIException | RuntimeException error) {
+            return new Result(directory, "", Outcome.FAILED, 0, message(error));
+        }
     }
 
     /** The root itself when it is a repository, otherwise its direct repository children. */
@@ -315,6 +449,9 @@ public final class GitSyncService {
                 BranchTrackingStatus tracking = BranchTrackingStatus.of(repository, branch);
                 int behind = tracking == null ? 0 : tracking.getBehindCount();
                 return new Result(directory, branch, Outcome.SKIPPED, behind, "Local changes; fetched only");
+            }
+            if (!GitSyncSettings.get().autoPull.get()) {
+                return fetchRepository(directory, credentials, "Automatic update disabled; fetched only");
             }
 
             PullResult pulled = git.pull()
@@ -398,50 +535,6 @@ public final class GitSyncService {
                 }
             }
         });
-    }
-
-    private static void logReport(Report report) {
-        StringBuilder text = new StringBuilder();
-        text.append(LOG_TIME.format(ZonedDateTime.ofInstant(report.finishedAt(), ZoneId.systemDefault())))
-                .append(" sync ")
-                .append(report.updated())
-                .append(" updated, ")
-                .append(report.upToDate())
-                .append(" up to date, ")
-                .append(report.skipped())
-                .append(" skipped, ")
-                .append(report.failed())
-                .append(" failed")
-                .append(System.lineSeparator());
-        for (Result result : report.results()) {
-            text.append("  ").append(result.outcome()).append(' ').append(result.repository() == null ? "-" : result.repository());
-            if (result.branch() != null && !result.branch().isBlank()) {
-                text.append(" [").append(result.branch()).append(']');
-            }
-            if (result.behind() > 0) {
-                text.append(" behind ").append(result.behind());
-            }
-            if (result.detail() != null) {
-                text.append(" - ").append(result.detail());
-            }
-            text.append(System.lineSeparator());
-        }
-        appendLog(text.toString());
-    }
-
-    private static void appendLog(String message) {
-        synchronized (LOG_LOCK) {
-            try {
-                Files.createDirectories(LOG.getParent());
-                if (Files.isRegularFile(LOG) && Files.size(LOG) > LOG_LIMIT) {
-                    Files.move(LOG, LOG.resolveSibling("git-sync.old.log"), StandardCopyOption.REPLACE_EXISTING);
-                }
-                Files.writeString(LOG, message + (message.endsWith(System.lineSeparator()) ? "" : System.lineSeparator()),
-                        StandardCharsets.UTF_8, StandardOpenOption.CREATE, StandardOpenOption.APPEND);
-            } catch (IOException error) {
-                kiss.I.error("freja", error);
-            }
-        }
     }
 
     private static Thread daemon(Runnable runnable, String name) {
