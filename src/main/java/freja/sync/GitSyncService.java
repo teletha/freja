@@ -48,6 +48,7 @@ import org.eclipse.jgit.lib.RepositoryState;
 import org.eclipse.jgit.transport.CredentialsProvider;
 
 import freja.setting.GitSyncSettings;
+import freja.sync.GitRepositoryActions.Head;
 
 /**
  * Keeps the configured folder's direct Git repositories up to date.
@@ -64,17 +65,38 @@ public final class GitSyncService {
     public record Result(Path repository, String branch, Outcome outcome, int behind, String detail) {
     }
 
-    /** The current state of one repository, without changing it. */
-    public record RepositoryStatus(Path path, String branch, int ahead, int behind, int modified, int untracked,
-            String upstreamBranch, boolean clean, boolean trackingKnown, String state, String error) {
+    /** The remote and full ref name of a tracking branch. */
+    public record RemoteBranch(String remote, String ref) {
+        public String displayName() {
+            return remote + "/" + Repository.shortenRefName(ref);
+        }
+    }
+
+    /** The current state of one repository, including the HEAD and tracked files shown for confirmation. */
+    public record RepositoryStatus(Path path, String branch, String head, int ahead, int behind, Set<String> changedPaths,
+            int untracked, RemoteBranch remoteBranch, List<String> pushRemotes, boolean clean, boolean trackingKnown,
+            String state, String error) {
+        public RepositoryStatus {
+            changedPaths = Set.copyOf(changedPaths);
+            pushRemotes = List.copyOf(pushRemotes);
+        }
+
+        public int modified() {
+            return changedPaths.size();
+        }
+
         public boolean upstream() {
-            return !upstreamBranch.isEmpty();
+            return remoteBranch != null;
+        }
+
+        public String upstreamBranch() {
+            return upstream() ? remoteBranch.displayName() : "";
         }
     }
 
     /** How one repository ended. */
     public enum Outcome {
-        UPDATED, UP_TO_DATE, SKIPPED, FAILED
+        UPDATED, PUSHED, RESTORED, UP_TO_DATE, SKIPPED, FAILED
     }
 
     /** The complete outcome of one synchronization pass. */
@@ -286,27 +308,22 @@ public final class GitSyncService {
         try (Git git = Git.open(directory.toFile())) {
             Repository repository = git.getRepository();
             String state = repository.getRepositoryState().name();
-            String fullBranch = repository.getFullBranch();
-            String branch = fullBranch != null && fullBranch.startsWith(Constants.R_HEADS)
-                    ? Repository.shortenRefName(fullBranch) : "";
-            String remoteName = branch.isEmpty() ? null : repository.getConfig()
-                    .getString(ConfigConstants.CONFIG_BRANCH_SECTION, branch, ConfigConstants.CONFIG_KEY_REMOTE);
-            String merge = branch.isEmpty() ? null : repository.getConfig()
-                    .getString(ConfigConstants.CONFIG_BRANCH_SECTION, branch, ConfigConstants.CONFIG_KEY_MERGE);
-            String upstream = remoteName == null || ".".equals(remoteName) || merge == null
-                    ? "" : remoteName + "/" + Repository.shortenRefName(merge);
+            Head head = GitRepositoryActions.head(repository);
+            RemoteBranch upstream = GitRepositoryActions.upstream(repository, head.branch());
             int ahead = 0;
             int behind = 0;
-            BranchTrackingStatus tracking = upstream.isEmpty() ? null : BranchTrackingStatus.of(repository, branch);
+            BranchTrackingStatus tracking = upstream == null ? null : BranchTrackingStatus.of(repository, head.branch());
             if (tracking != null) {
                 ahead = tracking.getAheadCount();
                 behind = tracking.getBehindCount();
             }
             Status status = git.status().call();
-            return new RepositoryStatus(directory, branch, ahead, behind, status.getUncommittedChanges().size(),
-                    status.getUntracked().size(), upstream, status.isClean(), tracking != null, state, null);
+            return new RepositoryStatus(directory, head.branch(), head.commit(), ahead, behind, status.getUncommittedChanges(),
+                    status.getUntracked().size(), upstream, GitRepositoryActions.pushRemotes(repository),
+                    status.isClean(), tracking != null, state, null);
         } catch (IOException | GitAPIException | RuntimeException error) {
-            return new RepositoryStatus(directory, "", 0, 0, 0, 0, "", false, false, "", message(error));
+            return new RepositoryStatus(directory, "", null, 0, 0, Set.of(), 0, null, List.of(), false, false, "",
+                    message(error));
         }
     }
 
@@ -318,6 +335,16 @@ public final class GitSyncService {
     /** Pulls one clean repository with fast-forward only. */
     public static Result pull(Path directory) {
         return runOne(() -> pullRepository(directory, new GitCredentials()));
+    }
+
+    /** Pushes the confirmed commit without force. A first push sets the upstream on success. */
+    public static Result push(RepositoryStatus expected, String firstRemote) {
+        return runOne(() -> GitRepositoryActions.push(expected, firstRemote));
+    }
+
+    /** Restores the confirmed tracked changes to HEAD without moving any branch. */
+    public static Result restoreHead(RepositoryStatus expected) {
+        return runOne(() -> GitRepositoryActions.restoreHead(expected));
     }
 
     private static Result runOne(Supplier<Result> operation) {
@@ -485,7 +512,7 @@ public final class GitSyncService {
         int failed = 0;
         for (Result result : results) {
             switch (result.outcome()) {
-            case UPDATED -> updated++;
+            case UPDATED, PUSHED, RESTORED -> updated++;
             case UP_TO_DATE -> upToDate++;
             case SKIPPED -> skipped++;
             case FAILED -> failed++;
@@ -498,7 +525,7 @@ public final class GitSyncService {
         return report(Instant.now(), List.of(new Result(null, "", Outcome.FAILED, 0, message(error))));
     }
 
-    private static String message(Throwable error) {
+    static String message(Throwable error) {
         String text = error.getMessage();
         return text == null || text.isBlank() ? error.getClass().getSimpleName() : text;
     }

@@ -285,6 +285,8 @@ public final class GitManagementPanel extends JPanel {
     static String status(Result result) {
         return I.translate(switch (result.outcome()) {
         case UPDATED -> "Updated";
+        case PUSHED -> "Pushed";
+        case RESTORED -> "Restored to HEAD";
         case UP_TO_DATE -> "Up to date";
         case SKIPPED -> "Fetched only".equals(result.detail()) ? "Fetched" : "Skipped";
         case FAILED -> "Failed";

@@ -160,6 +160,134 @@ class GitSyncServiceTest {
         assertFalse(Files.exists(local.resolve("remote.txt")));
     }
 
+    @Test
+    void firstPushPublishesOnlyTheSelectedBranchAndSetsItsUpstream(@TempDir Path directory) throws Exception {
+        Path remote = directory.resolve("remote.git");
+        Path local = directory.resolve("local");
+        try (Git bare = Git.init().setBare(true).setDirectory(remote.toFile()).call();
+                Git git = Git.init().setDirectory(local.toFile()).call()) {
+            write(git, local, "file.txt", "committed", "first");
+            var head = git.getRepository().exactRef(Constants.HEAD);
+            git.branchCreate().setName("other").call();
+            git.remoteAdd().setName("publish").setUri(new URIish(remote.toUri().toString())).call();
+            var config = git.getRepository().getConfig();
+            config.setString("remote", "publish", "push", "refs/heads/*:refs/heads/*");
+            config.save();
+            Files.writeString(local.resolve("file.txt"), "uncommitted");
+
+            var before = GitSyncService.scan(local).getFirst();
+            assertFalse(before.upstream());
+            assertTrue(before.pushRemotes().contains("publish"));
+            assertEquals(Outcome.PUSHED, GitRepositoryActions.push(before, "publish").outcome());
+            assertEquals(head.getObjectId(), bare.getRepository().resolve(head.getLeaf().getName()));
+            assertNull(bare.getRepository().resolve("refs/heads/other"));
+            assertEquals("uncommitted", Files.readString(local.resolve("file.txt")));
+
+            var after = GitSyncService.scan(local).getFirst();
+            assertEquals("publish/" + before.branch(), after.upstreamBranch());
+            assertEquals(Outcome.UP_TO_DATE, GitRepositoryActions.push(after, null).outcome());
+        }
+    }
+
+    @Test
+    void aRejectedFirstPushLeavesTheRemoteAndUpstreamAlone(@TempDir Path directory) throws Exception {
+        Path remote = directory.resolve("remote.git");
+        Path source = directory.resolve("source");
+        Path local = directory.resolve("local");
+        try (Git bare = Git.init().setBare(true).setDirectory(remote.toFile()).call();
+                Git original = Git.init().setDirectory(source.toFile()).call();
+                Git unpublished = Git.init().setDirectory(local.toFile()).call()) {
+            write(original, source, "file.txt", "remote", "remote commit");
+            write(unpublished, local, "file.txt", "local", "local commit");
+            var localBranch = unpublished.getRepository().getFullBranch();
+            original.remoteAdd().setName("origin").setUri(new URIish(remote.toUri().toString())).call();
+            original.push().setRemote("origin").add(original.getRepository().getFullBranch() + ":" + localBranch).call();
+            unpublished.remoteAdd().setName("origin").setUri(new URIish(remote.toUri().toString())).call();
+            var remoteCommit = bare.getRepository().resolve(localBranch);
+            assertNotNull(remoteCommit);
+
+            var before = GitSyncService.scan(local).getFirst();
+            assertEquals(Outcome.FAILED, GitRepositoryActions.push(before, "origin").outcome());
+            assertEquals(remoteCommit, bare.getRepository().resolve(localBranch));
+            assertFalse(GitSyncService.scan(local).getFirst().upstream());
+        }
+    }
+
+    @Test
+    void restoringHeadDiscardsTrackedChangesAndKeepsOtherFiles(@TempDir Path local) throws Exception {
+        try (Git git = Git.init().setDirectory(local.toFile()).call()) {
+            write(git, local, "file.txt", "committed", "add file");
+            write(git, local, "deleted.txt", "original", "add another file");
+            write(git, local, ".gitignore", "*.local\n", "add ignores");
+            var head = git.getRepository().resolve(Constants.HEAD);
+            Files.writeString(local.resolve("file.txt"), "staged");
+            Files.writeString(local.resolve("added.txt"), "staged addition");
+            git.add().addFilepattern("file.txt").addFilepattern("added.txt").call();
+            git.rm().addFilepattern("deleted.txt").call();
+            Files.writeString(local.resolve("file.txt"), "unstaged");
+            Files.writeString(local.resolve("untracked.txt"), "keep");
+            Files.writeString(local.resolve("ignored.local"), "keep");
+
+            var before = GitSyncService.scan(local).getFirst();
+            assertEquals(3, before.modified());
+            assertEquals(Outcome.RESTORED, GitRepositoryActions.restoreHead(before).outcome());
+            assertEquals(head, git.getRepository().resolve(Constants.HEAD));
+            assertEquals("committed", Files.readString(local.resolve("file.txt")));
+            assertEquals("original", Files.readString(local.resolve("deleted.txt")));
+            assertFalse(Files.exists(local.resolve("added.txt")));
+            assertEquals("keep", Files.readString(local.resolve("untracked.txt")));
+            assertEquals("keep", Files.readString(local.resolve("ignored.local")));
+            assertTrue(git.status().call().getUncommittedChanges().isEmpty());
+        }
+    }
+
+    @Test
+    void restoreDoesNotOverwriteAnIgnoredFileAtAHeadPath(@TempDir Path local) throws Exception {
+        try (Git git = Git.init().setDirectory(local.toFile()).call()) {
+            write(git, local, "occupied.txt", "committed", "add file");
+            write(git, local, ".gitignore", "occupied.txt\n", "add ignores");
+            git.rm().addFilepattern("occupied.txt").call();
+            Files.writeString(local.resolve("occupied.txt"), "ignored after staging deletion");
+            Files.writeString(local.resolve(".gitignore"), "occupied.txt\nother.txt\n");
+
+            var before = GitSyncService.scan(local).getFirst();
+            assertEquals(Outcome.SKIPPED, GitRepositoryActions.restoreHead(before).outcome());
+            assertEquals("ignored after staging deletion", Files.readString(local.resolve("occupied.txt")));
+            assertEquals("occupied.txt\nother.txt\n", Files.readString(local.resolve(".gitignore")));
+            assertTrue(git.status().call().getRemoved().contains("occupied.txt"));
+        }
+    }
+
+    @Test
+    void restoreKeepsUntrackedFilesInsideAConflictingDirectory(@TempDir Path local) throws Exception {
+        try (Git git = Git.init().setDirectory(local.toFile()).call()) {
+            write(git, local, "occupied", "committed file", "first");
+            Path occupied = local.resolve("occupied");
+            Files.delete(occupied);
+            Files.createDirectory(occupied);
+            Path untracked = Files.writeString(occupied.resolve("new.txt"), "keep");
+
+            var before = GitSyncService.scan(local).getFirst();
+            assertEquals(Outcome.SKIPPED, GitRepositoryActions.restoreHead(before).outcome());
+            assertEquals("keep", Files.readString(untracked));
+        }
+    }
+
+    @Test
+    void restoreRequiresTheSameHeadThatWasConfirmed(@TempDir Path local) throws Exception {
+        try (Git git = Git.init().setDirectory(local.toFile()).call()) {
+            write(git, local, "file.txt", "committed", "first");
+            Files.writeString(local.resolve("file.txt"), "uncommitted");
+            var before = GitSyncService.scan(local).getFirst();
+            write(git, local, "second.txt", "another commit", "second");
+            var newHead = git.getRepository().resolve(Constants.HEAD);
+
+            assertEquals(Outcome.SKIPPED, GitRepositoryActions.restoreHead(before).outcome());
+            assertEquals(newHead, git.getRepository().resolve(Constants.HEAD));
+            assertEquals("uncommitted", Files.readString(local.resolve("file.txt")));
+        }
+    }
+
     private static void setRemoteHead(Path remote, String branch) throws Exception {
         try (var repository = new FileRepositoryBuilder().setGitDir(remote.toFile()).build()) {
             repository.updateRef(Constants.HEAD).link("refs/heads/" + branch);

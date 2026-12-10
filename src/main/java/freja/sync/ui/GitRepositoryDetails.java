@@ -61,7 +61,11 @@ final class GitRepositoryDetails extends JPanel implements Scrollable {
 
     private final ARXButton pull;
 
-    GitRepositoryDetails(Runnable onFetch, Runnable onPull, Runnable onOpenFolder) {
+    private final ARXButton push;
+
+    private final ARXButton restore;
+
+    GitRepositoryDetails(Runnable onFetch, Runnable onPull, Runnable onPush, Runnable onRestore, Runnable onOpenFolder) {
         super(new BorderLayout());
         setOpaque(false);
 
@@ -70,6 +74,10 @@ final class GitRepositoryDetails extends JPanel implements Scrollable {
         fetch.setToolTipText(I.translate("Fetch remote changes without updating local files."));
         pull = new ARXButton(I.translate("Pull"), Icons.of("mdi:download", 14, Theme.ACCENT_DARK),
                 ARXButton.Variant.PRIMARY, onPull).focusable(true);
+        push = new ARXButton(I.translate("Push"), Icons.of("mdi:arrow-up", 14, Theme.ACCENT_DARK),
+                ARXButton.Variant.SECONDARY, onPush).focusable(true);
+        restore = new ARXButton(I.translate("Restore to HEAD…"), null, ARXButton.Variant.DANGER, onRestore)
+                .focusable(true);
         ARXButton openFolder = new ARXButton(I.translate("Open folder"), Icons.folder(),
                 ARXButton.Variant.SECONDARY, onOpenFolder).focusable(true);
 
@@ -90,10 +98,8 @@ final class GitRepositoryDetails extends JPanel implements Scrollable {
         metrics.add(metric("Behind", behind));
         metrics.add(metric("Changes", changes));
 
-        ARXFlexPanel actions = new ARXFlexPanel().gap(8);
-        actions.add(pull);
-        actions.add(fetch);
-        actions.add(openFolder);
+        ARXFlexPanel remoteActions = new ARXFlexPanel().gap(8).add(pull).add(fetch).add(push);
+        ARXFlexPanel localActions = new ARXFlexPanel().gap(8).add(openFolder).add(restore);
 
         JPanel card = new ARXPanel(new MigLayout("insets 20, gap 0, fillx, wrap", "[grow,fill]"))
                 .background(Theme.SURFACE).border(BorderFactory.createLineBorder(Theme.BORDER));
@@ -103,14 +109,17 @@ final class GitRepositoryDetails extends JPanel implements Scrollable {
         card.add(metrics, "wmin 0, gapbottom 8");
         card.add(changeSummary, "wmin 0");
         card.add(new ARXDivider(), "gaptop 18, gapbottom 14");
-        card.add(actions, "alignx left");
+        card.add(remoteActions, "alignx left");
         card.add(help, "wmin 0, gaptop 8");
+        card.add(localActions, "alignx left, gaptop 14");
         add(card, BorderLayout.NORTH);
     }
 
     void showRepository(RepositoryStatus repository, boolean syncing, boolean scanning) {
         State state = State.of(repository);
         String problem = pullProblem(repository);
+        String pushProblem = pushProblem(repository);
+        String restoreProblem = restoreProblem(repository);
         boolean idle = !syncing && !scanning;
 
         name.setText(nameOf(repository));
@@ -136,6 +145,11 @@ final class GitRepositoryDetails extends JPanel implements Scrollable {
         fetch.setEnabled(idle && repository.error() == null && repository.upstream());
         pull.setEnabled(idle && problem == null);
         pull.setToolTipText(problem == null ? I.translate("Update with a fast-forward pull.").get() : problem);
+        push.setEnabled(idle && pushProblem == null);
+        push.setToolTipText(pushProblem == null ? I.translate("Push committed changes to the remote.").get() : pushProblem);
+        restore.setEnabled(idle && restoreProblem == null);
+        restore.setToolTipText(restoreProblem == null ? I.translate("Discard tracked changes and restore files to HEAD.").get()
+                : restoreProblem);
         help.setSource(syncing ? I.translate("Synchronization in progress…").get() : scanning
                 ? I.translate("Scanning repositories…").get() : problem == null
                         ? I.translate("Pull updates this branch with a fast-forward only.").get() : problem);
@@ -153,6 +167,9 @@ final class GitRepositoryDetails extends JPanel implements Scrollable {
             return I.translate("Check out a branch to fetch or pull.").get();
         }
         if (!repository.upstream()) {
+            if (pushProblem(repository) == null) {
+                return I.translate("Push this branch first to set its upstream.").get();
+            }
             return I.translate("Set a remote upstream branch to fetch or pull.").get();
         }
         if (!repository.clean()) {
@@ -162,6 +179,39 @@ final class GitRepositoryDetails extends JPanel implements Scrollable {
             return I.translate("This branch has local commits. A fast-forward pull is unavailable.").get();
         }
         return null;
+    }
+
+    static String pushProblem(RepositoryStatus repository) {
+        String problem = headProblem(repository);
+        if (problem != null) {
+            return problem;
+        }
+        if (repository.branch().isEmpty()) {
+            return I.translate("Check out a branch before pushing.").get();
+        }
+        if (repository.pushRemotes().isEmpty()
+                || repository.upstream() && !repository.pushRemotes().contains(repository.remoteBranch().remote())) {
+            return I.translate("Configure a remote before pushing.").get();
+        }
+        return null;
+    }
+
+    static String restoreProblem(RepositoryStatus repository) {
+        String problem = headProblem(repository);
+        if (problem != null) {
+            return problem;
+        }
+        return repository.changedPaths().isEmpty() ? I.translate("There are no tracked changes to restore.").get() : null;
+    }
+
+    private static String headProblem(RepositoryStatus repository) {
+        if (repository.error() != null) {
+            return repository.error();
+        }
+        if (!"SAFE".equals(repository.state())) {
+            return I.translate("Finish the current Git operation ({0}) first.", repository.state()).get();
+        }
+        return repository.head() == null ? I.translate("This repository has no commit at HEAD.").get() : null;
     }
 
     private static ARXLabel value(int size, int style) {
