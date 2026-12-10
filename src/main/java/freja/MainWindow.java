@@ -91,6 +91,7 @@ import freja.media.ui.ViewerWindow;
 import freja.setting.ConsoleSettings;
 import freja.setting.WindowSettings;
 import freja.setting.ui.SettingsPanel;
+import freja.sync.GitSyncService;
 import freja.terminal.ui.ConsolePanel;
 import freja.terminal.ui.TerminalWindow;
 import freja.showcase.ShowcasePanel;
@@ -1013,6 +1014,7 @@ public final class MainWindow extends JFrame {
      * Starts the background scanner.
      */
     public void start() {
+        GitSyncService.start();
         // scanner.start() reads the folder catalog, so it has to run on the task thread; the
         // onDone callback is already delivered on the EDT by LibraryTasks.
         boolean scanOnStartup = WindowSettings.get().scanOnStartup.get();
@@ -2325,6 +2327,7 @@ public final class MainWindow extends JFrame {
         uiWatchdogRunning = false;
         heartbeat.stop();
         refreshTimer.stop();
+        GitSyncService.stop();
         if (consolePanel != null) {
             consolePanel.flushState();
         }

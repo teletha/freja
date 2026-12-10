@@ -31,6 +31,7 @@ public class Project extends bee.api.Project {
         require("net.java.dev.jna", "jna");
         require("net.java.dev.jna", "jna-platform");
         require("org.slf4j", "slf4j-api");
+        require("org.eclipse.jgit", "org.eclipse.jgit");
         require("io.github.teletha", "antibug").atTest();
     }
 }

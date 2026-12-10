@@ -13,18 +13,23 @@ import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
 import java.awt.Cursor;
+import java.awt.Desktop;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.FontMetrics;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
+import java.awt.event.FocusAdapter;
+import java.awt.event.FocusEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.geom.RoundRectangle2D;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -44,17 +49,23 @@ import javax.swing.JLayeredPane;
 import javax.swing.JList;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JTextArea;
 import javax.swing.SwingConstants;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
 import javax.swing.filechooser.FileNameExtensionFilter;
 
 import freja.AppIcon;
 import freja.setting.ConsoleSettings;
 import freja.setting.FileSettings;
+import freja.setting.GitSyncSettings;
 import freja.setting.NotificationSettings;
 import freja.setting.SettingsBackup;
 import freja.action.ActionId;
 import freja.action.FrejaActions;
 import freja.setting.WindowSettings;
+import freja.sync.GitSyncService;
 import freja.terminal.ui.ConsoleBackgrounds;
 import freja.terminal.ui.TerminalFonts;
 import freja.util.ArchiveSettings;
@@ -69,6 +80,7 @@ import laevatain.component.ARXFileChooser;
 import laevatain.component.ARXFlexPanel;
 import laevatain.component.ARXLabel;
 import laevatain.component.ARXPanel;
+import laevatain.component.ARXTextField;
 import laevatain.component.ARXToast;
 import laevatain.component.ARXToggle;
 import laevatain.composite.ARXSettingsPane;
@@ -132,6 +144,8 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
 
     private static final String DATA_SCAN = "dataScan";
 
+    private static final String GIT_SYNC = "gitSync";
+
     private static final String SYSTEM = "system";
 
     private static final String NOTIFICATIONS = "notifications";
@@ -186,6 +200,7 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
         filesSection();
         shortcutsSection();
         dataScanSection();
+        gitSyncSection();
         notificationSection();
         systemSection();
         pane.show(APPEARANCE);
@@ -622,6 +637,180 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
                 .row(ARXSettingsPane.Text.of("Watched folders"), ARXSettingsPane.Text.of("Add or remove folders and rescan them."), manage)
                 .keywords("folder", "folders", "watch", "watched", "manage", "rescan"));
         section.addCard(rows);
+    }
+
+    /** The Git sync section: hourly synchronization of the configured repository folder. */
+    private void gitSyncSection() {
+        GitSyncSettings settings = GitSyncSettings.get();
+        ARXSettingsPane.Section section = pane.addSection(GIT_SYNC, ARXSettingsPane.Text.of("Git sync"), ARXSettingsPane.Text
+                .of("Keep local repositories in sync with their remotes."), Icons.of("mdi:source-branch", 16, Theme.MUTED));
+        List<ARXSettingsPane.Row> rows = new ArrayList<>();
+        rows.add(ARXSettingsPane
+                .row(ARXSettingsPane.Text.of("Scheduled sync"), ARXSettingsPane.Text
+                        .of("Fetch and fast-forward at minute 0 of every hour."), PreferenceControls.input(settings.enabled))
+                .keywords("git", "sync", "hourly", "schedule", "fetch", "pull"));
+        rows.add(gitSyncRootRow(settings));
+        rows.add(gitSyncManualRow());
+        rows.add(gitSyncLogRow());
+        section.addCard(rows);
+    }
+
+    private ARXSettingsPane.Row gitSyncRootRow(GitSyncSettings settings) {
+        ARXTextField root = new ARXTextField(settings.root.get());
+        root.setFont(Theme.font(Font.PLAIN, 13));
+        root.setPreferredSize(new Dimension(320, 30));
+        Runnable save = () -> settings.root.set(root.getText().trim());
+        root.addActionListener(event -> save.run());
+        root.addFocusListener(new FocusAdapter() {
+            @Override
+            public void focusLost(FocusEvent event) {
+                save.run();
+            }
+        });
+        root.getDocument().addDocumentListener(new DocumentListener() {
+            @Override
+            public void insertUpdate(DocumentEvent event) {
+                save.run();
+            }
+
+            @Override
+            public void removeUpdate(DocumentEvent event) {
+                save.run();
+            }
+
+            @Override
+            public void changedUpdate(DocumentEvent event) {
+                save.run();
+            }
+        });
+        ARXButton choose = new ARXButton(I.translate("Choose folder"), Icons.folder(15, Theme.MUTED),
+                ARXButton.Variant.SECONDARY, () -> {
+                    JFileChooser chooser = new JFileChooser(ARXFileChooser.ChooserLocations.getOrNull("gitSyncRoot"));
+                    chooser.setDialogTitle(I.translate("Choose repository folder").get());
+                    chooser.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);
+                    if (chooser.showOpenDialog(this) == JFileChooser.APPROVE_OPTION) {
+                        File selected = chooser.getSelectedFile();
+                        if (selected != null) {
+                            ARXFileChooser.ChooserLocations.remember("gitSyncRoot", selected);
+                            root.setText(selected.getAbsolutePath());
+                            save.run();
+                        }
+                    }
+                });
+        JPanel editor = new JPanel(new BorderLayout(8, 0));
+        editor.setOpaque(false);
+        editor.add(root, BorderLayout.CENTER);
+        editor.add(choose, BorderLayout.EAST);
+        return ARXSettingsPane.row(ARXSettingsPane.Text.of("Repository folder"), ARXSettingsPane.Text
+                .of("Folder whose direct subfolders are Git repositories."), editor)
+                .keywords("git", "repository", "folder", "root", "development");
+    }
+
+    private ARXSettingsPane.Row gitSyncManualRow() {
+        ARXLabel status = new ARXLabel(I.translate("Not run yet"));
+        status.setFont(Theme.font(Font.PLAIN, 12));
+        status.setForeground(Theme.MUTED);
+        GitSyncService.addListener(new GitSyncService.Listener() {
+            @Override
+            public void syncStarted() {
+                status.setText(I.translate("Syncing…").get());
+            }
+
+            @Override
+            public void syncFinished(GitSyncService.Report report) {
+                status.setText(gitSyncSummary(report));
+            }
+        });
+        GitSyncService.Report last = GitSyncService.lastReport();
+        if (GitSyncService.isRunning()) {
+            status.setText(I.translate("Syncing…").get());
+        } else if (last != null) {
+            status.setText(gitSyncSummary(last));
+        }
+        ARXButton sync = new ARXButton(I.translate("Sync now"), Icons.refresh(14, Theme.ACCENT_DARK),
+                ARXButton.Variant.SECONDARY, GitSyncService::syncNow);
+        sync.setFont(Theme.font(Font.PLAIN, 12));
+        JPanel controls = new ARXFlexPanel().gap(8).spacer();
+        controls.setOpaque(false);
+        controls.add(status);
+        controls.add(sync);
+        return ARXSettingsPane
+                .row(ARXSettingsPane.Text.of("Sync now"), ARXSettingsPane.Text.of("Run a synchronization immediately."), controls)
+                .keywords("git", "sync", "now", "manual", "fetch", "pull");
+    }
+
+    private ARXSettingsPane.Row gitSyncLogRow() {
+        ARXButton open = new ARXButton(I.translate("Open log"), Icons.of("mdi:file-document", 14, Theme.MUTED),
+                ARXButton.Variant.SECONDARY, this::openGitSyncLog);
+        open.setFont(Theme.font(Font.PLAIN, 12));
+        return ARXSettingsPane
+                .row(ARXSettingsPane.Text.of("Sync log"), ARXSettingsPane.Text
+                        .of("Synchronization details are written to this file."), open)
+                .keywords("git", "sync", "log", "history");
+    }
+
+    private static String gitSyncSummary(GitSyncService.Report report) {
+        return I.translate("{0} updated, {1} up to date, {2} skipped, {3} failed", report.updated(), report.upToDate(),
+                report.skipped(), report.failed()).get();
+    }
+
+    private void openGitSyncLog() {
+        Path log = GitSyncService.logFile();
+        if (!Files.exists(log)) {
+            JOptionPane.showMessageDialog(this, I.translate("The log is created after the first sync.").get() + "\n"
+                    + log, I.translate("Sync log").get(), JOptionPane.INFORMATION_MESSAGE);
+            return;
+        }
+        // The .log extension has no association on every machine. Open it with the platform's
+        // plain text editor first, then try the desktop association, then show it inside Freja.
+        if (openWithPlatformEditor(log)) {
+            return;
+        }
+        try {
+            if (Desktop.isDesktopSupported()) {
+                Desktop desktop = Desktop.getDesktop();
+                if (desktop.isSupported(Desktop.Action.EDIT)) {
+                    desktop.edit(log.toFile());
+                    return;
+                }
+                if (desktop.isSupported(Desktop.Action.OPEN)) {
+                    desktop.open(log.toFile());
+                    return;
+                }
+            }
+        } catch (IOException | RuntimeException error) {
+            // Fall through to the built-in viewer.
+        }
+        try {
+            JTextArea text = new JTextArea(Files.readString(log, StandardCharsets.UTF_8));
+            text.setEditable(false);
+            text.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 12));
+            text.setCaretPosition(text.getDocument().getLength());
+            JScrollPane scroll = new JScrollPane(text);
+            scroll.setPreferredSize(new Dimension(760, 420));
+            JOptionPane.showMessageDialog(this, scroll, I.translate("Sync log").get(), JOptionPane.PLAIN_MESSAGE);
+        } catch (IOException error) {
+            JOptionPane.showMessageDialog(this, I.translate("Log file: %1$s", log).get(), I.translate("Sync log").get(),
+                    JOptionPane.INFORMATION_MESSAGE);
+        }
+    }
+
+    private static boolean openWithPlatformEditor(Path log) {
+        String os = System.getProperty("os.name", "").toLowerCase(java.util.Locale.ROOT);
+        String[] command;
+        if (os.contains("win")) {
+            command = new String[] {"notepad.exe", log.toString()};
+        } else if (os.contains("mac")) {
+            command = new String[] {"open", "-e", log.toString()};
+        } else {
+            command = new String[] {"xdg-open", log.toString()};
+        }
+        try {
+            new ProcessBuilder(command).start();
+            return true;
+        } catch (IOException error) {
+            return false;
+        }
     }
 
     /** Toast defaults: the section and its rows are generated from the preferences object. */
