@@ -39,6 +39,7 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
@@ -100,8 +101,10 @@ import freja.sync.GitSyncService;
 import freja.sync.ui.GitManagementPanel;
 import freja.terminal.ui.ConsolePanel;
 import freja.terminal.ui.TerminalWindow;
+import freja.util.ImageTransforms;
 import freja.util.PathUtil;
 import imagify.Imagify;
+import imagify.ImageFormat;
 import kiss.I;
 import kiss.Variable;
 import laevatain.action.ActionBindings;
@@ -871,7 +874,7 @@ public final class MainWindow extends JFrame {
                     kept.add(new CollectedImage(post, file, hash, pixels, bytes));
                     int count = kept.size();
                     danbooruProgress(count * 100 / total, count + " / " + total + " 枚をダウンロード中");
-                } catch (Exception error) {
+                } catch (Throwable error) {
                     System.err.println("Danbooru: post " + post.id() + " を保存できませんでした: " + error);
                 }
                 if (kept.size() >= total) {
@@ -924,7 +927,7 @@ public final class MainWindow extends JFrame {
                             ARXToast.Severity.SUCCESS);
                 }
             });
-        } catch (Exception error) {
+        } catch (Throwable error) {
             System.err.println("Danbooru: " + error);
             danbooruFinished("Danbooru の取得に失敗: " + error.getMessage(), ARXToast.Severity.ERROR);
         }
@@ -1992,7 +1995,7 @@ public final class MainWindow extends JFrame {
             photos = List.of(photo);
         }
         closeViewer();
-        viewer = ViewerWindow.open(this, photos, photo, viewerListener(), this::viewerPlaceholder);
+        viewer = ViewerWindow.open(this, photos, photo, viewerListener(), this::viewerPlaceholder, this::viewerDisplayImage);
     }
 
     private void closeViewer() {
@@ -2054,6 +2057,41 @@ public final class MainWindow extends JFrame {
         } catch (RuntimeException | IOError | LinkageError e) {
             return null;
         }
+    }
+
+    /** Test scope: only this folder uses the persisted display-size cache. */
+    private static final Path DISPLAY_CACHE_FOLDER = Path.of("D:\\Freja\\danbooru\\horn_wood");
+
+    private static final int DISPLAY_MAX_EDGE = 960;
+
+    private static final Object DISPLAY_CACHE_LOCK = new Object();
+
+    /** Supplies a cached display-sized image for the test folder, generating it once on first use. */
+    private BufferedImage viewerDisplayImage(Photo photo) {
+        synchronized (DISPLAY_CACHE_LOCK) {
+            if (photo == null || !photo.catalogued() || !isDisplayCacheFolder(photo)) {
+                return null;
+            }
+            try {
+                Optional<Library.DisplayImage> cached = library.displayImage(photo.id());
+                if (cached.isPresent() && Math.max(cached.get().width(), cached.get().height()) <= DISPLAY_MAX_EDGE) {
+                    return Imagify.read(cached.get().data()).toBufferedImage();
+                }
+                BufferedImage original = Imagify.read(photo.origin()).toBufferedImage();
+                BufferedImage scaled = ImageTransforms.downscale(original, DISPLAY_MAX_EDGE);
+                byte[] encoded = Imagify.read(scaled).writeToBytes(ImageFormat.WEBP.compressionMethod(2), 0.85);
+                library.setDisplayImage(photo.id(), scaled.getWidth(), scaled.getHeight(), encoded);
+                return scaled;
+            } catch (RuntimeException | IOError | LinkageError e) {
+                System.err.println("Display image: " + e);
+                return null;
+            }
+        }
+    }
+
+    private static boolean isDisplayCacheFolder(Photo photo) {
+        Path parent = photo.path() == null ? null : photo.path().getParent();
+        return parent != null && PathUtil.key(parent).equals(PathUtil.key(DISPLAY_CACHE_FOLDER));
     }
 
     private void openSlideshow() {

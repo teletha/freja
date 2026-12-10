@@ -64,9 +64,14 @@ final class ImageViewer implements ViewerContent {
 
     private Function<Photo, BufferedImage> placeholderProvider;
 
+    private Function<Photo, BufferedImage> displayProvider;
+
     private Photo photo;
 
     private BufferedImage image;
+
+    /** A display-sized copy used for painting, so repaints never rescale the full original. */
+    private BufferedImage displayImage;
 
     private Photo loadedPhoto;
 
@@ -75,6 +80,8 @@ final class ImageViewer implements ViewerContent {
     private String error;
 
     private final Set<Photo> unreadable = ConcurrentHashMap.newKeySet();
+
+    private final Set<Photo> pendingPrefetch = ConcurrentHashMap.newKeySet();
 
     private final Map<Long, BufferedImage> placeholders = new ConcurrentHashMap<>();
 
@@ -97,15 +104,20 @@ final class ImageViewer implements ViewerContent {
     private long generation;
 
     /** Up to three decoded frames on each side of the current one. */
-    private static final int PREFETCH_LIMIT = 6;
+    private static final int PREFETCH_LIMIT = 49;
 
-    private final Map<Photo, BufferedImage> prefetched = new LinkedHashMap<>(8, 0.75f, true);
+    private final Map<Photo, BufferedImage> prefetched = new LinkedHashMap<>(64, 0.75f, true);
+
+    /** The current sliding window of photos worth keeping decoded. */
+    private volatile Set<Photo> prefetchWindow = Set.of();
 
     private boolean closed;
 
-    ImageViewer(ViewerHost host, Function<Photo, BufferedImage> placeholderProvider) {
+    ImageViewer(ViewerHost host, Function<Photo, BufferedImage> placeholderProvider,
+            Function<Photo, BufferedImage> displayProvider) {
         this.host = host;
         this.placeholderProvider = placeholderProvider == null ? photo -> null : placeholderProvider;
+        this.displayProvider = displayProvider == null ? photo -> null : displayProvider;
         canvas.addMouseListener(new MouseAdapter() {
             @Override
             public void mousePressed(MouseEvent event) {
@@ -166,6 +178,7 @@ final class ImageViewer implements ViewerContent {
         BufferedImage ahead = takePrefetched(target);
         if (ahead != null) {
             image = ahead;
+            displayImage = ahead;
             loadedPhoto = target;
             errorTitle = null;
             error = null;
@@ -177,19 +190,26 @@ final class ImageViewer implements ViewerContent {
         // Keep the current frame and its transform until the replacement is ready.
         canvas.repaint();
         loader.execute(() -> {
-            // Show the stored thumbnail immediately, then replace it with the decoded original.
-            BufferedImage quick = placeholder(target);
-            if (quick != null) {
-                SwingUtilities.invokeLater(() -> {
-                    if (token == generation && !closed) {
-                        image = quick;
-                        loadedPhoto = target;
-                        errorTitle = null;
-                        error = null;
-                        resetView();
-                        canvas.repaint();
-                    }
-                });
+            // A folder may supply a display-sized image directly; no full decode is needed.
+            try {
+                BufferedImage prepared = displayProvider.apply(target);
+                if (prepared != null) {
+                    SwingUtilities.invokeLater(() -> {
+                        if (token == generation && !closed) {
+                            image = prepared;
+                            displayImage = prepared;
+                            loadedPhoto = target;
+                            errorTitle = null;
+                            error = null;
+                            resetView();
+                            canvas.repaint();
+                            host.ready();
+                        }
+                    });
+                    return;
+                }
+            } catch (RuntimeException ignored) {
+                // Fall back to the original image.
             }
             BufferedImage loaded = null;
             String failure = null;
@@ -219,6 +239,7 @@ final class ImageViewer implements ViewerContent {
                 errorTitle = message == null ? null : "画像を読み込めません";
                 error = message;
                 image = result;
+                displayImage = prepare(result);
                 loadedPhoto = image == null ? null : target;
                 resetView();
                 canvas.repaint();
@@ -227,27 +248,42 @@ final class ImageViewer implements ViewerContent {
         });
     }
 
-    /** Decodes the next photo on the loader thread while the current one is on screen. */
+    /** Moves the cache window; entries outside it are dropped immediately. */
+    void prefetchWindow(java.util.Collection<Photo> photos) {
+        prefetchWindow = photos == null ? Set.of() : Set.copyOf(photos);
+        synchronized (this) {
+            prefetched.keySet().removeIf(photo -> !prefetchWindow.contains(photo));
+        }
+    }
+
+    /** Decodes one photo of the current window on the prefetch thread. */
     @Override
     public void prefetch(Photo photo) {
-        if (photo == null || closed || photo.equals(loadedPhoto) || unreadable.contains(photo)) {
+        if (photo == null || closed || !prefetchWindow.contains(photo) || photo.equals(loadedPhoto)
+                || unreadable.contains(photo)) {
             return;
         }
-        if (hasPrefetched(photo) || photo.equals(this.photo)) {
+        if (hasPrefetched(photo) || photo.equals(this.photo) || !pendingPrefetch.add(photo)) {
             return;
         }
-        long expected = generation;
         prefetchLoader.execute(() -> {
-            if (closed || expected != generation || photo.equals(loadedPhoto)) {
-                return;
-            }
             try {
-                BufferedImage decoded = loadImage(photo);
-                if (!closed) {
-                    rememberPrefetched(photo, decoded);
+                if (closed || !prefetchWindow.contains(photo) || photo.equals(loadedPhoto)) {
+                    return;
                 }
-            } catch (IOException | RuntimeException | Error e) {
-                unreadable.add(photo);
+                try {
+                    BufferedImage decoded = displayProvider.apply(photo);
+                    if (decoded == null) {
+                        decoded = loadImage(photo);
+                    }
+                    if (!closed && decoded != null) {
+                        rememberPrefetched(photo, prepare(decoded));
+                    }
+                } catch (IOException | RuntimeException | Error e) {
+                    unreadable.add(photo);
+                }
+            } finally {
+                pendingPrefetch.remove(photo);
             }
         });
     }
@@ -291,7 +327,9 @@ final class ImageViewer implements ViewerContent {
     public void stop() {
         cancelPendingLoad();
         clearPrefetched();
+        prefetchWindow = Set.of();
         image = null;
+        displayImage = null;
         loadedPhoto = null;
         photo = null;
         errorTitle = null;
@@ -303,6 +341,8 @@ final class ImageViewer implements ViewerContent {
         closed = true;
         generation++;
         clearPrefetched();
+        prefetchWindow = Set.of();
+        displayImage = null;
         loader.shutdownNow();
         prefetchLoader.shutdownNow();
     }
@@ -336,12 +376,13 @@ final class ImageViewer implements ViewerContent {
     }
 
     private double fitScale() {
-        if (image == null) {
+        BufferedImage drawn = displayImage == null ? image : displayImage;
+        if (drawn == null) {
             return 1;
         }
         double width = Math.max(100, canvas.getWidth() - 80);
         double height = Math.max(100, canvas.getHeight() - 60);
-        return Math.min(2.5, Math.min(width / image.getWidth(), height / image.getHeight()));
+        return Math.min(2.5, Math.min(width / drawn.getWidth(), height / drawn.getHeight()));
     }
 
     private static BufferedImage loadImage(Photo photo) throws IOException {
@@ -356,6 +397,15 @@ final class ImageViewer implements ViewerContent {
      * @param photo an unreadable photo
      * @return the placeholder image, or null when the catalog has none
      */
+    /** Builds a display-ready copy; painting then only performs a cheap final scale. */
+    private BufferedImage prepare(BufferedImage source) {
+        if (source == null) {
+            return null;
+        }
+        int edge = Math.max(800, Math.max(canvas.getWidth(), canvas.getHeight()) * 2);
+        return ImageTransforms.downscale(source, edge);
+    }
+
     private BufferedImage placeholder(Photo photo) {
         if (!photo.catalogued()) {
             return null;
@@ -394,7 +444,7 @@ final class ImageViewer implements ViewerContent {
             Graphics2D g = (Graphics2D) graphics.create();
             try {
                 g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
+                g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
                 g.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
                 g.setColor(Theme.VIEWER);
                 g.fillRect(0, 0, getWidth(), getHeight());
@@ -409,14 +459,15 @@ final class ImageViewer implements ViewerContent {
                     }
                     return;
                 }
+                BufferedImage drawn = displayImage == null ? image : displayImage;
                 double scale = fit ? fitScale() : zoom;
-                int w = Math.max(1, (int) Math.round(image.getWidth() * scale));
-                int h = Math.max(1, (int) Math.round(image.getHeight() * scale));
+                int w = Math.max(1, (int) Math.round(drawn.getWidth() * scale));
+                int h = Math.max(1, (int) Math.round(drawn.getHeight() * scale));
                 int x = (getWidth() - w) / 2 + (int) Math.round(panX);
                 int y = (getHeight() - h) / 2 + (int) Math.round(panY);
                 g.setColor(new Color(0, 0, 0, 130));
                 g.fillRoundRect(x + 6, y + 10, w, h, 8, 8);
-                g.drawImage(image, x, y, w, h, null);
+                g.drawImage(drawn, x, y, w, h, null);
             } finally {
                 g.dispose();
             }
