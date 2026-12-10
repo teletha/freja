@@ -890,6 +890,16 @@ const root = {
 			"type": "Enum"
 		},
 		{
+			"name": "DanbooruSettings",
+			"packageName": "freja.setting",
+			"type": "Class"
+		},
+		{
+			"name": "DanbooruSettings.Queued",
+			"packageName": "freja.setting",
+			"type": "Record"
+		},
+		{
 			"name": "FileTabsSettings",
 			"packageName": "freja.setting",
 			"type": "Class"
@@ -1010,6 +1020,16 @@ const root = {
 			"type": "Class"
 		},
 		{
+			"name": "DanbooruDialog",
+			"packageName": "freja.media.ui",
+			"type": "Class"
+		},
+		{
+			"name": "DanbooruDialog.Request",
+			"packageName": "freja.media.ui",
+			"type": "Record"
+		},
+		{
 			"name": "Sidebar",
 			"packageName": "freja.media.ui",
 			"type": "Class"
@@ -1038,6 +1058,11 @@ const root = {
 			"name": "PhotoImporter.AnalyzedPhoto",
 			"packageName": "freja.media.store",
 			"type": "Record"
+		},
+		{
+			"name": "ImageHashes",
+			"packageName": "freja.media.store",
+			"type": "Class"
 		},
 		{
 			"name": "Exif",
@@ -1100,6 +1125,21 @@ const root = {
 			"type": "Record"
 		},
 		{
+			"name": "DanbooruImporter",
+			"packageName": "freja.media",
+			"type": "Class"
+		},
+		{
+			"name": "DanbooruImporter.Post",
+			"packageName": "freja.media",
+			"type": "Record"
+		},
+		{
+			"name": "DanbooruImporter.Rating",
+			"packageName": "freja.media",
+			"type": "Enum"
+		},
+		{
 			"name": "GitSyncService",
 			"packageName": "freja.sync",
 			"type": "Class"
@@ -1121,6 +1161,11 @@ const root = {
 		},
 		{
 			"name": "GitSyncService.RepositoryStatus",
+			"packageName": "freja.sync",
+			"type": "Record"
+		},
+		{
+			"name": "GitSyncService.RemoteBranch",
 			"packageName": "freja.sync",
 			"type": "Record"
 		},

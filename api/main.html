@@ -19,10 +19,10 @@
 		<link href="https://cdn.jsdelivr.net/npm/ress@4.0.0/dist/ress.min.css" rel="stylesheet"/>
 		<link href="main.css" rel="stylesheet"/>
 	</head>
-	<body class="IB">
-		<header class="EB" date="2026-12-10">
+	<body class="FB">
+		<header class="w" date="2026-12-10">
 			<h1 class="q"><a href="index.html"><code>Freja</code></a></h1>
-			<nav class="t"><a href="api/main.html" id="API"><svg class="package">
+			<nav class="Y"><a href="api/main.html" id="API"><svg class="package">
 						<use href="main.svg#package"/>
 					</svg>
 				</a><a href="doc/changelog.html" id="Activity"><svg class="activity">
@@ -35,16 +35,16 @@
 						<use href="main.svg#github"/>
 					</svg>
 				</a></nav>
-			<div class="CB"><a aria-label="Change color scheme" id="theme"><svg class="sun">
+			<div class="o"><a aria-label="Change color scheme" id="theme"><svg class="sun">
 						<use href="main.svg#sun"/>
 					</svg><svg class="moon">
 						<use href="main.svg#moon"/>
 					</svg>
 				</a></div>
 		</header>
-		<nav class="W"></nav>
-		<article class="k" id="Article">
-			<div class="l">
+		<nav class="GB"></nav>
+		<article class="BB" id="Article">
+			<div class="m">
 				<section class="A">
 					<h2>Freja API Overview</h2>
 					<p>This page provides a concise overview of the available APIs, including their purpose, key functionalities, and usage patterns. It serves as a starting point for developers to understand how to integrate and interact with the system effectively.</p>
@@ -672,6 +672,10 @@ so both the page and its search follow the language picked on the language secti
 								<td>Persisted console tabs, fonts and the background picture.</td>
 							</tr>
 							<tr>
+								<td><code><a href="api/freja.setting.DanbooruSettings.html">DanbooruSettings</a></code></td>
+								<td>Where pictures collected from Danbooru are stored, and how far each collection has progressed.</td>
+							</tr>
+							<tr>
 								<td><code><a href="api/freja.setting.FileTabsSettings.html">FileTabsSettings</a></code></td>
 								<td>Persisted pinned folders of the file manager.</td>
 							</tr>
@@ -721,6 +725,10 @@ can be edited in place, and selected rows can be renamed with a preview or remov
 								<td>A bounded in-memory cache of decoded thumbnails with background loading.</td>
 							</tr>
 							<tr>
+								<td><code><a href="api/freja.media.ui.DanbooruDialog.html">DanbooruDialog</a></code></td>
+								<td>Collects the single tag and rating used for one Danbooru download.</td>
+							</tr>
+							<tr>
 								<td><code><a href="api/freja.media.ui.Sidebar.html">Sidebar</a></code></td>
 								<td>The navigation sidebar: a library list built from the reusable ARXNavList and the
 registered folders, which use the virtualized FolderList so a library with tens of
@@ -730,6 +738,10 @@ translations from I#translate(String, Object...).</td>
 							<tr>
 								<td><code><a href="api/freja.media.store.PhotoImporter.html">PhotoImporter</a></code></td>
 								<td>Decodes an image once and produces everything the library stores about it.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/freja.media.store.ImageHashes.html">ImageHashes</a></code></td>
+								<td>Perceptual hashes used to find visually similar pictures without decoding originals.</td>
 							</tr>
 							<tr>
 								<td><code><a href="api/freja.media.store.Exif.html">Exif</a></code></td>
@@ -753,6 +765,10 @@ below the archive and all reads of the original bytes go through #read(Photo).</
 							<tr>
 								<td><code><a href="api/freja.media.store.Library.html">Library</a></code></td>
 								<td>The SQLite-backed photo catalog.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/freja.media.DanbooruImporter.html">DanbooruImporter</a></code></td>
+								<td>Reads post metadata and pictures from Danbooru&apos;s public JSON API.</td>
 							</tr>
 							<tr>
 								<td><code><a href="api/freja.sync.GitSyncService.html">GitSyncService</a></code></td>
@@ -891,6 +907,10 @@ variants for small sizes and HiDPI screens instead of shrinking a single 128px b
 								<td>The selected library view.</td>
 							</tr>
 							<tr>
+								<td><code><a href="api/freja.media.DanbooruImporter.Rating.html">DanbooruImporter.Rating</a></code></td>
+								<td>Rating metatag offered at download time; NONE omits the filter.</td>
+							</tr>
+							<tr>
 								<td><code><a href="api/freja.sync.GitSyncService.Outcome.html">GitSyncService.Outcome</a></code></td>
 								<td>How one repository ended.</td>
 							</tr>
@@ -983,6 +1003,10 @@ asked for it, so ordinary shells keep their text selection behaviour.</td>
 								<td>no description</td>
 							</tr>
 							<tr>
+								<td><code><a href="api/freja.setting.DanbooruSettings.Queued.html">DanbooruSettings.Queued</a></code></td>
+								<td>no description</td>
+							</tr>
+							<tr>
 								<td><code><a href="api/freja.media.scan.LibraryScanner.State.html">LibraryScanner.State</a></code></td>
 								<td>A snapshot of the scanner state for the status bar.</td>
 							</tr>
@@ -1001,6 +1025,10 @@ asked for it, so ordinary shells keep their text selection behaviour.</td>
 							<tr>
 								<td><code><a href="api/freja.media.Tag.html">Tag</a></code></td>
 								<td>A label that can be attached to folders.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/freja.media.ui.DanbooruDialog.Request.html">DanbooruDialog.Request</a></code></td>
+								<td>What the user chose; null when the dialog was cancelled.</td>
 							</tr>
 							<tr>
 								<td><code><a href="api/freja.media.Photo.html">Photo</a></code></td>
@@ -1035,12 +1063,20 @@ asked for it, so ordinary shells keep their text selection behaviour.</td>
 								<td>A thumbnail stored in the database.</td>
 							</tr>
 							<tr>
+								<td><code><a href="api/freja.media.DanbooruImporter.Post.html">DanbooruImporter.Post</a></code></td>
+								<td>One usable post from a search result.</td>
+							</tr>
+							<tr>
 								<td><code><a href="api/freja.sync.GitSyncService.Report.html">GitSyncService.Report</a></code></td>
 								<td>The complete outcome of one synchronization pass.</td>
 							</tr>
 							<tr>
 								<td><code><a href="api/freja.sync.GitSyncService.RepositoryStatus.html">GitSyncService.RepositoryStatus</a></code></td>
-								<td>The current state of one repository, without changing it.</td>
+								<td>The current state of one repository, including the HEAD and tracked files shown for confirmation.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/freja.sync.GitSyncService.RemoteBranch.html">GitSyncService.RemoteBranch</a></code></td>
+								<td>The remote and full ref name of a tracking branch.</td>
 							</tr>
 							<tr>
 								<td><code><a href="api/freja.sync.GitSyncService.Result.html">GitSyncService.Result</a></code></td>
@@ -1051,8 +1087,8 @@ asked for it, so ordinary shells keep their text selection behaviour.</td>
 				</section>
 			</div>
 		</article>
-		<aside class="BB"></aside>
-		<footer class="p">
+		<aside class="Q"></aside>
+		<footer class="f">
 			<p>Powered by <a href="https://github.com/teletha/evergarden" target="_">Evergarden</a></p>
 		</footer>
 	</body>
