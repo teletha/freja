@@ -44,8 +44,10 @@ public final class DanbooruImporter {
     private static final String USER_AGENT = System.getProperty("freja.danbooru.userAgent",
             "FrejaDanbooru/1.0 (local library client)");
 
-    /** Delay between requests; Danbooru asks long-running clients for about one request per second. */
+    /** Delay between metadata requests; image downloads use the shorter one below. */
     private static final long REQUEST_DELAY_MS = Long.getLong("freja.danbooru.delayMs", 1000);
+
+    private static final long DOWNLOAD_DELAY_MS = Long.getLong("freja.danbooru.downloadDelayMs", 150);
 
     private static final int MAX_RETRIES = 3;
 
@@ -241,7 +243,7 @@ public final class DanbooruImporter {
         }
         Path temporary = target.resolveSibling(target.getFileName() + ".part");
         try {
-            byte[] encoded = convert(getBytes(url), MAX_EDGE);
+            byte[] encoded = convert(getBytes(url, DOWNLOAD_DELAY_MS), MAX_EDGE);
             Files.createDirectories(target.getParent());
             Files.write(temporary, encoded);
             Files.move(temporary, target, StandardCopyOption.REPLACE_EXISTING);
@@ -264,9 +266,15 @@ public final class DanbooruImporter {
     }
 
     private static byte[] getBytes(String url) throws IOException, InterruptedException {
+        return getBytes(url, REQUEST_DELAY_MS);
+    }
+
+    private static byte[] getBytes(String url, long delayMs) throws IOException, InterruptedException {
         HttpClient client = CLIENT;
         for (int attempt = 0; ; attempt++) {
-            delay();
+            if (delayMs > 0) {
+                Thread.sleep(delayMs);
+            }
             HttpRequest request = HttpRequest.newBuilder(URI.create(url)).timeout(Duration.ofSeconds(60))
                     .header("User-Agent", USER_AGENT).GET().build();
             HttpResponse<byte[]> response = client.send(request, HttpResponse.BodyHandlers.ofByteArray());
@@ -284,12 +292,6 @@ public final class DanbooruImporter {
                 continue;
             }
             throw new IOException("Danbooru returned HTTP " + status);
-        }
-    }
-
-    private static void delay() throws InterruptedException {
-        if (REQUEST_DELAY_MS > 0) {
-            Thread.sleep(REQUEST_DELAY_MS);
         }
     }
 

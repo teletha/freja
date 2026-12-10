@@ -41,9 +41,7 @@ import java.awt.event.MouseEvent;
 import java.awt.event.MouseWheelEvent;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
-import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ExecutorService;
@@ -94,9 +92,6 @@ public final class ViewerWindow extends JDialog implements ViewerHost {
     /** How long a failed or very slow decode holds the window back before it is shown anyway. */
     private static final int REVEAL_DELAY_MS = Integer.getInteger("freja.viewer.revealDelayMs", 1500);
 
-    /** Twenty-four cached neighbours on each side of the current photo. */
-    private static final int PREFETCH_RADIUS = 24;
-
     @FunctionalInterface
     public interface PhotoLoader {
         Photo load(int index) throws IOException;
@@ -109,12 +104,6 @@ public final class ViewerWindow extends JDialog implements ViewerHost {
     private final ExecutorService sourceLoader;
 
     private Future<?> pendingLoad;
-
-    private Future<?> prefetchPending;
-
-    private int prefetchBase = -1;
-
-    private final Map<Integer, Photo> prefetchPhotos = new LinkedHashMap<>();
 
     private int index;
 
@@ -225,8 +214,7 @@ public final class ViewerWindow extends JDialog implements ViewerHost {
     private long lastWheelMove;
 
     private ViewerWindow(Window owner, int itemCount, int start, PhotoLoader source, boolean loadInBackground,
-            ViewerListener listener, Function<Photo, BufferedImage> placeholderProvider,
-            Function<Photo, BufferedImage> displayProvider) {
+            ViewerListener listener, Function<Photo, BufferedImage> placeholderProvider) {
         super(owner, "Freja Viewer", ModalityType.MODELESS);
         focusBeforeOpen = KeyboardFocusManager.getCurrentKeyboardFocusManager().getFocusOwner();
         setIconImages(AppIcon.applicationImages());
@@ -242,7 +230,7 @@ public final class ViewerWindow extends JDialog implements ViewerHost {
             public void onFavorite(Photo photo, boolean favorite) {
             }
         } : listener;
-        this.images = new ImageViewer(this, placeholderProvider, displayProvider);
+        this.images = new ImageViewer(this, placeholderProvider);
         this.videos = new VideoViewer(this);
         this.content = images;
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
@@ -289,7 +277,7 @@ public final class ViewerWindow extends JDialog implements ViewerHost {
      * @return the visible viewer
      */
     public static ViewerWindow open(Window owner, List<Photo> photos, Photo start, ViewerListener listener) {
-        return open(owner, photos, start, listener, photo -> null, photo -> null);
+        return open(owner, photos, start, listener, photo -> null);
     }
 
     /**
@@ -300,14 +288,13 @@ public final class ViewerWindow extends JDialog implements ViewerHost {
      * @param start the initial photo
      * @param listener receives favorite changes and the last viewed photo
      * @param placeholderProvider supplies the stored placeholder image, or null when none exists
-     * @param displayProvider supplies a cached display-sized image, or null to decode the original
      * @return the visible viewer
      */
     public static ViewerWindow open(Window owner, List<Photo> photos, Photo start, ViewerListener listener,
-            Function<Photo, BufferedImage> placeholderProvider, Function<Photo, BufferedImage> displayProvider) {
+            Function<Photo, BufferedImage> placeholderProvider) {
         List<Photo> items = List.copyOf(photos);
         ViewerWindow viewer = new ViewerWindow(owner, items.size(), Math.max(0, items.indexOf(start)), items::get,
-                false, listener, placeholderProvider, displayProvider);
+                false, listener, placeholderProvider);
         viewer.startReveal();
         return viewer;
     }
@@ -315,13 +302,6 @@ public final class ViewerWindow extends JDialog implements ViewerHost {
     /** Opens a file list at one item, preparing originals only when the viewer visits them. */
     public static ViewerWindow openFiles(Window owner, int itemCount, int start, PhotoLoader loader,
             ViewerListener listener, Function<Photo, BufferedImage> placeholderProvider) {
-        return openFiles(owner, itemCount, start, loader, listener, placeholderProvider, photo -> null);
-    }
-
-    /** Opens a file list with an optional cached display image provider. */
-    public static ViewerWindow openFiles(Window owner, int itemCount, int start, PhotoLoader loader,
-            ViewerListener listener, Function<Photo, BufferedImage> placeholderProvider,
-            Function<Photo, BufferedImage> displayProvider) {
         Map<Integer, Photo> prepared = new HashMap<>();
         ViewerWindow viewer = new ViewerWindow(owner, itemCount, start, index -> {
             Photo photo = prepared.get(index);
@@ -330,7 +310,7 @@ public final class ViewerWindow extends JDialog implements ViewerHost {
                 prepared.put(index, photo);
             }
             return photo;
-        }, true, listener, placeholderProvider, displayProvider);
+        }, true, listener, placeholderProvider);
         viewer.startReveal();
         return viewer;
     }
@@ -557,60 +537,6 @@ public final class ViewerWindow extends JDialog implements ViewerHost {
         updateOverlay();
         showOverlay();
         content.show(photo, token);
-        prefetchNeighbours(token, index);
-    }
-
-    /** Keeps sixteen decoded neighbours around the current photo; old windows are cancelled. */
-    private void prefetchNeighbours(long token, int base) {
-        if (itemCount < 2 || content != images) {
-            return;
-        }
-        if (prefetchPending != null) {
-            prefetchPending.cancel(false);
-        }
-        List<Integer> offsets = new ArrayList<>();
-        for (int i = 1; i <= PREFETCH_RADIUS; i++) {
-            offsets.add(-i);
-            offsets.add(i);
-        }
-        Runnable supply = () -> {
-            if (closed || token != generation || content != images) {
-                return;
-            }
-            Map<Integer, Photo> next = new LinkedHashMap<>();
-            for (int offset : offsets) {
-                int target = Math.floorMod(base + offset, itemCount);
-                if (target == base || next.containsKey(target)) {
-                    continue;
-                }
-                try {
-                    Photo neighbour = source.load(target);
-                    if (neighbour != null && !neighbour.isVideo()) {
-                        next.put(target, neighbour);
-                    }
-                } catch (IOException | RuntimeException ignored) {
-                    // Prefetch is best-effort; navigation loads the photo again if needed.
-                }
-            }
-            List<Photo> added = new ArrayList<>();
-            for (Map.Entry<Integer, Photo> entry : next.entrySet()) {
-                if (!prefetchPhotos.containsKey(entry.getKey())) {
-                    added.add(entry.getValue());
-                }
-            }
-            prefetchPhotos.clear();
-            prefetchPhotos.putAll(next);
-            prefetchBase = base;
-            images.prefetchWindow(next.values());
-            for (Photo neighbour : added) {
-                images.prefetch(neighbour);
-            }
-        };
-        if (sourceLoader == null) {
-            supply.run();
-        } else {
-            prefetchPending = sourceLoader.submit(supply);
-        }
     }
 
     private void displayLoadError(String detail) {

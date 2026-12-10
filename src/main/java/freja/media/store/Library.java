@@ -70,10 +70,6 @@ public final class Library implements AutoCloseable {
     public record Thumbnail(byte[] data, int width, int height) {
     }
 
-    /** A display-sized WebP cached for fast navigation in the viewer. */
-    public record DisplayImage(byte[] data, int width, int height) {
-    }
-
     /** The file attributes a scan compares against the catalog. */
     public record FileStamp(long size, long modifiedAt) {
     }
@@ -249,14 +245,7 @@ public final class Library implements AutoCloseable {
                     )
                     """);
             statement.execute("CREATE INDEX IF NOT EXISTS photo_hashes_value ON photo_hashes(hash)");
-            statement.execute("""
-                    CREATE TABLE IF NOT EXISTS display_images (
-                        photo_id INTEGER PRIMARY KEY REFERENCES photos(id) ON DELETE CASCADE,
-                        width INTEGER NOT NULL,
-                        height INTEGER NOT NULL,
-                        data BLOB NOT NULL
-                    )
-                    """);
+            statement.execute("DROP TABLE IF EXISTS display_images");
             statement.execute("""
                     CREATE TABLE IF NOT EXISTS danbooru_posts (
                         photo_id INTEGER PRIMARY KEY REFERENCES photos(id) ON DELETE CASCADE,
@@ -1571,43 +1560,6 @@ public final class Library implements AutoCloseable {
             throw new LibraryException("Failed to read image hashes", e);
         }
         return hashes;
-    }
-
-    /** Stores or replaces the display-sized image for one photo. */
-    public synchronized void setDisplayImage(long photoId, int width, int height, byte[] data) {
-        assertOffUiThread();
-        try (PreparedStatement statement = connection.prepareStatement("""
-                INSERT INTO display_images(photo_id, width, height, data) VALUES(?,?,?,?)
-                ON CONFLICT(photo_id) DO UPDATE SET width=excluded.width, height=excluded.height, data=excluded.data
-                """)) {
-            statement.setLong(1, photoId);
-            statement.setInt(2, width);
-            statement.setInt(3, height);
-            statement.setBytes(4, data);
-            statement.executeUpdate();
-        } catch (SQLException e) {
-            throw new LibraryException("Failed to store the display image", e);
-        }
-    }
-
-    /** Returns the cached display image for one photo, if one has been generated. */
-    public Optional<DisplayImage> displayImage(long photoId) {
-        assertOffUiThread();
-        synchronized (readerLock) {
-            try (PreparedStatement statement = reader.prepareStatement(
-                    "SELECT width, height, data FROM display_images WHERE photo_id=?")) {
-                statement.setLong(1, photoId);
-                try (ResultSet results = statement.executeQuery()) {
-                    if (results.next()) {
-                        return Optional.of(new DisplayImage(results.getBytes("data"),
-                                results.getInt("width"), results.getInt("height")));
-                    }
-                    return Optional.empty();
-                }
-            } catch (SQLException e) {
-                throw new LibraryException("Failed to read the display image", e);
-            }
-        }
     }
 
     /**
