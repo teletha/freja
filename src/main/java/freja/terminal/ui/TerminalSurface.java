@@ -104,6 +104,14 @@ final class TerminalSurface extends JPanel {
                 .to(ignored -> SwingUtilities.invokeLater(canvas::reloadBackground)));
         settingsSubscriptions.add(console.backgroundImageDark.observe()
                 .to(ignored -> SwingUtilities.invokeLater(canvas::reloadBackground)));
+        settingsSubscriptions.add(console.backgroundOpacityLight.observe()
+                .to(ignored -> SwingUtilities.invokeLater(canvas::applyBackgroundOpacity)));
+        settingsSubscriptions.add(console.backgroundOpacityDark.observe()
+                .to(ignored -> SwingUtilities.invokeLater(canvas::applyBackgroundOpacity)));
+        settingsSubscriptions.add(console.backgroundFitLight.observe()
+                .to(ignored -> SwingUtilities.invokeLater(canvas::applyBackgroundFit)));
+        settingsSubscriptions.add(console.backgroundFitDark.observe()
+                .to(ignored -> SwingUtilities.invokeLater(canvas::applyBackgroundFit)));
         Theme.onChange(themeListener);
         startSession();
     }
@@ -185,6 +193,8 @@ final class TerminalSurface extends JPanel {
             current.reloadTheme();
         }
         canvas.reloadBackground();
+        canvas.applyBackgroundOpacity();
+        canvas.applyBackgroundFit();
         repaint();
     }
 
@@ -341,8 +351,10 @@ final class TerminalSurface extends JPanel {
     }
 
     private final class TerminalCanvas extends JComponent {
+        /** The largest edge kept for the terminal picture, enough even for a 4K canvas. */
+        private static final int BACKGROUND_MAX_EDGE = 3840;
         /** How much of each cell background covers the picture; the rest lets it show through. */
-        private static final float BACKGROUND_OPACITY = 0.68f;
+        private float cellBackgroundAlpha;
         private Font terminalFont;
         private Font boldFont;
         private Font italicFont;
@@ -362,14 +374,18 @@ final class TerminalSurface extends JPanel {
         /** The terminal background image, or null when the setting is blank or unreadable. */
         private BufferedImage backgroundImage;
         private String backgroundSource;
-        /** The image already scaled to cover the canvas; rebuilt only when the size changes. */
-        private BufferedImage coverImage;
-        private int coverWidth;
-        private int coverHeight;
+        /** How the picture is placed on the canvas. */
+        private ConsoleSettings.Fit backgroundFit = ConsoleSettings.Fit.COVER;
+        /** The picture already fitted to the canvas; rebuilt when the size or fit changes. */
+        private BufferedImage fittedBackground;
+        private int fittedWidth;
+        private int fittedHeight;
 
         TerminalCanvas() {
             applyFont();
             reloadBackground();
+            applyBackgroundOpacity();
+            applyBackgroundFit();
             setFocusable(true);
             setFocusTraversalKeysEnabled(false);
             setBackground(Theme.BACKGROUND);
@@ -493,24 +509,51 @@ final class TerminalSurface extends JPanel {
                 return;
             }
             backgroundSource = source;
-            backgroundImage = ConsoleBackgrounds.load(source);
-            coverImage = null;
+            if (source == null || source.isBlank()) {
+                backgroundImage = null;
+                fittedBackground = null;
+                repaint();
+                return;
+            }
+            // Decode and reduce the picture off the EDT: a big camera image used to freeze the
+            // whole window here. The previous picture stays visible until its replacement is ready.
+            ConsoleBackgrounds.loadAsync(source, BACKGROUND_MAX_EDGE, image -> {
+                if (!source.equals(backgroundSource)) {
+                    return;
+                }
+                backgroundImage = image;
+                fittedBackground = null;
+                repaint();
+            });
+        }
+
+        /** Re-reads the picture opacity for the active colour scheme after the setting changed. */
+        void applyBackgroundOpacity() {
+            cellBackgroundAlpha = ConsoleBackgrounds.overlayAlpha(ConsoleSettings.get().backgroundOpacity(Theme.isDark()));
             repaint();
         }
 
-        /** Returns the background scaled to the canvas, reusing the last result across repaints. */
-        private BufferedImage coverImage(int width, int height) {
+        /** Re-reads how the picture is fitted for the active colour scheme. */
+        void applyBackgroundFit() {
+            backgroundFit = ConsoleSettings.get().backgroundFit(Theme.isDark());
+            fittedBackground = null;
+            repaint();
+        }
+
+        /** Returns the background fitted to the canvas, reusing the last result across repaints. */
+        private BufferedImage fitBackground(int width, int height) {
             BufferedImage source = backgroundImage;
             if (source == null || width <= 0 || height <= 0) {
                 return null;
             }
-            if (coverImage != null && coverWidth == width && coverHeight == height) {
-                return coverImage;
+            if (fittedBackground != null && fittedWidth == width && fittedHeight == height) {
+                return fittedBackground;
             }
-            coverImage = ConsoleBackgrounds.cover(source, width, height);
-            coverWidth = width;
-            coverHeight = height;
-            return coverImage;
+            fittedBackground = backgroundFit == ConsoleSettings.Fit.CONTAIN
+                    ? ConsoleBackgrounds.contain(source, width, height) : ConsoleBackgrounds.cover(source, width, height);
+            fittedWidth = width;
+            fittedHeight = height;
+            return fittedBackground;
         }
 
         private void pasteClipboard() {
@@ -827,19 +870,20 @@ final class TerminalSurface extends JPanel {
             super.paintComponent(graphics);
             Graphics2D g = (Graphics2D) graphics.create();
             try {
+                // A fully opaque cell background hides the picture, so it can be skipped entirely.
+                BufferedImage picture = cellBackgroundAlpha >= 1f ? null : fitBackground(getWidth(), getHeight());
                 // LCD subpixel antialiasing assumes an opaque background, so fall back to grayscale
-                // antialiasing while a picture sits behind the glyphs.
-                g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, backgroundImage == null
+                // antialiasing while a picture actually sits behind the glyphs.
+                g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, picture == null
                         ? RenderingHints.VALUE_TEXT_ANTIALIAS_LCD_HRGB : RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
                 g.setRenderingHint(RenderingHints.KEY_FRACTIONALMETRICS, RenderingHints.VALUE_FRACTIONALMETRICS_OFF);
                 g.setFont(terminalFont);
-                BufferedImage cover = coverImage(getWidth(), getHeight());
                 if (frame == null) {
-                    if (cover == null) {
+                    if (picture == null) {
                         g.setColor(getBackground());
                         g.fillRect(0, 0, getWidth(), getHeight());
                     } else {
-                        g.drawImage(cover, 0, 0, null);
+                        g.drawImage(picture, 0, 0, null);
                     }
                     return;
                 }
@@ -849,32 +893,37 @@ final class TerminalSurface extends JPanel {
                 int x0 = insets.left + Math.max(0, (getWidth() - insets.left - insets.right - frame.columns() * cw) / 2);
                 int y0 = insets.top + Math.max(0, (getHeight() - insets.top - insets.bottom - frame.rows() * ch) / 2);
                 int defaultBackground = frame.background() & 0xFFFFFF;
-                if (cover == null) {
+                if (picture == null) {
                     g.setColor(new Color(defaultBackground));
                     g.fillRect(0, 0, getWidth(), getHeight());
                 } else {
-                    g.drawImage(cover, 0, 0, null);
+                    // Contain leaves transparent margins; paint the terminal colour below them.
+                    if (backgroundFit == ConsoleSettings.Fit.CONTAIN) {
+                        g.setColor(new Color(defaultBackground));
+                        g.fillRect(0, 0, getWidth(), getHeight());
+                    }
+                    g.drawImage(picture, 0, 0, null);
                     // Dim the picture in the letterbox around the grid so it matches the cells.
                     Shape clip = g.getClip();
                     Area outside = new Area(new Rectangle(0, 0, getWidth(), getHeight()));
                     outside.subtract(new Area(new Rectangle(x0, y0, frame.columns() * cw, frame.rows() * ch)));
                     g.setClip(outside);
                     g.setColor(new Color(defaultBackground));
-                    g.setComposite(AlphaComposite.SrcOver.derive(BACKGROUND_OPACITY));
+                    g.setComposite(AlphaComposite.SrcOver.derive(cellBackgroundAlpha));
                     g.fillRect(0, 0, getWidth(), getHeight());
                     g.setComposite(AlphaComposite.SrcOver);
                     g.setClip(clip);
                 }
                 List<TerminalFrame.Cell> cells = frame.cells();
-                if (cover != null) {
-                    g.setComposite(AlphaComposite.SrcOver.derive(BACKGROUND_OPACITY));
+                if (picture != null) {
+                    g.setComposite(AlphaComposite.SrcOver.derive(cellBackgroundAlpha));
                 }
                 for (int row = 0; row < frame.rows(); row++) for (int col = 0; col < frame.columns(); col++) {
                     TerminalFrame.Cell cell = cells.get(row * frame.columns() + col);
                     g.setColor(new Color(cell.background() & 0xFFFFFF));
                     g.fillRect(x0 + col * cw, y0 + row * ch, cw, ch);
                 }
-                if (cover != null) {
+                if (picture != null) {
                     g.setComposite(AlphaComposite.SrcOver);
                 }
                 for (int row = 0; row < frame.rows(); row++) for (int col = 0; col < frame.columns(); col++) {

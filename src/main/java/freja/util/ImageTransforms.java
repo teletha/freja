@@ -148,7 +148,27 @@ public final class ImageTransforms {
             width = Math.max(1, (int) Math.round(sourceWidth * scale));
             height = Math.max(1, (int) Math.round(sourceHeight * scale));
         }
-        if (width == sourceWidth && height == sourceHeight) {
+        return scale(source, width, height);
+    }
+
+    /**
+     * Scales an image to exactly the requested size with Catmull-Rom resampling.
+     * <p>
+     * {@link #scale(BufferedImage, int)} derives the second edge from the aspect ratio. Callers
+     * which have already rounded both edges - for example a thumbnail that must fit a fixed tile -
+     * use this overload so the result is exactly the requested size.
+     * </p>
+     *
+     * @param source the source image
+     * @param width the target width
+     * @param height the target height
+     * @return the scaled image, or the source when it already has the requested size
+     */
+    public static BufferedImage scale(BufferedImage source, int width, int height) {
+        if (width <= 0 || height <= 0) {
+            throw new IllegalArgumentException("Invalid target size: " + width + "x" + height);
+        }
+        if (source.getWidth() == width && source.getHeight() == height) {
             return source;
         }
         return BufferedImageResize.resize(width, height, ResizeAlgorithm.CATROM).apply(source);

@@ -88,6 +88,7 @@ import freja.media.ui.TagPicker;
 import freja.media.ui.ThumbnailCache;
 import freja.media.ui.ViewerListener;
 import freja.media.ui.ViewerWindow;
+import freja.setting.ConsoleSettings;
 import freja.setting.WindowSettings;
 import freja.setting.ui.SettingsPanel;
 import freja.terminal.ui.ConsolePanel;
@@ -1487,6 +1488,13 @@ public final class MainWindow extends JFrame {
                     .shortcut(PRESENTATION.shortcutText(ActionId.LIBRARY_FAVORITE))
                     .action(() -> setFavorites(targets, !photo.favorite()));
             m.separator();
+            // Either theme can take the picture; the terminal follows the preference at once.
+            boolean background = canUseAsConsoleBackground(photo);
+            m.menu(I.translate("Set as console background (light)"), Icons.sun()).disableWhen(!background)
+                    .action(() -> setConsoleBackground(photo, true));
+            m.menu(I.translate("Set as console background (dark)"), Icons.moon()).disableWhen(!background)
+                    .action(() -> setConsoleBackground(photo, false));
+            m.separator();
             m.menu(I.translate(ActionId.LIBRARY_REVEAL.label()), Icons.folder())
                     .shortcut(PRESENTATION.shortcutText(ActionId.LIBRARY_REVEAL))
                     .action(() -> reveal(photo.origin()));
@@ -1510,6 +1518,23 @@ public final class MainWindow extends JFrame {
 
     private static Variable<String> text(String caption, int count) {
         return count > 1 ? I.translate(caption + " ({0} photos)", count) : I.translate(caption);
+    }
+
+    /** True when the row is a still image the terminal background can load. */
+    private static boolean canUseAsConsoleBackground(Photo photo) {
+        if (photo == null || photo.isUnreadable() || !PathUtil.isImage(photo.path())) {
+            return false;
+        }
+        // An archive entry is readable while the archive itself still exists.
+        return Files.isRegularFile(photo.archived() ? Path.of(photo.archivePath()) : photo.path());
+    }
+
+    /** Stores the picture as the terminal background for the selected colour scheme. */
+    private void setConsoleBackground(Photo photo, boolean light) {
+        ConsoleSettings settings = ConsoleSettings.get();
+        (light ? settings.backgroundImageLight : settings.backgroundImageDark)
+                .set(photo.path().toAbsolutePath().normalize().toString());
+        statusMessage.setText(I.translate("Console background updated").get());
     }
 
     /** Removes catalog entries only; the files on disk are left alone. */

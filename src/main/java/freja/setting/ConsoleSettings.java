@@ -9,10 +9,27 @@
  */
 package freja.setting;
 
+import laevatain.preference.Labeled;
 import laevatain.preference.Preferences;
 
-/** Persisted console tabs and the tab which was selected. */
+/** Persisted console tabs, fonts and the background picture. */
 public class ConsoleSettings extends Preferences {
+
+    /** How the background picture is fitted to the terminal canvas. */
+    public enum Fit implements Labeled {
+        COVER("Cover"), CONTAIN("Contain");
+
+        private final String label;
+
+        Fit(String label) {
+            this.label = label;
+        }
+
+        @Override
+        public String label() {
+            return label;
+        }
+    }
 
     /** One absolute working directory per line. */
     public final Preference<String> tabs = initialize("");
@@ -39,8 +56,60 @@ public class ConsoleSettings extends Preferences {
             .description("Picture behind the terminal text in dark themes, or empty for a plain background.")
             .keywords("console", "terminal", "background", "image", "wallpaper", "picture", "dark");
 
+    /**
+     * How opaque the picture behind the terminal text is in light themes, in percent. The cell
+     * backgrounds cover the remaining share, so 0 hides the picture and 100 leaves the text over
+     * the bare image.
+     */
+    public final IntPreference backgroundOpacityLight = initialize(32).requireBetween(0, 100)
+            .label("Console background opacity (light)")
+            .description("How strongly the picture shows behind the terminal text.")
+            .keywords("console", "terminal", "background", "image", "wallpaper", "opacity", "transparency", "percent", "light");
+
+    /**
+     * How opaque the picture behind the terminal text is in dark themes, in percent. The cell
+     * backgrounds cover the remaining share, so 0 hides the picture and 100 leaves the text over
+     * the bare image.
+     */
+    public final IntPreference backgroundOpacityDark = initialize(32).requireBetween(0, 100)
+            .label("Console background opacity (dark)")
+            .description("How strongly the picture shows behind the terminal text.")
+            .keywords("console", "terminal", "background", "image", "wallpaper", "opacity", "transparency", "percent", "dark");
+
+    /** How the terminal picture is fitted in light themes; cover is the historical behaviour. */
+    public final Preference<Fit> backgroundFitLight = initialize(Fit.COVER)
+            .label("Console background fit (light)")
+            .description("Cover fills the canvas and crops the overflow; contain keeps the whole picture.")
+            .keywords("console", "terminal", "background", "image", "fit", "cover", "contain", "crop", "light");
+
+    /** How the terminal picture is fitted in dark themes; cover is the historical behaviour. */
+    public final Preference<Fit> backgroundFitDark = initialize(Fit.COVER)
+            .label("Console background fit (dark)")
+            .description("Cover fills the canvas and crops the overflow; contain keeps the whole picture.")
+            .keywords("console", "terminal", "background", "image", "fit", "cover", "contain", "crop", "dark");
+
     /** False only before the first console, so a fresh install still opens one tab. */
     public final Preference<Boolean> initialized = initialize(false);
+
+    /**
+     * The opacity of the terminal picture for one colour scheme.
+     *
+     * @param dark true for dark themes, false for light themes
+     * @return the opacity in percent
+     */
+    public int backgroundOpacity(boolean dark) {
+        return dark ? backgroundOpacityDark.get() : backgroundOpacityLight.get();
+    }
+
+    /**
+     * The fitting of the terminal picture for one colour scheme.
+     *
+     * @param dark true for dark themes, false for light themes
+     * @return how the picture is fitted
+     */
+    public Fit backgroundFit(boolean dark) {
+        return dark ? backgroundFitDark.get() : backgroundFitLight.get();
+    }
 
     public static ConsoleSettings get() {
         return Preferences.of(ConsoleSettings.class);

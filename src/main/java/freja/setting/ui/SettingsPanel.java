@@ -9,6 +9,7 @@
  */
 package freja.setting.ui;
 
+import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
 import java.awt.Cursor;
@@ -21,7 +22,6 @@ import java.awt.RenderingHints;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.geom.RoundRectangle2D;
-import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Path;
@@ -36,8 +36,10 @@ import javax.swing.DefaultListCellRenderer;
 import javax.swing.Icon;
 import javax.swing.ImageIcon;
 import javax.swing.JButton;
+import javax.swing.JComponent;
 import javax.swing.JFileChooser;
 import javax.swing.JLabel;
+import javax.swing.JLayeredPane;
 import javax.swing.JList;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
@@ -267,53 +269,105 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
         }
     }
 
-    /** Builds a row with a preview and choose/clear controls for one console background setting. */
+    /** Builds a row with a preview, its opacity and its fitting for one console background setting. */
     private ARXSettingsPane.Row consoleBackgroundRow(String caption, String description, String theme,
-            Preference<String> preference) {
-        ARXButton choose = new ARXButton(I.translate("Choose image"), Icons.of("mdi:image", 14, Theme.MUTED),
-                ARXButton.Variant.SECONDARY, () -> chooseConsoleBackground(preference));
-        ARXButton clear = new ARXButton(I.translate("Clear"), Icons.of("mdi:close", 14, Theme.MUTED),
-                ARXButton.Variant.SECONDARY, () -> preference.set(""));
-        JPanel buttons = new JPanel(new java.awt.GridLayout(2, 1, 0, 6));
-        buttons.setOpaque(false);
-        buttons.add(choose);
-        buttons.add(clear);
-        JPanel controls = new JPanel(new java.awt.BorderLayout(10, 0));
+            Preference<String> image, Preference<Integer> opacity, Preference<ConsoleSettings.Fit> fit) {
+        JPanel controls = new JPanel(new BorderLayout(10, 0));
         controls.setOpaque(false);
-        controls.add(backgroundPreview(preference), java.awt.BorderLayout.WEST);
-        controls.add(buttons, java.awt.BorderLayout.CENTER);
+        controls.add(backgroundPreview(image), BorderLayout.WEST);
+
+        JPanel settings = new JPanel(new MigLayout("insets 0, gap 6 10, wrap 2, aligny center", "[]8[]"));
+        settings.setOpaque(false);
+        JComponent opacityInput = PreferenceControls.input(opacity);
+        opacityInput.setPreferredSize(new Dimension(100, 30));
+        opacityInput.setMinimumSize(new Dimension(100, 30));
+        JComponent fitInput = PreferenceControls.input(fit);
+        fitInput.setPreferredSize(new Dimension(100, 30));
+        fitInput.setMinimumSize(new Dimension(100, 30));
+        settings.add(fieldLabel("Opacity"));
+        settings.add(opacityInput, "w 100!, h 30!");
+        settings.add(fieldLabel("Fit"));
+        settings.add(fitInput, "w 100!, h 30!");
+        controls.add(settings, BorderLayout.CENTER);
+
         return ARXSettingsPane.row(ARXSettingsPane.Text.of(caption), ARXSettingsPane.Text.of(description), controls)
-                .keywords("console", "terminal", "background", "image", "wallpaper", "picture", theme);
+                .keywords("console", "terminal", "background", "image", "wallpaper", "picture", theme, "opacity", "transparency",
+                        "fit", "cover", "contain");
     }
 
-    /** Shows the picture currently set for a console background, or a placeholder when empty. */
-    private JLabel backgroundPreview(Preference<String> preference) {
+    /** A small label for the compact controls beside the preview. */
+    private static ARXLabel fieldLabel(String source) {
+        ARXLabel label = new ARXLabel(I.translate(source));
+        label.setFont(Theme.font(Font.PLAIN, 12));
+        label.setForeground(Theme.MUTED);
+        return label;
+    }
+
+    /**
+     * Shows the picture currently set for a console background. The picture itself is the chooser;
+     * a small close button in its corner clears it without taking a row of its own.
+     */
+    private JComponent backgroundPreview(Preference<String> preference) {
         Dimension size = new Dimension(160, 90);
         JLabel preview = new JLabel();
         preview.setHorizontalAlignment(SwingConstants.CENTER);
         preview.setVerticalAlignment(SwingConstants.CENTER);
-        preview.setPreferredSize(size);
-        preview.setMinimumSize(size);
         preview.setOpaque(true);
         preview.setBackground(Theme.SURFACE);
         preview.setForeground(Theme.MUTED);
         preview.setBorder(BorderFactory.createLineBorder(Theme.BORDER));
-        updateBackgroundPreview(preview, preference.get());
-        ARXTextBinding.onChange(preference, next -> updateBackgroundPreview(preview, next));
-        return preview;
+        preview.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        preview.setBounds(0, 0, size.width, size.height);
+        preview.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent event) {
+                if (event.getButton() == MouseEvent.BUTTON1) {
+                    chooseConsoleBackground(preference);
+                }
+            }
+        });
+
+        JButton clear = new PreviewCloseButton(() -> preference.set(""));
+        clear.setBounds(size.width - 24, 2, 20, 20);
+        JLayeredPane layered = new JLayeredPane();
+        layered.setOpaque(false);
+        layered.setPreferredSize(size);
+        layered.setMinimumSize(size);
+        layered.add(preview, JLayeredPane.DEFAULT_LAYER);
+        layered.add(clear, JLayeredPane.PALETTE_LAYER);
+
+        updateBackgroundPreview(preview, clear, preference, preference.get());
+        ARXTextBinding.onChange(preference, next -> updateBackgroundPreview(preview, clear, preference, next));
+        return layered;
     }
 
-    private void updateBackgroundPreview(JLabel preview, String source) {
-        BufferedImage image = ConsoleBackgrounds.load(source);
-        if (image == null) {
-            preview.setIcon(null);
-            preview.setText(I.translate("No image").get());
-            preview.setToolTipText(source == null || source.isBlank() ? null : source);
+    private void updateBackgroundPreview(JLabel preview, JButton clear, Preference<String> preference, String source) {
+        clear.setVisible(source != null && !source.isBlank());
+        if (source == null || source.isBlank()) {
+            showNoBackgroundPreview(preview, source);
             return;
         }
-        preview.setText(null);
-        preview.setIcon(new ImageIcon(ConsoleBackgrounds.fit(image, 160, 90)));
-        preview.setToolTipText(source);
+        // Decoding a camera image takes long enough to freeze the page, so it happens elsewhere.
+        ConsoleBackgrounds.loadAsync(source, 320, image -> {
+            // A slower decode must not overwrite the preview of a newer choice.
+            if (!source.equals(preference.get())) {
+                return;
+            }
+            if (image == null) {
+                showNoBackgroundPreview(preview, source);
+                return;
+            }
+            preview.setText(null);
+            // The tile is filled like the default terminal look, cropping whatever overflows.
+            preview.setIcon(new ImageIcon(ConsoleBackgrounds.cover(image, 160, 90)));
+            preview.setToolTipText(source);
+        });
+    }
+
+    private static void showNoBackgroundPreview(JLabel preview, String source) {
+        preview.setIcon(null);
+        preview.setText(I.translate("No image").get());
+        preview.setToolTipText(source == null || source.isBlank() ? I.translate("Click to choose an image").get() : source);
     }
 
     /** Lets the user pick a picture for the given console background setting. */
@@ -388,9 +442,11 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
         controls.add(appIconRow);
         controls.add(filterRow);
         controls.add(consoleBackgroundRow("Console background (light)",
-                "Picture behind the terminal text in light themes.", "light", console.backgroundImageLight));
+                "Picture behind the terminal text in light themes.", "light", console.backgroundImageLight,
+                console.backgroundOpacityLight, console.backgroundFitLight));
         controls.add(consoleBackgroundRow("Console background (dark)",
-                "Picture behind the terminal text in dark themes.", "dark", console.backgroundImageDark));
+                "Picture behind the terminal text in dark themes.", "dark", console.backgroundImageDark,
+                console.backgroundOpacityDark, console.backgroundFitDark));
         section.addCard(controls);
         themeGrid = new ARXPanel(themeGridLayout()) {
             @Override
@@ -703,6 +759,35 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
         rows.add(ARXSettingsPane.row(ARXSettingsPane.Text.of("Java runtime"), "", ARXSettingsPane.value(System.getProperty("java.version")))
                 .keywords("java", "jvm", "runtime"));
         section.addCard(rows);
+    }
+
+    /** A compact close button which stays readable on top of any picture. */
+    private static final class PreviewCloseButton extends JButton {
+        PreviewCloseButton(Runnable action) {
+            super(Icons.close(10, Color.WHITE));
+            setToolTipText(I.translate("Clear").get());
+            setFocusable(false);
+            setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+            setContentAreaFilled(false);
+            setBorderPainted(false);
+            setFocusPainted(false);
+            setOpaque(false);
+            setBorder(BorderFactory.createEmptyBorder());
+            addActionListener(event -> action.run());
+        }
+
+        @Override
+        protected void paintComponent(Graphics graphics) {
+            Graphics2D g = (Graphics2D) graphics.create();
+            try {
+                g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                g.setColor(new Color(0, 0, 0, 145));
+                g.fillOval(1, 1, getWidth() - 2, getHeight() - 2);
+            } finally {
+                g.dispose();
+            }
+            super.paintComponent(graphics);
+        }
     }
 
     /** A theme preview: a miniature window painted in the shades of the theme it offers. */

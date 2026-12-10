@@ -61,4 +61,15 @@ class ImageTransformsTest {
         assertEquals(direct.getWidth(), progressive.getWidth());
         assertEquals(direct.getHeight(), progressive.getHeight());
     }
+
+    @Test
+    void scaleToExactSizeUsesTheRequestedDimensions() {
+        BufferedImage source = new BufferedImage(1920, 1080, BufferedImage.TYPE_INT_ARGB);
+
+        BufferedImage scaled = ImageTransforms.scale(source, 160, 90);
+
+        assertEquals(160, scaled.getWidth());
+        assertEquals(90, scaled.getHeight());
+        assertSame(source, ImageTransforms.scale(source, 1920, 1080));
+    }
 }

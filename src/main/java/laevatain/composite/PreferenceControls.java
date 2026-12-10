@@ -175,6 +175,18 @@ public final class PreferenceControls {
         return value instanceof Labeled labeled ? I.translate(labeled.label()).get() : String.valueOf(value);
     }
 
+    /**
+     * Creates just the input matching a preference's runtime type, for a host which lays the
+     * control out itself instead of using a generated {@link ARXSettingsPane.Row}.
+     *
+     * @param preference the preference to bind
+     * @return the bound control
+     */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public static JComponent input(Preference<?> preference) {
+        return control((Preference) preference);
+    }
+
     /** Creates the input matching the preference's runtime type. */
     @SuppressWarnings({"unchecked", "rawtypes"})
     private static JComponent control(Preference preference) {
