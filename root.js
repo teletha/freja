@@ -873,6 +873,16 @@ const root = {
 			"type": "Class"
 		},
 		{
+			"name": "ConsoleSettings.Position",
+			"packageName": "freja.setting",
+			"type": "Enum"
+		},
+		{
+			"name": "ConsoleSettings.Fit",
+			"packageName": "freja.setting",
+			"type": "Enum"
+		},
+		{
 			"name": "FileTabsSettings",
 			"packageName": "freja.setting",
 			"type": "Class"
