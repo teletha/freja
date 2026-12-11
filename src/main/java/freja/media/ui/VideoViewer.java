@@ -142,7 +142,6 @@ final class VideoViewer implements ViewerContent {
         controls.clearPreview();
     }
 
-    @Override
     public void show(Photo target, long token) {
         stop();
         generation = token;

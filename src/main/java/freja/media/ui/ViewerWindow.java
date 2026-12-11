@@ -27,6 +27,7 @@ import java.awt.Graphics2D;
 import java.awt.GraphicsConfiguration;
 import java.awt.GraphicsDevice;
 import java.awt.GraphicsEnvironment;
+import java.awt.KeyEventDispatcher;
 import java.awt.KeyboardFocusManager;
 import java.awt.MouseInfo;
 import java.awt.Point;
@@ -36,18 +37,21 @@ import java.awt.Toolkit;
 import java.awt.Window;
 import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
+import java.awt.event.KeyEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseWheelEvent;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.Future;
+import java.util.Set;
 import java.util.function.Function;
+import java.util.function.IntPredicate;
 
 import javax.swing.BorderFactory;
 import javax.swing.Icon;
@@ -59,6 +63,8 @@ import javax.swing.JLabel;
 import javax.swing.JLayeredPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
+import javax.swing.KeyStroke;
+import javax.swing.MenuSelectionManager;
 import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 import javax.swing.Timer;
@@ -67,6 +73,7 @@ import freja.action.ActionCategory;
 import freja.action.ActionId;
 import freja.action.ActionSurface;
 import freja.media.Photo;
+import freja.media.ui.ImageViewer.Viewport;
 import freja.setting.WindowSettings;
 import kiss.I;
 import laevatain.action.ActionBindings;
@@ -92,6 +99,12 @@ public final class ViewerWindow extends JDialog implements ViewerHost {
     /** How long a failed or very slow decode holds the window back before it is shown anyway. */
     private static final int REVEAL_DELAY_MS = Integer.getInteger("freja.viewer.revealDelayMs", 1500);
 
+    private static final int IMAGE_STEP_MS = 80;
+
+    private static final long KEY_HOLD_DELAY_NANOS = 160_000_000L;
+
+    private static final int MAX_QUEUED_STEPS = 4;
+
     @FunctionalInterface
     public interface PhotoLoader {
         Photo load(int index) throws IOException;
@@ -99,13 +112,14 @@ public final class ViewerWindow extends JDialog implements ViewerHost {
 
     private final int itemCount;
 
-    private final PhotoLoader source;
+    private final ViewerFrames frames;
 
-    private final ExecutorService sourceLoader;
-
-    private Future<?> pendingLoad;
-
+    /** The displayed index stays put until the new frame and its metadata can be installed. */
     private int index;
+
+    private int pendingIndex = -1;
+
+    private int direction;
 
     private Photo photo;
 
@@ -211,28 +225,41 @@ public final class ViewerWindow extends JDialog implements ViewerHost {
     /** The component that had keyboard focus when the viewer opened, such as the file list. */
     private final Component focusBeforeOpen;
 
-    private long lastWheelMove;
+    private final KeyboardFocusManager keyboard = KeyboardFocusManager.getCurrentKeyboardFocusManager();
 
-    private ViewerWindow(Window owner, int itemCount, int start, PhotoLoader source, boolean loadInBackground,
+    private final KeyEventDispatcher navigationKeys = this::handleNavigationKey;
+
+    private final Set<Integer> pressedNavigationKeys = new HashSet<>();
+
+    private final Timer navigationTimer = new Timer(IMAGE_STEP_MS, event -> advanceNavigation());
+
+    private int heldKey = KeyEvent.VK_UNDEFINED;
+
+    private int heldDirection;
+
+    private long repeatAfter;
+
+    private int queuedSteps;
+
+    private long lastVideoWheelMove;
+
+    private ViewerWindow(Window owner, int itemCount, int start, PhotoLoader source, IntPredicate canPrefetch,
             ViewerListener listener, Function<Photo, BufferedImage> placeholderProvider) {
         super(owner, "Freja Viewer", ModalityType.MODELESS);
-        focusBeforeOpen = KeyboardFocusManager.getCurrentKeyboardFocusManager().getFocusOwner();
+        focusBeforeOpen = keyboard.getFocusOwner();
         setIconImages(AppIcon.applicationImages());
         this.itemCount = itemCount;
-        this.source = source;
-        this.sourceLoader = loadInBackground ? Executors.newSingleThreadExecutor(runnable -> {
-            Thread thread = new Thread(runnable, "freja-viewer-source");
-            thread.setDaemon(true);
-            return thread;
-        }) : null;
+        this.index = start;
         this.listener = listener == null ? new ViewerListener() {
             @Override
             public void onFavorite(Photo photo, boolean favorite) {
             }
         } : listener;
-        this.images = new ImageViewer(this, placeholderProvider);
+        this.images = new ImageViewer();
         this.videos = new VideoViewer(this);
         this.content = images;
+        this.frames = new ViewerFrames(itemCount, source, canPrefetch, placeholderProvider, this::displayPhoto);
+        frames.viewport(Viewport.fullscreen(displayDevice().getDefaultConfiguration()));
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
         setUndecorated(true);
         setBackground(Theme.VIEWER);
@@ -262,6 +289,13 @@ public final class ViewerWindow extends JDialog implements ViewerHost {
         buildOverlay();
         installContentInput();
         installKeys();
+        keyboard.addKeyEventDispatcher(navigationKeys);
+        addWindowFocusListener(new WindowAdapter() {
+            @Override
+            public void windowLostFocus(WindowEvent event) {
+                stopNavigation();
+            }
+        });
         showPhoto(start);
         chromeTimer.restart();
         InspectorSupport.register(this);
@@ -294,7 +328,7 @@ public final class ViewerWindow extends JDialog implements ViewerHost {
             Function<Photo, BufferedImage> placeholderProvider) {
         List<Photo> items = List.copyOf(photos);
         ViewerWindow viewer = new ViewerWindow(owner, items.size(), Math.max(0, items.indexOf(start)), items::get,
-                false, listener, placeholderProvider);
+                index -> !items.get(index).isVideo(), listener, placeholderProvider);
         viewer.startReveal();
         return viewer;
     }
@@ -302,6 +336,12 @@ public final class ViewerWindow extends JDialog implements ViewerHost {
     /** Opens a file list at one item, preparing originals only when the viewer visits them. */
     public static ViewerWindow openFiles(Window owner, int itemCount, int start, PhotoLoader loader,
             ViewerListener listener, Function<Photo, BufferedImage> placeholderProvider) {
+        return openFiles(owner, itemCount, start, loader, index -> false, listener, placeholderProvider);
+    }
+
+    /** Opens a file list which can identify still images eligible for speculative loading. */
+    public static ViewerWindow openFiles(Window owner, int itemCount, int start, PhotoLoader loader,
+            IntPredicate canPrefetch, ViewerListener listener, Function<Photo, BufferedImage> placeholderProvider) {
         Map<Integer, Photo> prepared = new HashMap<>();
         ViewerWindow viewer = new ViewerWindow(owner, itemCount, start, index -> {
             Photo photo = prepared.get(index);
@@ -310,7 +350,7 @@ public final class ViewerWindow extends JDialog implements ViewerHost {
                 prepared.put(index, photo);
             }
             return photo;
-        }, true, listener, placeholderProvider);
+        }, canPrefetch, listener, placeholderProvider);
         viewer.startReveal();
         return viewer;
     }
@@ -484,66 +524,51 @@ public final class ViewerWindow extends JDialog implements ViewerHost {
 
     @Override
     public void move(int delta) {
-        if (itemCount == 0) {
-            return;
+        advance(delta);
+    }
+
+    private boolean advance(int delta) {
+        if (closed || itemCount < 2 || delta == 0 || (content == images && images.awaitingPaint())) {
+            return false;
         }
+        int heading = Integer.signum(delta);
+        if (pendingIndex >= 0 && direction == heading) {
+            return false;
+        }
+        direction = heading;
         showPhoto(Math.floorMod(index + delta, itemCount));
+        return true;
     }
 
     private void showPhoto(int next) {
         if (closed || next < 0 || next >= itemCount) {
             return;
         }
-        index = next;
-        long token = ++generation;
-        if (sourceLoader == null) {
-            loadPhoto(next, token);
+        pendingIndex = next;
+        frames.request(next, direction == 0 ? 1 : direction);
+    }
+
+    private void displayPhoto(int next, ViewerFrames.Loaded loaded) {
+        if (closed || next != pendingIndex) {
             return;
         }
-        if (pendingLoad != null) {
-            pendingLoad.cancel(false);
-        }
-        if (content == videos) {
-            videos.stop();
+        index = next;
+        pendingIndex = -1;
+        photo = loaded.photo();
+        if (loaded.error() != null) {
+            selectContent(images);
+            String title = photo == null ? I.translate("Could not open the file").get() : "画像を読み込めません";
+            images.showError(title, loaded.error());
+            ready();
+        } else if (photo.isVideo()) {
+            stopNavigation();
+            selectContent(videos);
+            videos.show(photo, ++generation);
         } else {
-            images.cancelPendingLoad();
+            selectContent(images);
+            images.showFrame(photo, loaded.frame());
+            ready();
         }
-        pendingLoad = sourceLoader.submit(() -> loadPhoto(next, token));
-    }
-
-    private void loadPhoto(int next, long token) {
-        Runnable apply;
-        try {
-            Photo loaded = source.load(next);
-            apply = () -> displayPhoto(loaded, token);
-        } catch (IOException | RuntimeException e) {
-            apply = () -> displayLoadError(e.getMessage());
-        }
-        if (sourceLoader == null) {
-            apply.run();
-        } else {
-            Runnable result = apply;
-            SwingUtilities.invokeLater(() -> {
-                if (!closed && token == generation) {
-                    result.run();
-                }
-            });
-        }
-    }
-
-    private void displayPhoto(Photo loaded, long token) {
-        photo = loaded;
-        selectContent(photo.isVideo() ? videos : images);
-        updateOverlay();
-        showOverlay();
-        content.show(photo, token);
-    }
-
-    private void displayLoadError(String detail) {
-        photo = null;
-        selectContent(images);
-        images.showError(I.translate("Could not open the file").get(), detail);
-        ready();
         showOverlay();
     }
 
@@ -635,7 +660,7 @@ public final class ViewerWindow extends JDialog implements ViewerHost {
         showCursor();
         if (!chromeVisible) {
             setOverlayVisible(true);
-        } else {
+        } else if (overlayAlpha < 1) {
             fade(true);
         }
     }
@@ -706,12 +731,87 @@ public final class ViewerWindow extends JDialog implements ViewerHost {
         if (rotation == 0) {
             return;
         }
-        long now = System.currentTimeMillis();
-        if (now - lastWheelMove < 120) {
+        if (content == videos) {
+            long now = System.currentTimeMillis();
+            if (now - lastVideoWheelMove >= 120) {
+                lastVideoWheelMove = now;
+                move(Integer.signum(rotation));
+            }
             return;
         }
-        lastWheelMove = now;
-        move(rotation < 0 ? -1 : 1);
+        heldDirection = 0;
+        queueNavigation(rotation);
+    }
+
+    /** Handles a held shortcut ourselves instead of depending on the OS key-repeat delay/rate. */
+    private boolean handleNavigationKey(KeyEvent event) {
+        int key = event.getKeyCode();
+        if (event.getID() == KeyEvent.KEY_RELEASED && pressedNavigationKeys.remove(key)) {
+            if (key == heldKey) {
+                heldKey = KeyEvent.VK_UNDEFINED;
+                heldDirection = 0;
+            }
+            return true;
+        }
+        if (event.getID() != KeyEvent.KEY_PRESSED || event.isConsumed() || !isFocused() || content == videos
+                || MenuSelectionManager.defaultManager().getSelectedPath().length != 0) {
+            return false;
+        }
+        if (pressedNavigationKeys.contains(key)) {
+            return true;
+        }
+        KeyStroke stroke = KeyStroke.getKeyStrokeForEvent(event);
+        if (SHORTCUTS.shortcuts(ActionId.VIEWER_NEXT).contains(stroke)) {
+            heldDirection = 1;
+        } else if (SHORTCUTS.shortcuts(ActionId.VIEWER_PREVIOUS).contains(stroke)) {
+            heldDirection = -1;
+        } else {
+            return false;
+        }
+        pressedNavigationKeys.add(key);
+        heldKey = key;
+        repeatAfter = System.nanoTime() + KEY_HOLD_DELAY_NANOS;
+        queueNavigation(heldDirection);
+        return true;
+    }
+
+    private void queueNavigation(int steps) {
+        if (itemCount < 2) {
+            return;
+        }
+        int heading = Integer.signum(steps);
+        if (Integer.signum(queuedSteps) != heading) {
+            queuedSteps = 0;
+        }
+        queuedSteps = Math.clamp((long) queuedSteps + steps, -MAX_QUEUED_STEPS, MAX_QUEUED_STEPS);
+        if (!navigationTimer.isRunning() || heldDirection != 0 || direction != heading) {
+            navigationTimer.restart();
+            advanceNavigation();
+        }
+    }
+
+    private void advanceNavigation() {
+        if (queuedSteps == 0) {
+            if (heldDirection == 0) {
+                navigationTimer.stop();
+            } else if (System.nanoTime() - repeatAfter >= 0) {
+                advance(heldDirection);
+            }
+        } else {
+            int heading = Integer.signum(queuedSteps);
+            // Advancing may switch to a video and clear the input state synchronously.
+            if (advance(heading) && Integer.signum(queuedSteps) == heading) {
+                queuedSteps -= heading;
+            }
+        }
+    }
+
+    private void stopNavigation() {
+        navigationTimer.stop();
+        pressedNavigationKeys.clear();
+        heldKey = KeyEvent.VK_UNDEFINED;
+        heldDirection = 0;
+        queuedSteps = 0;
     }
 
     private static String helpHtml() {
@@ -813,11 +913,11 @@ public final class ViewerWindow extends JDialog implements ViewerHost {
         }
         revealed = true;
         revealTimer.stop();
-        coverScreen();
+        moveToDisplay(displayDevice());
     }
 
-    /** Covers the remembered display, falling back to the one the owner lives on. */
-    private void coverScreen() {
+    /** Chooses the remembered display, falling back to the one the owner lives on. */
+    private GraphicsDevice displayDevice() {
         GraphicsDevice device = rememberedDisplay();
         if (device == null) {
             Window owner = getOwner();
@@ -828,7 +928,7 @@ public final class ViewerWindow extends JDialog implements ViewerHost {
         if (device == null) {
             device = GraphicsEnvironment.getLocalGraphicsEnvironment().getDefaultScreenDevice();
         }
-        moveToDisplay(device);
+        return device;
     }
 
     /** Moves the viewer to the next display and remembers it for the next playback. */
@@ -867,7 +967,9 @@ public final class ViewerWindow extends JDialog implements ViewerHost {
     }
 
     private void moveToDisplay(GraphicsDevice device) {
-        setBounds(device.getDefaultConfiguration().getBounds());
+        GraphicsConfiguration configuration = device.getDefaultConfiguration();
+        setBounds(configuration.getBounds());
+        frames.viewport(Viewport.fullscreen(configuration));
         setAlwaysOnTop(true);
         stage.revalidate();
         overlay.revalidate();
@@ -884,9 +986,9 @@ public final class ViewerWindow extends JDialog implements ViewerHost {
             return;
         }
         closed = true;
-        if (sourceLoader != null) {
-            sourceLoader.shutdownNow();
-        }
+        keyboard.removeKeyEventDispatcher(navigationKeys);
+        stopNavigation();
+        frames.close();
         showCursor();
         images.close();
         videos.close();

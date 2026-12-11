@@ -11,8 +11,6 @@ package freja.media.ui;
 
 import javax.swing.JComponent;
 
-import freja.media.Photo;
-
 /**
  * One media implementation inside {@link ViewerWindow}. Images and videos share the navigation,
  * chrome and keyboard handling of the window, but load and draw their media differently.
@@ -34,14 +32,6 @@ interface ViewerContent {
     default JComponent controls() {
         return null;
     }
-
-    /**
-     * Starts showing a photo.
-     *
-     * @param photo the photo to show
-     * @param token the window's navigation token; stale results are discarded
-     */
-    void show(Photo photo, long token);
 
     /** Stops the current media without discarding the component. */
     void stop();

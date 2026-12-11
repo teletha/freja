@@ -259,7 +259,7 @@ public final class PhotoImporter {
      * @param encoded the complete JPEG file
      * @return width and height, or null when no usable SOF marker was found
      */
-    static int[] jpegDimensions(byte[] encoded) {
+    public static int[] jpegDimensions(byte[] encoded) {
         if (encoded.length < 4 || u8(encoded, 0) != 0xFF || u8(encoded, 1) != 0xD8) {
             return null;
         }

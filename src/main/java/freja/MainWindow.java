@@ -1956,8 +1956,8 @@ public final class MainWindow extends JFrame {
     private void openMediaFiles(List<Path> paths, int start) {
         List<Path> files = List.copyOf(paths);
         closeViewer();
-        viewer = ViewerWindow
-                .openFiles(this, files.size(), start, index -> mediaForViewer(files.get(index)), viewerListener(), this::viewerPlaceholder);
+        viewer = ViewerWindow.openFiles(this, files.size(), start, index -> mediaForViewer(files.get(index)),
+                index -> PathUtil.isImage(files.get(index)), viewerListener(), this::viewerPlaceholder);
     }
 
     /** Resolves the catalog entry, or prepares the original source for standalone viewing. */
