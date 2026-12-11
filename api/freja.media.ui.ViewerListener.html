@@ -19,10 +19,10 @@
 		<link href="https://cdn.jsdelivr.net/npm/ress@4.0.0/dist/ress.min.css" rel="stylesheet"/>
 		<link href="main.css" rel="stylesheet"/>
 	</head>
-	<body class="FB">
-		<header class="h" date="2026-12-11">
-			<h1 class="f"><a href="index.html"><code>Freja</code></a></h1>
-			<nav class="i"><a href="api/main.html" id="API"><svg class="package">
+	<body class="AB">
+		<header class="BB" date="2026-12-11">
+			<h1 class="W"><a href="index.html"><code>Freja</code></a></h1>
+			<nav class="s"><a href="api/main.html" id="API"><svg class="package">
 						<use href="main.svg#package"/>
 					</svg>
 				</a><a href="doc/changelog.html" id="Activity"><svg class="activity">
@@ -35,84 +35,84 @@
 						<use href="main.svg#github"/>
 					</svg>
 				</a></nav>
-			<div class="j"><a aria-label="Change color scheme" id="theme"><svg class="sun">
+			<div class="HB"><a aria-label="Change color scheme" id="theme"><svg class="sun">
 						<use href="main.svg#sun"/>
 					</svg><svg class="moon">
 						<use href="main.svg#moon"/>
 					</svg>
 				</a></div>
 		</header>
-		<nav class="b"></nav>
-		<article class="l" id="Article">
-			<section class="IB"><code class="S">freja.media.ui</code>
-				<h2 class="Functional CB"><code class="c">ViewerListener</code></h2>
-				<div class="DB"></div><span class="A"><p>Receives changes made while a viewer is open.</p></span></section>
-			<section class="IB" id="onApplicationAction(freja.action.ActionId)">
-				<h2 class="R"><i class="DEFAULT"><i class="PUBLIC"></i></i><code class="c">onApplicationAction</code><code class="g">(<code><a aria-label="freja.action.ActionId" href="api/freja.action.ActionId.html">ActionId</a></code><code class="parameterName">action</code>)</code><i class="LB"><code>void</code></i></h2>
-				<table class="u">
-					<tr class="Z">
+		<nav class="J"></nav>
+		<article class="CB" id="Article">
+			<section class="P"><code class="LB">freja.media.ui</code>
+				<h2 class="Functional g"><code class="Q">ViewerListener</code></h2>
+				<div class="p"></div><span class="A"><p>Receives changes made while a viewer is open.</p></span></section>
+			<section class="P" id="onApplicationAction(freja.action.ActionId)">
+				<h2 class="h"><i class="DEFAULT"><i class="PUBLIC"></i></i><code class="Q">onApplicationAction</code><code class="t">(<code><a aria-label="freja.action.ActionId" href="api/freja.action.ActionId.html">ActionId</a></code><code class="parameterName">action</code>)</code><i class="r"><code>void</code></i></h2>
+				<table class="Y">
+					<tr class="O">
 						<td><code><a aria-label="freja.action.ActionId" href="api/freja.action.ActionId.html">ActionId</a></code><code class="parameterName">action</code></td>
 						<td></td>
 					</tr>
 				</table><span class="A"><p>Dispatches an application-wide action while the viewer owns keyboard focus.</p></span></section>
-			<section class="IB" id="onFavorite(freja.media.Photo,boolean)">
-				<h2 class="R"><i class="ABSTRACT"><i class="PUBLIC"></i></i><code class="c">onFavorite</code><code class="g">(<code><a aria-label="freja.media.Photo" href="api/freja.media.Photo.html">Photo</a></code><code class="parameterName">photo</code>, <code>boolean</code><code class="parameterName">favorite</code>)</code><i class="LB"><code>void</code></i></h2>
-				<table class="u">
-					<tr class="Z">
+			<section class="P" id="onFavorite(freja.media.Photo,boolean)">
+				<h2 class="h"><i class="ABSTRACT"><i class="PUBLIC"></i></i><code class="Q">onFavorite</code><code class="t">(<code><a aria-label="freja.media.Photo" href="api/freja.media.Photo.html">Photo</a></code><code class="parameterName">photo</code>, <code>boolean</code><code class="parameterName">favorite</code>)</code><i class="r"><code>void</code></i></h2>
+				<table class="Y">
+					<tr class="O">
 						<td><code><a aria-label="freja.media.Photo" href="api/freja.media.Photo.html">Photo</a></code><code class="parameterName">photo</code></td>
 						<td><span><p>the updated photo</p></span></td>
 					</tr>
-					<tr class="Z">
+					<tr class="O">
 						<td><code>boolean</code><code class="parameterName">favorite</code></td>
 						<td><span><p>the new state</p></span></td>
 					</tr>
 				</table><span class="A"><p>Called when a photo&apos;s favorite flag changes.</p></span></section>
-			<section class="IB" id="onClose(freja.media.Photo)">
-				<h2 class="R"><i class="DEFAULT"><i class="PUBLIC"></i></i><code class="c">onClose</code><code class="g">(<code><a aria-label="freja.media.Photo" href="api/freja.media.Photo.html">Photo</a></code><code class="parameterName">photo</code>)</code><i class="LB"><code>void</code></i></h2>
-				<table class="u">
-					<tr class="Z">
+			<section class="P" id="onClose(freja.media.Photo)">
+				<h2 class="h"><i class="DEFAULT"><i class="PUBLIC"></i></i><code class="Q">onClose</code><code class="t">(<code><a aria-label="freja.media.Photo" href="api/freja.media.Photo.html">Photo</a></code><code class="parameterName">photo</code>)</code><i class="r"><code>void</code></i></h2>
+				<table class="Y">
+					<tr class="O">
 						<td><code><a aria-label="freja.media.Photo" href="api/freja.media.Photo.html">Photo</a></code><code class="parameterName">photo</code></td>
 						<td><span><p>the last viewed photo</p></span></td>
 					</tr>
 				</table><span class="A"><p>Called when the viewer closes, with the photo that was on screen last.</p></span></section>
-			<section class="IB" id="playbackPosition(long)">
-				<h2 class="R"><i class="DEFAULT"><i class="PUBLIC"></i></i><code class="c">playbackPosition</code><code class="g">(<code>long</code><code class="parameterName">photoId</code>)</code><i class="LB"><code>long</code></i></h2>
-				<table class="u">
-					<tr class="Z">
+			<section class="P" id="playbackPosition(long)">
+				<h2 class="h"><i class="DEFAULT"><i class="PUBLIC"></i></i><code class="Q">playbackPosition</code><code class="t">(<code>long</code><code class="parameterName">photoId</code>)</code><i class="r"><code>long</code></i></h2>
+				<table class="Y">
+					<tr class="O">
 						<td><code>long</code><code class="parameterName">photoId</code></td>
 						<td><span><p>the video&apos;s catalog id</p></span></td>
 					</tr>
-					<tr class="K">
+					<tr class="JB">
 						<td><code>long</code></td>
 						<td><span><p>the saved position</p></span></td>
 					</tr>
 				</table><span class="A"><p>Returns where a video was last left, in milliseconds. Called off the UI thread.</p></span></section>
-			<section class="IB" id="onPlaybackPosition(long,long)">
-				<h2 class="R"><i class="DEFAULT"><i class="PUBLIC"></i></i><code class="c">onPlaybackPosition</code><code class="g">(<code>long</code><code class="parameterName">photoId</code>, <code>long</code><code class="parameterName">millis</code>)</code><i class="LB"><code>void</code></i></h2>
-				<table class="u">
-					<tr class="Z">
+			<section class="P" id="onPlaybackPosition(long,long)">
+				<h2 class="h"><i class="DEFAULT"><i class="PUBLIC"></i></i><code class="Q">onPlaybackPosition</code><code class="t">(<code>long</code><code class="parameterName">photoId</code>, <code>long</code><code class="parameterName">millis</code>)</code><i class="r"><code>void</code></i></h2>
+				<table class="Y">
+					<tr class="O">
 						<td><code>long</code><code class="parameterName">photoId</code></td>
 						<td><span><p>the video&apos;s catalog id</p></span></td>
 					</tr>
-					<tr class="Z">
+					<tr class="O">
 						<td><code>long</code><code class="parameterName">millis</code></td>
 						<td><span><p>the position</p></span></td>
 					</tr>
 				</table><span class="A"><p>Stores the last playback position, in milliseconds. Called off the UI thread.</p></span></section>
 		</article>
-		<aside class="x">
-			<div class="o">
-				<h5 class="y">Methods</h5>
+		<aside class="z">
+			<div class="EB">
+				<h5 class="w">Methods</h5>
 				<ul>
-					<li class="HB"><i class="DEFAULT"><i class="PUBLIC"></i></i><code><a href="api/freja.media.ui.ViewerListener.html#onApplicationAction(freja.action.ActionId)">onApplicationAction</a></code><code class="g">(<code><a aria-label="freja.action.ActionId" href="api/freja.action.ActionId.html">ActionId</a></code><code class="parameterName">action</code>)</code><i class="w"><code>void</code></i></li>
-					<li class="HB"><i class="ABSTRACT"><i class="PUBLIC"></i></i><code><a href="api/freja.media.ui.ViewerListener.html#onFavorite(freja.media.Photo,boolean)">onFavorite</a></code><code class="g">(<code><a aria-label="freja.media.Photo" href="api/freja.media.Photo.html">Photo</a></code><code class="parameterName">photo</code>, <code>boolean</code><code class="parameterName">favorite</code>)</code><i class="w"><code>void</code></i></li>
-					<li class="HB"><i class="DEFAULT"><i class="PUBLIC"></i></i><code><a href="api/freja.media.ui.ViewerListener.html#onClose(freja.media.Photo)">onClose</a></code><code class="g">(<code><a aria-label="freja.media.Photo" href="api/freja.media.Photo.html">Photo</a></code><code class="parameterName">photo</code>)</code><i class="w"><code>void</code></i></li>
-					<li class="HB"><i class="DEFAULT"><i class="PUBLIC"></i></i><code><a href="api/freja.media.ui.ViewerListener.html#playbackPosition(long)">playbackPosition</a></code><code class="g">(<code>long</code><code class="parameterName">photoId</code>)</code><i class="w"><code>long</code></i></li>
-					<li class="HB"><i class="DEFAULT"><i class="PUBLIC"></i></i><code><a href="api/freja.media.ui.ViewerListener.html#onPlaybackPosition(long,long)">onPlaybackPosition</a></code><code class="g">(<code>long</code><code class="parameterName">photoId</code>, <code>long</code><code class="parameterName">millis</code>)</code><i class="w"><code>void</code></i></li>
+					<li class="L"><i class="DEFAULT"><i class="PUBLIC"></i></i><code><a href="api/freja.media.ui.ViewerListener.html#onApplicationAction(freja.action.ActionId)">onApplicationAction</a></code><code class="t">(<code><a aria-label="freja.action.ActionId" href="api/freja.action.ActionId.html">ActionId</a></code><code class="parameterName">action</code>)</code><i class="R"><code>void</code></i></li>
+					<li class="L"><i class="ABSTRACT"><i class="PUBLIC"></i></i><code><a href="api/freja.media.ui.ViewerListener.html#onFavorite(freja.media.Photo,boolean)">onFavorite</a></code><code class="t">(<code><a aria-label="freja.media.Photo" href="api/freja.media.Photo.html">Photo</a></code><code class="parameterName">photo</code>, <code>boolean</code><code class="parameterName">favorite</code>)</code><i class="R"><code>void</code></i></li>
+					<li class="L"><i class="DEFAULT"><i class="PUBLIC"></i></i><code><a href="api/freja.media.ui.ViewerListener.html#onClose(freja.media.Photo)">onClose</a></code><code class="t">(<code><a aria-label="freja.media.Photo" href="api/freja.media.Photo.html">Photo</a></code><code class="parameterName">photo</code>)</code><i class="R"><code>void</code></i></li>
+					<li class="L"><i class="DEFAULT"><i class="PUBLIC"></i></i><code><a href="api/freja.media.ui.ViewerListener.html#playbackPosition(long)">playbackPosition</a></code><code class="t">(<code>long</code><code class="parameterName">photoId</code>)</code><i class="R"><code>long</code></i></li>
+					<li class="L"><i class="DEFAULT"><i class="PUBLIC"></i></i><code><a href="api/freja.media.ui.ViewerListener.html#onPlaybackPosition(long,long)">onPlaybackPosition</a></code><code class="t">(<code>long</code><code class="parameterName">photoId</code>, <code>long</code><code class="parameterName">millis</code>)</code><i class="R"><code>void</code></i></li>
 				</ul>
 			</div>
 		</aside>
-		<footer class="O">
+		<footer class="DB">
 			<p>Powered by <a href="https://github.com/teletha/evergarden" target="_">Evergarden</a></p>
 		</footer>
 	</body>
