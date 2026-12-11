@@ -19,10 +19,10 @@
 		<link href="https://cdn.jsdelivr.net/npm/ress@4.0.0/dist/ress.min.css" rel="stylesheet"/>
 		<link href="main.css" rel="stylesheet"/>
 	</head>
-	<body class="Z">
-		<header class="J" date="2026-12-11">
-			<h1 class="K"><a href="index.html"><code>Freja</code></a></h1>
-			<nav class="L"><a href="api/main.html" id="API"><svg class="package">
+	<body class="v">
+		<header class="s" date="2026-12-11">
+			<h1 class="r"><a href="index.html"><code>Freja</code></a></h1>
+			<nav class="t"><a href="api/main.html" id="API"><svg class="package">
 						<use href="main.svg#package"/>
 					</svg>
 				</a><a href="doc/changelog.html" id="Activity"><svg class="activity">
@@ -35,99 +35,99 @@
 						<use href="main.svg#github"/>
 					</svg>
 				</a></nav>
-			<div class="M"><a aria-label="Change color scheme" id="theme"><svg class="sun">
+			<div class="u"><a aria-label="Change color scheme" id="theme"><svg class="sun">
 						<use href="main.svg#sun"/>
 					</svg><svg class="moon">
 						<use href="main.svg#moon"/>
 					</svg>
 				</a></div>
 		</header>
-		<nav class="X"></nav>
-		<article class="a" id="Article">
-			<section class="f"><code class="x">freja.sync</code>
-				<h2 class="Class HB"><code class="z">GitSyncLog</code></h2>
-				<div class="AB"></div><span class="A"><p>Reads and writes the structured Git synchronization history.</p><p>
+		<nav class="a"></nav>
+		<article class="N" id="Article">
+			<section class="T"><code class="HB">freja.sync</code>
+				<h2 class="Class P"><code class="q">GitSyncLog</code></h2>
+				<div class="BB"></div><span class="A"><p>Reads and writes the structured Git synchronization history.</p><p>
 The file is a small, append-only table with one run header (<code>R</code>) and one result
 (<code>D</code>) per repository. Tabs and newlines inside paths or error messages are escaped, so
 a line stays a line. The format is intentionally private to this application; the Git management
 activity is the reader.
 </p></span></section>
-			<section class="f" id="GitSyncLog(java.nio.file.Path)">
-				<h2 class="EB"><i class="PUBLIC"></i><code class="z">GitSyncLog</code><code class="P">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">file</code>)</code></h2>
-				<table class="d">
-					<tr class="IB">
+			<section class="T" id="GitSyncLog(java.nio.file.Path)">
+				<h2 class="JB"><i class="PUBLIC"></i><code class="q">GitSyncLog</code><code class="EB">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">file</code>)</code></h2>
+				<table class="g">
+					<tr class="DB">
 						<td><code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">file</code></td>
 						<td></td>
 					</tr>
 				</table>
 			</section>
-			<section class="f" id="get()">
-				<h2 class="EB"><i class="PUBLIC STATIC"></i><code class="z">get</code><code class="P">()</code><i class="T"><code><a aria-label="freja.sync.GitSyncLog" href="api/freja.sync.GitSyncLog.html">GitSyncLog</a></code></i></h2>
-				<table class="d">
-					<tr class="CB">
+			<section class="T" id="get()">
+				<h2 class="JB"><i class="PUBLIC STATIC"></i><code class="q">get</code><code class="EB">()</code><i class="FB"><code><a aria-label="freja.sync.GitSyncLog" href="api/freja.sync.GitSyncLog.html">GitSyncLog</a></code></i></h2>
+				<table class="g">
+					<tr class="KB">
 						<td><code><a aria-label="freja.sync.GitSyncLog" href="api/freja.sync.GitSyncLog.html">GitSyncLog</a></code></td>
 						<td></td>
 					</tr>
 				</table>
 			</section>
-			<section class="f" id="file()">
-				<h2 class="EB"><i class="PUBLIC"></i><code class="z">file</code><code class="P">()</code><i class="T"><code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code></i></h2>
-				<table class="d">
-					<tr class="CB">
+			<section class="T" id="file()">
+				<h2 class="JB"><i class="PUBLIC"></i><code class="q">file</code><code class="EB">()</code><i class="FB"><code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code></i></h2>
+				<table class="g">
+					<tr class="KB">
 						<td><code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code></td>
 						<td></td>
 					</tr>
 				</table>
 			</section>
-			<section class="f" id="append(freja.sync.GitSyncService.Report)">
-				<h2 class="EB"><i class="PUBLIC"></i><code class="z">append</code><code class="P">(<code><a aria-label="freja.sync.GitSyncService.Report" href="api/freja.sync.GitSyncService.Report.html">Report</a></code><code class="parameterName">report</code>)</code><i class="T"><code>void</code></i></h2>
-				<table class="d">
-					<tr class="IB">
+			<section class="T" id="append(freja.sync.GitSyncService.Report)">
+				<h2 class="JB"><i class="PUBLIC"></i><code class="q">append</code><code class="EB">(<code><a aria-label="freja.sync.GitSyncService.Report" href="api/freja.sync.GitSyncService.Report.html">Report</a></code><code class="parameterName">report</code>)</code><i class="FB"><code>void</code></i></h2>
+				<table class="g">
+					<tr class="DB">
 						<td><code><a aria-label="freja.sync.GitSyncService.Report" href="api/freja.sync.GitSyncService.Report.html">Report</a></code><code class="parameterName">report</code></td>
 						<td></td>
 					</tr>
 				</table><span class="A"><p>Appends one completed run. Failures are logged and do not break the synchronizer.</p></span></section>
-			<section class="f" id="note(java.lang.String)">
-				<h2 class="EB"><i class="PUBLIC"></i><code class="z">note</code><code class="P">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">message</code>)</code><i class="T"><code>void</code></i></h2>
-				<table class="d">
-					<tr class="IB">
+			<section class="T" id="note(java.lang.String)">
+				<h2 class="JB"><i class="PUBLIC"></i><code class="q">note</code><code class="EB">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">message</code>)</code><i class="FB"><code>void</code></i></h2>
+				<table class="g">
+					<tr class="DB">
 						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">message</code></td>
 						<td></td>
 					</tr>
 				</table><span class="A"><p>Appends a note which is not part of a run, such as a missed hourly window.</p></span></section>
-			<section class="f" id="read()">
-				<h2 class="EB"><i class="PUBLIC"></i><code class="z">read</code><code class="P">()</code><i class="T"><code><a aria-label="java.util.List 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/List.html">List</a><code class="parameters"><code><a aria-label="freja.sync.GitSyncService.Report" href="api/freja.sync.GitSyncService.Report.html">Report</a></code></code></code></i></h2>
-				<table class="d">
-					<tr class="CB">
+			<section class="T" id="read()">
+				<h2 class="JB"><i class="PUBLIC"></i><code class="q">read</code><code class="EB">()</code><i class="FB"><code><a aria-label="java.util.List 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/List.html">List</a><code class="parameters"><code><a aria-label="freja.sync.GitSyncService.Report" href="api/freja.sync.GitSyncService.Report.html">Report</a></code></code></code></i></h2>
+				<table class="g">
+					<tr class="KB">
 						<td><code><a aria-label="java.util.List 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/List.html">List</a><code class="parameters"><code><a aria-label="freja.sync.GitSyncService.Report" href="api/freja.sync.GitSyncService.Report.html">Report</a></code></code></code></td>
 						<td></td>
 					</tr>
-					<tr class="p">
+					<tr class="R">
 						<td><code><a aria-label="java.io.IOException 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/io/IOException.html">IOException</a></code></td>
 						<td></td>
 					</tr>
 				</table><span class="A"><p>Reads the runs, newest first. A legacy log or an unreadable file yields an empty list.</p></span></section>
 		</article>
-		<aside class="c">
-			<div class="W">
-				<h5 class="KB">Constructors</h5>
+		<aside class="i">
+			<div class="V">
+				<h5 class="CB">Constructors</h5>
 				<ul>
-					<li class="Q"><i class="PUBLIC"></i><code><a href="api/freja.sync.GitSyncLog.html#GitSyncLog(java.nio.file.Path)">GitSyncLog</a></code><code class="P">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">file</code>)</code></li>
+					<li class="LB"><i class="PUBLIC"></i><code><a href="api/freja.sync.GitSyncLog.html#GitSyncLog(java.nio.file.Path)">GitSyncLog</a></code><code class="EB">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">file</code>)</code></li>
 				</ul>
-				<h5 class="KB">Static Methods</h5>
+				<h5 class="CB">Static Methods</h5>
 				<ul>
-					<li class="Q"><i class="PUBLIC STATIC"></i><code><a href="api/freja.sync.GitSyncLog.html#get()">get</a></code><code class="P">()</code><i class="h"><code><a aria-label="freja.sync.GitSyncLog" href="api/freja.sync.GitSyncLog.html">GitSyncLog</a></code></i></li>
+					<li class="LB"><i class="PUBLIC STATIC"></i><code><a href="api/freja.sync.GitSyncLog.html#get()">get</a></code><code class="EB">()</code><i class="U"><code><a aria-label="freja.sync.GitSyncLog" href="api/freja.sync.GitSyncLog.html">GitSyncLog</a></code></i></li>
 				</ul>
-				<h5 class="KB">Methods</h5>
+				<h5 class="CB">Methods</h5>
 				<ul>
-					<li class="Q"><i class="PUBLIC"></i><code><a href="api/freja.sync.GitSyncLog.html#file()">file</a></code><code class="P">()</code><i class="h"><code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code></i></li>
-					<li class="Q"><i class="PUBLIC"></i><code><a href="api/freja.sync.GitSyncLog.html#append(freja.sync.GitSyncService.Report)">append</a></code><code class="P">(<code><a aria-label="freja.sync.GitSyncService.Report" href="api/freja.sync.GitSyncService.Report.html">Report</a></code><code class="parameterName">report</code>)</code><i class="h"><code>void</code></i></li>
-					<li class="Q"><i class="PUBLIC"></i><code><a href="api/freja.sync.GitSyncLog.html#note(java.lang.String)">note</a></code><code class="P">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">message</code>)</code><i class="h"><code>void</code></i></li>
-					<li class="Q"><i class="PUBLIC"></i><code><a href="api/freja.sync.GitSyncLog.html#read()">read</a></code><code class="P">()</code><i class="h"><code><a aria-label="java.util.List 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/List.html">List</a><code class="parameters"><code><a aria-label="freja.sync.GitSyncService.Report" href="api/freja.sync.GitSyncService.Report.html">Report</a></code></code></code></i></li>
+					<li class="LB"><i class="PUBLIC"></i><code><a href="api/freja.sync.GitSyncLog.html#file()">file</a></code><code class="EB">()</code><i class="U"><code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code></i></li>
+					<li class="LB"><i class="PUBLIC"></i><code><a href="api/freja.sync.GitSyncLog.html#append(freja.sync.GitSyncService.Report)">append</a></code><code class="EB">(<code><a aria-label="freja.sync.GitSyncService.Report" href="api/freja.sync.GitSyncService.Report.html">Report</a></code><code class="parameterName">report</code>)</code><i class="U"><code>void</code></i></li>
+					<li class="LB"><i class="PUBLIC"></i><code><a href="api/freja.sync.GitSyncLog.html#note(java.lang.String)">note</a></code><code class="EB">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">message</code>)</code><i class="U"><code>void</code></i></li>
+					<li class="LB"><i class="PUBLIC"></i><code><a href="api/freja.sync.GitSyncLog.html#read()">read</a></code><code class="EB">()</code><i class="U"><code><a aria-label="java.util.List 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/List.html">List</a><code class="parameters"><code><a aria-label="freja.sync.GitSyncService.Report" href="api/freja.sync.GitSyncService.Report.html">Report</a></code></code></code></i></li>
 				</ul>
 			</div>
 		</aside>
-		<footer class="b">
+		<footer class="W">
 			<p>Powered by <a href="https://github.com/teletha/evergarden" target="_">Evergarden</a></p>
 		</footer>
 	</body>
