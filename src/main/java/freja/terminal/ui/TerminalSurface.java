@@ -116,6 +116,9 @@ final class TerminalSurface extends JPanel {
     private Boolean terminalFocused;
     /** Re-evaluates the focus report so OpenCode can be detected after it starts. */
     private final Timer focusPoll = new Timer(1000, event -> updateTerminalFocus());
+    /** Reveals this terminal when its notification is clicked. */
+    private Runnable activation = () -> {
+    };
 
     TerminalSurface(Path directory) {
         this.directory = directory.toAbsolutePath().normalize();
@@ -245,6 +248,31 @@ final class TerminalSurface extends JPanel {
         } catch (RuntimeException e) {
             return false;
         }
+    }
+
+    /** Sets what clicking a notification should reveal; the default just brings this window forward. */
+    void onActivate(Runnable action) {
+        activation = action == null ? () -> {
+        } : action;
+    }
+
+    /** Brings this terminal's window, tab and keyboard focus forward. */
+    private void activate() {
+        Window window = hostWindow;
+        if (window != null) {
+            try {
+                window.toFront();
+                window.requestFocus();
+            } catch (RuntimeException e) {
+                // The terminal window may have been disposed while its toast was still visible.
+            }
+        }
+        try {
+            activation.run();
+        } catch (RuntimeException e) {
+            I.warn("freja", e);
+        }
+        focusTerminal();
     }
 
     /** Gives the terminal the keyboard focus, e.g. after its tab or window was opened. */
@@ -447,7 +475,7 @@ final class TerminalSurface extends JPanel {
             return;
         }
         ARXToast.Severity severity = severity(safeTitle, safeBody);
-        ARXToast toast = new ARXToast(owner);
+        ARXToast toast = new ARXToast(owner).onClick(this::activate);
         if (safeBody.isEmpty()) {
             toast.show(severity, safeTitle, "");
         } else if (safeTitle.isEmpty()) {

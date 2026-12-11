@@ -13,6 +13,7 @@ import java.awt.AlphaComposite;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
+import java.awt.Container;
 import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.Font;
@@ -27,6 +28,8 @@ import java.awt.Toolkit;
 import java.awt.Window;
 import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.awt.geom.AffineTransform;
 import java.awt.geom.NoninvertibleTransformException;
 import java.awt.image.BufferedImage;
@@ -35,6 +38,7 @@ import java.beans.PropertyChangeListener;
 import java.util.ArrayList;
 import java.util.List;
 
+import javax.swing.AbstractButton;
 import javax.swing.Icon;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
@@ -223,6 +227,24 @@ public final class ARXToast {
 
     private JLabel manualPercent;
 
+    /** Runs when the notice is left-clicked, then the notice closes. */
+    private Runnable onClick;
+
+    private boolean activated;
+
+    private final MouseAdapter clickListener = new MouseAdapter() {
+        @Override
+        public void mouseClicked(MouseEvent event) {
+            if (onClick == null || activated || !SwingUtilities.isLeftMouseButton(event)) {
+                return;
+            }
+            activated = true;
+            Runnable action = onClick;
+            close();
+            action.run();
+        }
+    };
+
     /**
      * @param owner the component whose window hosts the toast
      */
@@ -243,6 +265,7 @@ public final class ARXToast {
 
         panel = new ToastPanel();
         panel.setOpaque(false);
+        panel.addMouseListener(clickListener);
         panel.addComponentListener(new ComponentAdapter() {
             private int height;
 
@@ -261,6 +284,13 @@ public final class ARXToast {
     public ARXToast screen() {
         screenExplicit = true;
         screen = true;
+        return this;
+    }
+
+    /** Runs an action when the notice is left-clicked; the notice closes first. */
+    public ARXToast onClick(Runnable action) {
+        onClick = action;
+        panel.setCursor(action == null ? Cursor.getDefaultCursor() : Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         return this;
     }
 
@@ -637,6 +667,7 @@ public final class ARXToast {
         manualProgressBar = null;
         manualStatus = null;
         manualTitle = null;
+        activated = false;
         content().removeAll();
     }
 
@@ -799,6 +830,11 @@ public final class ARXToast {
         if (isShowing()) {
             close();
         }
+        if (onClick != null) {
+            for (Component child : panel.getComponents()) {
+                installClick(child);
+            }
+        }
         if (screen && screenWindow == null) {
             installScreenWindow();
         }
@@ -815,6 +851,20 @@ public final class ARXToast {
             dismissTimer = new Timer(autoClose, event -> close());
             dismissTimer.setRepeats(false);
             dismissTimer.start();
+        }
+    }
+
+    /** Makes the whole notice clickable while leaving its own buttons alone. */
+    private void installClick(Component component) {
+        if (component instanceof AbstractButton) {
+            return;
+        }
+        component.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        component.addMouseListener(clickListener);
+        if (component instanceof Container container) {
+            for (Component child : container.getComponents()) {
+                installClick(child);
+            }
         }
     }
 

@@ -468,7 +468,7 @@ public final class MainWindow extends JFrame {
         });
         fileManager.setDividerLocation(sidebarDivider);
         panes.add(fileManager, "files");
-        consolePanel = new ConsolePanel(this::consoleDirectory);
+        consolePanel = new ConsolePanel(this::consoleDirectory, () -> switchPane("console"));
         panes.add(consolePanel, "console");
         gitPanel = new GitManagementPanel(() -> switchPane("settings"));
         panes.add(gitPanel, "git");

@@ -62,6 +62,9 @@ public final class ConsolePanel extends JPanel {
     /** Supplies the folder a new console starts in when no tab is active. */
     private final Supplier<Path> defaultDirectory;
 
+    /** Switches the main window to this activity when a notification reveals one of its tabs. */
+    private final Runnable activityActivator;
+
     private ConsoleTab active;
 
     /** Polls the shell's process tree so a tab can show that opencode is running. */
@@ -74,7 +77,14 @@ public final class ConsolePanel extends JPanel {
     private boolean restoring;
 
     public ConsolePanel(Supplier<Path> defaultDirectory) {
+        this(defaultDirectory, () -> {
+        });
+    }
+
+    public ConsolePanel(Supplier<Path> defaultDirectory, Runnable activityActivator) {
         this.defaultDirectory = defaultDirectory;
+        this.activityActivator = activityActivator == null ? () -> {
+        } : activityActivator;
         setLayout(new MigLayout("insets 0, hideMode 3"));
         setBackground(Theme.BACKGROUND);
         host.setOpaque(true);
@@ -235,11 +245,24 @@ public final class ConsolePanel extends JPanel {
     private TerminalSurface surface(ConsoleTab tab) {
         TerminalSurface surface = tab.surface;
         if (surface == null) {
-            surface = new TerminalSurface(tab.directory);
-            tab.surface = surface;
-            surface.onDirectoryChange(current -> updateDirectory(tab, current));
+            TerminalSurface created = new TerminalSurface(tab.directory);
+            created.onDirectoryChange(current -> updateDirectory(tab, current));
+            created.onActivate(() -> showSurface(created));
+            tab.surface = created;
+            surface = created;
         }
         return surface;
+    }
+
+    /** Shows the console activity, selects the tab which owns the notification and focuses its shell. */
+    private void showSurface(TerminalSurface target) {
+        for (ConsoleTab tab : tabs) {
+            if (tab.surface == target) {
+                activityActivator.run();
+                select(tab.id);
+                return;
+            }
+        }
     }
 
     /** Keeps the tab caption in step with the shell after the user changes directory inside it. */
