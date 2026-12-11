@@ -9,24 +9,82 @@
  */
 package laevatain.component;
 
+import java.awt.Color;
+import java.awt.Graphics;
+import java.awt.Rectangle;
+import java.awt.event.ComponentAdapter;
+import java.awt.event.ComponentEvent;
+
 import javax.swing.JPanel;
 import javax.swing.JTabbedPane;
+import javax.swing.Timer;
+import javax.swing.event.ChangeEvent;
+import javax.swing.event.ChangeListener;
 
 import kiss.Variable;
 import laevatain.ARXTextBinding;
+import laevatain.preference.Theme;
 
 /**
- * A reusable tab panel built on {@link JTabbedPane}.
+ * A reusable tab panel whose selection indicator slides to the selected tab.
  *
  * <p>
- * FlatLaf 2 and later animates the selected-tab indicator when the look and feel is installed, so
- * this class keeps only the application conventions: translated captions and fluent tab insertion.
+ * FlatLaf paints a static underline for the selected tab, so this component turns that indicator off
+ * with the {@code JTabbedPane.tabType} client property and paints an animated one instead. Selection
+ * changes ease the underline from its previous position to the new tab.
  * </p>
  */
 public class ARXTabPanel extends JTabbedPane {
 
+    private static final int DURATION = 240;
+
+    private static final int UNDERLINE_HEIGHT = 3;
+
+    private final Timer animator = new Timer(16, event -> animate());
+
+    private int lastSelected = -1;
+
+    private double x;
+
+    private double width;
+
+    private double fromX;
+
+    private double fromWidth;
+
+    private double toX;
+
+    private double toWidth;
+
+    private long started;
+
+    private Color underline = Theme.ACCENT;
+
     public ARXTabPanel() {
+        putClientProperty("JTabbedPane.tabType", "none");
         setTabPlacement(JTabbedPane.TOP);
+
+        addChangeListener((ChangeListener) this::selectionChanged);
+        addComponentListener(new ComponentAdapter() {
+            @Override
+            public void componentResized(ComponentEvent event) {
+                if (getSelectedIndex() < 0) {
+                    return;
+                }
+                Rectangle bounds = getBoundsAt(getSelectedIndex());
+                if (bounds == null) {
+                    return;
+                }
+                toX = bounds.x;
+                toWidth = bounds.width;
+                if (!animator.isRunning()) {
+                    x = toX;
+                    width = toWidth;
+                }
+                repaint();
+            }
+        });
+        animator.setRepeats(false);
     }
 
     /** Adds a tab whose caption follows {@code title} when the language changes. */
@@ -46,5 +104,76 @@ public class ARXTabPanel extends JTabbedPane {
     public ARXTabPanel addTab(String title, JPanel pane) {
         super.addTab(title, pane);
         return this;
+    }
+
+    /** Changes the colour of the sliding indicator. */
+    public ARXTabPanel underline(Color color) {
+        underline = color == null ? Theme.ACCENT : color;
+        repaint();
+        return this;
+    }
+
+    @Override
+    public void paint(Graphics graphics) {
+        super.paint(graphics);
+        if (getSelectedIndex() < 0 || width <= 0) {
+            return;
+        }
+        Rectangle bounds = getBoundsAt(getSelectedIndex());
+        int y = bounds == null ? getHeight() - UNDERLINE_HEIGHT : bounds.y + bounds.height - UNDERLINE_HEIGHT;
+        Graphics g = graphics.create();
+        g.setColor(underline);
+        g.fillRoundRect((int) x, y, (int) width, UNDERLINE_HEIGHT, UNDERLINE_HEIGHT, UNDERLINE_HEIGHT);
+        g.dispose();
+    }
+
+    private void selectionChanged(ChangeEvent event) {
+        int index = getSelectedIndex();
+        if (index < 0) {
+            return;
+        }
+        Rectangle bounds = getBoundsAt(index);
+        if (bounds == null) {
+            return;
+        }
+        toX = bounds.x;
+        toWidth = bounds.width;
+        if (lastSelected < 0) {
+            x = toX;
+            width = toWidth;
+            repaint();
+        } else if (Math.abs(x - toX) > 0.5 || Math.abs(width - toWidth) > 0.5) {
+            fromX = x;
+            fromWidth = width;
+            started = System.currentTimeMillis();
+            if (!animator.isRunning()) {
+                animator.start();
+            }
+        }
+        lastSelected = index;
+    }
+
+    private void animate() {
+        double progress = Math.min(1d, (double) (System.currentTimeMillis() - started) / DURATION);
+        double eased = progress < 0.5d ? 2d * progress * progress
+                : 1d - Math.pow(-2d * progress + 2d, 2d) / 2d;
+        x = fromX + (toX - fromX) * eased;
+        width = fromWidth + (toWidth - fromWidth) * eased;
+        repaint();
+        if (progress >= 1d) {
+            animator.stop();
+        }
+    }
+
+    double indicatorX() {
+        return x;
+    }
+
+    double targetX() {
+        return toX;
+    }
+
+    void tick() {
+        animate();
     }
 }

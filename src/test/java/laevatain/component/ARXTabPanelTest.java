@@ -10,14 +10,45 @@
 package laevatain.component;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.concurrent.atomic.AtomicReference;
 
 import javax.swing.JPanel;
+import javax.swing.SwingUtilities;
 
 import org.junit.jupiter.api.Test;
 
 import kiss.Variable;
 
 class ARXTabPanelTest {
+
+    @Test
+    void slidesTheIndicatorToTheSelectedTab() throws Exception {
+        AtomicReference<ARXTabPanel> reference = new AtomicReference<>();
+        double[] start = new double[1];
+
+        SwingUtilities.invokeAndWait(() -> {
+            ARXTabPanel tabs = new ARXTabPanel();
+            tabs.addTab(Variable.of("First"), new JPanel()).addTab(Variable.of("Second"), new JPanel());
+            tabs.setSize(400, 60);
+            tabs.doLayout();
+            tabs.setSelectedIndex(0);
+            start[0] = tabs.indicatorX();
+            tabs.setSelectedIndex(1);
+            reference.set(tabs);
+        });
+
+        ARXTabPanel tabs = reference.get();
+        assertEquals(start[0], tabs.indicatorX());
+        assertTrue(tabs.targetX() > start[0], "The second tab must be to the right of the first one.");
+
+        Thread.sleep(120);
+        tabs.tick();
+
+        assertTrue(tabs.indicatorX() > start[0]);
+        assertTrue(tabs.indicatorX() < tabs.targetX());
+    }
 
     @Test
     void addsTranslatedTabsAndSelectsByComponent() {
