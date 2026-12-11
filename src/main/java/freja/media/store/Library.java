@@ -1440,6 +1440,19 @@ public final class Library implements AutoCloseable {
         }
     }
 
+    /** Removes the collected post ids for one tag and rating so the next run starts from newest. */
+    public synchronized int clearDanbooruPosts(String tag, String rating) {
+        assertOffUiThread();
+        try (PreparedStatement statement = connection.prepareStatement(
+                "DELETE FROM danbooru_posts WHERE tag=? AND rating=?")) {
+            statement.setString(1, tag == null ? "" : tag);
+            statement.setString(2, rating == null ? "" : rating);
+            return statement.executeUpdate();
+        } catch (SQLException e) {
+            throw new LibraryException("Failed to reset Danbooru progress", e);
+        }
+    }
+
     /** Returns the Danbooru post ids already collected for one tag and rating. */
     public synchronized List<Integer> danbooruPostIds(String tag, String rating) {
         assertOffUiThread();

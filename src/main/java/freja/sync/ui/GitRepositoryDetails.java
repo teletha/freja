@@ -151,8 +151,8 @@ final class GitRepositoryDetails extends JPanel implements Scrollable {
         row.add(new ARXLabel(I.translate("Conflict: {0}", conflict.path())).font(Theme.font(Font.BOLD, 13))
                 .color(Theme.TEXT), "wmin 0");
         if (!conflict.binary()) {
-            row.add(preview("Local", conflict.local()), "wmin 0");
-            row.add(preview("Remote", conflict.remote()), "wmin 0");
+            row.add(preview("Local", conflict.local(), conflict.localExists()), "wmin 0");
+            row.add(preview("Remote", conflict.remote(), conflict.remoteExists()), "wmin 0");
         } else {
             row.add(new ARXLabel(I.translate("Binary file")).font(Theme.font(Font.PLAIN, 12)).color(Theme.MUTED),
                     "wmin 0");
@@ -165,8 +165,8 @@ final class GitRepositoryDetails extends JPanel implements Scrollable {
         return row;
     }
 
-    private static ARXWrapLabel preview(String caption, String content) {
-        String text = content == null ? "" : content.strip();
+    private static ARXWrapLabel preview(String caption, String content, boolean exists) {
+        String text = exists ? content == null ? "" : content.strip() : I.translate("Deleted").get();
         String[] lines = text.split("\\R");
         if (lines.length > PREVIEW_LINES) {
             text = String.join("\n", java.util.Arrays.copyOf(lines, PREVIEW_LINES)) + "\n…";

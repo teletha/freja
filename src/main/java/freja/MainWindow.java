@@ -764,7 +764,7 @@ public final class MainWindow extends JFrame {
             }
             DanbooruSettings.rememberTag(current.tag());
             startDanbooruJob(new DanbooruDialog.Request(current.tag(),
-                    DanbooruImporter.Rating.fromCode(current.ratingCode()), current.count()),
+                    DanbooruImporter.Rating.fromCode(current.ratingCode()), current.count(), false),
                     danbooruTarget(current.tag()));
         });
     }
@@ -844,6 +844,9 @@ public final class MainWindow extends JFrame {
     private void importDanbooru(DanbooruDialog.Request request, Path target) {
         try {
             int limit = request.count();
+            if (request.resetProgress()) {
+                library.clearDanbooruPosts(request.tag(), request.rating().code());
+            }
             java.util.function.BooleanSupplier cancelled = () -> danbooruCancelled;
             long[] range = danbooruRange(request.tag(), request.rating().code());
             long newest = range[0], oldest = range[1];
@@ -868,7 +871,7 @@ public final class MainWindow extends JFrame {
             }
             if (posts.isEmpty()) {
                 danbooruFinished(danbooruCancelled ? "キャンセルしました"
-                        : "これ以上取得できる画像がありません: " + request.tag() + "（設定で進捗リセット可）", ARXToast.Severity.WARNING);
+                        : "これ以上取得できる画像がありません: " + request.tag(), ARXToast.Severity.WARNING);
                 return;
             }
             int total = Math.min(limit, posts.size());
@@ -1037,7 +1040,7 @@ public final class MainWindow extends JFrame {
             DanbooruSettings.Queued next = DanbooruSettings.dequeue();
             if (next != null) {
                 DanbooruImporter.Rating rating = DanbooruImporter.Rating.fromCode(next.ratingCode());
-                startDanbooruJob(new DanbooruDialog.Request(next.tag(), rating, next.count()), danbooruTarget(next.tag()));
+                startDanbooruJob(new DanbooruDialog.Request(next.tag(), rating, next.count(), false), danbooruTarget(next.tag()));
             }
         });
     }

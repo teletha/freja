@@ -51,6 +51,9 @@ class DanbooruPostsTest {
             library.recordDanbooruPost(photoId, 12346, "q", "horn/wood");
             assertEquals(List.of(12346), library.danbooruPostIds("horn/wood", "q"));
 
+            assertEquals(1, library.clearDanbooruPosts("horn/wood", "q"));
+            assertTrue(library.danbooruPostIds("horn/wood", "q").isEmpty());
+
             library.recordDanbooruPost(photoId, 99000, "g", "horn/wood");
             List<Integer> ids = library.danbooruPostIds("horn/wood", "g");
             assertEquals(99000, ids.get(ids.size() - 1));

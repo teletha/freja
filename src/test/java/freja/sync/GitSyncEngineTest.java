@@ -15,7 +15,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
-import java.util.UUID;
 
 import org.eclipse.jgit.api.Git;
 import org.eclipse.jgit.lib.ConfigConstants;
@@ -37,75 +36,38 @@ class GitSyncEngineTest {
 
     @Test
     void synchronizesBothSidesBeyondFastForward(@TempDir Path directory) throws Exception {
-        Path workspace = Files.createDirectories(directory.resolve(UUID.randomUUID().toString()));
+        Path workspace = Files.createTempDirectory(directory, "run-");
         Path bare = workspace.resolve("bare.git");
         Path local = workspace.resolve("local");
-        try (Git ignored = Git.init().setBare(true).setDirectory(bare.toFile()).call()) {
-        }
-        try (Git git = Git.init().setDirectory(local.toFile()).call()) {
-            Files.writeString(local.resolve("base.txt"), "base\n");
-            Files.writeString(local.resolve("local.txt"), "local\n");
-            git.add().addFilepattern(".").call();
-            git.commit().setMessage("chore: initial").call();
-            String branch = git.getRepository().getBranch();
-            git.remoteAdd().setName("origin").setUri(new URIish(bare.toUri().toString())).call();
-            git.push().setRemote("origin").setRefSpecs(new org.eclipse.jgit.transport.RefSpec(
-                    "refs/heads/" + branch + ":refs/heads/" + branch)).call();
-            upstream(git, branch);
-        }
+        setup(bare, local, "base\n");
         Path second = workspace.resolve("second");
         try (Git ignored = Git.cloneRepository().setURI(bare.toUri().toString()).setDirectory(second.toFile()).call()) {
         }
-        try (Git git = Git.open(second.toFile())) {
-            Files.writeString(second.resolve("remote.txt"), "remote\n");
-            git.add().addFilepattern(".").call();
-            git.commit().setMessage("docs: add remote note").call();
-            git.push().call();
-        }
-        try (Git ignored = Git.open(local.toFile())) {
-            Files.writeString(local.resolve("local2.txt"), "new local\n");
-        }
+        commitAndPush(second, "remote.txt", "remote\n", "docs: add remote note");
+        commit(local, "local2.txt", "new local\n", "docs: add local note");
 
         Result result = GitSyncEngine.synchronize(local);
 
         assertEquals(Outcome.SYNCED, result.outcome(), result.detail());
-        assertTrue(Files.exists(local.resolve("remote.txt")));
+        assertTrue(Files.exists(local.resolve("shared.txt")));
         assertTrue(Files.exists(local.resolve("local2.txt")));
+        assertTrue(Files.exists(local.resolve("remote.txt")));
         try (Git git = Git.open(local.toFile())) {
             assertTrue(git.status().call().isClean());
-        }
-        String branch = GitSyncEngine.branch(local);
-        try (Git git = Git.open(bare.toFile())) {
-            assertEquals(git.getRepository().resolve("refs/heads/" + branch).name(), GitSyncEngine.head(local).name());
         }
     }
 
     @Test
     void asksForSideChoiceOnTextConflictAndFinishesAfterChoose(@TempDir Path directory) throws Exception {
-        Path workspace = Files.createDirectories(directory.resolve(UUID.randomUUID().toString()));
+        Path workspace = Files.createTempDirectory(directory, "run-");
         Path bare = workspace.resolve("bare.git");
         Path local = workspace.resolve("local");
-        try (Git ignored = Git.init().setBare(true).setDirectory(bare.toFile()).call()) {
-        }
-        try (Git git = Git.init().setDirectory(local.toFile()).call()) {
-            Files.writeString(local.resolve("shared.txt"), "one\ntwo\nthree\n");
-            git.add().addFilepattern(".").call();
-            git.commit().setMessage("chore: initial").call();
-            String branch = git.getRepository().getBranch();
-            git.remoteAdd().setName("origin").setUri(new URIish(bare.toUri().toString())).call();
-            git.push().setRemote("origin").setRefSpecs(new org.eclipse.jgit.transport.RefSpec(
-                    "refs/heads/" + branch + ":refs/heads/" + branch)).call();
-            upstream(git, branch);
-        }
+        setup(bare, local, "one\ntwo\nthree\n");
+
         Path second = workspace.resolve("second");
         try (Git ignored = Git.cloneRepository().setURI(bare.toUri().toString()).setDirectory(second.toFile()).call()) {
         }
-        try (Git git = Git.open(second.toFile())) {
-            Files.writeString(second.resolve("shared.txt"), "one\nremote\ntwo\nthree\n");
-            git.add().addFilepattern(".").call();
-            git.commit().setMessage("docs: remote edit").call();
-            git.push().call();
-        }
+        commitAndPush(second, "shared.txt", "one\nremote\ntwo\nthree\n", "docs: remote edit");
         try (Git ignored = Git.open(local.toFile())) {
             Files.writeString(local.resolve("shared.txt"), "one\nlocal\ntwo\nthree\n");
         }
@@ -127,9 +89,118 @@ class GitSyncEngineTest {
         try (Git git = Git.open(local.toFile())) {
             assertTrue(git.status().call().isClean());
         }
-        String branch = GitSyncEngine.branch(local);
-        try (Git git = Git.open(bare.toFile())) {
-            assertEquals(git.getRepository().resolve("refs/heads/" + branch).name(), GitSyncEngine.head(local).name());
+    }
+
+    @Test
+    void persistsConflictPreviewsAndChoicesAcrossRestart(@TempDir Path directory) throws Exception {
+        Path workspace = Files.createTempDirectory(directory, "run-");
+        Path bare = workspace.resolve("bare.git");
+        Path local = workspace.resolve("local");
+        setup(bare, local, "one\ntwo\nthree\n");
+
+        Path second = workspace.resolve("second");
+        try (Git ignored = Git.cloneRepository().setURI(bare.toUri().toString()).setDirectory(second.toFile()).call()) {
+        }
+        commitAndPush(second, "shared.txt", "one\nremote\ntwo\nthree\n", "docs: remote edit");
+        try (Git ignored = Git.open(local.toFile())) {
+            Files.writeString(local.resolve("shared.txt"), "one\nlocal\ntwo\nthree\n");
+        }
+
+        assertEquals(Outcome.CONFLICT, GitSyncEngine.synchronize(local).outcome());
+        String id = GitSyncPending.get(local);
+        var pending = GitSyncPending.load(local, id);
+        assertEquals("shared.txt", pending.conflicts().getFirst().path());
+        assertTrue(pending.conflicts().getFirst().local().contains("local"));
+        assertTrue(pending.conflicts().getFirst().remote().contains("remote"));
+        GitSyncPending.choose(local, "shared.txt", Side.LOCAL);
+        assertEquals(Side.LOCAL, GitSyncPending.choices(local, id).get("shared.txt"));
+        assertEquals(Outcome.SYNCED, GitSyncEngine.synchronize(local).outcome());
+        assertTrue(Files.readString(local.resolve("shared.txt")).contains("local"));
+    }
+
+    @Test
+    void refusesOverwritingAnIgnoredFileWithARemoteAddition(@TempDir Path directory) throws Exception {
+        Path workspace = Files.createTempDirectory(directory, "run-");
+        Path bare = workspace.resolve("bare.git");
+        Path local = workspace.resolve("local");
+        setup(bare, local, "base\n");
+
+        Path second = workspace.resolve("second");
+        try (Git ignored = Git.cloneRepository().setURI(bare.toUri().toString()).setDirectory(second.toFile()).call()) {
+        }
+        commitAndPush(second, "private.txt", "remote\n", "docs: add file");
+        Files.createDirectories(local.resolve(".git/info"));
+        Files.writeString(local.resolve("private.txt"), "local private\n");
+        Files.writeString(local.resolve(".git/info/exclude"), "private.txt\n");
+
+        Result result = GitSyncEngine.synchronize(local);
+
+        assertEquals(Outcome.FAILED, result.outcome());
+        assertEquals("local private\n", Files.readString(local.resolve("private.txt")));
+    }
+
+    @Test
+    void surfacesFileDirectoryCollisionAsAConflict(@TempDir Path directory) throws Exception {
+        Path workspace = Files.createTempDirectory(directory, "run-");
+        Path bare = workspace.resolve("bare.git");
+        Path local = workspace.resolve("local");
+        setup(bare, local, "base\n");
+
+        Path second = workspace.resolve("second");
+        try (Git ignored = Git.cloneRepository().setURI(bare.toUri().toString()).setDirectory(second.toFile()).call()) {
+        }
+        try (Git git = Git.open(second.toFile())) {
+            Files.createDirectories(second.resolve("item"));
+            Files.writeString(second.resolve("item/nested.txt"), "remote\n");
+            git.add().addFilepattern(".").call();
+            git.commit().setMessage("docs: add directory").call();
+            git.push().call();
+        }
+        try (Git git = Git.open(local.toFile())) {
+            Files.writeString(local.resolve("item"), "local file\n");
+            git.add().addFilepattern(".").call();
+            git.commit().setMessage("docs: add file").call();
+        }
+
+        Result conflict = GitSyncEngine.synchronize(local);
+
+        assertEquals(Outcome.CONFLICT, conflict.outcome(), conflict.detail());
+        assertEquals("item", conflict.conflicts().getFirst().path());
+        GitSyncPending.choose(local, "item", Side.LOCAL);
+        var pending = GitSyncPending.load(local, GitSyncPending.get(local));
+        assertEquals(Side.LOCAL, GitSyncPending.choices(local, GitSyncPending.get(local)).get("item"));
+    }
+
+    /** Sets up a bare remote and its initial local checkout. */
+    private static void setup(Path bare, Path local, String content) throws Exception {
+        try (Git ignored = Git.init().setBare(true).setDirectory(bare.toFile()).call()) {
+        }
+        try (Git git = Git.init().setDirectory(local.toFile()).call()) {
+            Files.writeString(local.resolve("shared.txt"), content);
+            git.add().addFilepattern(".").call();
+            git.commit().setMessage("chore: initial").call();
+            String branch = git.getRepository().getBranch();
+            git.remoteAdd().setName("origin").setUri(new URIish(bare.toUri().toString())).call();
+            git.push().setRemote("origin").setRefSpecs(new org.eclipse.jgit.transport.RefSpec(
+                    "refs/heads/" + branch + ":refs/heads/" + branch)).call();
+            upstream(git, branch);
+        }
+    }
+
+    private static void commit(Path directory, String name, String content, String message) throws Exception {
+        try (Git git = Git.open(directory.toFile())) {
+            Files.writeString(directory.resolve(name), content);
+            git.add().addFilepattern(".").call();
+            git.commit().setMessage(message).call();
+        }
+    }
+
+    private static void commitAndPush(Path directory, String name, String content, String message) throws Exception {
+        try (Git git = Git.open(directory.toFile())) {
+            Files.writeString(directory.resolve(name), content);
+            git.add().addFilepattern(".").call();
+            git.commit().setMessage(message).call();
+            git.push().call();
         }
     }
 

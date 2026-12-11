@@ -26,6 +26,7 @@ import laevatain.component.ARXButton;
 import laevatain.component.ARXComboBox;
 import laevatain.component.ARXLabel;
 import laevatain.component.ARXPanel;
+import laevatain.component.ARXToggle;
 import laevatain.component.ARXTextField;
 import laevatain.preference.Icons;
 import laevatain.preference.Theme;
@@ -35,7 +36,7 @@ import net.miginfocom.swing.MigLayout;
 public final class DanbooruDialog extends JDialog {
 
     /** What the user chose; null when the dialog was cancelled. */
-    public record Request(String tag, DanbooruImporter.Rating rating, int count) {
+    public record Request(String tag, DanbooruImporter.Rating rating, int count, boolean resetProgress) {
     }
 
     private final ARXTextField tag = new ARXTextField("");
@@ -43,6 +44,8 @@ public final class DanbooruDialog extends JDialog {
     private final ARXComboBox<DanbooruImporter.Rating> rating = new ARXComboBox<>(DanbooruImporter.Rating.values());
 
     private final ARXComboBox<Integer> count = new ARXComboBox<>(new Integer[] {10, 30, 50, 100, 300, 500, 1000});
+
+    private final ARXToggle resetProgress = new ARXToggle(false);
 
     private final JLabel destination = new ARXLabel();
 
@@ -80,6 +83,7 @@ public final class DanbooruDialog extends JDialog {
         count.setPreferredSize(new java.awt.Dimension(90, 30));
         count.setSelectedItem(30);
         count.setToolTipText("取得する画像の枚数");
+        resetProgress.setToolTipText("チェックすると、このタグとレーティングの取得済み記録を消して最初から取得します");
         destination.setFont(Theme.font(Font.PLAIN, 12));
         destination.setForeground(Theme.MUTED);
 
@@ -89,6 +93,8 @@ public final class DanbooruDialog extends JDialog {
         body.add(rating, "wrap");
         body.add(label("取得枚数"), "");
         body.add(count, "wrap");
+        body.add(label("進捗リセット"), "");
+        body.add(resetProgress, "wrap");
         body.add(label("保存先"), "");
         body.add(destination, "wrap");
         updateDestination();
@@ -131,7 +137,7 @@ public final class DanbooruDialog extends JDialog {
         }
         int wanted = count.getSelectedItem() instanceof Integer count ? count : 30;
         request = new Request(value, rating.getSelectedItem() instanceof DanbooruImporter.Rating chosen
-                ? chosen : DanbooruImporter.Rating.NONE, wanted);
+                ? chosen : DanbooruImporter.Rating.NONE, wanted, resetProgress.isSelected());
         dispose();
     }
 

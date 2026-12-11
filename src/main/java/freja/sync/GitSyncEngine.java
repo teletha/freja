@@ -251,10 +251,12 @@ public final class GitSyncEngine {
                 branch);
         String trackingName = tracking == null ? null : tracking.getRemoteTrackingBranch();
         ObjectId latest = trackingName == null ? null : repository.resolve(trackingName);
-        if (latest != null && !latest.equals(remote)) {
+        if (latest == null || !latest.equals(remote)) {
             GitSyncPending.clear(directory);
-            return new Result(directory, branch, Outcome.CONFLICT,
-                    "The remote changed while waiting for a decision; conflicts were recalculated", null, List.of());
+            if (latest == null) {
+                return failed(directory, "The remote branch is missing");
+            }
+            return synchronize(directory, pending.message());
         }
         try (RevWalk walk = new RevWalk(repository)) {
             Integration integration = integrate(repository, walk, walk.parseCommit(local), walk.parseCommit(remote),
@@ -272,6 +274,12 @@ public final class GitSyncEngine {
                     "Resolved merge conflicts", Outcome.SYNCED, ObjectId.toString(merged));
             if (result.outcome() == Outcome.SYNCED || result.outcome() == Outcome.UP_TO_DATE) {
                 GitSyncPending.clear(directory);
+            } else {
+                // The merge is installed locally. Rebase the pending record onto it so a rejected
+                // push can be retried without stranding the repository.
+                GitSyncPending.save(directory,
+                        new Pending(directory.toString(), branch, merged.name(), remote.name(), pending.message(),
+                                List.of()));
             }
             return result;
         }
@@ -368,7 +376,7 @@ public final class GitSyncEngine {
 
     private static Integration integrate(Repository repository, RevWalk walk, RevCommit local, RevCommit remote,
             Map<String, Side> choices) throws IOException {
-        RevCommit base = mergeBase(walk, local, remote);
+        RevCommit base = mergeBase(repository, local, remote);
         if (base == null && !local.equals(remote)) {
             throw new IOException("The local and remote branches have no common ancestor");
         }
@@ -380,7 +388,7 @@ public final class GitSyncEngine {
         List<Conflict> conflicts = new ArrayList<>();
         Map<String, ObjectId> resolved = new LinkedHashMap<>();
         Map<String, FileMode> modes = new LinkedHashMap<>();
-        try (TreeWalk tw = new TreeWalk(repository)) {
+        try (org.eclipse.jgit.treewalk.NameConflictTreeWalk tw = new org.eclipse.jgit.treewalk.NameConflictTreeWalk(repository)) {
             tw.addTree(baseParser);
             tw.addTree(localParser);
             tw.addTree(remoteParser);
@@ -393,25 +401,41 @@ public final class GitSyncEngine {
                 FileMode lb = mode(tw, 0);
                 FileMode lm = mode(tw, 1);
                 FileMode rm = mode(tw, 2);
-                boolean directoryCollision = lm == FileMode.TREE && rm != FileMode.TREE && rm != null
+                boolean directoryCollision = lm == FileMode.TREE && rm != FileMode.TREE
                         || rm == FileMode.TREE && lm != FileMode.TREE && lm != null;
+                if (tw.isSubtree()) {
+                    if (directoryCollision) {
+                        Side choice = choices == null ? null : choices.get(path);
+                        if (choice == null) {
+                            conflicts.add(new Conflict(path, "", "", true, false, false));
+                            return new Integration(null, conflicts);
+                        }
+                        // Commit only the chosen side of a file/directory collision and skip the
+                        // other side's subtree entirely.
+                        removeSubtree(resolved, path);
+                        removeSubtree(modes, path);
+                        addSubtree(resolved, modes, repository,
+                                choice == Side.LOCAL ? l : r);
+                        continue;
+                    }
+                    tw.enterSubtree();
+                    continue;
+                }
                 if (directoryCollision) {
                     Side choice = choices == null ? null : choices.get(path);
                     if (choice == null) {
-                        conflicts.add(new Conflict(path, lm == FileMode.TREE ? "" : preview(repository, l),
-                                rm == FileMode.TREE ? "" : preview(repository, r), true, lm != FileMode.TREE,
-                                rm != FileMode.TREE));
+                        conflicts.add(new Conflict(path, preview(repository, l), preview(repository, r), true,
+                                l != null, r != null));
                         continue;
                     }
-                    if (choice == Side.LOCAL) {
-                        keepSubtree(resolved, modes, repository, path, l, lm);
+                    ObjectId chosen = choice == Side.LOCAL ? l : r;
+                    FileMode chosenMode = choice == Side.LOCAL ? lm : rm;
+                    if (chosen == null || chosenMode == FileMode.TREE) {
+                        removeSubtree(resolved, path);
+                        removeSubtree(modes, path);
                     } else {
-                        keepSubtree(resolved, modes, repository, path, r, rm);
+                        keep(resolved, modes, path, chosen, chosenMode);
                     }
-                    continue;
-                }
-                if (tw.isSubtree()) {
-                    tw.enterSubtree();
                     continue;
                 }
                 if (Objects.equals(l, r) && fileModeEquals(lm, rm)
@@ -428,8 +452,7 @@ public final class GitSyncEngine {
                     ObjectId chosen = choice == Side.LOCAL ? l : r;
                     FileMode chosenMode = choice == Side.LOCAL ? lm : rm;
                     if (chosen == null || chosenMode == null || chosenMode == FileMode.TREE) {
-                        resolved.put(path, null);
-                        modes.put(path, null);
+                        removeSubtree(resolved, modes, path);
                     } else {
                         keep(resolved, modes, path, chosen, chosenMode);
                     }
@@ -466,6 +489,18 @@ public final class GitSyncEngine {
         try (ObjectInserter inserter = repository.newObjectInserter()) {
             DirCache cache = DirCache.newInCore();
             DirCacheBuilder builder = cache.builder();
+            java.util.NavigableSet<String> paths = new java.util.TreeSet<>();
+            for (String path : resolved.keySet()) {
+                if (paths.floor(path) != null && path.startsWith(paths.floor(path) + "/")) {
+                    continue;
+                }
+                if (!paths.stream().noneMatch(existing -> path.startsWith(existing + "/"))) {
+                    continue;
+                }
+                paths.add(path);
+            }
+            resolved.keySet().retainAll(paths);
+            modes.keySet().retainAll(paths);
             resolved.entrySet().stream().sorted(Map.Entry.comparingByKey()).forEach(entry -> {
                 ObjectId value = entry.getValue();
                 FileMode mode = modes.get(entry.getKey());
@@ -481,6 +516,21 @@ public final class GitSyncEngine {
             ObjectId tree = cache.writeTree(inserter);
             inserter.flush();
             return new Integration(tree, List.of());
+        }
+    }
+
+    /** Adds every blob below a tree into the merge result. */
+    private static void addSubtree(Map<String, ObjectId> resolved, Map<String, FileMode> modes, Repository repository,
+            ObjectId tree) throws IOException {
+        if (tree == null) {
+            return;
+        }
+        try (TreeWalk walk = new TreeWalk(repository)) {
+            walk.addTree(tree);
+            walk.setRecursive(true);
+            while (walk.next()) {
+                keep(resolved, modes, walk.getPathString(), walk.getObjectId(0), walk.getFileMode(0));
+            }
         }
     }
 
@@ -541,6 +591,15 @@ public final class GitSyncEngine {
         modes.put(path, mode);
     }
 
+    private static void removeSubtree(Map<String, ?> paths, String path) {
+        paths.keySet().removeIf(entry -> entry.equals(path) || entry.startsWith(path + "/"));
+    }
+
+    private static void removeSubtree(Map<String, ObjectId> ids, Map<String, FileMode> modes, String path) {
+        removeSubtree(ids, path);
+        removeSubtree(modes, path);
+    }
+
     private static ObjectId id(TreeWalk walk, int index) {
         ObjectId id = walk.getObjectId(index);
         return id == null || id.equals(ObjectId.zeroId()) ? null : id;
@@ -552,13 +611,15 @@ public final class GitSyncEngine {
                 ? null : mode;
     }
 
-    /** Uses JGit's merge-base traversal, which handles criss-cross histories correctly. */
-    private static RevCommit mergeBase(RevWalk walk, RevCommit local, RevCommit remote) throws IOException {
-        walk.reset();
-        walk.setRevFilter(org.eclipse.jgit.revwalk.filter.RevFilter.MERGE_BASE);
-        walk.markStart(local);
-        walk.markStart(remote);
-        return walk.next();
+    /** Uses JGit's merge-base traversal in a dedicated walk so the caller's walk stays reusable. */
+    private static RevCommit mergeBase(Repository repository, RevCommit local, RevCommit remote) throws IOException {
+        try (RevWalk walk = new RevWalk(repository)) {
+            walk.setRetainBody(false);
+            walk.setRevFilter(org.eclipse.jgit.revwalk.filter.RevFilter.MERGE_BASE);
+            walk.markStart(walk.parseCommit(local));
+            walk.markStart(walk.parseCommit(remote));
+            return walk.next();
+        }
     }
 
     private static RawText text(Repository repository, ObjectId id) throws IOException {
