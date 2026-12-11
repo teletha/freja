@@ -155,7 +155,7 @@ public final class GitManagementPanel extends JPanel {
         ARXTextBinding.onEDT(caption, text -> views.setTitleAt(index, text));
     }
 
-    /** Opens the same history tab reached from the Git sync settings. */
+    /** Opens the same history tab reached from the Git management settings. */
     public void showHistory() {
         views.setSelectedComponent(historyPane);
     }

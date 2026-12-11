@@ -144,7 +144,7 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
 
     private static final String DATA_SCAN = "dataScan";
 
-    private static final String GIT_SYNC = "gitSync";
+    private static final String GIT_MANAGEMENT = "gitManagement";
 
     private static final String SYSTEM = "system";
 
@@ -200,7 +200,7 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
         filesSection();
         shortcutsSection();
         dataScanSection();
-        gitSyncSection();
+        gitManagementSection();
         notificationSection();
         systemSection();
         pane.show(APPEARANCE);
@@ -675,11 +675,12 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
         }
     }
 
-    /** The Git sync section: hourly synchronization of the configured repository folder. */
-    private void gitSyncSection() {
+    /** The Git management section: manual repository actions and hourly synchronization. */
+    private void gitManagementSection() {
         GitSyncSettings settings = GitSyncSettings.get();
-        ARXSettingsPane.Section section = pane.addSection(GIT_SYNC, ARXSettingsPane.Text.of("Git sync"), ARXSettingsPane.Text
-                .of("Keep local repositories in sync with their remotes."), Icons.of("mdi:source-branch", 16, Theme.MUTED));
+        ARXSettingsPane.Section section = pane.addSection(GIT_MANAGEMENT, ARXSettingsPane.Text.of("Git management"),
+                ARXSettingsPane.Text.of("Manage local repositories and keep them in sync with their remotes."),
+                Icons.of("mdi:source-branch", 16, Theme.MUTED));
         List<ARXSettingsPane.Row> rows = new ArrayList<>();
         rows.add(ARXSettingsPane
                 .row(ARXSettingsPane.Text.of("Scheduled sync"), ARXSettingsPane.Text
@@ -689,13 +690,13 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
                 .row(ARXSettingsPane.Text.of("Update working trees"), ARXSettingsPane.Text
                         .of("When off, scheduled synchronization only fetches."), PreferenceControls.input(settings.autoPull))
                 .keywords("git", "pull", "fetch", "update", "working tree", "fast-forward"));
-        rows.add(gitSyncRootRow(settings));
-        rows.add(gitSyncManualRow());
-        rows.add(gitSyncHistoryRow());
+        rows.add(gitManagementRootRow(settings));
+        rows.add(gitManagementManualRow());
+        rows.add(gitManagementHistoryRow());
         section.addCard(rows);
     }
 
-    private ARXSettingsPane.Row gitSyncRootRow(GitSyncSettings settings) {
+    private ARXSettingsPane.Row gitManagementRootRow(GitSyncSettings settings) {
         ARXTextField root = new ARXTextField(settings.root.get());
         root.setFont(Theme.font(Font.PLAIN, 13));
         root.setPreferredSize(new Dimension(320, 30));
@@ -746,7 +747,7 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
                 .keywords("git", "repository", "folder", "root", "development");
     }
 
-    private ARXSettingsPane.Row gitSyncManualRow() {
+    private ARXSettingsPane.Row gitManagementManualRow() {
         ARXLabel status = new ARXLabel(I.translate("Not run yet"));
         status.setFont(Theme.font(Font.PLAIN, 12));
         status.setForeground(Theme.MUTED);
@@ -758,14 +759,14 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
 
             @Override
             public void syncFinished(GitSyncService.Report report) {
-                status.setText(gitSyncSummary(report));
+                status.setText(gitManagementSummary(report));
             }
         });
         GitSyncService.Report last = GitSyncService.lastReport();
         if (GitSyncService.isRunning()) {
             status.setText(I.translate("Syncing…").get());
         } else if (last != null) {
-            status.setText(gitSyncSummary(last));
+            status.setText(gitManagementSummary(last));
         }
         ARXButton sync = new ARXButton(I.translate("Sync now"), Icons.refresh(14, Theme.ACCENT_DARK),
                 ARXButton.Variant.SECONDARY, GitSyncService::syncNow);
@@ -779,7 +780,7 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
                 .keywords("git", "sync", "now", "manual", "fetch", "pull");
     }
 
-    private ARXSettingsPane.Row gitSyncHistoryRow() {
+    private ARXSettingsPane.Row gitManagementHistoryRow() {
         ARXButton open = new ARXButton(I.translate("View history"), Icons.of("mdi:source-branch", 14, Theme.MUTED),
                 ARXButton.Variant.SECONDARY, listener::onGitManagement);
         open.setFont(Theme.font(Font.PLAIN, 12));
@@ -789,7 +790,7 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
                 .keywords("git", "sync", "log", "history", "results");
     }
 
-    private static String gitSyncSummary(GitSyncService.Report report) {
+    private static String gitManagementSummary(GitSyncService.Report report) {
         return I.translate("{0} updated, {1} up to date, {2} skipped, {3} failed", report.updated(), report.upToDate(),
                 report.skipped(), report.failed()).get();
     }

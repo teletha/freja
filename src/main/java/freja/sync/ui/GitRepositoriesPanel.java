@@ -21,6 +21,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
+import java.util.Set;
+import java.util.TreeSet;
 import java.util.concurrent.ExecutionException;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
@@ -32,6 +34,7 @@ import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.ListCellRenderer;
 import javax.swing.ListSelectionModel;
+import javax.swing.SwingUtilities;
 import javax.swing.SwingWorker;
 import javax.swing.border.Border;
 
@@ -92,7 +95,7 @@ final class GitRepositoriesPanel extends JPanel {
     private final ARXButton settings;
 
     private final GitRepositoryDetails details = new GitRepositoryDetails(() -> syncRepository(false),
-            () -> syncRepository(true), this::confirmPush, this::confirmRestore, this::openFolder);
+            () -> syncRepository(true), this::confirmPush, this::confirmCommitPush, this::confirmRestore, this::openFolder);
 
     private final JPanel detailPane = new ARXPanel(detailCards).opaque(false);
 
@@ -257,11 +260,11 @@ final class GitRepositoriesPanel extends JPanel {
     }
 
     private void showUnconfiguredRoot() {
-        showEmpty("No repository folder selected.", "Choose a repository folder under Git sync in Settings.", true);
+        showEmpty("No repository folder selected.", "Choose a repository folder under Git management in Settings.", true);
     }
 
     private void showUnavailableRoot() {
-        showEmpty("Could not read the repository folder.", "Check the repository folder under Git sync in Settings.", true);
+        showEmpty("Could not read the repository folder.", "Check the repository folder under Git management in Settings.", true);
     }
 
     private void showEmpty(String title, String hint, boolean showSettings) {
@@ -375,6 +378,71 @@ final class GitRepositoriesPanel extends JPanel {
         runAction(selected, "Pushing {0}…", "Push", () -> GitSyncService.push(selected, firstRemote));
     }
 
+    private void confirmCommitPush() {
+        RepositoryStatus selected = actionSelection();
+        if (selected == null || GitRepositoryDetails.commitPushProblem(selected) != null) {
+            return;
+        }
+        ARXFlexPanel preview = confirmationPreview(selected);
+        preview.add(wrapped(I.translate("Commit all local changes with this message and push them to the remote.").get()),
+                "growx");
+
+        preview.add(new ARXLabel(I.translate("Commit message")).font(Theme.font(Font.PLAIN, 12)).color(Theme.MUTED),
+                "growx");
+        ARXTextArea message = new ARXTextArea(3, 42).wrapWords();
+        message.getAccessibleContext().setAccessibleName(I.translate("Commit message").get());
+        preview.add(new ARXScrollPane(message).border(BorderFactory.createLineBorder(Theme.BORDER)), "growx, wmin 0");
+
+        ARXLabel error = new ARXLabel().font(Theme.font(Font.PLAIN, 12)).color(Theme.DANGER);
+        preview.add(error, "growx");
+
+        Set<String> paths = new TreeSet<>(selected.changedPaths());
+        paths.addAll(selected.untrackedPaths());
+        preview.add(new ARXLabel(I.translate("Files to commit · {0} modified · {1} untracked", selected.modified(),
+                selected.untracked())).font(Theme.font(Font.PLAIN, 12)).color(Theme.MUTED), "growx");
+        ARXTextArea files = new ARXTextArea(Math.min(7, Math.max(2, paths.size())), 42).wrapWords();
+        files.setText(String.join("\n", paths));
+        files.setEditable(false);
+        files.setCaretPosition(0);
+        preview.add(new ARXScrollPane(files).border(BorderFactory.createLineBorder(Theme.BORDER)), "growx, wmin 0");
+
+        ARXComboBox<String> remotes = selected.upstream() ? null
+                : new ARXComboBox<>(selected.pushRemotes().toArray(String[]::new));
+        if (remotes == null) {
+            preview.add(wrapped(I.translate("The new commit will be pushed to {0}.", selected.upstreamBranch()).get()),
+                    "growx");
+        } else {
+            if (selected.pushRemotes().contains("origin")) {
+                remotes.setSelectedItem("origin");
+            }
+            remotes.getAccessibleContext().setAccessibleName(I.translate("Remote").get());
+            preview.add(wrapped(I.translate("Choose a remote. The branch {0} will be pushed and set as the upstream.",
+                    selected.branch()).get()), "growx");
+            preview.add(remotes, "growx, wmin 0");
+        }
+
+        String title = I.translate("Commit & push").get();
+        ARXDialog dialog = new ARXDialog(this, preview).title(title).size(CONFIRMATION_WIDTH, -1);
+        dialog.confirmIf(title, Icons.of("mdi:check"), () -> {
+            String text = message.getText().strip();
+            if (text.isEmpty()) {
+                error.setText(I.translate("Enter a commit message.").get());
+                dialog.relayout();
+                message.requestFocusInWindow();
+                return false;
+            }
+            String remote = remotes == null ? null : (String) remotes.getSelectedItem();
+            commitAndPush(selected, text, remote);
+            return true;
+        }).show();
+        SwingUtilities.invokeLater(message::requestFocusInWindow);
+    }
+
+    private void commitAndPush(RepositoryStatus selected, String message, String firstRemote) {
+        runAction(selected, "Committing and pushing {0}…", "Commit & push",
+                () -> GitSyncService.commitAndPush(selected, message, firstRemote));
+    }
+
     private void confirmRestore() {
         RepositoryStatus selected = actionSelection();
         if (selected == null || GitRepositoryDetails.restoreProblem(selected) != null) {
@@ -397,8 +465,9 @@ final class GitRepositoriesPanel extends JPanel {
 
     private static ARXFlexPanel confirmationPreview(RepositoryStatus repository) {
         ARXFlexPanel preview = new ARXFlexPanel().vertical().gap(8);
+        String head = repository.head() == null ? "—" : repository.head().substring(0, 7);
         String target = GitRepositoryDetails.nameOf(repository) + " · " + GitRepositoryDetails.branchOf(repository)
-                + " · " + repository.head().substring(0, 7);
+                + " · " + head;
         preview.add(wrapped(target).font(Theme.font(Font.BOLD, 14)), "growx");
         preview.add(wrapped(repository.path().toString()).color(Theme.MUTED), "growx");
         return preview;

@@ -19,6 +19,7 @@ import java.time.ZonedDateTime;
 
 import org.eclipse.jgit.api.Git;
 import org.eclipse.jgit.lib.Constants;
+import org.eclipse.jgit.lib.ObjectId;
 import org.eclipse.jgit.lib.PersonIdent;
 import org.eclipse.jgit.storage.file.FileRepositoryBuilder;
 import org.eclipse.jgit.transport.URIish;
@@ -186,6 +187,124 @@ class GitSyncServiceTest {
             var after = GitSyncService.scan(local).getFirst();
             assertEquals("publish/" + before.branch(), after.upstreamBranch());
             assertEquals(Outcome.UP_TO_DATE, GitRepositoryActions.push(after, null).outcome());
+        }
+    }
+
+    @Test
+    void commitAndPushCommitsEveryLocalChangeAndPushesTheNewCommit(@TempDir Path directory) throws Exception {
+        Path remote = directory.resolve("remote.git");
+        Path local = directory.resolve("local");
+        try (Git ignored = Git.init().setBare(true).setDirectory(remote.toFile()).call()) {
+        }
+        try (Git git = Git.init().setDirectory(local.toFile()).call()) {
+            write(git, local, "file.txt", "first", "first");
+            write(git, local, "deleted.txt", "remove me", "add a second file");
+            String branch = git.getRepository().getBranch();
+            git.remoteAdd().setName("origin").setUri(new URIish(remote.toUri().toString())).call();
+
+            var beforePush = GitSyncService.scan(local).getFirst();
+            assertEquals(Outcome.PUSHED, GitRepositoryActions.push(beforePush, "origin").outcome());
+
+            Files.writeString(local.resolve("file.txt"), "second");
+            Files.writeString(local.resolve("added.txt"), "new");
+            Files.delete(local.resolve("deleted.txt"));
+
+            var beforeCommit = GitSyncService.scan(local).getFirst();
+            assertEquals(2, beforeCommit.modified());
+            assertEquals(1, beforeCommit.untracked());
+
+            var result = GitRepositoryActions.commitAndPush(beforeCommit, "commit and push", null);
+
+            assertEquals(Outcome.PUSHED, result.outcome());
+            ObjectId localHead;
+            try (Git current = Git.open(local.toFile())) {
+                localHead = current.getRepository().resolve(Constants.HEAD);
+                assertTrue(current.status().call().isClean());
+                assertEquals("commit and push", current.log().call().iterator().next().getFullMessage());
+            }
+            try (var repository = new FileRepositoryBuilder().setGitDir(remote.toFile()).build()) {
+                assertEquals(localHead, repository.resolve("refs/heads/" + branch));
+            }
+        }
+    }
+
+    @Test
+    void commitAndPushCanCreateTheFirstCommit(@TempDir Path directory) throws Exception {
+        Path remote = directory.resolve("remote.git");
+        Path local = directory.resolve("local");
+        try (Git ignored = Git.init().setBare(true).setDirectory(remote.toFile()).call()) {
+        }
+        try (Git git = Git.init().setDirectory(local.toFile()).call()) {
+            Files.writeString(local.resolve("file.txt"), "first");
+            git.remoteAdd().setName("origin").setUri(new URIish(remote.toUri().toString())).call();
+
+            var before = GitSyncService.scan(local).getFirst();
+            assertNull(before.head());
+            assertEquals(1, before.untracked());
+
+            var result = GitRepositoryActions.commitAndPush(before, "initial commit", "origin");
+
+            assertEquals(Outcome.PUSHED, result.outcome());
+            ObjectId localHead;
+            try (Git current = Git.open(local.toFile())) {
+                localHead = current.getRepository().resolve(Constants.HEAD);
+                assertEquals("initial commit", current.log().call().iterator().next().getFullMessage());
+            }
+            assertEquals("origin/" + before.branch(), GitSyncService.scan(local).getFirst().upstreamBranch());
+            try (var repository = new FileRepositoryBuilder().setGitDir(remote.toFile()).build()) {
+                assertEquals(localHead, repository.resolve("refs/heads/" + before.branch()));
+            }
+        }
+    }
+
+    @Test
+    void commitAndPushSkipsWhenTheFilesChangedAfterConfirmation(@TempDir Path directory) throws Exception {
+        Path remote = directory.resolve("remote.git");
+        Path local = directory.resolve("local");
+        try (Git ignored = Git.init().setBare(true).setDirectory(remote.toFile()).call()) {
+        }
+        try (Git git = Git.init().setDirectory(local.toFile()).call()) {
+            write(git, local, "file.txt", "first", "first");
+            git.remoteAdd().setName("origin").setUri(new URIish(remote.toUri().toString())).call();
+            Files.writeString(local.resolve("file.txt"), "second");
+
+            var before = GitSyncService.scan(local).getFirst();
+            Files.writeString(local.resolve("added.txt"), "new");
+
+            var result = GitRepositoryActions.commitAndPush(before, "message", "origin");
+
+            assertEquals(Outcome.SKIPPED, result.outcome());
+            assertEquals(ObjectId.fromString(before.head()), git.getRepository().resolve(Constants.HEAD));
+            assertEquals("second", Files.readString(local.resolve("file.txt")));
+            assertTrue(Files.exists(local.resolve("added.txt")));
+        }
+    }
+
+    @Test
+    void aRejectedCommitAndPushKeepsTheLocalCommit(@TempDir Path directory) throws Exception {
+        Path remote = directory.resolve("remote.git");
+        Path source = directory.resolve("source");
+        Path local = directory.resolve("local");
+        try (Git bare = Git.init().setBare(true).setDirectory(remote.toFile()).call();
+                Git original = Git.init().setDirectory(source.toFile()).call();
+                Git unpublished = Git.init().setDirectory(local.toFile()).call()) {
+            write(original, source, "file.txt", "remote", "remote commit");
+            String localBranch = unpublished.getRepository().getFullBranch();
+            original.remoteAdd().setName("origin").setUri(new URIish(remote.toUri().toString())).call();
+            original.push().setRemote("origin").add(original.getRepository().getFullBranch() + ":" + localBranch).call();
+            unpublished.remoteAdd().setName("origin").setUri(new URIish(remote.toUri().toString())).call();
+            ObjectId remoteCommit = bare.getRepository().resolve(localBranch);
+            Files.writeString(local.resolve("file.txt"), "local change");
+
+            var before = GitSyncService.scan(local).getFirst();
+            var result = GitRepositoryActions.commitAndPush(before, "local commit", "origin");
+
+            assertEquals(Outcome.FAILED, result.outcome());
+            String localCommit = unpublished.getRepository().resolve(Constants.HEAD).name();
+            assertTrue(result.detail().contains(localCommit.substring(0, 7)));
+            assertEquals("local commit", unpublished.log().call().iterator().next().getFullMessage());
+            assertEquals(remoteCommit, bare.getRepository().resolve(localBranch));
+            assertFalse(GitSyncService.scan(local).getFirst().upstream());
         }
     }
 

@@ -17,6 +17,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.NavigableSet;
 import java.util.Objects;
+import java.util.Set;
 import java.util.TreeSet;
 import java.util.stream.Stream;
 
@@ -31,6 +32,7 @@ import org.eclipse.jgit.lib.Ref;
 import org.eclipse.jgit.lib.Repository;
 import org.eclipse.jgit.lib.RepositoryState;
 import org.eclipse.jgit.lib.StoredConfig;
+import org.eclipse.jgit.revwalk.RevCommit;
 import org.eclipse.jgit.transport.PushResult;
 import org.eclipse.jgit.transport.RefSpec;
 import org.eclipse.jgit.transport.RemoteConfig;
@@ -93,32 +95,115 @@ final class GitRepositoryActions {
 
     static Result push(RepositoryStatus expected, String firstRemote) {
         boolean firstPush = !expected.upstream();
-        RemoteBranch target = firstPush ? new RemoteBranch(firstRemote, Constants.R_HEADS + expected.branch())
-                : expected.remoteBranch();
+        RemoteBranch target = target(expected, firstRemote);
         try (Git git = Git.open(expected.path().toFile())) {
             Repository repository = git.getRepository();
             String problem = snapshotProblem(repository, expected);
             if (problem != null) {
                 return result(expected, Outcome.SKIPPED, problem);
             }
-            if (expected.branch().isEmpty()) {
-                return result(expected, Outcome.SKIPPED, I.translate("Check out a branch before pushing.").get());
-            }
-            if (!Objects.equals(expected.remoteBranch(), upstream(repository, expected.branch()))) {
-                return result(expected, Outcome.SKIPPED, I.translate("The upstream changed. Review the current status and try again.").get());
-            }
-            if (!canPushTo(repository, target.remote())) {
-                return result(expected, Outcome.SKIPPED, I.translate("Configure a remote before pushing.").get());
+            problem = pushProblem(repository, expected, target);
+            if (problem != null) {
+                return result(expected, Outcome.SKIPPED, problem);
             }
 
             // Use the approved commit as the source even if another Git client advances the branch.
-            RefSpec spec = new RefSpec(expected.head() + ":" + target.ref());
-            Iterable<PushResult> responses = git.push().setRemote(target.remote()).setRefSpecs(spec).setForce(false)
-                    .setTimeout(60).setCredentialsProvider(new GitCredentials()).call();
-            return pushResult(repository, expected, target, responses, firstPush);
+            return pushCommit(git, repository, expected, expected.head(), target, firstPush);
         } catch (IOException | GitAPIException | RuntimeException error) {
             return result(expected, Outcome.FAILED, I.translate("Could not complete the push: {0}", GitSyncService.message(error)).get());
         }
+    }
+
+    static Result commitAndPush(RepositoryStatus expected, String message, String firstRemote) {
+        String text = message == null ? "" : message.strip();
+        if (text.isEmpty()) {
+            return result(expected, Outcome.SKIPPED, I.translate("Enter a commit message.").get());
+        }
+        boolean firstPush = !expected.upstream();
+        RemoteBranch target = target(expected, firstRemote);
+        try (Git git = Git.open(expected.path().toFile())) {
+            Repository repository = git.getRepository();
+            String problem = commitSnapshotProblem(repository, expected);
+            if (problem != null) {
+                return result(expected, Outcome.SKIPPED, problem);
+            }
+            if (expected.branch().isEmpty()) {
+                return result(expected, Outcome.SKIPPED, I.translate("Check out a branch before committing.").get());
+            }
+            problem = pushProblem(repository, expected, target);
+            if (problem != null) {
+                return result(expected, Outcome.SKIPPED, problem);
+            }
+
+            Status status = git.status().call();
+            Set<String> tracked = status.getUncommittedChanges();
+            Set<String> untracked = status.getUntracked();
+            if (tracked.isEmpty() && untracked.isEmpty()) {
+                return result(expected, Outcome.UP_TO_DATE, I.translate("There are no local changes to commit.").get());
+            }
+            if (!tracked.equals(expected.changedPaths()) || !untracked.equals(expected.untrackedPaths())) {
+                return result(expected, Outcome.SKIPPED,
+                        I.translate("The list of changed files changed. Review it and try again.").get());
+            }
+
+            RevCommit commit;
+            try {
+                // A single add of "." stages modifications, additions and deletions while
+                // respecting ignored files.
+                git.add().addFilepattern(".").call();
+                commit = git.commit().setMessage(text).setAllowEmpty(false).call();
+            } catch (GitAPIException | RuntimeException error) {
+                return result(expected, Outcome.FAILED,
+                        I.translate("Could not commit the changes: {0}", GitSyncService.message(error)).get());
+            }
+
+            try {
+                Result pushed = pushCommit(git, repository, expected, commit.name(), target, firstPush);
+                if (pushed.outcome() == Outcome.FAILED) {
+                    return result(expected, Outcome.FAILED,
+                            I.translate("Committed {0}. {1}", shortCommit(commit), pushed.detail()).get());
+                }
+                return result(expected, Outcome.PUSHED,
+                        I.translate("Committed {0} and pushed to {1}.", shortCommit(commit), target.displayName()).get());
+            } catch (IOException | GitAPIException | RuntimeException error) {
+                return result(expected, Outcome.FAILED, I.translate("Committed {0}. {1}", shortCommit(commit),
+                        I.translate("Could not complete the push: {0}", GitSyncService.message(error)).get()).get());
+            }
+        } catch (IOException | GitAPIException | RuntimeException error) {
+            return result(expected, Outcome.FAILED,
+                    I.translate("Could not commit the changes: {0}", GitSyncService.message(error)).get());
+        }
+    }
+
+    private static RemoteBranch target(RepositoryStatus expected, String firstRemote) {
+        return expected.upstream() ? expected.remoteBranch()
+                : new RemoteBranch(firstRemote, Constants.R_HEADS + expected.branch());
+    }
+
+    private static String pushProblem(Repository repository, RepositoryStatus expected, RemoteBranch target)
+            throws IOException {
+        if (expected.branch().isEmpty()) {
+            return I.translate("Check out a branch before pushing.").get();
+        }
+        if (!Objects.equals(expected.remoteBranch(), upstream(repository, expected.branch()))) {
+            return I.translate("The upstream changed. Review the current status and try again.").get();
+        }
+        if (target.remote() == null || target.remote().isBlank() || !canPushTo(repository, target.remote())) {
+            return I.translate("Configure a remote before pushing.").get();
+        }
+        return null;
+    }
+
+    private static Result pushCommit(Git git, Repository repository, RepositoryStatus expected, String commit,
+            RemoteBranch target, boolean firstPush) throws IOException, GitAPIException {
+        RefSpec spec = new RefSpec(commit + ":" + target.ref());
+        Iterable<PushResult> responses = git.push().setRemote(target.remote()).setRefSpecs(spec).setForce(false)
+                .setTimeout(60).setCredentialsProvider(new GitCredentials()).call();
+        return pushResult(repository, expected, target, responses, firstPush);
+    }
+
+    private static String shortCommit(RevCommit commit) {
+        return commit.name().substring(0, 7);
     }
 
     private static Result pushResult(Repository repository, RepositoryStatus expected, RemoteBranch target,
@@ -221,6 +306,19 @@ final class GitRepositoryActions {
             return I.translate("This repository has no commit at HEAD.").get();
         }
         if (!current.commit().equals(expected.head()) || !current.branch().equals(expected.branch())) {
+            return I.translate("HEAD changed. Review the current status and try again.").get();
+        }
+        return null;
+    }
+
+    /** A commit may start an unborn branch, so unlike the other writes it accepts a null HEAD. */
+    private static String commitSnapshotProblem(Repository repository, RepositoryStatus expected) throws IOException {
+        RepositoryState state = repository.getRepositoryState();
+        if (state != RepositoryState.SAFE) {
+            return I.translate("Finish the current Git operation ({0}) first.", state.name()).get();
+        }
+        Head current = head(repository);
+        if (!current.branch().equals(expected.branch()) || !Objects.equals(current.commit(), expected.head())) {
             return I.translate("HEAD changed. Review the current status and try again.").get();
         }
         return null;

@@ -63,9 +63,12 @@ final class GitRepositoryDetails extends JPanel implements Scrollable {
 
     private final ARXButton push;
 
+    private final ARXButton commitPush;
+
     private final ARXButton restore;
 
-    GitRepositoryDetails(Runnable onFetch, Runnable onPull, Runnable onPush, Runnable onRestore, Runnable onOpenFolder) {
+    GitRepositoryDetails(Runnable onFetch, Runnable onPull, Runnable onPush, Runnable onCommitPush, Runnable onRestore,
+            Runnable onOpenFolder) {
         super(new BorderLayout());
         setOpaque(false);
 
@@ -76,6 +79,8 @@ final class GitRepositoryDetails extends JPanel implements Scrollable {
                 ARXButton.Variant.PRIMARY, onPull).focusable(true);
         push = new ARXButton(I.translate("Push"), Icons.of("mdi:arrow-up", 14, Theme.ACCENT_DARK),
                 ARXButton.Variant.SECONDARY, onPush).focusable(true);
+        commitPush = new ARXButton(I.translate("Commit & push…"), Icons.of("mdi:check", 14, Theme.ACCENT_DARK),
+                ARXButton.Variant.SECONDARY, onCommitPush).focusable(true);
         restore = new ARXButton(I.translate("Restore to HEAD…"), null, ARXButton.Variant.DANGER, onRestore)
                 .focusable(true);
         ARXButton openFolder = new ARXButton(I.translate("Open folder"), Icons.folder(),
@@ -98,7 +103,7 @@ final class GitRepositoryDetails extends JPanel implements Scrollable {
         metrics.add(metric("Behind", behind));
         metrics.add(metric("Changes", changes));
 
-        ARXFlexPanel remoteActions = new ARXFlexPanel().gap(8).add(pull).add(fetch).add(push);
+        ARXFlexPanel remoteActions = new ARXFlexPanel().gap(8).add(pull).add(fetch).add(push).add(commitPush);
         ARXFlexPanel localActions = new ARXFlexPanel().gap(8).add(openFolder).add(restore);
 
         JPanel card = new ARXPanel(new MigLayout("insets 20, gap 0, fillx, wrap", "[grow,fill]"))
@@ -119,6 +124,7 @@ final class GitRepositoryDetails extends JPanel implements Scrollable {
         State state = State.of(repository);
         String problem = pullProblem(repository);
         String pushProblem = pushProblem(repository);
+        String commitPushProblem = commitPushProblem(repository);
         String restoreProblem = restoreProblem(repository);
         boolean idle = !syncing && !scanning;
 
@@ -147,6 +153,9 @@ final class GitRepositoryDetails extends JPanel implements Scrollable {
         pull.setToolTipText(problem == null ? I.translate("Update with a fast-forward pull.").get() : problem);
         push.setEnabled(idle && pushProblem == null);
         push.setToolTipText(pushProblem == null ? I.translate("Push committed changes to the remote.").get() : pushProblem);
+        commitPush.setEnabled(idle && commitPushProblem == null);
+        commitPush.setToolTipText(commitPushProblem == null
+                ? I.translate("Commit all local changes and push them to the remote.").get() : commitPushProblem);
         restore.setEnabled(idle && restoreProblem == null);
         restore.setToolTipText(restoreProblem == null ? I.translate("Discard tracked changes and restore files to HEAD.").get()
                 : restoreProblem);
@@ -186,6 +195,26 @@ final class GitRepositoryDetails extends JPanel implements Scrollable {
         if (problem != null) {
             return problem;
         }
+        return remoteProblem(repository);
+    }
+
+    static String commitPushProblem(RepositoryStatus repository) {
+        if (repository.error() != null) {
+            return repository.error();
+        }
+        if (!"SAFE".equals(repository.state())) {
+            return I.translate("Finish the current Git operation ({0}) first.", repository.state()).get();
+        }
+        if (repository.branch().isEmpty()) {
+            return I.translate("Check out a branch before committing.").get();
+        }
+        if (repository.clean()) {
+            return I.translate("There are no local changes to commit.").get();
+        }
+        return remoteProblem(repository);
+    }
+
+    private static String remoteProblem(RepositoryStatus repository) {
         if (repository.branch().isEmpty()) {
             return I.translate("Check out a branch before pushing.").get();
         }

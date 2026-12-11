@@ -72,17 +72,22 @@ public final class GitSyncService {
         }
     }
 
-    /** The current state of one repository, including the HEAD and tracked files shown for confirmation. */
+    /** The current state of one repository, including the HEAD and changed files shown for confirmation. */
     public record RepositoryStatus(Path path, String branch, String head, int ahead, int behind, Set<String> changedPaths,
-            int untracked, RemoteBranch remoteBranch, List<String> pushRemotes, boolean clean, boolean trackingKnown,
-            String state, String error) {
+            Set<String> untrackedPaths, RemoteBranch remoteBranch, List<String> pushRemotes, boolean clean,
+            boolean trackingKnown, String state, String error) {
         public RepositoryStatus {
             changedPaths = Set.copyOf(changedPaths);
+            untrackedPaths = Set.copyOf(untrackedPaths);
             pushRemotes = List.copyOf(pushRemotes);
         }
 
         public int modified() {
             return changedPaths.size();
+        }
+
+        public int untracked() {
+            return untrackedPaths.size();
         }
 
         public boolean upstream() {
@@ -319,11 +324,11 @@ public final class GitSyncService {
             }
             Status status = git.status().call();
             return new RepositoryStatus(directory, head.branch(), head.commit(), ahead, behind, status.getUncommittedChanges(),
-                    status.getUntracked().size(), upstream, GitRepositoryActions.pushRemotes(repository),
+                    status.getUntracked(), upstream, GitRepositoryActions.pushRemotes(repository),
                     status.isClean(), tracking != null, state, null);
         } catch (IOException | GitAPIException | RuntimeException error) {
-            return new RepositoryStatus(directory, "", null, 0, 0, Set.of(), 0, null, List.of(), false, false, "",
-                    message(error));
+            return new RepositoryStatus(directory, "", null, 0, 0, Set.of(), Set.of(), null, List.of(), false, false,
+                    "", message(error));
         }
     }
 
@@ -340,6 +345,11 @@ public final class GitSyncService {
     /** Pushes the confirmed commit without force. A first push sets the upstream on success. */
     public static Result push(RepositoryStatus expected, String firstRemote) {
         return runOne(() -> GitRepositoryActions.push(expected, firstRemote));
+    }
+
+    /** Commits the confirmed local changes and pushes the new commit without force. */
+    public static Result commitAndPush(RepositoryStatus expected, String message, String firstRemote) {
+        return runOne(() -> GitRepositoryActions.commitAndPush(expected, message, firstRemote));
     }
 
     /** Restores the confirmed tracked changes to HEAD without moving any branch. */
