@@ -19,6 +19,8 @@ import javax.swing.JPanel;
 import javax.swing.JTabbedPane;
 import javax.swing.Timer;
 import javax.swing.UIManager;
+
+import com.formdev.flatlaf.ui.FlatTabbedPaneUI;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 
@@ -65,6 +67,7 @@ public class ARXTabPanel extends JTabbedPane {
         Color themed = UIManager.getColor("TabbedPane.underlineColor");
         underline = themed == null ? Theme.ACCENT : new Color(themed.getRGB(), true);
         setTabPlacement(JTabbedPane.TOP);
+        installIndicatorUI();
 
         addChangeListener((ChangeListener) this::selectionChanged);
         addComponentListener(new ComponentAdapter() {
@@ -118,10 +121,6 @@ public class ARXTabPanel extends JTabbedPane {
         int bottom = bounds == null ? getHeight() : bounds.y + bounds.height;
         int y = bottom - UNDERLINE_HEIGHT;
         Graphics g = graphics.create();
-        // Cover FlatLaf's static selected-tab underline without changing the tab type (which would
-        // also draw card borders around the header).
-        g.setColor(getBackground());
-        g.fillRect(0, y - 3, getWidth(), UNDERLINE_HEIGHT + 5);
         g.setColor(underline);
         g.fillRoundRect((int) x, y, (int) width, UNDERLINE_HEIGHT, UNDERLINE_HEIGHT, UNDERLINE_HEIGHT);
         g.dispose();
@@ -189,6 +188,27 @@ public class ARXTabPanel extends JTabbedPane {
         repaint();
         if (progress >= 1d) {
             animator.stop();
+        }
+    }
+
+    @Override
+    public void updateUI() {
+        super.updateUI();
+        installIndicatorUI();
+    }
+
+    /** Suppresses FlatLaf's static underline; the animated one below replaces it. */
+    private void installIndicatorUI() {
+        if (getUI() instanceof FlatTabbedPaneUI && !(getUI() instanceof IndicatorTabbedPaneUI)) {
+            setUI(new IndicatorTabbedPaneUI());
+        }
+    }
+
+    private static final class IndicatorTabbedPaneUI extends FlatTabbedPaneUI {
+        @Override
+        protected void paintTabSelection(Graphics graphics, int tabPlacement, int x, int y, int width, int height,
+                int tabIndex) {
+            // Painted by ARXTabPanel.paint instead.
         }
     }
 
