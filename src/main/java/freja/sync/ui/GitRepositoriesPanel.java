@@ -389,14 +389,18 @@ final class GitRepositoriesPanel extends JPanel {
 
         private static final Border PADDING = BorderFactory.createEmptyBorder(6, 9, 6, 10);
 
-        private static final Border PLAIN = BorderFactory.createCompoundBorder(
-                BorderFactory.createMatteBorder(0, 0, 1, 0, Theme.BACKGROUND), BorderFactory.createEmptyBorder(6, 12, 6, 10));
+        private static final Border DIVIDER = BorderFactory.createMatteBorder(0, 0, 1, 0, Theme.BACKGROUND);
+
+        private static final Border PLAIN = BorderFactory.createCompoundBorder(DIVIDER,
+                BorderFactory.createEmptyBorder(6, 12, 6, 10));
 
         private static final Border SELECTED = BorderFactory.createCompoundBorder(
-                BorderFactory.createMatteBorder(0, 3, 1, 0, Theme.ACCENT_SOFT), PADDING);
+                BorderFactory.createCompoundBorder(BorderFactory.createMatteBorder(0, 3, 0, 0, Theme.ACCENT_SOFT),
+                        DIVIDER), PADDING);
 
         private static final Border FOCUSED = BorderFactory.createCompoundBorder(
-                BorderFactory.createMatteBorder(0, 3, 1, 0, Theme.ACCENT), PADDING);
+                BorderFactory.createCompoundBorder(BorderFactory.createMatteBorder(0, 3, 0, 0, Theme.ACCENT), DIVIDER),
+                PADDING);
 
         private final ARXLabel name = new ARXLabel().color(Theme.TEXT);
 

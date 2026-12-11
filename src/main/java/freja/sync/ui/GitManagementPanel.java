@@ -22,7 +22,6 @@ import javax.swing.DefaultListCellRenderer;
 import javax.swing.DefaultListModel;
 import javax.swing.JList;
 import javax.swing.JPanel;
-import javax.swing.JTabbedPane;
 import javax.swing.JTable;
 import javax.swing.ListSelectionModel;
 import javax.swing.SwingWorker;
@@ -38,13 +37,12 @@ import freja.sync.GitSyncService.Report;
 import freja.sync.GitSyncService.Result;
 import freja.sync.ui.GitRepositoriesPanel.Activity;
 import kiss.I;
-import kiss.Variable;
-import laevatain.ARXTextBinding;
 import laevatain.component.ARXButton;
 import laevatain.component.ARXLabel;
 import laevatain.component.ARXPanel;
 import laevatain.component.ARXScrollPane;
 import laevatain.component.ARXTable;
+import laevatain.component.ARXTabPanel;
 import laevatain.preference.Icons;
 import laevatain.preference.Theme;
 import net.miginfocom.swing.MigLayout;
@@ -56,7 +54,7 @@ public final class GitManagementPanel extends JPanel {
 
     private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("yyyy/MM/dd HH:mm").withZone(ZoneId.systemDefault());
 
-    private final JTabbedPane views = new JTabbedPane();
+    private final ARXTabPanel views = new ARXTabPanel();
 
     private final GitRepositoriesPanel repositories;
 
@@ -69,6 +67,8 @@ public final class GitManagementPanel extends JPanel {
     private final ARXLabel runSummary = new ARXLabel().font(Theme.font(Font.PLAIN, 12)).color(Theme.MUTED);
 
     private final JPanel historyPane = historyPane();
+
+    private final ARXLabel lastUpdated = new ARXLabel().font(Theme.font(Font.PLAIN, 12)).color(Theme.MUTED);
 
     private final ARXLabel activity = new ARXLabel().font(Theme.font(Font.PLAIN, 12)).color(Theme.MUTED);
 
@@ -133,6 +133,7 @@ public final class GitManagementPanel extends JPanel {
     }
 
     private JPanel toolbar() {
+        lastUpdated.putClientProperty("html.disable", Boolean.TRUE);
         activity.putClientProperty("html.disable", Boolean.TRUE);
         ARXButton reload = new ARXButton((String) null, Icons.foreground("mdi:refresh", 14),
                 ARXButton.Variant.SECONDARY, this::refresh).focusable(true);
@@ -140,18 +141,16 @@ public final class GitManagementPanel extends JPanel {
         reload.getAccessibleContext().setAccessibleName(I.translate("Reload").get());
         sync.setToolTipText(I.translate("Run a synchronization immediately."));
 
-        JPanel toolbar = new ARXPanel(new MigLayout("insets 0, gap 6 4, fillx", "[][][grow,fill]")).opaque(false);
+        JPanel toolbar = new ARXPanel(new MigLayout("insets 0, gap 6 4, fillx", "[][][][grow,fill]")).opaque(false);
         toolbar.add(reload);
         toolbar.add(sync);
+        toolbar.add(lastUpdated, "wmin 0");
         toolbar.add(activity, "alignx right, wmin 0, wmax 420");
         return toolbar;
     }
 
     private void addTab(String source, JPanel pane) {
-        Variable<String> caption = I.translate(source);
-        int index = views.getTabCount();
-        views.addTab(caption.get(), pane);
-        ARXTextBinding.onEDT(caption, text -> views.setTitleAt(index, text));
+        views.addTab(I.translate(source), pane);
     }
 
     /** Opens the same history tab reached from the Git management settings. */
@@ -222,6 +221,10 @@ public final class GitManagementPanel extends JPanel {
         String configured = GitSyncSettings.get().root.get();
         sync.setEnabled(!syncing && !working && configured != null && !configured.isBlank());
 
+        lastUpdated.setText(latest == null ? I.translate("Not run yet").get()
+                : I.translate("Last run: {0}", TIME.format(latest.startedAt())).get());
+        lastUpdated.setToolTipText(latest == null ? null : summary(latest));
+
         activity.setForeground(Theme.MUTED);
         if (syncing) {
             activity.setText(I.translate("Syncing…").get());
@@ -230,11 +233,8 @@ public final class GitManagementPanel extends JPanel {
             activity.setText(repositoryActivity.text());
             activity.setToolTipText(repositoryActivity.detail());
             activity.setForeground(repositoryActivity.failed() ? Theme.DANGER : Theme.TEXT);
-        } else if (latest != null) {
-            activity.setText(I.translate("Last run: {0}", TIME.format(latest.startedAt())).get());
-            activity.setToolTipText(summary(latest));
         } else {
-            activity.setText(I.translate("Not run yet").get());
+            activity.setText("");
             activity.setToolTipText((String) null);
         }
     }
