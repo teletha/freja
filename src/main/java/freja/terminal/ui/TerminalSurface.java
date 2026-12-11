@@ -294,6 +294,12 @@ final class TerminalSurface extends JPanel {
         return current != null && current.isRunning(command);
     }
 
+    /** Whether this shell wrote output within the given number of milliseconds. */
+    boolean active(long milliseconds) {
+        TerminalSession current = session;
+        return current != null && current.active(milliseconds);
+    }
+
     /** Queues a command which is sent once the shell reports that it is running. */
     void startProgram(String command) {
         if (command != null && !command.isBlank()) {

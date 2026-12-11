@@ -53,6 +53,9 @@ public final class ConsolePanel extends JPanel {
     /** How long a restored tab may take to report its opencode process before it is treated as gone. */
     private static final long LAUNCH_GRACE = 15_000;
 
+    /** How long after the last output a tab keeps its activity animation. */
+    private static final long ACTIVITY_GRACE = 1_500;
+
     private final ARXNavList tabList = new ARXNavList();
 
     private final JPanel host = new JPanel(new BorderLayout());
@@ -69,6 +72,11 @@ public final class ConsolePanel extends JPanel {
 
     /** Polls the shell's process tree so a tab can show that opencode is running. */
     private final Timer processPoll;
+
+    /** Animates the tab icon while opencode produces output. */
+    private final Timer activityAnimation;
+
+    private float activityPhase;
 
     /** Whether the saved tabs were already restored; restore waits until the activity is shown. */
     private boolean restored;
@@ -99,6 +107,8 @@ public final class ConsolePanel extends JPanel {
         split.setDividerLocation(WindowSettings.sidebarDivider());
         add(split, "grow, push");
         processPoll = new Timer(1000, event -> updateProcessBadges());
+        activityAnimation = new Timer(80, event -> animateActivity());
+        activityAnimation.setCoalesce(true);
         showEmptyState();
     }
 
@@ -120,12 +130,14 @@ public final class ConsolePanel extends JPanel {
             surface(active).setActive(true);
         }
         processPoll.start();
+        activityAnimation.start();
         updateProcessBadges();
     }
 
     /** Stops polling while another activity covers this pane; the shells keep running. */
     public void deactivate() {
         processPoll.stop();
+        activityAnimation.stop();
         if (active != null && active.surface != null) {
             active.surface.setActive(false);
         }
@@ -154,6 +166,7 @@ public final class ConsolePanel extends JPanel {
             tab.opencode = running;
             if (!running) {
                 tab.opencodeSession = null;
+                tab.busy = false;
             }
             updateTabAppearance(tab);
             changed = true;
@@ -192,13 +205,51 @@ public final class ConsolePanel extends JPanel {
             return;
         }
         if (tab.opencode) {
-            row.setIcon(Icons.of("mdi:code-tags", 16, Theme.ACCENT));
             row.setTitle(RUNNING_PROGRAM);
             row.setToolTipText(tab.directory + "  ·  " + RUNNING_PROGRAM);
         } else {
-            row.setIcon(Icons.of("mdi:console", 16, Theme.MUTED));
             row.setTitle(label(tab.directory));
             row.setToolTipText(tab.directory.toString());
+        }
+        updateTabIcon(tab);
+    }
+
+    /** Paints a moving activity dot while opencode is producing output. */
+    private void updateTabIcon(ConsoleTab tab) {
+        ARXNavList.Row row = tabList.row(tab.id);
+        if (row == null) {
+            return;
+        }
+        if (!tab.opencode) {
+            row.setIcon(Icons.of("mdi:console", 16, Theme.MUTED));
+        } else if (tab.busy) {
+            row.setIcon(new ConsoleActivityIcon(Icons.of("mdi:code-tags", 16, Theme.ACCENT), 16, activityPhase));
+        } else {
+            row.setIcon(Icons.of("mdi:code-tags", 16, Theme.ACCENT));
+        }
+    }
+
+    /** Advances the tab indicator while any opencode tab is writing output. */
+    private void animateActivity() {
+        boolean active = false;
+        for (ConsoleTab tab : tabs) {
+            boolean busy = tab.opencode && tab.surface != null && tab.surface.active(ACTIVITY_GRACE);
+            if (busy) {
+                active = true;
+            }
+            if (busy != tab.busy) {
+                tab.busy = busy;
+                updateTabIcon(tab);
+            }
+        }
+        if (!active) {
+            return;
+        }
+        activityPhase = (activityPhase + 0.08f) % 1f;
+        for (ConsoleTab tab : tabs) {
+            if (tab.busy) {
+                updateTabIcon(tab);
+            }
         }
     }
 
@@ -280,6 +331,7 @@ public final class ConsolePanel extends JPanel {
     /** Closes every shell; the returned futures complete when their processes exit. */
     public List<CompletableFuture<Void>> closeAll() {
         processPoll.stop();
+        activityAnimation.stop();
         for (ConsoleTab tab : List.copyOf(tabs)) {
             if (tab.surface != null) {
                 tab.surface.close();
@@ -493,6 +545,9 @@ public final class ConsolePanel extends JPanel {
 
         /** True while the process tree contains opencode. */
         private boolean opencode;
+
+        /** True while opencode is producing output, so the tab icon animates. */
+        private boolean busy;
 
         /** True for a restored tab which must start opencode the first time it is selected. */
         private boolean launchOpencode;
