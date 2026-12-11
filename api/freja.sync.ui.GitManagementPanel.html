@@ -19,10 +19,10 @@
 		<link href="https://cdn.jsdelivr.net/npm/ress@4.0.0/dist/ress.min.css" rel="stylesheet"/>
 		<link href="main.css" rel="stylesheet"/>
 	</head>
-	<body class="AB">
-		<header class="BB" date="2026-12-11">
-			<h1 class="W"><a href="index.html"><code>Freja</code></a></h1>
-			<nav class="s"><a href="api/main.html" id="API"><svg class="package">
+	<body class="LB">
+		<header class="n" date="2026-12-11">
+			<h1 class="N"><a href="index.html"><code>Freja</code></a></h1>
+			<nav class="T"><a href="api/main.html" id="API"><svg class="package">
 						<use href="main.svg#package"/>
 					</svg>
 				</a><a href="doc/changelog.html" id="Activity"><svg class="activity">
@@ -35,18 +35,18 @@
 						<use href="main.svg#github"/>
 					</svg>
 				</a></nav>
-			<div class="HB"><a aria-label="Change color scheme" id="theme"><svg class="sun">
+			<div class="o"><a aria-label="Change color scheme" id="theme"><svg class="sun">
 						<use href="main.svg#sun"/>
 					</svg><svg class="moon">
 						<use href="main.svg#moon"/>
 					</svg>
 				</a></div>
 		</header>
-		<nav class="J"></nav>
-		<article class="CB" id="Article">
-			<section class="P"><code class="LB">freja.sync.ui</code>
-				<h2 class="Class g"><code class="Q">GitManagementPanel</code></h2>
-				<div class="p">
+		<nav class="z"></nav>
+		<article class="r" id="Article">
+			<section class="S"><code class="p">freja.sync.ui</code>
+				<h2 class="Class J"><code class="O">GitManagementPanel</code></h2>
+				<div class="P">
 					<ul class="E G">
 						<li><code><a aria-label="javax.swing.JPanel 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/JPanel.html">JPanel</a></code></li>
 						<li><code><a aria-label="javax.swing.JComponent 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/JComponent.html">JComponent</a></code></li>
@@ -61,44 +61,44 @@
 						<li><code><a aria-label="java.io.Serializable 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/io/Serializable.html">Serializable</a></code></li>
 					</ul>
 				</div><span class="A"><p>The Git management activity: repository workspace and sync history.</p></span></section>
-			<section class="P" id="GitManagementPanel(java.lang.Runnable)">
-				<h2 class="h"><i class="PUBLIC"></i><code class="Q">GitManagementPanel</code><code class="t">(<code><a aria-label="java.lang.Runnable 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Runnable.html">Runnable</a></code><code class="parameterName">openSettings</code>)</code></h2>
-				<table class="Y">
-					<tr class="O">
+			<section class="S" id="GitManagementPanel(java.lang.Runnable)">
+				<h2 class="q"><i class="PUBLIC"></i><code class="O">GitManagementPanel</code><code class="L">(<code><a aria-label="java.lang.Runnable 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Runnable.html">Runnable</a></code><code class="parameterName">openSettings</code>)</code></h2>
+				<table class="y">
+					<tr class="w">
 						<td><code><a aria-label="java.lang.Runnable 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Runnable.html">Runnable</a></code><code class="parameterName">openSettings</code></td>
 						<td></td>
 					</tr>
 				</table>
 			</section>
-			<section class="P" id="showHistory()">
-				<h2 class="h"><i class="PUBLIC"></i><code class="Q">showHistory</code><code class="t">()</code><i class="r"><code>void</code></i></h2><span class="A"><p>Opens the same history tab reached from the Git management settings.</p></span></section>
-			<section class="P" id="scheduleInitialRefresh()">
-				<h2 class="h"><i class="PUBLIC"></i><code class="Q">scheduleInitialRefresh</code><code class="t">()</code><i class="r"><code>void</code></i></h2><span class="A"><p>Prepares the repository list and history shortly after the application starts.</p></span></section>
-			<section class="P" id="cancelInitialRefresh()">
-				<h2 class="h"><i class="PUBLIC"></i><code class="Q">cancelInitialRefresh</code><code class="t">()</code><i class="r"><code>void</code></i></h2>
+			<section class="S" id="showHistory()">
+				<h2 class="q"><i class="PUBLIC"></i><code class="O">showHistory</code><code class="L">()</code><i class="e"><code>void</code></i></h2><span class="A"><p>Opens the same history tab reached from the Git management settings.</p></span></section>
+			<section class="S" id="scheduleInitialRefresh()">
+				<h2 class="q"><i class="PUBLIC"></i><code class="O">scheduleInitialRefresh</code><code class="L">()</code><i class="e"><code>void</code></i></h2><span class="A"><p>Prepares the repository list and history shortly after the application starts.</p></span></section>
+			<section class="S" id="cancelInitialRefresh()">
+				<h2 class="q"><i class="PUBLIC"></i><code class="O">cancelInitialRefresh</code><code class="L">()</code><i class="e"><code>void</code></i></h2>
 			</section>
-			<section class="P" id="onShown()">
-				<h2 class="h"><i class="PUBLIC"></i><code class="Q">onShown</code><code class="t">()</code><i class="r"><code>void</code></i></h2><span class="A"><p>Reuses the initial load on the first visit and refreshes older results on later visits.</p></span></section>
-			<section class="P" id="refresh()">
-				<h2 class="h"><i class="PUBLIC"></i><code class="Q">refresh</code><code class="t">()</code><i class="r"><code>void</code></i></h2><span class="A"><p>Reloads the repository state and the structured log off the event dispatch thread.</p></span></section>
+			<section class="S" id="onShown()">
+				<h2 class="q"><i class="PUBLIC"></i><code class="O">onShown</code><code class="L">()</code><i class="e"><code>void</code></i></h2><span class="A"><p>Reuses the initial load on the first visit and refreshes older results on later visits.</p></span></section>
+			<section class="S" id="refresh()">
+				<h2 class="q"><i class="PUBLIC"></i><code class="O">refresh</code><code class="L">()</code><i class="e"><code>void</code></i></h2><span class="A"><p>Reloads the repository state and the structured log off the event dispatch thread.</p></span></section>
 		</article>
-		<aside class="z">
-			<div class="EB">
-				<h5 class="w">Constructors</h5>
+		<aside class="b">
+			<div class="Y">
+				<h5 class="K">Constructors</h5>
 				<ul>
-					<li class="L"><i class="PUBLIC"></i><code><a href="api/freja.sync.ui.GitManagementPanel.html#GitManagementPanel(java.lang.Runnable)">GitManagementPanel</a></code><code class="t">(<code><a aria-label="java.lang.Runnable 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Runnable.html">Runnable</a></code><code class="parameterName">openSettings</code>)</code></li>
+					<li class="a"><i class="PUBLIC"></i><code><a href="api/freja.sync.ui.GitManagementPanel.html#GitManagementPanel(java.lang.Runnable)">GitManagementPanel</a></code><code class="L">(<code><a aria-label="java.lang.Runnable 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Runnable.html">Runnable</a></code><code class="parameterName">openSettings</code>)</code></li>
 				</ul>
-				<h5 class="w">Methods</h5>
+				<h5 class="K">Methods</h5>
 				<ul>
-					<li class="L"><i class="PUBLIC"></i><code><a href="api/freja.sync.ui.GitManagementPanel.html#showHistory()">showHistory</a></code><code class="t">()</code><i class="R"><code>void</code></i></li>
-					<li class="L"><i class="PUBLIC"></i><code><a href="api/freja.sync.ui.GitManagementPanel.html#scheduleInitialRefresh()">scheduleInitialRefresh</a></code><code class="t">()</code><i class="R"><code>void</code></i></li>
-					<li class="L"><i class="PUBLIC"></i><code><a href="api/freja.sync.ui.GitManagementPanel.html#cancelInitialRefresh()">cancelInitialRefresh</a></code><code class="t">()</code><i class="R"><code>void</code></i></li>
-					<li class="L"><i class="PUBLIC"></i><code><a href="api/freja.sync.ui.GitManagementPanel.html#onShown()">onShown</a></code><code class="t">()</code><i class="R"><code>void</code></i></li>
-					<li class="L"><i class="PUBLIC"></i><code><a href="api/freja.sync.ui.GitManagementPanel.html#refresh()">refresh</a></code><code class="t">()</code><i class="R"><code>void</code></i></li>
+					<li class="a"><i class="PUBLIC"></i><code><a href="api/freja.sync.ui.GitManagementPanel.html#showHistory()">showHistory</a></code><code class="L">()</code><i class="Q"><code>void</code></i></li>
+					<li class="a"><i class="PUBLIC"></i><code><a href="api/freja.sync.ui.GitManagementPanel.html#scheduleInitialRefresh()">scheduleInitialRefresh</a></code><code class="L">()</code><i class="Q"><code>void</code></i></li>
+					<li class="a"><i class="PUBLIC"></i><code><a href="api/freja.sync.ui.GitManagementPanel.html#cancelInitialRefresh()">cancelInitialRefresh</a></code><code class="L">()</code><i class="Q"><code>void</code></i></li>
+					<li class="a"><i class="PUBLIC"></i><code><a href="api/freja.sync.ui.GitManagementPanel.html#onShown()">onShown</a></code><code class="L">()</code><i class="Q"><code>void</code></i></li>
+					<li class="a"><i class="PUBLIC"></i><code><a href="api/freja.sync.ui.GitManagementPanel.html#refresh()">refresh</a></code><code class="L">()</code><i class="Q"><code>void</code></i></li>
 				</ul>
 			</div>
 		</aside>
-		<footer class="DB">
+		<footer class="BB">
 			<p>Powered by <a href="https://github.com/teletha/evergarden" target="_">Evergarden</a></p>
 		</footer>
 	</body>
