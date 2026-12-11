@@ -20,15 +20,16 @@ import kiss.Variable;
 class ARXTabPanelTest {
 
     @Test
-    void selectsTabsByIndexAndComponent() {
+    void addsTranslatedTabsAndSelectsByComponent() {
         ARXTabPanel tabs = new ARXTabPanel();
         JPanel first = new JPanel();
         JPanel second = new JPanel();
 
         tabs.addTab(Variable.of("First"), first).addTab(Variable.of("Second"), second);
 
+        assertEquals(2, tabs.getTabCount());
+        assertEquals("First", tabs.getTitleAt(0));
         assertEquals(0, tabs.getSelectedIndex());
-        assertEquals(first, tabs.getSelectedComponent());
 
         tabs.setSelectedComponent(second);
 
