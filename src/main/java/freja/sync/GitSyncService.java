@@ -296,6 +296,24 @@ public final class GitSyncService {
         }
     }
 
+    /** Whether any repository below {@code root} still has conflicts waiting for a decision. */
+    public static boolean hasPendingDecisions(String root) {
+        if (root == null || root.isBlank()) {
+            return false;
+        }
+        try {
+            for (Path repository : discover(Path.of(root.trim()))) {
+                String id = GitSyncPending.get(repository);
+                if (id != null && GitSyncPending.load(repository, id) != null) {
+                    return true;
+                }
+            }
+        } catch (IOException | RuntimeException ignored) {
+            return false;
+        }
+        return false;
+    }
+
     /** Reads the current state of every direct repository below the folder. */
     public static List<RepositoryStatus> scan(Path root) throws IOException {
         if (root == null) {

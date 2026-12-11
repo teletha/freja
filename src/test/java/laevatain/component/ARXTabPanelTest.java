@@ -51,6 +51,15 @@ class ARXTabPanelTest {
     }
 
     @Test
+    void indicatorFollowsTheThemedUnderlineColor() {
+        ARXTabPanel tabs = new ARXTabPanel();
+        java.awt.Color themed = javax.swing.UIManager.getColor("TabbedPane.underlineColor");
+        java.awt.Color expected = themed == null
+                ? laevatain.preference.Theme.ACCENT : new java.awt.Color(themed.getRGB(), true);
+        assertEquals(expected.getRGB(), tabs.underlineColorForTest().getRGB());
+    }
+
+    @Test
     void addsTranslatedTabsAndSelectsByComponent() {
         ARXTabPanel tabs = new ARXTabPanel();
         JPanel first = new JPanel();

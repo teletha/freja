@@ -18,6 +18,7 @@ import java.awt.event.ComponentEvent;
 import javax.swing.JPanel;
 import javax.swing.JTabbedPane;
 import javax.swing.Timer;
+import javax.swing.UIManager;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 
@@ -58,9 +59,14 @@ public class ARXTabPanel extends JTabbedPane {
 
     private long started;
 
-    private Color underline = Theme.ACCENT;
+    private Color underline;
 
     public ARXTabPanel() {
+        Color themed = UIManager.getColor("TabbedPane.underlineColor");
+        underline = themed == null ? Theme.ACCENT : new Color(themed.getRGB(), true);
+        // FlatLaf draws a static underline for tabType 0. "card" maps to a type which paints no
+        // underline, leaving only the animated indicator below.
+        putClientProperty("JTabbedPane.tabType", "card");
         setTabPlacement(JTabbedPane.TOP);
 
         addChangeListener((ChangeListener) this::selectionChanged);
@@ -194,6 +200,10 @@ public class ARXTabPanel extends JTabbedPane {
 
     double indicatorWidth() {
         return width;
+    }
+
+    Color underlineColorForTest() {
+        return underline;
     }
 
     void tick() {

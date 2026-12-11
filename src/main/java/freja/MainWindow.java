@@ -480,6 +480,7 @@ public final class MainWindow extends JFrame {
         add(panes, "grow, push");
         add(activityBar(), "dock west, growy");
         consolePanel.onUnreadChanged(unread -> setActivityUnread("console", unread));
+        gitPanel.onUnreadChanged(unread -> setActivityUnread("git", unread));
         // The settings layer only stores an id; validity is decided here against the panes that
         // are actually registered, so adding a new activity needs no extra allow-list.
         String savedActivity = WindowSettings.activity();

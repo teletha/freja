@@ -16,6 +16,7 @@ import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.concurrent.ExecutionException;
+import java.util.function.Consumer;
 
 import javax.swing.BorderFactory;
 import javax.swing.DefaultListCellRenderer;
@@ -87,6 +88,11 @@ public final class GitManagementPanel extends JPanel {
 
     private Activity repositoryActivity;
 
+    private Consumer<Boolean> unreadListener = value -> {
+    };
+
+    private boolean unread;
+
     public GitManagementPanel(Runnable openSettings) {
         setLayout(new BorderLayout(0, 14));
         setBorder(BorderFactory.createEmptyBorder(18, 22, 16, 22));
@@ -103,6 +109,7 @@ public final class GitManagementPanel extends JPanel {
 
         showInitialState(configuredDirectory());
         runSummary.setText(I.translate("Waiting for the initial load…").get());
+        refreshUnread();
 
         GitSyncService.addListener(new GitSyncService.Listener() {
             @Override
@@ -122,6 +129,7 @@ public final class GitManagementPanel extends JPanel {
                 } else {
                     refresh();
                 }
+                refreshUnread();
                 if (report.conflicts() > 0) {
                     new laevatain.component.ARXToast(GitManagementPanel.this)
                             .show(laevatain.component.ARXToast.Severity.WARNING,
@@ -169,8 +177,27 @@ public final class GitManagementPanel extends JPanel {
         initialRefresh.stop();
     }
 
+    /** Receives whether Git conflicts are still waiting outside this activity. */
+    public void onUnreadChanged(Consumer<Boolean> listener) {
+        unreadListener = listener == null ? value -> {
+        } : listener;
+        unreadListener.accept(unread);
+    }
+
+    private void refreshUnread() {
+        boolean pending = GitSyncService.hasPendingDecisions(configuredDirectory());
+        if (pending != unread) {
+            unread = pending;
+            unreadListener.accept(unread);
+        }
+    }
+
     /** Reuses the initial load on the first visit and refreshes older results on later visits. */
     public void onShown() {
+        if (unread) {
+            unread = false;
+            unreadListener.accept(false);
+        }
         String directory = configuredDirectory();
         if (requestedDirectory == null) {
             showInitialState(directory);
