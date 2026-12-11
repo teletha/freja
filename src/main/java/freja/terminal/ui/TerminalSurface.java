@@ -500,8 +500,7 @@ final class TerminalSurface extends JPanel {
         ARXToast.Severity severity = severity(safeTitle, safeBody);
         // Terminal notices stay twice as long as the other toast defaults.
         int timeout = Math.max(0, settings.timeoutSeconds.get() * 2000);
-        boolean sessionMessage = "Session done".equals(safeBody) || "Permission needs input".equals(safeBody)
-                || "Input needs response".equals(safeBody) || severity == ARXToast.Severity.ERROR;
+        boolean sessionMessage = isSessionStatus(safeBody) || severity == ARXToast.Severity.ERROR;
         String lookupTitle = sessionMessage && title != null ? title.trim() : "";
         if (sessionMessage) {
             try {
@@ -528,13 +527,20 @@ final class TerminalSurface extends JPanel {
     private static boolean duplicateNotification(String title, String body) {
         long now = System.currentTimeMillis();
         RECENT_NOTIFICATIONS.entrySet().removeIf(entry -> now - entry.getValue() >= DUPLICATE_NOTIFICATION_WINDOW);
-        String key = title + '\n' + body;
+        // opencode TUIs without the session in their state fall back to a generic title, so the
+        // fixed status bodies identify the same completion across terminals.
+        String key = isSessionStatus(body) ? body : title + '\n' + body;
         Long delivered = RECENT_NOTIFICATIONS.get(key);
         if (delivered != null && now - delivered < DUPLICATE_NOTIFICATION_WINDOW) {
             return true;
         }
         RECENT_NOTIFICATIONS.put(key, now);
         return false;
+    }
+
+    private static boolean isSessionStatus(String body) {
+        return "Session done".equals(body) || "Permission needs input".equals(body)
+                || "Input needs response".equals(body);
     }
 
     /** Localizes the fixed status messages emitted by OpenCode's notification plugin. */
