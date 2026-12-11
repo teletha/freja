@@ -18,7 +18,9 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -90,6 +92,37 @@ class GhosttyTerminalTest {
             assertEquals("A", vt.frame().cells().getFirst().text());
             vt.scrollToBottom();
             assertEquals("C", vt.frame().cells().getFirst().text());
+        }
+    }
+
+    @Test
+    void reportsDesktopNotificationsAndWindowFocus() throws IOException {
+        ByteArrayOutputStream replies = new ByteArrayOutputStream();
+        List<String> notifications = new ArrayList<>();
+        try (GhosttyTerminal vt = new GhosttyTerminal(GhosttyNative.bindings(), new Size(40, 5, 9, 18),
+                replies::writeBytes, (title, body) -> notifications.add(title + "|" + body))) {
+            vt.write("\033]777;notify;Session done;Build finished\007".getBytes(UTF_8));
+            assertEquals(List.of("Session done|Build finished"), notifications);
+
+            vt.write("\033]9;Permission needs input\007".getBytes(UTF_8));
+            assertEquals("|Permission needs input", notifications.get(1));
+
+            vt.write("\033]9;4;1;50\007".getBytes(UTF_8));
+            vt.write("\033]9;9;C:\\temp\007".getBytes(UTF_8));
+            assertEquals(2, notifications.size());
+
+            vt.focus(false);
+            assertEquals("", replies.toString(UTF_8));
+
+            vt.write("\033[?1004h".getBytes(UTF_8));
+            assertEquals("\033[O", replies.toString(UTF_8));
+
+            vt.focus(true);
+            assertEquals("\033[O\033[I", replies.toString(UTF_8));
+
+            vt.write("\033[?1004l".getBytes(UTF_8));
+            vt.focus(false);
+            assertEquals("\033[O\033[I", replies.toString(UTF_8));
         }
     }
 

@@ -25,6 +25,7 @@ import java.lang.invoke.MethodType;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
 import freja.terminal.TerminalFrame.Cell;
@@ -46,8 +47,10 @@ final class GhosttyTerminal implements AutoCloseable {
     private static final int DEFAULT_CURSOR = 14;
     private static final int COLOR_PALETTE = 15;
     private static final int KITTY_IMAGE_STORAGE_LIMIT = 16;
+    private static final int DESKTOP_NOTIFICATION = 30;
     private static final int TERMINAL_MODE = 37;
     private static final short BRACKETED_PASTE = 2004;
+    private static final int FOCUS_MODE = 1004;
 
     private static final int RENDER_COLUMNS = 1;
     private static final int RENDER_ROWS = 2;
@@ -70,11 +73,14 @@ final class GhosttyTerminal implements AutoCloseable {
     private static final int UNDERLINE = 7 << 8;
 
     private static final int GRAPHEME_CAPACITY = 128;
+    private static final int NOTIFICATION_TEXT_LIMIT = 64 * 1024;
     private static final MethodHandle PTY_REPLY = replyHandle();
+    private static final MethodHandle DESKTOP_NOTIFICATION_CALLBACK = notificationHandle();
     private static final byte[] NO_MOUSE = new byte[0];
 
     private final GhosttyBindings api;
     private final Consumer<byte[]> replies;
+    private final BiConsumer<String, String> notifications;
     private final Arena arena = Arena.ofConfined();
     private final MemorySegment pointer = arena.allocate(ADDRESS);
     private final MemorySegment number = arena.allocate(JAVA_LONG);
@@ -91,6 +97,8 @@ final class GhosttyTerminal implements AutoCloseable {
     private final MemorySegment codepoints = arena.allocate(JAVA_INT, GRAPHEME_CAPACITY);
     private final MemorySegment graphemes = arena.allocate(24, 8);
     private final MemorySegment mode = arena.allocate(4, 2);
+    private final MemorySegment focusBytes = arena.allocate(8);
+    private final MemorySegment focusWritten = arena.allocate(JAVA_LONG);
 
     private MemorySegment terminal = NULL;
     private MemorySegment render = NULL;
@@ -98,11 +106,23 @@ final class GhosttyTerminal implements AutoCloseable {
     private MemorySegment cells = NULL;
     private MemorySegment encoder = NULL;
     private MemorySegment keyEvent = NULL;
+    private MemorySegment notificationStub;
     private Throwable replyFailure;
+    private Throwable notificationFailure;
+    private boolean focusKnown;
+    private boolean focusGained;
+    private boolean focusReporting;
 
     GhosttyTerminal(GhosttyBindings api, Size size, Consumer<byte[]> replies) {
+        this(api, size, replies, (title, body) -> {
+        });
+    }
+
+    GhosttyTerminal(GhosttyBindings api, Size size, Consumer<byte[]> replies,
+            BiConsumer<String, String> notifications) {
         this.api = api;
         this.replies = replies;
+        this.notifications = notifications;
         try {
             check("terminal_new", (int) api.terminalNew.invokeExact(NULL, pointer, (short) size.columns(), (short) size.rows()));
             terminal = pointer.get(ADDRESS, 0);
@@ -113,6 +133,12 @@ final class GhosttyTerminal implements AutoCloseable {
             keyEvent = create("key_event_new", api.keyEventNew);
             check("key_event_set_action", (int) api.keyEventAction.invokeExact(keyEvent, 1)); // press
             set(WRITE_PTY, GhosttyBindings.LINKER.upcallStub(PTY_REPLY.bindTo(this), GhosttyBindings.WRITE_PTY_CALLBACK, arena));
+            notificationStub = GhosttyBindings.LINKER.upcallStub(DESKTOP_NOTIFICATION_CALLBACK.bindTo(this),
+                    GhosttyBindings.DESKTOP_NOTIFICATION_CALLBACK, arena);
+            int desktopNotification = query(api.terminalSet, terminal, DESKTOP_NOTIFICATION, notificationStub);
+            if (desktopNotification != UNSUPPORTED) {
+                check("desktop_notification", desktopNotification);
+            }
             applyTheme();
             // This surface draws text only. Do not accept or store Kitty images.
             number.set(JAVA_LONG, 0, 0);
@@ -144,10 +170,52 @@ final class GhosttyTerminal implements AutoCloseable {
                 MemorySegment.copy(source, offset, vtBytes, 0, length);
                 api.terminalWrite.invokeExact(terminal, vtBytes, length);
                 checkReply();
+                refreshFocusReporting();
                 offset += (int) length;
             }
         } catch (Throwable e) {
             throw unchecked(e);
+        }
+    }
+
+    /**
+     * Reports a window focus change to the running program when it enabled focus tracking
+     * (DEC mode 1004). Programs use these reports to suppress notifications while visible.
+     */
+    void focus(boolean gained) {
+        try {
+            focusGained = gained;
+            focusKnown = true;
+            if (modeEnabled(FOCUS_MODE)) {
+                sendFocus();
+            }
+        } catch (Throwable e) {
+            throw unchecked(e);
+        }
+    }
+
+    /** Sends the current focus state once the program turns focus tracking on. */
+    private void refreshFocusReporting() {
+        try {
+            boolean reporting = modeEnabled(FOCUS_MODE);
+            if (reporting != focusReporting) {
+                focusReporting = reporting;
+                if (reporting && focusKnown) {
+                    sendFocus();
+                }
+            }
+        } catch (Throwable e) {
+            throw unchecked(e);
+        }
+    }
+
+    private void sendFocus() throws Throwable {
+        focusWritten.set(JAVA_LONG, 0, 0);
+        check("focus_encode", (int) api.focusEncode.invokeExact(focusGained ? 0 : 1, focusBytes,
+                focusBytes.byteSize(), focusWritten));
+        long written = focusWritten.get(JAVA_LONG, 0);
+        if (written > 0) {
+            replies.accept(focusBytes.asSlice(0, written).toArray(JAVA_BYTE));
         }
     }
 
@@ -504,10 +572,32 @@ final class GhosttyTerminal implements AutoCloseable {
         }
     }
 
+    private void notification(MemorySegment ignoredTerminal, MemorySegment ignoredUserdata, MemorySegment request) {
+        try {
+            MemorySegment notification = request.reinterpret(32);
+            notifications.accept(text(notification, 0), text(notification, 16));
+        } catch (Throwable e) {
+            // Copying the borrowed strings can fail; surface the error after the native call returns.
+            notificationFailure = e;
+        }
+    }
+
+    /** Copies one GhosttyString field out of a borrowed native struct. */
+    private static String text(MemorySegment struct, long offset) {
+        MemorySegment pointer = struct.get(ADDRESS, offset);
+        long length = struct.get(JAVA_LONG, offset + 8);
+        if (pointer.address() == 0 || length <= 0) {
+            return "";
+        }
+        return new String(pointer.reinterpret(Math.min(length, NOTIFICATION_TEXT_LIMIT)).toArray(JAVA_BYTE),
+                StandardCharsets.UTF_8);
+    }
+
     private void checkReply() {
-        if (replyFailure != null) {
-            Throwable error = replyFailure;
-            replyFailure = null;
+        Throwable error = notificationFailure != null ? notificationFailure : replyFailure;
+        notificationFailure = null;
+        replyFailure = null;
+        if (error != null) {
             throw unchecked(error);
         }
     }
@@ -516,6 +606,15 @@ final class GhosttyTerminal implements AutoCloseable {
         try {
             return MethodHandles.lookup().findVirtual(GhosttyTerminal.class, "reply", MethodType.methodType(void.class,
                     MemorySegment.class, MemorySegment.class, MemorySegment.class, long.class));
+        } catch (ReflectiveOperationException e) {
+            throw new ExceptionInInitializerError(e);
+        }
+    }
+
+    private static MethodHandle notificationHandle() {
+        try {
+            return MethodHandles.lookup().findVirtual(GhosttyTerminal.class, "notification",
+                    MethodType.methodType(void.class, MemorySegment.class, MemorySegment.class, MemorySegment.class));
         } catch (ReflectiveOperationException e) {
             throw new ExceptionInInitializerError(e);
         }

@@ -32,6 +32,7 @@ import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
 import com.pty4j.PtyProcess;
@@ -83,6 +84,9 @@ public final class TerminalSession implements AutoCloseable {
     private record Text(String text, boolean paste) implements Event {
     }
 
+    private record Focus(boolean gained) implements Event {
+    }
+
     private record Keystroke(Key key, boolean shift, boolean alt, boolean control) implements Event {
     }
 
@@ -124,6 +128,10 @@ public final class TerminalSession implements AutoCloseable {
     private volatile Consumer<Path> directoryListener = path -> {
     };
 
+    /** Receives desktop notification requests from the terminal (OSC 9 and OSC 777). */
+    private volatile BiConsumer<String, String> notificationListener = (title, body) -> {
+    };
+
     /** Incremental OSC parser state for {@link #scanDirectory}. */
     private final ByteArrayOutputStream command = new ByteArrayOutputStream();
 
@@ -153,6 +161,12 @@ public final class TerminalSession implements AutoCloseable {
     /** Receives each new working directory the shell reports, so a tab caption can follow it. */
     public void onDirectoryChange(Consumer<Path> listener) {
         directoryListener = listener == null ? path -> {
+        } : listener;
+    }
+
+    /** Receives notifications requested by programs in the terminal, e.g. OpenCode. */
+    public void onNotification(BiConsumer<String, String> listener) {
+        notificationListener = listener == null ? (title, body) -> {
         } : listener;
     }
 
@@ -213,6 +227,13 @@ public final class TerminalSession implements AutoCloseable {
     public void reloadTheme() {
         if (!closed.get() && (state() == State.STARTING || state() == State.RUNNING)) {
             events.add(Signal.THEME);
+        }
+    }
+
+    /** Reports whether the window hosting this terminal has focus. */
+    public void focus(boolean gained) {
+        if (!closed.get() && state() != State.EXITED && state() != State.FAILED) {
+            events.add(new Focus(gained));
         }
     }
 
@@ -279,7 +300,7 @@ public final class TerminalSession implements AutoCloseable {
                 return;
             }
             Size size = requestedSize.get();
-            try (GhosttyTerminal terminal = new GhosttyTerminal(bindings, size, this::send)) {
+            try (GhosttyTerminal terminal = new GhosttyTerminal(bindings, size, this::send, this::notification)) {
                 if (!closed.get()) {
                     PtyProcess shell = startShell(cwd, size);
                     shellPid = shell.pid();
@@ -384,6 +405,8 @@ public final class TerminalSession implements AutoCloseable {
                 terminal.scrollToBottom();
                 send(text.paste() ? terminal.paste(text.text()) : text.text().getBytes(StandardCharsets.UTF_8));
                 dirty = true;
+            } else if (event instanceof Focus focus) {
+                terminal.focus(focus.gained());
             } else if (event instanceof Keystroke key) {
                 terminal.scrollToBottom();
                 send(terminal.key(key.key(), key.shift(), key.alt(), key.control()));
@@ -445,6 +468,9 @@ public final class TerminalSession implements AutoCloseable {
         environment.putIfAbsent("TERM", "xterm-256color");
         environment.putIfAbsent("COLORTERM", "truecolor");
         environment.putIfAbsent("TERM_PROGRAM", "Freja");
+        // OpenTUI cannot recognize Freja as a notification-capable terminal on its own.
+        // OSC 777 is the urxvt protocol this terminal forwards to a Freja toast.
+        environment.putIfAbsent("OPENTUI_NOTIFICATION_PROTOCOL", "osc777");
         return environment;
     }
 
@@ -596,6 +622,16 @@ public final class TerminalSession implements AutoCloseable {
             return text.substring(1, text.length() - 1);
         }
         return text;
+    }
+
+    /** Forwards a notification requested by a program; the listener must not block the parser. */
+    private void notification(String title, String body) {
+        I.info("freja", "terminal notification received: " + title + " / " + body);
+        try {
+            notificationListener.accept(title, body);
+        } catch (RuntimeException e) {
+            I.warn("freja", e);
+        }
     }
 
     private void send(byte[] bytes) {

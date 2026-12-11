@@ -33,12 +33,6 @@ public class NotificationSettings extends Preferences {
             .description("Pixels between stacked notices.")
             .keywords("toast", "notification", "gap", "spacing", "pixels");
 
-    /** Highest opacity of a notice, in percent. */
-    public final IntPreference opacity = initialize(75).requireBetween(0, 100)
-            .label("Notice opacity")
-            .description("Background opacity of notices, in percent.")
-            .keywords("toast", "notification", "opacity", "transparent", "percent");
-
     /** The corner new toasts are pinned to. */
     public final Preference<ARXToast.Corner> corner = initialize(ARXToast.Corner.BOTTOM_RIGHT).label("Notification area")
             .description("The window or screen corner notices are pinned to.")
@@ -49,9 +43,19 @@ public class NotificationSettings extends Preferences {
             .description("Show notices in the app window, on the app's display or on the main display.")
             .keywords("toast", "notification", "location", "display", "screen", "monitor");
 
+    /** Whether programs such as OpenCode may raise a toast from the terminal. */
+    public final Preference<Boolean> terminal = initialize(true).label("Terminal notifications")
+            .description("Show a toast when a program in the terminal requests a desktop notification.")
+            .keywords("terminal", "notification", "toast", "opencode", "osc", "desktop");
+
+    /** Whether OpenCode should notify even while its terminal is focused. */
+    public final Preference<Boolean> always = initialize(true).label("Notify while focused")
+            .description("Allow OpenCode to raise terminal notifications even while its terminal is focused.")
+            .keywords("terminal", "notification", "focus", "always", "opencode");
+
     NotificationSettings() {
         title("Notifications");
-        description("Choose where notices appear and how long they stay.");
+        description("Choose where notices appear, how long they stay, and whether terminal programs may raise them.");
         applyToToast();
         observe().to(event -> applyToToast());
     }
@@ -71,7 +75,6 @@ public class NotificationSettings extends Preferences {
         ARXToast.setDefaultTimeout(timeoutSeconds.get() * 1000);
         ARXToast.setMaxToasts(max.get());
         ARXToast.setDefaultGap(gap.get());
-        ARXToast.setDefaultOpacity(opacity.get() / 100f);
         ARXToast.setDefaultDisplay(location.get());
     }
 }

@@ -12,7 +12,9 @@ package laevatain.component;
 import java.awt.Component;
 import java.awt.Cursor;
 import java.awt.Dimension;
+import java.awt.FontMetrics;
 import java.awt.Graphics;
+import java.awt.Insets;
 import java.awt.Rectangle;
 import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
@@ -109,6 +111,13 @@ public final class ARXWrapLabel extends JTextArea
     /** The wording as it was given. */
     public String source() {
         return getText();
+    }
+
+    /** Width needed to display the longest line without wrapping, including the border. */
+    public int unwrappedWidth() {
+        Insets insets = getInsets();
+        FontMetrics metrics = getFontMetrics(getFont());
+        return getText().lines().mapToInt(metrics::stringWidth).max().orElse(0) + insets.left + insets.right;
     }
 
     /**

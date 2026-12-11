@@ -12,6 +12,7 @@ package freja.terminal.ui;
 import java.awt.AlphaComposite;
 import java.awt.BorderLayout;
 import java.awt.Color;
+import java.awt.Component;
 import java.awt.Font;
 import java.awt.FontMetrics;
 import java.awt.Graphics;
@@ -22,6 +23,7 @@ import java.awt.Point;
 import java.awt.Rectangle;
 import java.awt.RenderingHints;
 import java.awt.Shape;
+import java.awt.Window;
 import java.awt.event.InputEvent;
 import java.awt.event.InputMethodEvent;
 import java.awt.event.KeyAdapter;
@@ -29,6 +31,9 @@ import java.awt.event.KeyEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseWheelEvent;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
+import java.awt.event.WindowFocusListener;
 import java.awt.font.TextHitInfo;
 import java.awt.geom.Area;
 import java.awt.image.BufferedImage;
@@ -41,6 +46,7 @@ import java.text.CharacterIterator;
 import java.util.List;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
@@ -49,14 +55,19 @@ import java.util.function.Consumer;
 import javax.swing.BorderFactory;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
+import javax.swing.JMenuItem;
 import javax.swing.JPanel;
+import javax.swing.JPopupMenu;
 import javax.swing.SwingUtilities;
 import javax.swing.Timer;
 
 import freja.setting.ConsoleSettings;
+import freja.setting.NotificationSettings;
 import freja.terminal.TerminalFrame;
 import freja.terminal.TerminalSession;
 import kiss.Disposable;
+import kiss.I;
+import laevatain.component.ARXToast;
 import laevatain.preference.Theme;
 
 /** One shell session with its terminal canvas, ready to embed in a window or a tab. */
@@ -84,6 +95,27 @@ final class TerminalSurface extends JPanel {
     private volatile Path workingDirectory;
     private volatile Consumer<Path> directoryListener = path -> {
     };
+    /** The window listening for focus changes, or null while this tab is detached. */
+    private Window focusWindow;
+    /** The last window which hosted this surface, kept as the toast owner after a tab switch. */
+    private Window hostWindow;
+    private final WindowFocusListener windowFocusListener = new WindowAdapter() {
+        @Override
+        public void windowGainedFocus(WindowEvent event) {
+            updateTerminalFocus();
+        }
+
+        @Override
+        public void windowLostFocus(WindowEvent event) {
+            updateTerminalFocus();
+        }
+    };
+    private boolean active = true;
+    private boolean attached;
+    private boolean windowFocused = true;
+    private Boolean terminalFocused;
+    /** Re-evaluates the focus report so OpenCode can be detected after it starts. */
+    private final Timer focusPoll = new Timer(1000, event -> updateTerminalFocus());
 
     TerminalSurface(Path directory) {
         this.directory = directory.toAbsolutePath().normalize();
@@ -118,6 +150,7 @@ final class TerminalSurface extends JPanel {
                 .to(ignored -> SwingUtilities.invokeLater(canvas::applyBackgroundPosition)));
         Theme.onChange(themeListener);
         startSession();
+        focusPoll.start();
     }
 
     /** The folder the shell was started in. */
@@ -130,6 +163,7 @@ final class TerminalSurface extends JPanel {
      * in the background; its latest frame is picked up when the tab is selected again.
      */
     void setActive(boolean active) {
+        this.active = active;
         if (active) {
             TerminalSession current = session;
             if (!closed && current != null) {
@@ -148,6 +182,68 @@ final class TerminalSurface extends JPanel {
             focusTerminal();
         } else {
             poll.stop();
+        }
+        updateTerminalFocus();
+    }
+
+    @Override
+    public void addNotify() {
+        super.addNotify();
+        Window window = SwingUtilities.getWindowAncestor(this);
+        if (window == null || window == focusWindow) {
+            return;
+        }
+        if (focusWindow != null) {
+            focusWindow.removeWindowFocusListener(windowFocusListener);
+        }
+        focusWindow = window;
+        hostWindow = window;
+        windowFocused = window.isFocused();
+        attached = true;
+        window.addWindowFocusListener(windowFocusListener);
+        terminalFocused = null;
+        updateTerminalFocus();
+    }
+
+    @Override
+    public void removeNotify() {
+        if (focusWindow != null) {
+            focusWindow.removeWindowFocusListener(windowFocusListener);
+            focusWindow = null;
+        }
+        attached = false;
+        terminalFocused = null;
+        updateTerminalFocus();
+        super.removeNotify();
+    }
+
+    /**
+     * Tells the running program whether this terminal is visible and focused. Programs such as
+     * OpenCode use it to decide whether a notification should interrupt the user.
+     */
+    private void updateTerminalFocus() {
+        boolean focused = active && attached && windowFocused;
+        TerminalSession current = session;
+        if (focused && NotificationSettings.get().always.get() && runsOpenCode(current)) {
+            // OpenCode suppresses its own notifications while the terminal reports focus.
+            // Report blur so its notification still reaches the Freja toast.
+            focused = false;
+        }
+        if (Objects.equals(terminalFocused, focused)) {
+            return;
+        }
+        I.info("freja", "terminal focus report: " + (focused ? "focused" : "blurred"));
+        terminalFocused = focused;
+        if (current != null) {
+            current.focus(focused);
+        }
+    }
+
+    private static boolean runsOpenCode(TerminalSession session) {
+        try {
+            return session != null && session.isRunning("opencode");
+        } catch (RuntimeException e) {
+            return false;
         }
     }
 
@@ -233,8 +329,11 @@ final class TerminalSurface extends JPanel {
         try {
             session = TerminalSession.open(directory, size);
             session.onDirectoryChange(this::directoryChanged);
+            session.onNotification(this::notification);
             sessionTerminations.add(session.termination());
             workingDirectory = directory;
+            terminalFocused = null;
+            updateTerminalFocus();
             SwingUtilities.invokeLater(() -> directoryListener.accept(directory));
             poll.start();
         } catch (RuntimeException error) {
@@ -323,6 +422,66 @@ final class TerminalSurface extends JPanel {
         }
     }
 
+    /** Shows a notification requested by a program in this terminal as a Freja toast. */
+    private void notification(String title, String body) {
+        SwingUtilities.invokeLater(() -> showNotification(title, body));
+    }
+
+    private void showNotification(String title, String body) {
+        if (closed || !NotificationSettings.get().terminal.get()) {
+            I.info("freja", "terminal notification skipped: disabled");
+            return;
+        }
+        String safeTitle = notificationText(title, 80);
+        String safeBody = notificationText(body, 240);
+        if (safeTitle.isEmpty() && safeBody.isEmpty()) {
+            I.info("freja", "terminal notification skipped: empty");
+            return;
+        }
+        Component owner = hostWindow != null ? SwingUtilities.getRootPane(hostWindow) : null;
+        if (owner == null) {
+            owner = SwingUtilities.getRootPane(this);
+        }
+        if (owner == null) {
+            I.info("freja", "terminal notification skipped: no root pane");
+            return;
+        }
+        ARXToast.Severity severity = severity(safeTitle, safeBody);
+        ARXToast toast = new ARXToast(owner);
+        if (safeBody.isEmpty()) {
+            toast.show(severity, safeTitle, "");
+        } else if (safeTitle.isEmpty()) {
+            toast.show(severity, safeBody);
+        } else {
+            toast.show(severity, safeTitle, safeBody);
+        }
+    }
+
+    /** Keeps notification text single-line and prevents it from being rendered as HTML. */
+    private static String notificationText(String text, int limit) {
+        if (text == null) {
+            return "";
+        }
+        String clean = text.replaceAll("[\\p{Cntrl}\\p{Cf}]", " ").replaceAll("\\s+", " ").trim();
+        // ARXToast renders a leading <html> as markup; keep terminal notifications plain text.
+        if (clean.regionMatches(true, 0, "<html>", 0, 6)) {
+            clean = "\u200B" + clean;
+        }
+        return clean.codePoints().limit(limit)
+                .collect(StringBuilder::new, StringBuilder::appendCodePoint, StringBuilder::append).toString();
+    }
+
+    private static ARXToast.Severity severity(String title, String body) {
+        String text = (title + " " + body).toLowerCase(Locale.ROOT);
+        if (text.contains("fail") || text.contains("error")) {
+            return ARXToast.Severity.ERROR;
+        }
+        if (text.contains("permission") || text.contains("needs input") || text.contains("needs response")) {
+            return ARXToast.Severity.WARNING;
+        }
+        return ARXToast.Severity.INFO;
+    }
+
     private void resizeSession() {
         if (session == null) return;
         int width = canvas.getWidth(), height = canvas.getHeight();
@@ -336,6 +495,13 @@ final class TerminalSurface extends JPanel {
         if (closed) return;
         closed = true;
         startupCommand = null;
+        focusPoll.stop();
+        if (focusWindow != null) {
+            focusWindow.removeWindowFocusListener(windowFocusListener);
+            focusWindow = null;
+        }
+        hostWindow = null;
+        attached = false;
         Theme.removeOnChange(themeListener);
         for (Disposable subscription : settingsSubscriptions) {
             subscription.dispose();
@@ -367,6 +533,8 @@ final class TerminalSurface extends JPanel {
         /** Fallback faces for glyphs such as Nerd Font icons which the primary face lacks. */
         private final Map<String, Font> fallbackFonts = new HashMap<>();
         private final InputMethodRequests inputRequests = new TerminalInputRequests();
+        /** Paste is also available from the right-click menu when the program does not track the pointer. */
+        private final JPopupMenu pasteMenu = new JPopupMenu();
         /** The IME preedit, drawn at the terminal cursor until it is committed. */
         private String composition = "";
         private TerminalFrame frame;
@@ -414,10 +582,19 @@ final class TerminalSurface extends JPanel {
                 @Override public void componentResized(java.awt.event.ComponentEvent event) { resizeSession(); }
             });
             addMouseWheelListener(this::wheel);
+            JMenuItem paste = new JMenuItem(I.translate("Paste").get());
+            paste.addActionListener(event -> pasteClipboard());
+            pasteMenu.add(paste);
             MouseAdapter mouse = new MouseAdapter() {
                 @Override
                 public void mousePressed(MouseEvent event) {
                     requestFocusInWindow();
+                    if (SwingUtilities.isRightMouseButton(event) && !pointerReported()) {
+                        pressedButton = TerminalSession.MouseButton.NONE;
+                        pasteMenu.show(TerminalCanvas.this, event.getX(), event.getY());
+                        event.consume();
+                        return;
+                    }
                     pressedButton = mouseButton(event);
                     reportMouse(event, pressedButton, TerminalSession.MouseAction.PRESS);
                 }
@@ -455,7 +632,7 @@ final class TerminalSurface extends JPanel {
                     TerminalSession current = session;
                     if (current == null) return;
                     boolean shift = event.isShiftDown(), alt = event.isAltDown(), control = event.isControlDown();
-                    if ((event.getKeyCode() == KeyEvent.VK_V && control && shift)
+                    if ((event.getKeyCode() == KeyEvent.VK_V && control && !alt)
                             || (event.getKeyCode() == KeyEvent.VK_INSERT && shift)) {
                         pasteClipboard();
                         event.consume();
@@ -495,6 +672,12 @@ final class TerminalSurface extends JPanel {
 
         private boolean altGraph(KeyEvent event) {
             return (event.getModifiersEx() & InputEvent.ALT_GRAPH_DOWN_MASK) != 0;
+        }
+
+        /** Whether the running program asked for pointer reports, in which case right-click belongs to it. */
+        private boolean pointerReported() {
+            TerminalFrame current = frame;
+            return current != null && (current.mouse().tracking() || current.mouse().x10());
         }
 
         /** Rebuilds the four faces from the console settings when the family or size changes. */

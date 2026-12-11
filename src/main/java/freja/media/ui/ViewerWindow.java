@@ -16,6 +16,7 @@ import static freja.action.FrejaActions.SHORTCUTS;
 import freja.AppIcon;
 
 import java.awt.AlphaComposite;
+import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
 import java.awt.Cursor;
@@ -65,9 +66,10 @@ import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.KeyStroke;
 import javax.swing.MenuSelectionManager;
-import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 import javax.swing.Timer;
+
+import com.formdev.flatlaf.util.UIScale;
 
 import freja.action.ActionCategory;
 import freja.action.ActionId;
@@ -80,6 +82,7 @@ import laevatain.action.ActionBindings;
 import laevatain.component.ARXFlexPanel;
 import laevatain.component.ARXLabel;
 import laevatain.component.ARXScrollPane;
+import laevatain.component.ARXWrapLabel;
 import laevatain.preference.Icons;
 import laevatain.preference.Theme;
 import laevatain.util.InspectorSupport;
@@ -104,6 +107,8 @@ public final class ViewerWindow extends JDialog implements ViewerHost {
     private static final long KEY_HOLD_DELAY_NANOS = 160_000_000L;
 
     private static final int MAX_QUEUED_STEPS = 4;
+
+    private static final int TOAST_MAX_WIDTH = 560;
 
     @FunctionalInterface
     public interface PhotoLoader {
@@ -145,23 +150,29 @@ public final class ViewerWindow extends JDialog implements ViewerHost {
 
     private final JButton slideshowStop = button(null, "スライドショー停止");
 
-    private final ARXLabel toast = new ARXLabel("", SwingConstants.CENTER) {
+    private final ARXWrapLabel toast = new ARXWrapLabel();
+
+    private final JPanel toastHost = new JPanel(new BorderLayout()) {
         @Override
         protected void paintComponent(Graphics graphics) {
-            if (!isVisible() || getText().isEmpty()) {
+            if (!toast.isVisible() || toast.getText().isEmpty()) {
                 return;
             }
             Graphics2D g = (Graphics2D) graphics.create();
             try {
                 g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                g.setColor(new Color(0, 0, 0, 175));
+                g.setColor(Color.BLACK);
                 g.fillRoundRect(0, 0, getWidth(), getHeight(), 18, 18);
                 g.setColor(new Color(255, 255, 255, 70));
                 g.drawRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 18, 18);
             } finally {
                 g.dispose();
             }
-            super.paintComponent(graphics);
+        }
+
+        @Override
+        public boolean contains(int x, int y) {
+            return false;
         }
     };
 
@@ -170,13 +181,6 @@ public final class ViewerWindow extends JDialog implements ViewerHost {
     private final ARXFlexPanel helpPanel = new ARXFlexPanel().vertical().gap(0).padding(24, 24, 12, 24);
 
     private JEditorPane helpText;
-
-    private final ARXFlexPanel toastHost = new ARXFlexPanel() {
-        @Override
-        public boolean contains(int x, int y) {
-            return false;
-        }
-    };
 
     private boolean helpVisible;
 
@@ -392,15 +396,10 @@ public final class ViewerWindow extends JDialog implements ViewerHost {
 
         toast.setForeground(Color.WHITE);
         toast.setFont(Theme.font(Font.BOLD, 22));
-        toast.setOpaque(false);
-        toast.setEnabled(false);
         toast.setVisible(false);
         toast.setBorder(BorderFactory.createEmptyBorder(10, 22, 10, 22));
         toastHost.setOpaque(false);
-        toastHost.gap(0);
-        toastHost.spacer();
         toastHost.add(toast);
-        toastHost.spacer();
 
         helpPanel.setOpaque(true);
         helpPanel.setBackground(Theme.VIEWER_PANEL);
@@ -1139,9 +1138,13 @@ public final class ViewerWindow extends JDialog implements ViewerHost {
             } else {
                 helpPanel.setBounds(0, 0, 0, 0);
             }
-            Dimension toastSize = toastHost.getPreferredSize();
-            toastHost.setBounds((width - toastSize.width) / 2, (height - toastSize.height) / 2, toastSize.width,
-                    toastSize.height);
+            if (toast.isVisible()) {
+                int available = Math.clamp(width - 40, 1, UIScale.scale(TOAST_MAX_WIDTH));
+                int toastWidth = Math.min(toast.unwrappedWidth(), available);
+                toast.setSize(toastWidth, toast.getHeight());
+                int toastHeight = toast.getPreferredSize().height;
+                toastHost.setBounds((width - toastWidth) / 2, (height - toastHeight) / 2, toastWidth, toastHeight);
+            }
         }
 
         @Override

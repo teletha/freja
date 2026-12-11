@@ -17,8 +17,10 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Locale;
 import java.util.Set;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.TimeUnit;
 import java.util.function.BooleanSupplier;
 import java.util.stream.Collectors;
@@ -70,6 +72,26 @@ class TerminalSessionTest {
             session.termination().get(5, TimeUnit.SECONDS);
             assertEquals(State.EXITED, session.state(), session.error());
             assertEquals(7, session.exitCode());
+        }
+    }
+
+    @Test
+    @Timeout(60)
+    @EnabledOnOs(OS.WINDOWS)
+    @EnabledIfSystemProperty(named = "freja.test.terminal", matches = "true")
+    void forwardsDesktopNotificationRequestsFromPrograms() throws Exception {
+        assumeTrue(GhosttyNative.supported());
+        Path script = directory.resolve("notify.ps1");
+        Files.writeString(script,
+                "[Console]::Write([char]27 + ']777;notify;OpenCode;Session done' + [char]7)\r\n");
+        List<String> notifications = new CopyOnWriteArrayList<>();
+        try (TerminalSession session = TerminalSession.open(directory, new Size(80, 24, 9, 18))) {
+            session.onNotification((title, body) -> notifications.add(title + "|" + body));
+            await(session, () -> session.state() == State.RUNNING);
+            command(session, "powershell.exe -NoProfile -ExecutionPolicy Bypass -File \""
+                    + script.toString().replace('\\', '/') + "\"");
+            await(session, () -> !notifications.isEmpty());
+            assertEquals(List.of("OpenCode|Session done"), notifications);
         }
     }
 

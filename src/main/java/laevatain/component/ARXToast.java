@@ -9,8 +9,11 @@
  */
 package laevatain.component;
 
+import java.awt.AlphaComposite;
+import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
+import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.FontMetrics;
@@ -19,10 +22,13 @@ import java.awt.Graphics2D;
 import java.awt.GraphicsConfiguration;
 import java.awt.GraphicsEnvironment;
 import java.awt.Insets;
-import java.awt.RenderingHints;
 import java.awt.Rectangle;
 import java.awt.Toolkit;
 import java.awt.Window;
+import java.awt.event.ComponentAdapter;
+import java.awt.event.ComponentEvent;
+import java.awt.geom.AffineTransform;
+import java.awt.geom.NoninvertibleTransformException;
 import java.awt.image.BufferedImage;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
@@ -30,7 +36,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 import javax.swing.Icon;
-import javax.swing.JButton;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JLayeredPane;
@@ -42,7 +47,8 @@ import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 import javax.swing.SwingWorker;
 import javax.swing.Timer;
-import javax.swing.UIManager;
+import javax.swing.plaf.basic.BasicHTML;
+import javax.swing.text.View;
 
 import com.formdev.flatlaf.FlatClientProperties;
 import com.formdev.flatlaf.util.UIScale;
@@ -151,16 +157,14 @@ public final class ARXToast {
     private static final int DEFAULT_MARGIN = 20;
 
     /** Smallest notice width, so short messages still read as a card. */
-    private static final int MIN_WIDTH = 190;
+    private static final int MIN_WIDTH = 240;
+
+    private static final int MAX_WIDTH = 420;
 
     /** Vertical gap between stacked notices, in pixels. */
     private static int defaultGap = 10;
 
-    /** Highest opacity a notice reaches while open, 0..1. */
-    private static float defaultOpacity = 0.75f;
-
-    /** The toast card colour; labels bake it behind their text so LCD AA can be used. */
-    private static final Color BACKGROUND = ThemedColor.of("ToolTip.background", new Color(40, 44, 52), 0.96f);
+    private static final Color BACKGROUND = ThemedColor.of("ToolTip.background", new Color(40, 44, 52));
 
     private static final Color FOREGROUND = ThemedColor.of("ToolTip.foreground", Color.WHITE);
 
@@ -213,7 +217,7 @@ public final class ARXToast {
 
     private JProgressBar manualProgressBar;
 
-    private JLabel manualStatus;
+    private ToastText manualStatus;
 
     private JLabel manualTitle;
 
@@ -237,8 +241,19 @@ public final class ARXToast {
         this.owner = owner;
         this.corner = corner == null ? defaultCorner : corner;
 
-        panel = new JPanel(new MigLayout("insets 12 14, gap 10, fillx", "[grow,fill]"));
+        panel = new ToastPanel();
         panel.setOpaque(false);
+        panel.addComponentListener(new ComponentAdapter() {
+            private int height;
+
+            @Override
+            public void componentResized(ComponentEvent event) {
+                if (height != panel.getHeight()) {
+                    height = panel.getHeight();
+                    reflow();
+                }
+            }
+        });
         layer = buildLayer(owner);
     }
 
@@ -256,7 +271,6 @@ public final class ARXToast {
                 .bounds(this::bounds)
                 .background(BACKGROUND)
                 .round(10)
-                .maximumOpacity(defaultOpacity)
                 .shadow(ARXLayer.Shadow.NONE)
                 .backdrop(null)
                 .blocking(false)
@@ -284,16 +298,6 @@ public final class ARXToast {
     /** Sets the vertical gap between stacked notices. */
     public static void setDefaultGap(int pixels) {
         defaultGap = Math.max(0, pixels);
-    }
-
-    /** Sets the highest opacity a notice reaches while open. */
-    public static void setDefaultOpacity(float value) {
-        defaultOpacity = Math.max(0f, Math.min(1f, value));
-        for (ARXToast toast : VISIBLE) {
-            if (toast.layer != null) {
-                toast.layer.maximumOpacity(defaultOpacity);
-            }
-        }
     }
 
     /** Default corner for toasts created without an explicit one. */
@@ -351,10 +355,10 @@ public final class ARXToast {
         clearContent();
         JPanel panel = content();
         if (title != null && !title.isBlank()) {
-            panel.add(caption(title), "wrap");
+            panel.add(caption(title), "wmin 0, wrap");
         }
         if (icon != null) {
-            panel.add(new JLabel(icon), "split 2, aligny top");
+            panel.add(new JLabel(icon), "split 2, aligny top, shrinkx 0");
         }
         panel.add(detail(message == null ? "" : message), icon == null ? "wrap" : "growx, wrap");
         open(timeout);
@@ -374,9 +378,9 @@ public final class ARXToast {
         clearContent();
         JPanel panel = content();
         if (title != null && !title.isBlank()) {
-            panel.add(caption(title, severity.color()), "wrap");
+            panel.add(caption(title, severity.color()), "wmin 0, wrap");
         }
-        panel.add(new JLabel(severity.icon()), "split 2, aligny top");
+        panel.add(new JLabel(severity.icon()), "split 2, aligny top, shrinkx 0");
         panel.add(detail(message == null ? "" : message), "growx, wrap");
         open(timeout);
     }
@@ -386,32 +390,25 @@ public final class ARXToast {
         showProgress(title, null);
     }
 
-    /** Shows a progress toast whose close button cancels the running task. */
+    /** Shows a progress toast with a button that cancels the running task. */
     public void showProgress(String title, Runnable onCancel) {
         clearContent();
         JPanel panel = content();
         manualPercent = percentLabel();
         manualStatus = detail("準備中…");
-        JLabel titleLabel = caption(title == null ? "処理中" : title);
-        manualTitle = titleLabel;
+        manualTitle = caption(title == null ? "処理中" : title);
         if (onCancel == null) {
-            panel.add(titleLabel, "split 2, growx");
-            panel.add(manualPercent, "right, wrap");
+            panel.add(manualTitle, "split 2, growx, wmin 0");
+            panel.add(manualPercent, "right, aligny center, shrinkx 0, wrap");
         } else {
-            panel.add(titleLabel, "split 3, growx");
-            panel.add(manualPercent, "right");
-            JButton cancel = new JButton("×");
-            cancel.setToolTipText("処理をキャンセル");
-            cancel.setBorderPainted(false);
-            cancel.setContentAreaFilled(false);
-            cancel.setFocusPainted(false);
-            cancel.setForeground(FOREGROUND);
-            cancel.addActionListener(event -> {
-                cancel.setEnabled(false);
+            panel.add(manualTitle, "split 3, growx, wmin 0");
+            panel.add(manualPercent, "right, aligny center, shrinkx 0");
+            ARXButton cancel = cancelButton(() -> {
                 manualStatus.setText("キャンセル中…");
+                reposition();
                 onCancel.run();
             });
-            panel.add(cancel, "right, wrap");
+            panel.add(cancel, "right, aligny top, shrinkx 0, wrap");
         }
         manualProgressBar = progressBar();
         manualProgressBar.setIndeterminate(true);
@@ -423,7 +420,8 @@ public final class ARXToast {
     /** Changes the title of a manual progress toast as the task moves through its phases. */
     public void updateProgressTitle(String title) {
         if (manualTitle != null) {
-            manualTitle.setText(title == null ? "" : title);
+            manualTitle.setText(titleText(title));
+            reposition();
         }
     }
 
@@ -441,7 +439,7 @@ public final class ARXToast {
             manualPercent.setText("");
         }
         manualStatus.setText(status == null ? "" : status);
-        layer.relayout();
+        reposition();
     }
 
     /** Completes a manually controlled progress toast and dismisses it after existing notice timeouts. */
@@ -460,7 +458,7 @@ public final class ARXToast {
             manualStatus.setText("失敗: " + (error.getMessage() == null ? "操作に失敗しました" : error.getMessage()));
             closeSoon(3000);
         }
-        layer.relayout();
+        reposition();
         manualProgressBar = null;
         manualStatus = null;
         manualPercent = null;
@@ -481,13 +479,24 @@ public final class ARXToast {
 
     /** A right-aligned percentage which does not change the card width as it grows. */
     private static JLabel percentLabel() {
-        JLabel label = sharpLabel("", Theme.font(Font.PLAIN, 12));
+        JLabel label = new JLabel("");
+        label.setFont(Theme.font(Font.PLAIN, 12));
         label.setForeground(FOREGROUND);
         label.setHorizontalAlignment(SwingConstants.RIGHT);
         FontMetrics metrics = label.getFontMetrics(label.getFont());
         label.setPreferredSize(new Dimension(metrics.stringWidth("100%") + UIScale.scale(3),
-                label.getPreferredSize().height));
+                metrics.getHeight()));
         return label;
+    }
+
+    private static ARXButton cancelButton(Runnable action) {
+        ARXButton button = new ARXButton((String) null, Icons.foreground("mdi:close", 16), ARXButton.Variant.DANGER, action)
+                .focusable(true).opaque(false).tooltip("処理をキャンセル");
+        button.getAccessibleContext().setAccessibleName(I.translate("Cancel").get());
+        button.addActionListener(event -> button.setEnabled(false));
+        button.addPropertyChangeListener("enabled", event -> button.setCursor(button.isEnabled()
+                ? Cursor.getPredefinedCursor(Cursor.HAND_CURSOR) : Cursor.getDefaultCursor()));
+        return button;
     }
 
     /** Shows progress for a worker, with a cancel button and automatic completion feedback. */
@@ -498,24 +507,19 @@ public final class ARXToast {
         this.worker = worker;
         clearContent();
         JPanel panel = content();
-        JLabel status = detail("準備中…");
+        ToastText status = detail("準備中…");
         JLabel percent = percentLabel();
-        panel.add(caption(title == null ? "処理中" : title), "split 3, growx");
-        panel.add(percent, "right");
+        panel.add(caption(title == null ? "処理中" : title), "split 3, growx, wmin 0");
+        panel.add(percent, "right, aligny center, shrinkx 0");
 
-        JButton cancel = new JButton("×");
-        cancel.setToolTipText("処理をキャンセル");
-        cancel.setBorderPainted(false);
-        cancel.setContentAreaFilled(false);
-        cancel.setFocusPainted(false);
-        cancel.setForeground(FOREGROUND);
-        cancel.addActionListener(event -> {
+        ARXButton cancel = cancelButton(() -> {
             worker.cancel(true);
             percent.setText("");
             status.setText("キャンセルしました");
+            reposition();
             closeSoon(700);
         });
-        panel.add(cancel, "right, wrap");
+        panel.add(cancel, "right, aligny top, shrinkx 0, wrap");
 
         JProgressBar bar = progressBar();
         bar.setIndeterminate(true);
@@ -558,6 +562,7 @@ public final class ARXToast {
                                     percent.setText("");
                                     status.setText("失敗: " + error.getMessage());
                                     cancel.setEnabled(false);
+                                    reposition();
                                     closeSoon(2000);
                                     return;
                                 }
@@ -565,6 +570,7 @@ public final class ARXToast {
                                 percent.setText("");
                                 status.setText("失敗しました");
                                 cancel.setEnabled(false);
+                                reposition();
                                 closeSoon(2000);
                                 return;
                             }
@@ -574,6 +580,7 @@ public final class ARXToast {
                             status.setText("完了しました");
                         }
                         cancel.setEnabled(false);
+                        reposition();
                         closeSoon(1400);
                     }
                 }
@@ -638,76 +645,153 @@ public final class ARXToast {
     }
 
     private JLabel caption(String text) {
-        return sharpLabel(text, Theme.font(Font.BOLD, 13));
+        return caption(text, FOREGROUND);
     }
 
     private JLabel caption(String text, Color color) {
-        JLabel label = caption(text);
+        JLabel label = new JLabel();
+        label.putClientProperty("html.disable", Boolean.TRUE);
+        label.setText(titleText(text));
+        label.setFont(Theme.font(Font.BOLD, 13));
         label.setForeground(color);
         return label;
     }
 
-    private JLabel detail(String text) {
-        return sharpLabel(text, Theme.font(Font.PLAIN, 13));
+    private static String titleText(String text) {
+        return text == null ? "" : text.replaceAll("\\R", " ");
     }
 
-    private static JLabel sharpLabel(String text, Font font) {
-        JLabel label = new JLabel(text) {
-            @Override
-            protected void paintComponent(Graphics graphics) {
-                int width = getWidth();
-                int height = getHeight();
-                if (width <= 0 || height <= 0) {
-                    return;
-                }
-                // The toast layer is translucent, so painting here would force grayscale AA.
-                // Instead, draw the text onto an opaque card at device resolution and fade that
-                // card with the toast.
-                float scale = UIScale.getUserScaleFactor();
-                int scaledWidth = Math.max(1, Math.round(width * scale));
-                int scaledHeight = Math.max(1, Math.round(height * scale));
-                BufferedImage card = new BufferedImage(scaledWidth, scaledHeight, BufferedImage.TYPE_INT_ARGB);
-                Graphics2D text = card.createGraphics();
-                try {
-                    text.scale(scale, scale);
-                    text.setRenderingHint(RenderingHints.KEY_ANTIALIASING,
-                            RenderingHints.VALUE_ANTIALIAS_ON);
-                    text.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING,
-                            RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
-                    text.setRenderingHint(RenderingHints.KEY_FRACTIONALMETRICS,
-                            RenderingHints.VALUE_FRACTIONALMETRICS_OFF);
-                    String value = getText();
-                    if (value != null && value.regionMatches(true, 0, "<html", 0, 5)) {
-                        // Let the label lay out any HTML the caller supplied.
-                        super.paintComponent(text);
-                    } else {
-                        // Use the same drawString path as the drag card so both read identically.
-                        text.setFont(getFont());
-                        text.setColor(getForeground());
-                        FontMetrics metrics = text.getFontMetrics();
-                        String drawn = value == null ? "" : value;
-                        int x = switch (getHorizontalAlignment()) {
-                        case SwingConstants.CENTER -> (width - metrics.stringWidth(drawn)) / 2;
-                        case SwingConstants.RIGHT -> width - metrics.stringWidth(drawn);
-                        default -> 0;
-                        };
-                        int baseline = (height - metrics.getHeight()) / 2 + metrics.getAscent();
-                        text.drawString(drawn, x, baseline);
-                    }
-                } finally {
-                    text.dispose();
-                }
-                Graphics2D out = (Graphics2D) graphics.create();
-                try {
-                    out.drawImage(card, 0, 0, width, height, null);
-                } finally {
-                    out.dispose();
+    private ToastText detail(String text) {
+        return new ToastText(text, Theme.font(Font.PLAIN, 13), FOREGROUND);
+    }
+
+    private final class ToastPanel extends JPanel {
+
+        ToastPanel() {
+            super(new MigLayout("insets 12 14, gap 10, fillx", "[grow,fill]"));
+        }
+
+        @Override
+        protected boolean isPaintingOrigin() {
+            return screen;
+        }
+
+        @Override
+        protected void paintChildren(Graphics graphics) {
+            if (!screen || !(graphics instanceof Graphics2D target)
+                    || !AlphaComposite.SrcOver.equals(target.getComposite())) {
+                super.paintChildren(graphics);
+                return;
+            }
+
+            // The screen window's translucent surface cannot render LCD text directly. Back only
+            // the inset content with opaque RGB pixels so the rounded corners stay transparent.
+            Rectangle area = new Rectangle(0, 0, -1, -1);
+            for (Component child : getComponents()) {
+                Rectangle bounds = child.getBounds();
+                if (child.isVisible() && !bounds.isEmpty()) {
+                    area.add(bounds);
                 }
             }
-        };
-        label.setFont(font);
-        label.setForeground(FOREGROUND);
-        return label;
+            Rectangle clip = target.getClipBounds();
+            if (clip != null) {
+                area = area.intersection(clip);
+            }
+            if (area.isEmpty()) {
+                return;
+            }
+
+            AffineTransform toDevice = target.getTransform();
+            Rectangle pixels = toDevice.createTransformedShape(area).getBounds();
+            AffineTransform toPanel;
+            try {
+                toPanel = toDevice.createInverse();
+            } catch (NoninvertibleTransformException e) {
+                super.paintChildren(graphics);
+                return;
+            }
+            toPanel.translate(pixels.x, pixels.y);
+
+            BufferedImage backing = new BufferedImage(pixels.width, pixels.height, BufferedImage.TYPE_INT_RGB);
+            Graphics2D content = backing.createGraphics();
+            try {
+                content.setColor(BACKGROUND);
+                content.fillRect(0, 0, pixels.width, pixels.height);
+                content.setRenderingHints(target.getRenderingHints());
+                content.translate(-pixels.x, -pixels.y);
+                content.transform(toDevice);
+                content.clip(area);
+                super.paintChildren(content);
+            } finally {
+                content.dispose();
+            }
+            // Cancel the target transform so these device pixels are copied without resampling.
+            target.drawImage(backing, toPanel, this);
+        }
+    }
+
+    /** Wraps plain text and retains the Swing label renderer for callers that supply HTML. */
+    private static final class ToastText extends JPanel {
+
+        private JComponent label;
+
+        private int htmlWidth;
+
+        ToastText(String text, Font font, Color color) {
+            super(new BorderLayout());
+            setOpaque(false);
+            setFont(font);
+            setForeground(color);
+            setText(text);
+        }
+
+        void setText(String text) {
+            if (BasicHTML.isHTMLString(text)) {
+                if (!(label instanceof JLabel)) {
+                    replaceLabel(new JLabel());
+                }
+                ((JLabel) label).setText(text);
+                htmlWidth = label.getPreferredSize().width;
+            } else {
+                if (!(label instanceof ARXWrapLabel)) {
+                    replaceLabel(new ARXWrapLabel());
+                }
+                ((ARXWrapLabel) label).setText(text);
+            }
+        }
+
+        private void replaceLabel(JComponent next) {
+            removeAll();
+            label = next;
+            label.setFont(getFont());
+            label.setForeground(getForeground());
+            add(label);
+        }
+
+        @Override
+        public Dimension getPreferredSize() {
+            Dimension size = super.getPreferredSize();
+            size.width = label instanceof ARXWrapLabel plain ? plain.unwrappedWidth() : htmlWidth;
+            return size;
+        }
+
+        @Override
+        public Dimension getMinimumSize() {
+            return new Dimension(0, getPreferredSize().height);
+        }
+
+        @Override
+        public boolean contains(int x, int y) {
+            return false;
+        }
+
+        @Override
+        public void doLayout() {
+            super.doLayout();
+            if (label.getClientProperty(BasicHTML.propertyKey) instanceof View html) {
+                html.setSize(label.getWidth(), label.getHeight());
+            }
+        }
     }
 
     private void open(int autoClose) {
@@ -815,34 +899,49 @@ public final class ARXToast {
     private void reposition() {
         if (screen && screenWindow != null) {
             screenWindow.setBounds(screenRectangle());
-        } else {
-            layer.relayout();
         }
+        layer.relayout();
+        layoutContent();
     }
 
-    /** The panel size with the minimum card width applied. */
-    private Dimension contentSize() {
-        Dimension preferred = content().getPreferredSize();
-        return new Dimension(Math.max(preferred.width, UIScale.scale(MIN_WIDTH)), preferred.height);
+    /** Assigns each row its available width before measuring the wrapped text height. */
+    private Dimension contentSize(int availableWidth) {
+        int limit = Math.clamp(availableWidth, 1, UIScale.scale(MAX_WIDTH));
+        int width = Math.min(limit, Math.max(panel.getPreferredSize().width, UIScale.scale(MIN_WIDTH)));
+        panel.setSize(width, panel.getHeight());
+        layoutContent();
+        panel.invalidate();
+        return new Dimension(width, panel.getPreferredSize().height);
+    }
+
+    private void layoutContent() {
+        panel.doLayout();
+        for (Component child : panel.getComponents()) {
+            if (child instanceof ToastText text) {
+                text.doLayout();
+            }
+        }
     }
 
     /** Computes the panel rectangle from the chosen corner and the toasts already stacked there. */
     private Rectangle bounds() {
+        if (screen) {
+            // The surrounding window has already been sized for the wrapped content.
+            Dimension size = screenWindow == null ? panel.getSize() : screenWindow.getSize();
+            return new Rectangle(0, 0, size.width, size.height);
+        }
         JRootPane root = SwingUtilities.getRootPane(owner);
-        if (!screen && root == null) {
+        if (root == null) {
             return null;
         }
-        JLayeredPane pane = screenWindow == null ? root.getLayeredPane() : screenWindow.getLayeredPane();
-        Dimension preferred = contentSize();
+        JLayeredPane pane = root.getLayeredPane();
+        int horizontalMargin = horizontalMargin(pane.getWidth());
+        Dimension preferred = contentSize(pane.getWidth() - 2 * horizontalMargin);
         int width = preferred.width;
         int height = preferred.height;
-        if (screen) {
-            // The surrounding JWindow is already at the screen corner and fits the panel exactly.
-            return new Rectangle(0, 0, width, height);
-        }
         int offset = stackOffset;
         int x = corner == Corner.TOP_LEFT || corner == Corner.BOTTOM_LEFT
-                ? margin : pane.getWidth() - width - margin;
+                ? horizontalMargin : pane.getWidth() - width - horizontalMargin;
         int y = corner == Corner.TOP_LEFT || corner == Corner.TOP_RIGHT
                 ? margin + offset : pane.getHeight() - height - margin - offset;
         return new Rectangle(x, Math.max(0, y), width, height);
@@ -874,9 +973,7 @@ public final class ARXToast {
         screenWindow = new JWindow(parent);
         screenWindow.setAlwaysOnTop(true);
         screenWindow.setFocusableWindowState(false);
-        // Like JavaFX's Popup, the window itself is fully transparent; only the layer's rounded
-        // panel paints. SharpLabel forces antialiasing explicitly because Swing disables LCD text
-        // rendering on translucent native windows.
+        // Leave the window transparent outside the layer's rounded card.
         screenWindow.setBackground(new Color(0, 0, 0, 0));
         JRootPane root = screenWindow.getRootPane();
         root.setOpaque(false);
@@ -895,16 +992,22 @@ public final class ARXToast {
         GraphicsConfiguration configuration = graphicsConfiguration();
         Rectangle screen = configuration.getBounds();
         Insets insets = Toolkit.getDefaultToolkit().getScreenInsets(configuration);
-        Dimension preferred = contentSize();
+        int availableWidth = screen.width - insets.left - insets.right;
+        int horizontalMargin = horizontalMargin(availableWidth);
+        Dimension preferred = contentSize(availableWidth - 2 * horizontalMargin);
         int width = preferred.width;
         int height = preferred.height;
         int offset = stackOffset;
         int x = corner == Corner.TOP_LEFT || corner == Corner.BOTTOM_LEFT
-                ? screen.x + insets.left + margin : screen.x + screen.width - insets.right - width - margin;
+                ? screen.x + insets.left + horizontalMargin : screen.x + screen.width - insets.right - width - horizontalMargin;
         int y = corner == Corner.TOP_LEFT || corner == Corner.TOP_RIGHT
                 ? screen.y + insets.top + margin + offset
                 : screen.y + screen.height - insets.bottom - height - margin - offset;
         return new Rectangle(Math.max(screen.x, x), Math.max(screen.y, y), width, height);
+    }
+
+    private int horizontalMargin(int availableWidth) {
+        return Math.min(margin, Math.max(0, availableWidth / 4));
     }
 
     private GraphicsConfiguration graphicsConfiguration() {
