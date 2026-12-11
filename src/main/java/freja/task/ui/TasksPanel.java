@@ -52,7 +52,7 @@ public final class TasksPanel extends JPanel {
 
     private final Map<Task<?>, TaskRow> rows = new HashMap<>();
 
-    private final JPanel list = new ARXPanel(new MigLayout("insets 12 14, gap 8 0, wrap 1", "[grow,fill]"));
+    private final JPanel list = new ARXPanel(new MigLayout("insets 6 10, gap 4 0, wrap 1", "[grow,fill]"));
 
     private final ARXLabel counts = new ARXLabel().font(Theme.font(Font.PLAIN, 11)).color(Theme.MUTED);
 
@@ -65,7 +65,7 @@ public final class TasksPanel extends JPanel {
         super(new BorderLayout());
         setBackground(Theme.BACKGROUND);
 
-        ARXFlexPanel header = new ARXFlexPanel().horizontal().gap(10).padding(11, 14, 10, 14);
+        ARXFlexPanel header = new ARXFlexPanel().horizontal().gap(8).padding(8, 12, 7, 12);
         header.setOpaque(true);
         header.background(Theme.SIDEBAR);
         header.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Theme.BORDER));
@@ -144,7 +144,7 @@ public final class TasksPanel extends JPanel {
     }
 
     private static JPanel emptyState() {
-        ARXPanel panel = new ARXPanel(new MigLayout("insets 48 20, gap 8 0, wrap 1, align center center", "[grow,fill]"));
+        ARXPanel panel = new ARXPanel(new MigLayout("insets 32 20, gap 6 0, wrap 1, align center center", "[grow,fill]"));
         panel.setOpaque(false);
         ARXLabel glyph = new ARXLabel(Icons.of("mdi:clock", 28, Theme.FAINT));
         glyph.setHorizontalAlignment(SwingConstants.CENTER);
@@ -167,17 +167,17 @@ public final class TasksPanel extends JPanel {
 
         private final ARXLabel title = new ARXLabel();
 
-        private final ARXLabel detail = new ARXLabel().font(Theme.font(Font.PLAIN, 11)).color(Theme.MUTED);
+        private final ARXLabel detail = new ARXLabel().font(Theme.font(Font.PLAIN, 10)).color(Theme.MUTED);
 
-        private final ARXLabel percent = new ARXLabel().font(Theme.font(Font.BOLD, 12));
+        private final ARXLabel percent = new ARXLabel().font(Theme.font(Font.BOLD, 11));
 
-        private final ARXLabel elapsed = new ARXLabel().font(Theme.font(Font.PLAIN, 11)).color(Theme.FAINT);
+        private final ARXLabel elapsed = new ARXLabel().font(Theme.font(Font.PLAIN, 10)).color(Theme.FAINT);
 
         private final ARXButton cancel;
 
         private final JProgressBar bar = bar();
 
-        private final JPanel children = new ARXPanel(new MigLayout("insets 0, gap 4 0, wrap 1", "[grow,fill]"));
+        private final JPanel children = new ARXPanel(new MigLayout("insets 0, gap 2 0, wrap 1", "[grow,fill]"));
 
         private boolean childrenAttached;
 
@@ -190,15 +190,15 @@ public final class TasksPanel extends JPanel {
         TaskRow(Task<?> owner, boolean container) {
             this.task = owner;
             this.group = container;
-            setLayout(new MigLayout("insets 9 12 9 14, gap 2 10, wrap 2", "[20px][grow,fill]"));
+            setLayout(new MigLayout("insets 5 8 5 9, gap 1 8, wrap 2", "[16px][grow,fill]"));
             setOpaque(false);
-            this.cancel = new ARXButton((String) null, Icons.foreground("mdi:close", 14),
+            this.cancel = new ARXButton((String) null, Icons.foreground("mdi:close", 12),
                     ARXButton.Variant.DANGER, () -> this.task.cancel());
             cancel.setToolTipText(I.translate("Cancel").get());
 
             add(icon, "spany 3, aligny top");
             ARXFlexPanel head = new ARXFlexPanel().horizontal().gap(8);
-            title.setFont(Theme.font(group ? Font.BOLD : Font.PLAIN, 12));
+            title.setFont(Theme.font(group ? Font.BOLD : Font.PLAIN, 11));
             head.add(title, "growx, pushx");
             head.add(percent);
             head.add(elapsed);
@@ -220,11 +220,11 @@ public final class TasksPanel extends JPanel {
             if (!childrenAttached) {
                 children.setBorder(BorderFactory.createCompoundBorder(
                         BorderFactory.createMatteBorder(1, 0, 0, 0, Theme.BORDER),
-                        BorderFactory.createEmptyBorder(8, 0, 0, 0)));
+                        BorderFactory.createEmptyBorder(4, 0, 0, 0)));
                 add(children, "growx, span 2");
                 childrenAttached = true;
             }
-            children.add(child, "growx, gapleft 16px");
+            children.add(child, "growx, gapleft 10px");
             children.revalidate();
         }
 
@@ -238,13 +238,9 @@ public final class TasksPanel extends JPanel {
             Graphics2D g = (Graphics2D) graphics.create();
             try {
                 g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                int arc = UIScale.scale(10);
+                int arc = UIScale.scale(7);
                 g.setColor(group ? Theme.ACCENT_SOFT : Theme.SURFACE);
                 g.fillRoundRect(0, 0, getWidth(), getHeight(), arc, arc);
-                g.setColor(group ? accent : faded(accent, 210));
-                int rail = UIScale.scale(group ? 4 : 3);
-                int inset = UIScale.scale(8);
-                g.fillRoundRect(0, inset, rail, Math.max(1, getHeight() - inset * 2), rail, rail);
             } finally {
                 g.dispose();
             }
@@ -282,11 +278,11 @@ public final class TasksPanel extends JPanel {
 
         private static Icon iconFor(TaskState state) {
             return switch (state) {
-            case PENDING -> Icons.of("mdi:clock", 16, Theme.MUTED);
-            case RUNNING, CANCELLING -> Icons.of("mdi:refresh", 16, Theme.ACCENT);
-            case SUCCEEDED -> Icons.of("mdi:check", 16, Theme.ACCENT);
-            case FAILED -> Icons.of("mdi:alert-circle", 16, Theme.DANGER);
-            case CANCELLED -> Icons.of("mdi:close", 16, Theme.MUTED);
+            case PENDING -> Icons.of("mdi:clock", 14, Theme.MUTED);
+            case RUNNING, CANCELLING -> Icons.of("mdi:refresh", 14, Theme.ACCENT);
+            case SUCCEEDED -> Icons.of("mdi:check", 14, Theme.ACCENT);
+            case FAILED -> Icons.of("mdi:alert-circle", 14, Theme.DANGER);
+            case CANCELLED -> Icons.of("mdi:close", 14, Theme.MUTED);
             };
         }
 
@@ -297,16 +293,12 @@ public final class TasksPanel extends JPanel {
             progress.setBackground(Theme.HOVER);
             progress.setForeground(Theme.ACCENT);
             progress.putClientProperty(FlatClientProperties.STYLE, "arc: 999");
-            progress.setPreferredSize(new java.awt.Dimension(0, UIScale.scale(6)));
+            progress.setPreferredSize(new java.awt.Dimension(0, UIScale.scale(4)));
             return progress;
         }
 
-        private static Color faded(Color color, int alpha) {
-            return new Color(color.getRed(), color.getGreen(), color.getBlue(), alpha);
-        }
-
         private static String shorten(String text) {
-            return text.length() <= 140 ? text : text.substring(0, 137) + "…";
+            return text.length() <= 100 ? text : text.substring(0, 97) + "…";
         }
 
         private static String format(Duration duration) {
