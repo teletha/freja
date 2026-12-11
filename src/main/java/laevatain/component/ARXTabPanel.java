@@ -73,7 +73,7 @@ public class ARXTabPanel extends JTabbedPane {
                 repaint();
             }
         });
-        animator.setRepeats(false);
+        animator.setRepeats(true);
     }
 
     /** Adds a tab whose caption follows {@code title} when the language changes. */
