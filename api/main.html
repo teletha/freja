@@ -19,10 +19,10 @@
 		<link href="https://cdn.jsdelivr.net/npm/ress@4.0.0/dist/ress.min.css" rel="stylesheet"/>
 		<link href="main.css" rel="stylesheet"/>
 	</head>
-	<body class="m">
-		<header class="X" date="2026-12-11">
-			<h1 class="Y"><a href="index.html"><code>Freja</code></a></h1>
-			<nav class="Z"><a href="api/main.html" id="API"><svg class="package">
+	<body class="KB">
+		<header class="T" date="2026-12-11">
+			<h1 class="U"><a href="index.html"><code>Freja</code></a></h1>
+			<nav class="V"><a href="api/main.html" id="API"><svg class="package">
 						<use href="main.svg#package"/>
 					</svg>
 				</a><a href="doc/changelog.html" id="Activity"><svg class="activity">
@@ -35,16 +35,16 @@
 						<use href="main.svg#github"/>
 					</svg>
 				</a></nav>
-			<div class="a"><a aria-label="Change color scheme" id="theme"><svg class="sun">
+			<div class="W"><a aria-label="Change color scheme" id="theme"><svg class="sun">
 						<use href="main.svg#sun"/>
 					</svg><svg class="moon">
 						<use href="main.svg#moon"/>
 					</svg>
 				</a></div>
 		</header>
-		<nav class="T"></nav>
-		<article class="n" id="Article">
-			<div class="W">
+		<nav class="k"></nav>
+		<article class="y" id="Article">
+			<div class="EB">
 				<section class="A">
 					<h2>Freja API Overview</h2>
 					<p>This page provides a concise overview of the available APIs, including their purpose, key functionalities, and usage patterns. It serves as a starting point for developers to understand how to integrate and interact with the system effectively.</p>
@@ -54,6 +54,11 @@
 							<tr>
 								<td><code><a href="api/laevatain.action.ActionDefinition.html">ActionDefinition</a></code></td>
 								<td>Metadata supplied by the application for each action it registers.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.task.TaskContext.html">TaskContext</a></code></td>
+								<td>The handle a running task receives. Reporting progress through this context is thread safe;
+notifications are coalesced and delivered to the event dispatch thread.</td>
 							</tr>
 							<tr>
 								<td><code><a href="api/laevatain.api.SizeHelper.html">SizeHelper</a></code></td>
@@ -168,6 +173,18 @@ history and persistence as ordinary folders.</td>
 								<td>Application-defined context in which a shortcut can be active.</td>
 							</tr>
 							<tr>
+								<td><code><a href="api/laevatain.task.Task.Subscription.html">Task.Subscription</a></code></td>
+								<td>A listener registration which can be released when a view disappears.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.task.Task.VoidBody.html">Task.VoidBody</a></code></td>
+								<td>The work of a task without a result value.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.task.Task.Body.html">Task.Body</a></code></td>
+								<td>The work performed by a task.</td>
+							</tr>
+							<tr>
 								<td><code><a href="api/laevatain.preference.Labeled.html">Labeled</a></code></td>
 								<td>An enum whose constants carry an English caption for display. UI components pass that caption to
 I.translate(...), so the visible wording follows the active language instead of exposing
@@ -260,6 +277,22 @@ application.</td>
 								<td>Keeps one live text subscription for a component. Rebinding disposes the previous observer, so a
 component can switch sources - for example when its language changes - without leaking or being
 written by two translations at once.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.task.Task.html">Task</a></code></td>
+								<td>A cancellable unit of background work with a title, a progress value and a small lifecycle.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.task.VirtualThreadPool.html">VirtualThreadPool</a></code></td>
+								<td>Runs Tasks on virtual threads with a bounded number of concurrent leaf tasks.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.task.TaskGroup.html">TaskGroup</a></code></td>
+								<td>A task which owns a set of child tasks and displays their combined progress as one row.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.task.TaskRegistry.html">TaskRegistry</a></code></td>
+								<td>The shared collection of submitted tasks which backs the progress view and status badges.</td>
 							</tr>
 							<tr>
 								<td><code><a href="api/laevatain.composite.ARXSettingsPane.html">ARXSettingsPane</a></code></td>
@@ -634,6 +667,10 @@ tagged with them, e.g. 【旅行】(２０２４) 写真 yields 旅行 and 2024.
 								<td>The main application window.</td>
 							</tr>
 							<tr>
+								<td><code><a href="api/freja.task.ui.TasksPanel.html">TasksPanel</a></code></td>
+								<td>A live list of every submitted task, opened from the activity bar.</td>
+							</tr>
+							<tr>
 								<td><code><a href="api/freja.Freja.html">Freja</a></code></td>
 								<td>The application entry point.</td>
 							</tr>
@@ -796,6 +833,10 @@ below the archive and all reads of the original bytes go through #read(Photo).</
 						<h4>🛠️ Enum</h4>
 						<table>
 							<tr>
+								<td><code><a href="api/laevatain.task.TaskState.html">TaskState</a></code></td>
+								<td>The lifecycle of a Task.</td>
+							</tr>
+							<tr>
 								<td><code><a href="api/laevatain.component.ARXToast.Severity.html">ARXToast.Severity</a></code></td>
 								<td>The kind of notice; chooses its icon, accent colour and default title.</td>
 							</tr>
@@ -942,6 +983,10 @@ variants for small sizes and HiDPI screens instead of shrinking a single 128px b
 							<tr>
 								<td><code><a href="api/laevatain.util.Language.Supported.html">Language.Supported</a></code></td>
 								<td>A language the interface can be shown in.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/laevatain.task.TaskProgress.html">TaskProgress</a></code></td>
+								<td>A progress snapshot: done units of total, plus a human readable status.</td>
 							</tr>
 							<tr>
 								<td><code><a href="api/laevatain.composite.ARXSettingsPane.Text.html">ARXSettingsPane.Text</a></code></td>
@@ -1119,8 +1164,8 @@ asked for it, so ordinary shells keep their text selection behaviour.</td>
 				</section>
 			</div>
 		</article>
-		<aside class="o"></aside>
-		<footer class="d">
+		<aside class="w"></aside>
+		<footer class="J">
 			<p>Powered by <a href="https://github.com/teletha/evergarden" target="_">Evergarden</a></p>
 		</footer>
 	</body>

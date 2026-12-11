@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8"/>
+		<meta content="width=device-width, initial-scale=1" name="viewport"/>
+		<meta content="Explains how to use Freja and its API. " name="description"/>
+		<link href="https://cdn.jsdelivr.net" rel="preconnect"/>
+		<link href="https://fonts.googleapis.com" rel="preconnect"/>
+		<link crossorigin="null" href="https://fonts.gstatic.com" rel="preconnect"/>
+		<link as="style" fetchpriority="high" href="https://fonts.googleapis.com/css2?display=swap&amp;family=Inter" rel="preload"/>
+		<link href="https://fonts.googleapis.com/css2?display=swap&amp;family=Inter" media="print" onload="this.media=&apos;all&apos;" rel="stylesheet"/>
+		<link as="style" fetchpriority="high" href="https://fonts.googleapis.com/css2?display=swap&amp;family=Material+Icons" rel="preload"/>
+		<link href="https://fonts.googleapis.com/css2?display=swap&amp;family=Material+Icons" media="print" onload="this.media=&apos;all&apos;" rel="stylesheet"/>
+		<link as="style" fetchpriority="high" href="https://fonts.googleapis.com/css2?display=swap&amp;family=Vollkorn" rel="preload"/>
+		<link href="https://fonts.googleapis.com/css2?display=swap&amp;family=Vollkorn" media="print" onload="this.media=&apos;all&apos;" rel="stylesheet"/>
+		<title>Freja API</title>
+		<base href="../"/>
+		<script src="mimic.js" type="module"></script>
+		<link href="https://cdn.jsdelivr.net/npm/ress@4.0.0/dist/ress.min.css" rel="stylesheet"/>
+		<link href="main.css" rel="stylesheet"/>
+	</head>
+	<body class="KB">
+		<header class="T" date="2026-12-11">
+			<h1 class="U"><a href="index.html"><code>Freja</code></a></h1>
+			<nav class="V"><a href="api/main.html" id="API"><svg class="package">
+						<use href="main.svg#package"/>
+					</svg>
+				</a><a href="doc/changelog.html" id="Activity"><svg class="activity">
+						<use href="main.svg#activity"/>
+					</svg>
+				</a><a href="https://github.com/teletha/freja/discussions" id="Community" target="_blank"><svg class="user">
+						<use href="main.svg#user"/>
+					</svg>
+				</a><a href="https://github.com/teletha/freja" id="Repository" target="_blank"><svg class="github">
+						<use href="main.svg#github"/>
+					</svg>
+				</a></nav>
+			<div class="W"><a aria-label="Change color scheme" id="theme"><svg class="sun">
+						<use href="main.svg#sun"/>
+					</svg><svg class="moon">
+						<use href="main.svg#moon"/>
+					</svg>
+				</a></div>
+		</header>
+		<nav class="k"></nav>
+		<article class="y" id="Article">
+			<section class="EB"><code class="L">laevatain.task</code>
+				<h2 class="Enum o"><code class="FB">TaskState</code></h2>
+				<div class="h">
+					<ul class="E G">
+						<li><code><a aria-label="java.lang.Enum 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Enum.html">Enum</a><code class="parameters"><code><a aria-label="laevatain.task.TaskState" href="api/laevatain.task.TaskState.html">TaskState</a></code></code></code></li>
+					</ul>
+					<ul class="E H">
+						<li><code><a aria-label="java.lang.Comparable 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Comparable.html">Comparable</a><code class="parameters"><code><a aria-label="laevatain.task.TaskState" href="api/laevatain.task.TaskState.html">TaskState</a></code></code></code></li>
+						<li><code><a aria-label="java.lang.constant.Constable 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/constant/Constable.html">Constable</a></code></li>
+						<li><code><a aria-label="java.io.Serializable 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/io/Serializable.html">Serializable</a></code></li>
+					</ul>
+				</div><span class="A"><p>The lifecycle of a <code><a aria-label="laevatain.task.Task" href="api/laevatain.task.Task.html">Task</a></code>.</p></span></section>
+			<section class="EB" id="PENDING">
+				<h2 class="i"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="FB">PENDING</code><i class="JB"><code class="return"><a aria-label="laevatain.task.TaskState" href="api/laevatain.task.TaskState.html">TaskState</a></code></i></h2><span class="A"><p>Submitted but not started yet.</p></span></section>
+			<section class="EB" id="RUNNING">
+				<h2 class="i"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="FB">RUNNING</code><i class="JB"><code class="return"><a aria-label="laevatain.task.TaskState" href="api/laevatain.task.TaskState.html">TaskState</a></code></i></h2><span class="A"><p>Running on a worker thread.</p></span></section>
+			<section class="EB" id="CANCELLING">
+				<h2 class="i"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="FB">CANCELLING</code><i class="JB"><code class="return"><a aria-label="laevatain.task.TaskState" href="api/laevatain.task.TaskState.html">TaskState</a></code></i></h2><span class="A"><p>Cancellation was requested; the task stops at its next checkpoint.</p></span></section>
+			<section class="EB" id="SUCCEEDED">
+				<h2 class="i"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="FB">SUCCEEDED</code><i class="JB"><code class="return"><a aria-label="laevatain.task.TaskState" href="api/laevatain.task.TaskState.html">TaskState</a></code></i></h2><span class="A"><p>Finished without an error.</p></span></section>
+			<section class="EB" id="FAILED">
+				<h2 class="i"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="FB">FAILED</code><i class="JB"><code class="return"><a aria-label="laevatain.task.TaskState" href="api/laevatain.task.TaskState.html">TaskState</a></code></i></h2><span class="A"><p>Finished with an error.</p></span></section>
+			<section class="EB" id="CANCELLED">
+				<h2 class="i"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="FB">CANCELLED</code><i class="JB"><code class="return"><a aria-label="laevatain.task.TaskState" href="api/laevatain.task.TaskState.html">TaskState</a></code></i></h2><span class="A"><p>Stopped before completing its work.</p></span></section>
+			<section class="EB" id="values()">
+				<h2 class="i"><i class="STATIC PUBLIC"></i><code class="FB">values</code><code class="M">()</code><i class="JB"><code array="fix"><a aria-label="laevatain.task.TaskState" href="api/laevatain.task.TaskState.html">TaskState</a></code></i></h2>
+				<table class="IB">
+					<tr class="O">
+						<td><code array="fix"><a aria-label="laevatain.task.TaskState" href="api/laevatain.task.TaskState.html">TaskState</a></code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="EB" id="valueOf(java.lang.String)">
+				<h2 class="i"><i class="STATIC PUBLIC"></i><code class="FB">valueOf</code><code class="M">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">name</code>)</code><i class="JB"><code><a aria-label="laevatain.task.TaskState" href="api/laevatain.task.TaskState.html">TaskState</a></code></i></h2>
+				<table class="IB">
+					<tr class="u">
+						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">name</code></td>
+						<td></td>
+					</tr>
+					<tr class="O">
+						<td><code><a aria-label="laevatain.task.TaskState" href="api/laevatain.task.TaskState.html">TaskState</a></code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="EB" id="isTerminal()">
+				<h2 class="i"><i class="PUBLIC"></i><code class="FB">isTerminal</code><code class="M">()</code><i class="JB"><code>boolean</code></i></h2>
+				<table class="IB">
+					<tr class="O">
+						<td><code>boolean</code></td>
+						<td><span><p>true once no further state change is expected</p></span></td>
+					</tr>
+				</table>
+			</section>
+			<section class="EB" id="isActive()">
+				<h2 class="i"><i class="PUBLIC"></i><code class="FB">isActive</code><code class="M">()</code><i class="JB"><code>boolean</code></i></h2>
+				<table class="IB">
+					<tr class="O">
+						<td><code>boolean</code></td>
+						<td><span><p>true while the task occupies a worker or is waiting to run</p></span></td>
+					</tr>
+				</table>
+			</section>
+		</article>
+		<aside class="w">
+			<div class="S">
+				<h5 class="N">Static Fields</h5>
+				<ul>
+					<li class="n"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/laevatain.task.TaskState.html#PENDING">PENDING</a></code><i class="Q"><code class="return"><a aria-label="laevatain.task.TaskState" href="api/laevatain.task.TaskState.html">TaskState</a></code></i></li>
+					<li class="n"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/laevatain.task.TaskState.html#RUNNING">RUNNING</a></code><i class="Q"><code class="return"><a aria-label="laevatain.task.TaskState" href="api/laevatain.task.TaskState.html">TaskState</a></code></i></li>
+					<li class="n"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/laevatain.task.TaskState.html#CANCELLING">CANCELLING</a></code><i class="Q"><code class="return"><a aria-label="laevatain.task.TaskState" href="api/laevatain.task.TaskState.html">TaskState</a></code></i></li>
+					<li class="n"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/laevatain.task.TaskState.html#SUCCEEDED">SUCCEEDED</a></code><i class="Q"><code class="return"><a aria-label="laevatain.task.TaskState" href="api/laevatain.task.TaskState.html">TaskState</a></code></i></li>
+					<li class="n"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/laevatain.task.TaskState.html#FAILED">FAILED</a></code><i class="Q"><code class="return"><a aria-label="laevatain.task.TaskState" href="api/laevatain.task.TaskState.html">TaskState</a></code></i></li>
+					<li class="n"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/laevatain.task.TaskState.html#CANCELLED">CANCELLED</a></code><i class="Q"><code class="return"><a aria-label="laevatain.task.TaskState" href="api/laevatain.task.TaskState.html">TaskState</a></code></i></li>
+				</ul>
+				<h5 class="N">Static Methods</h5>
+				<ul>
+					<li class="n"><i class="STATIC PUBLIC"></i><code><a href="api/laevatain.task.TaskState.html#values()">values</a></code><code class="M">()</code><i class="Q"><code array="fix"><a aria-label="laevatain.task.TaskState" href="api/laevatain.task.TaskState.html">TaskState</a></code></i></li>
+					<li class="n"><i class="STATIC PUBLIC"></i><code><a href="api/laevatain.task.TaskState.html#valueOf(java.lang.String)">valueOf</a></code><code class="M">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">name</code>)</code><i class="Q"><code><a aria-label="laevatain.task.TaskState" href="api/laevatain.task.TaskState.html">TaskState</a></code></i></li>
+				</ul>
+				<h5 class="N">Methods</h5>
+				<ul>
+					<li class="n"><i class="PUBLIC"></i><code><a href="api/laevatain.task.TaskState.html#isTerminal()">isTerminal</a></code><code class="M">()</code><i class="Q"><code>boolean</code></i></li>
+					<li class="n"><i class="PUBLIC"></i><code><a href="api/laevatain.task.TaskState.html#isActive()">isActive</a></code><code class="M">()</code><i class="Q"><code>boolean</code></i></li>
+				</ul>
+			</div>
+		</aside>
+		<footer class="J">
+			<p>Powered by <a href="https://github.com/teletha/evergarden" target="_">Evergarden</a></p>
+		</footer>
+	</body>
+	<script src="root.js"></script>
+	<script src="main.js" type="module"></script>
+</html>

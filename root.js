@@ -6,6 +6,7 @@ const root = {
 		"laevatain.action.ui",
 		"laevatain.util",
 		"laevatain",
+		"laevatain.task",
 		"laevatain.composite",
 		"laevatain.component",
 		"laevatain.api",
@@ -19,6 +20,7 @@ const root = {
 		"freja.showcase",
 		"freja.file",
 		"freja.file.ui",
+		"freja.task.ui",
 		"freja.setting",
 		"freja.setting.ui",
 		"freja.media.scan",
@@ -108,6 +110,56 @@ const root = {
 			"name": "ARXTextBinding",
 			"packageName": "laevatain",
 			"type": "Class"
+		},
+		{
+			"name": "TaskProgress",
+			"packageName": "laevatain.task",
+			"type": "Record"
+		},
+		{
+			"name": "Task",
+			"packageName": "laevatain.task",
+			"type": "Class"
+		},
+		{
+			"name": "Task.Subscription",
+			"packageName": "laevatain.task",
+			"type": "Functional"
+		},
+		{
+			"name": "Task.VoidBody",
+			"packageName": "laevatain.task",
+			"type": "Functional"
+		},
+		{
+			"name": "Task.Body",
+			"packageName": "laevatain.task",
+			"type": "Functional"
+		},
+		{
+			"name": "VirtualThreadPool",
+			"packageName": "laevatain.task",
+			"type": "Class"
+		},
+		{
+			"name": "TaskGroup",
+			"packageName": "laevatain.task",
+			"type": "Class"
+		},
+		{
+			"name": "TaskRegistry",
+			"packageName": "laevatain.task",
+			"type": "Class"
+		},
+		{
+			"name": "TaskState",
+			"packageName": "laevatain.task",
+			"type": "Enum"
+		},
+		{
+			"name": "TaskContext",
+			"packageName": "laevatain.task",
+			"type": "Interface"
 		},
 		{
 			"name": "ARXSettingsPane",
@@ -827,6 +879,11 @@ const root = {
 		{
 			"name": "MainWindow",
 			"packageName": "freja",
+			"type": "Class"
+		},
+		{
+			"name": "TasksPanel",
+			"packageName": "freja.task.ui",
 			"type": "Class"
 		},
 		{
