@@ -120,8 +120,8 @@ final class TerminalSurface extends JPanel {
     private Boolean terminalFocused;
     /** Re-evaluates the focus report so OpenCode can be detected after it starts. */
     private final Timer focusPoll = new Timer(1000, event -> updateTerminalFocus());
-    /** Reveals this terminal when its notification is clicked. */
-    private Runnable activation = () -> {
+    /** Reveals this terminal or the session named by a clicked notification. */
+    private Consumer<String> activation = title -> {
     };
 
     TerminalSurface(Path directory) {
@@ -255,13 +255,13 @@ final class TerminalSurface extends JPanel {
     }
 
     /** Sets what clicking a notification should reveal; the default just brings this window forward. */
-    void onActivate(Runnable action) {
-        activation = action == null ? () -> {
+    void onActivate(Consumer<String> action) {
+        activation = action == null ? title -> {
         } : action;
     }
 
-    /** Brings this terminal's window, tab and keyboard focus forward. */
-    private void activate() {
+    /** Brings this terminal's window forward and reveals the session named by the notification. */
+    private void activate(String title) {
         Window window = hostWindow;
         if (window != null) {
             try {
@@ -272,7 +272,7 @@ final class TerminalSurface extends JPanel {
             }
         }
         try {
-            activation.run();
+            activation.accept(title);
         } catch (RuntimeException e) {
             I.warn("freja", e);
         }
@@ -484,7 +484,10 @@ final class TerminalSurface extends JPanel {
         ARXToast.Severity severity = severity(safeTitle, safeBody);
         // Terminal notices stay twice as long as the other toast defaults.
         int timeout = Math.max(0, settings.timeoutSeconds.get() * 2000);
-        ARXToast toast = new ARXToast(owner).onClick(this::activate).timeout(timeout);
+        boolean sessionMessage = "Session done".equals(safeBody) || "Permission needs input".equals(safeBody)
+                || severity == ARXToast.Severity.ERROR;
+        String lookupTitle = sessionMessage && title != null ? title.trim() : "";
+        ARXToast toast = new ARXToast(owner).onClick(() -> activate(lookupTitle)).timeout(timeout);
         if (message.isEmpty()) {
             toast.show(severity, safeTitle, "");
         } else if (safeTitle.isEmpty()) {

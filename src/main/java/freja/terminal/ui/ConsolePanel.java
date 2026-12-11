@@ -36,6 +36,7 @@ import net.miginfocom.swing.MigLayout;
 
 import freja.setting.ConsoleSettings;
 import freja.setting.WindowSettings;
+import kiss.I;
 import laevatain.component.ARXButton;
 import laevatain.component.ARXContextMenu;
 import laevatain.component.ARXLabel;
@@ -336,11 +337,40 @@ public final class ConsolePanel extends JPanel {
         if (surface == null) {
             TerminalSurface created = new TerminalSurface(tab.directory);
             created.onDirectoryChange(current -> updateDirectory(tab, current));
-            created.onActivate(() -> showSurface(created));
+            created.onActivate(title -> showSurface(created, title));
             tab.surface = created;
             surface = created;
         }
         return surface;
+    }
+
+    /**
+     * Resolves the session title carried by a notification to its directory. opencode can
+     * broadcast a completion to several terminals, so the terminal which displayed the toast is
+     * not necessarily the session it belongs to.
+     */
+    private void showSurface(TerminalSurface target, String title) {
+        if (title == null || title.isBlank()) {
+            showSurface(target);
+            return;
+        }
+        Thread.ofVirtual().name("freja-opencode-session").start(() -> {
+            Path directory = OpenCodeSessions.directoryForTitle(title);
+            SwingUtilities.invokeLater(() -> {
+                I.info("freja", "toast activate: title=" + title + " directory=" + directory);
+                if (directory != null) {
+                    String key = OpenCodeStatus.directoryKey(directory);
+                    for (ConsoleTab tab : tabs) {
+                        if (tab.opencode && OpenCodeStatus.directoryKey(tab.directory).equals(key)) {
+                            activityActivator.run();
+                            select(tab.id);
+                            return;
+                        }
+                    }
+                }
+                showSurface(target);
+            });
+        });
     }
 
     /** Shows the console activity, selects the tab which owns the notification and focuses its shell. */

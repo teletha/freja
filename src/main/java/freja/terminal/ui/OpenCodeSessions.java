@@ -59,6 +59,50 @@ final class OpenCodeSessions {
         }
     }
 
+    /**
+     * The directory of the most recently viewed root session with the given title. Notifications
+     * carry the session title, which is the only link back to the tab when opencode broadcasts a
+     * completion to several terminals.
+     */
+    static Path directoryForTitle(String title) {
+        Path database = database();
+        if (database == null || title == null || title.isBlank()) {
+            return null;
+        }
+        try (Connection connection = DriverManager.getConnection("jdbc:sqlite:" + database.toUri() + "?mode=ro")) {
+            Path directory = directoryForTitle(connection, "session_v2", title, true);
+            return directory != null ? directory : directoryForTitle(connection, "session", title, false);
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private static Path directoryForTitle(Connection connection, String table, String title, boolean viewed) {
+        Path exact = queryDirectory(connection, table, "title = ?", title, viewed);
+        if (exact != null) {
+            return exact;
+        }
+        // The notification title is truncated to 80 characters by the TUI.
+        String escaped = title.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
+        return queryDirectory(connection, table, "title like ? escape '\\'", escaped + "%", viewed);
+    }
+
+    private static Path queryDirectory(Connection connection, String table, String condition, String value,
+            boolean viewed) {
+        String sql = "select directory from " + table
+                + " where " + condition + " and parent_id is null and time_archived is null"
+                + " order by " + (viewed ? "coalesce(time_viewed, time_updated)" : "time_updated")
+                + " desc limit 1";
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setString(1, value);
+            try (ResultSet result = statement.executeQuery()) {
+                return result.next() ? Path.of(result.getString(1)) : null;
+            }
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
     /** Whether the session still exists, so a stale saved id is not recreated as an empty session. */
     static boolean exists(String id) {
         Path database = database();
