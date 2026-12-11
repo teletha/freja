@@ -167,17 +167,17 @@ public final class TasksPanel extends JPanel {
 
         private final ARXLabel title = new ARXLabel();
 
-        private final ARXLabel detail = new ARXLabel().font(Theme.font(Font.PLAIN, 10)).color(Theme.MUTED);
+        private final ARXLabel detail = new ARXLabel().font(Theme.font(Font.PLAIN, 11)).color(Theme.MUTED);
 
-        private final ARXLabel percent = new ARXLabel().font(Theme.font(Font.BOLD, 11));
+        private final ARXLabel percent = new ARXLabel().font(Theme.font(Font.BOLD, 12));
 
-        private final ARXLabel elapsed = new ARXLabel().font(Theme.font(Font.PLAIN, 10)).color(Theme.FAINT);
+        private final ARXLabel elapsed = new ARXLabel().font(Theme.font(Font.PLAIN, 11)).color(Theme.FAINT);
 
         private final ARXButton cancel;
 
-        private final JProgressBar bar = bar();
+        private final JProgressBar bar;
 
-        private final JPanel children = new ARXPanel(new MigLayout("insets 0, gap 2 0, wrap 1", "[grow,fill]"));
+        private final JPanel children = new ARXPanel(new MigLayout("insets 2 0, gap 0 0, wrap 1", "[grow,fill]"));
 
         private boolean childrenAttached;
 
@@ -190,24 +190,41 @@ public final class TasksPanel extends JPanel {
         TaskRow(Task<?> owner, boolean container) {
             this.task = owner;
             this.group = container;
-            setLayout(new MigLayout("insets 5 8 5 9, gap 1 8, wrap 2", "[16px][grow,fill]"));
+            setLayout(new MigLayout(group ? "insets 7 10, gap 2 8, wrap 2, [16px][grow,fill]"
+                    : "insets 4 6, gap 1 8, wrap 2, [14px][grow,fill]"));
             setOpaque(false);
-            this.cancel = new ARXButton((String) null, Icons.foreground("mdi:close", 12),
+            this.bar = bar(group);
+            this.cancel = new ARXButton((String) null, Icons.foreground("mdi:close", group ? 14 : 12),
                     ARXButton.Variant.DANGER, () -> this.task.cancel());
             cancel.setToolTipText(I.translate("Cancel").get());
-
-            add(icon, "spany 3, aligny top");
-            ARXFlexPanel head = new ARXFlexPanel().horizontal().gap(8);
-            title.setFont(Theme.font(group ? Font.BOLD : Font.PLAIN, 11));
-            head.add(title, "growx, pushx");
-            head.add(percent);
-            head.add(elapsed);
-            head.add(cancel, "aligny center");
-            add(head, "growx, wrap");
-
             detail.putClientProperty("html.disable", Boolean.TRUE);
-            add(detail, "growx, wrap");
-            add(bar, "growx");
+
+            if (group) {
+                // A group is a container header: bold title, its own status line and a full bar.
+                add(icon, "spany 3, aligny top");
+                title.setFont(Theme.font(Font.BOLD, 12));
+                ARXFlexPanel head = new ARXFlexPanel().horizontal().gap(8);
+                head.add(title, "growx, pushx");
+                head.add(percent);
+                head.add(elapsed);
+                head.add(cancel, "aligny center");
+                add(head, "growx, wrap");
+                add(detail, "growx, wrap");
+                add(bar, "growx");
+            } else {
+                // A child is a flat detail row: title and status share one line under a hairline.
+                setBorder(BorderFactory.createMatteBorder(1, 0, 0, 0, Theme.BORDER));
+                add(icon, "spany 2, aligny top");
+                title.setFont(Theme.font(Font.PLAIN, 12));
+                ARXFlexPanel line = new ARXFlexPanel().horizontal().gap(8);
+                line.add(title);
+                line.add(detail, "growx, pushx, wmin 0");
+                line.add(percent);
+                line.add(elapsed);
+                line.add(cancel, "aligny center");
+                add(line, "growx, wrap");
+                add(bar, "growx");
+            }
 
             children.setOpaque(false);
             stateSubscription = owner.onState(state -> update());
@@ -218,9 +235,6 @@ public final class TasksPanel extends JPanel {
         /** Embeds a child row into this card, below the parent's progress bar. */
         void addChild(TaskRow child) {
             if (!childrenAttached) {
-                children.setBorder(BorderFactory.createCompoundBorder(
-                        BorderFactory.createMatteBorder(1, 0, 0, 0, Theme.BORDER),
-                        BorderFactory.createEmptyBorder(4, 0, 0, 0)));
                 add(children, "growx, span 2");
                 childrenAttached = true;
             }
@@ -235,6 +249,9 @@ public final class TasksPanel extends JPanel {
 
         @Override
         protected void paintComponent(Graphics graphics) {
+            if (!group) {
+                return;
+            }
             Graphics2D g = (Graphics2D) graphics.create();
             try {
                 g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
@@ -286,14 +303,14 @@ public final class TasksPanel extends JPanel {
             };
         }
 
-        private static JProgressBar bar() {
+        private static JProgressBar bar(boolean container) {
             JProgressBar progress = new JProgressBar(0, 100);
             progress.setStringPainted(false);
             progress.setBorderPainted(false);
             progress.setBackground(Theme.HOVER);
             progress.setForeground(Theme.ACCENT);
             progress.putClientProperty(FlatClientProperties.STYLE, "arc: 999");
-            progress.setPreferredSize(new java.awt.Dimension(0, UIScale.scale(4)));
+            progress.setPreferredSize(new java.awt.Dimension(0, UIScale.scale(container ? 4 : 3)));
             return progress;
         }
 
