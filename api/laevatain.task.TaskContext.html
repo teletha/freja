@@ -19,10 +19,10 @@
 		<link href="https://cdn.jsdelivr.net/npm/ress@4.0.0/dist/ress.min.css" rel="stylesheet"/>
 		<link href="main.css" rel="stylesheet"/>
 	</head>
-	<body class="w">
-		<header class="O" date="2026-12-11">
-			<h1 class="P"><a href="index.html"><code>Freja</code></a></h1>
-			<nav class="Q"><a href="api/main.html" id="API"><svg class="package">
+	<body class="HB">
+		<header class="u" date="2026-12-11">
+			<h1 class="v"><a href="index.html"><code>Freja</code></a></h1>
+			<nav class="O"><a href="api/main.html" id="API"><svg class="package">
 						<use href="main.svg#package"/>
 					</svg>
 				</a><a href="doc/changelog.html" id="Activity"><svg class="activity">
@@ -35,91 +35,91 @@
 						<use href="main.svg#github"/>
 					</svg>
 				</a></nav>
-			<div class="R"><a aria-label="Change color scheme" id="theme"><svg class="sun">
+			<div class="g"><a aria-label="Change color scheme" id="theme"><svg class="sun">
 						<use href="main.svg#sun"/>
 					</svg><svg class="moon">
 						<use href="main.svg#moon"/>
 					</svg>
 				</a></div>
 		</header>
-		<nav class="y"></nav>
-		<article class="x" id="Article">
-			<section class="U"><code class="HB">laevatain.task</code>
-				<h2 class="Interface g"><code class="q">TaskContext</code></h2>
-				<div class="b"></div><span class="A"><p>The handle a running task receives. Reporting progress through this context is thread safe;
+		<nav class="T"></nav>
+		<article class="J" id="Article">
+			<section class="r"><code class="q">laevatain.task</code>
+				<h2 class="Interface p"><code class="FB">TaskContext</code></h2>
+				<div class="f"></div><span class="A"><p>The handle a running task receives. Reporting progress through this context is thread safe;
 notifications are coalesced and delivered to the event dispatch thread.</p></span></section>
-			<section class="U" id="progress(long,long,java.lang.String)">
-				<h2 class="GB"><i class="ABSTRACT"><i class="PUBLIC"></i></i><code class="q">progress</code><code class="V">(<code>long</code><code class="parameterName">done</code>, <code>long</code><code class="parameterName">total</code>, <code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">message</code>)</code><i class="FB"><code>void</code></i></h2>
-				<table class="l">
-					<tr class="CB">
+			<section class="r" id="progress(long,long,java.lang.String)">
+				<h2 class="LB"><i class="ABSTRACT"><i class="PUBLIC"></i></i><code class="FB">progress</code><code class="K">(<code>long</code><code class="parameterName">done</code>, <code>long</code><code class="parameterName">total</code>, <code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">message</code>)</code><i class="Q"><code>void</code></i></h2>
+				<table class="t">
+					<tr class="AB">
 						<td><code>long</code><code class="parameterName">done</code></td>
 						<td></td>
 					</tr>
-					<tr class="CB">
+					<tr class="AB">
 						<td><code>long</code><code class="parameterName">total</code></td>
 						<td></td>
 					</tr>
-					<tr class="CB">
+					<tr class="AB">
 						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">message</code></td>
 						<td></td>
 					</tr>
 				</table><span class="A"><p>Reports the amount of completed work. A non-positive total means indeterminate progress.</p></span></section>
-			<section class="U" id="progress(long,long)">
-				<h2 class="GB"><i class="DEFAULT"><i class="PUBLIC"></i></i><code class="q">progress</code><code class="V">(<code>long</code><code class="parameterName">done</code>, <code>long</code><code class="parameterName">total</code>)</code><i class="FB"><code>void</code></i></h2>
-				<table class="l">
-					<tr class="CB">
+			<section class="r" id="progress(long,long)">
+				<h2 class="LB"><i class="DEFAULT"><i class="PUBLIC"></i></i><code class="FB">progress</code><code class="K">(<code>long</code><code class="parameterName">done</code>, <code>long</code><code class="parameterName">total</code>)</code><i class="Q"><code>void</code></i></h2>
+				<table class="t">
+					<tr class="AB">
 						<td><code>long</code><code class="parameterName">done</code></td>
 						<td></td>
 					</tr>
-					<tr class="CB">
+					<tr class="AB">
 						<td><code>long</code><code class="parameterName">total</code></td>
 						<td></td>
 					</tr>
 				</table><span class="A"><p>Reports progress without changing the status message.</p></span></section>
-			<section class="U" id="message(java.lang.String)">
-				<h2 class="GB"><i class="ABSTRACT"><i class="PUBLIC"></i></i><code class="q">message</code><code class="V">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">message</code>)</code><i class="FB"><code>void</code></i></h2>
-				<table class="l">
-					<tr class="CB">
+			<section class="r" id="message(java.lang.String)">
+				<h2 class="LB"><i class="ABSTRACT"><i class="PUBLIC"></i></i><code class="FB">message</code><code class="K">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">message</code>)</code><i class="Q"><code>void</code></i></h2>
+				<table class="t">
+					<tr class="AB">
 						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">message</code></td>
 						<td></td>
 					</tr>
 				</table><span class="A"><p>Changes the status message without changing the progress values.</p></span></section>
-			<section class="U" id="title(java.lang.String)">
-				<h2 class="GB"><i class="ABSTRACT"><i class="PUBLIC"></i></i><code class="q">title</code><code class="V">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">title</code>)</code><i class="FB"><code>void</code></i></h2>
-				<table class="l">
-					<tr class="CB">
+			<section class="r" id="title(java.lang.String)">
+				<h2 class="LB"><i class="ABSTRACT"><i class="PUBLIC"></i></i><code class="FB">title</code><code class="K">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">title</code>)</code><i class="Q"><code>void</code></i></h2>
+				<table class="t">
+					<tr class="AB">
 						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">title</code></td>
 						<td></td>
 					</tr>
 				</table><span class="A"><p>Changes the title, for example when a multi-phase task moves to its next phase.</p></span></section>
-			<section class="U" id="isCancelled()">
-				<h2 class="GB"><i class="ABSTRACT"><i class="PUBLIC"></i></i><code class="q">isCancelled</code><code class="V">()</code><i class="FB"><code>boolean</code></i></h2>
-				<table class="l">
-					<tr class="X">
+			<section class="r" id="isCancelled()">
+				<h2 class="LB"><i class="ABSTRACT"><i class="PUBLIC"></i></i><code class="FB">isCancelled</code><code class="K">()</code><i class="Q"><code>boolean</code></i></h2>
+				<table class="t">
+					<tr class="x">
 						<td><code>boolean</code></td>
 						<td><span><p>true when cancellation has been requested</p></span></td>
 					</tr>
 				</table>
 			</section>
-			<section class="U" id="checkCancelled()">
-				<h2 class="GB"><i class="ABSTRACT"><i class="PUBLIC"></i></i><code class="q">checkCancelled</code><code class="V">()</code><i class="FB"><code>void</code></i></h2><span class="A"><p>Stops at the next checkpoint when cancellation has been requested, and also reacts to a
+			<section class="r" id="checkCancelled()">
+				<h2 class="LB"><i class="ABSTRACT"><i class="PUBLIC"></i></i><code class="FB">checkCancelled</code><code class="K">()</code><i class="Q"><code>void</code></i></h2><span class="A"><p>Stops at the next checkpoint when cancellation has been requested, and also reacts to a
 thread interrupt. Call this between files, posts or repositories rather than relying on
 interruptible I/O alone.</p></span></section>
 		</article>
-		<aside class="z">
-			<div class="v">
-				<h5 class="i">Methods</h5>
+		<aside class="IB">
+			<div class="y">
+				<h5 class="e">Methods</h5>
 				<ul>
-					<li class="h"><i class="ABSTRACT"><i class="PUBLIC"></i></i><code><a href="api/laevatain.task.TaskContext.html#progress(long,long,java.lang.String)">progress</a></code><code class="V">(<code>long</code><code class="parameterName">done</code>, <code>long</code><code class="parameterName">total</code>, <code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">message</code>)</code><i class="K"><code>void</code></i></li>
-					<li class="h"><i class="DEFAULT"><i class="PUBLIC"></i></i><code><a href="api/laevatain.task.TaskContext.html#progress(long,long)">progress</a></code><code class="V">(<code>long</code><code class="parameterName">done</code>, <code>long</code><code class="parameterName">total</code>)</code><i class="K"><code>void</code></i></li>
-					<li class="h"><i class="ABSTRACT"><i class="PUBLIC"></i></i><code><a href="api/laevatain.task.TaskContext.html#message(java.lang.String)">message</a></code><code class="V">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">message</code>)</code><i class="K"><code>void</code></i></li>
-					<li class="h"><i class="ABSTRACT"><i class="PUBLIC"></i></i><code><a href="api/laevatain.task.TaskContext.html#title(java.lang.String)">title</a></code><code class="V">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">title</code>)</code><i class="K"><code>void</code></i></li>
-					<li class="h"><i class="ABSTRACT"><i class="PUBLIC"></i></i><code><a href="api/laevatain.task.TaskContext.html#isCancelled()">isCancelled</a></code><code class="V">()</code><i class="K"><code>boolean</code></i></li>
-					<li class="h"><i class="ABSTRACT"><i class="PUBLIC"></i></i><code><a href="api/laevatain.task.TaskContext.html#checkCancelled()">checkCancelled</a></code><code class="V">()</code><i class="K"><code>void</code></i></li>
+					<li class="DB"><i class="ABSTRACT"><i class="PUBLIC"></i></i><code><a href="api/laevatain.task.TaskContext.html#progress(long,long,java.lang.String)">progress</a></code><code class="K">(<code>long</code><code class="parameterName">done</code>, <code>long</code><code class="parameterName">total</code>, <code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">message</code>)</code><i class="Y"><code>void</code></i></li>
+					<li class="DB"><i class="DEFAULT"><i class="PUBLIC"></i></i><code><a href="api/laevatain.task.TaskContext.html#progress(long,long)">progress</a></code><code class="K">(<code>long</code><code class="parameterName">done</code>, <code>long</code><code class="parameterName">total</code>)</code><i class="Y"><code>void</code></i></li>
+					<li class="DB"><i class="ABSTRACT"><i class="PUBLIC"></i></i><code><a href="api/laevatain.task.TaskContext.html#message(java.lang.String)">message</a></code><code class="K">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">message</code>)</code><i class="Y"><code>void</code></i></li>
+					<li class="DB"><i class="ABSTRACT"><i class="PUBLIC"></i></i><code><a href="api/laevatain.task.TaskContext.html#title(java.lang.String)">title</a></code><code class="K">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">title</code>)</code><i class="Y"><code>void</code></i></li>
+					<li class="DB"><i class="ABSTRACT"><i class="PUBLIC"></i></i><code><a href="api/laevatain.task.TaskContext.html#isCancelled()">isCancelled</a></code><code class="K">()</code><i class="Y"><code>boolean</code></i></li>
+					<li class="DB"><i class="ABSTRACT"><i class="PUBLIC"></i></i><code><a href="api/laevatain.task.TaskContext.html#checkCancelled()">checkCancelled</a></code><code class="K">()</code><i class="Y"><code>void</code></i></li>
 				</ul>
 			</div>
 		</aside>
-		<footer class="n">
+		<footer class="S">
 			<p>Powered by <a href="https://github.com/teletha/evergarden" target="_">Evergarden</a></p>
 		</footer>
 	</body>

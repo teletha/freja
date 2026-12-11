@@ -19,10 +19,10 @@
 		<link href="https://cdn.jsdelivr.net/npm/ress@4.0.0/dist/ress.min.css" rel="stylesheet"/>
 		<link href="main.css" rel="stylesheet"/>
 	</head>
-	<body class="w">
-		<header class="O" date="2026-12-11">
-			<h1 class="P"><a href="index.html"><code>Freja</code></a></h1>
-			<nav class="Q"><a href="api/main.html" id="API"><svg class="package">
+	<body class="HB">
+		<header class="u" date="2026-12-11">
+			<h1 class="v"><a href="index.html"><code>Freja</code></a></h1>
+			<nav class="O"><a href="api/main.html" id="API"><svg class="package">
 						<use href="main.svg#package"/>
 					</svg>
 				</a><a href="doc/changelog.html" id="Activity"><svg class="activity">
@@ -35,282 +35,282 @@
 						<use href="main.svg#github"/>
 					</svg>
 				</a></nav>
-			<div class="R"><a aria-label="Change color scheme" id="theme"><svg class="sun">
+			<div class="g"><a aria-label="Change color scheme" id="theme"><svg class="sun">
 						<use href="main.svg#sun"/>
 					</svg><svg class="moon">
 						<use href="main.svg#moon"/>
 					</svg>
 				</a></div>
 		</header>
-		<nav class="y"></nav>
-		<article class="x" id="Article">
-			<section class="U"><code class="HB">freja.terminal</code>
-				<h2 class="Class g"><code class="q">TerminalSession</code></h2>
-				<div class="b">
+		<nav class="T"></nav>
+		<article class="J" id="Article">
+			<section class="r"><code class="q">freja.terminal</code>
+				<h2 class="Class p"><code class="FB">TerminalSession</code></h2>
+				<div class="f">
 					<ul class="E H">
 						<li><code><a aria-label="java.lang.AutoCloseable 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/AutoCloseable.html">AutoCloseable</a></code></li>
 					</ul>
 				</div><span class="A"><p>A local shell in a PTY. All native terminal state belongs to one worker, never the Swing EDT.</p></span></section>
-			<section class="U" id="open(java.nio.file.Path,freja.terminal.TerminalSession.Size)">
-				<h2 class="GB"><i class="PUBLIC STATIC"></i><code class="q">open</code><code class="V">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">directory</code>, <code><a aria-label="freja.terminal.TerminalSession.Size" href="api/freja.terminal.TerminalSession.Size.html">Size</a></code><code class="parameterName">size</code>)</code><i class="FB"><code><a aria-label="freja.terminal.TerminalSession" href="api/freja.terminal.TerminalSession.html">TerminalSession</a></code></i></h2>
-				<table class="l">
-					<tr class="CB">
+			<section class="r" id="open(java.nio.file.Path,freja.terminal.TerminalSession.Size)">
+				<h2 class="LB"><i class="STATIC PUBLIC"></i><code class="FB">open</code><code class="K">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">directory</code>, <code><a aria-label="freja.terminal.TerminalSession.Size" href="api/freja.terminal.TerminalSession.Size.html">Size</a></code><code class="parameterName">size</code>)</code><i class="Q"><code><a aria-label="freja.terminal.TerminalSession" href="api/freja.terminal.TerminalSession.html">TerminalSession</a></code></i></h2>
+				<table class="t">
+					<tr class="AB">
 						<td><code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">directory</code></td>
 						<td></td>
 					</tr>
-					<tr class="CB">
+					<tr class="AB">
 						<td><code><a aria-label="freja.terminal.TerminalSession.Size" href="api/freja.terminal.TerminalSession.Size.html">Size</a></code><code class="parameterName">size</code></td>
 						<td></td>
 					</tr>
-					<tr class="X">
+					<tr class="x">
 						<td><code><a aria-label="freja.terminal.TerminalSession" href="api/freja.terminal.TerminalSession.html">TerminalSession</a></code></td>
 						<td></td>
 					</tr>
 				</table><span class="A"><p>Starts preparation asynchronously; no filesystem, download, or shell work is done here.</p></span></section>
-			<section class="U" id="onDirectoryChange(java.util.function.Consumer)">
-				<h2 class="GB"><i class="PUBLIC"></i><code class="q">onDirectoryChange</code><code class="V">(<code><a aria-label="java.util.function.Consumer 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/function/Consumer.html">Consumer</a><code class="parameters"><code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code></code></code><code class="parameterName">listener</code>)</code><i class="FB"><code>void</code></i></h2>
-				<table class="l">
-					<tr class="CB">
+			<section class="r" id="onDirectoryChange(java.util.function.Consumer)">
+				<h2 class="LB"><i class="PUBLIC"></i><code class="FB">onDirectoryChange</code><code class="K">(<code><a aria-label="java.util.function.Consumer 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/function/Consumer.html">Consumer</a><code class="parameters"><code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code></code></code><code class="parameterName">listener</code>)</code><i class="Q"><code>void</code></i></h2>
+				<table class="t">
+					<tr class="AB">
 						<td><code><a aria-label="java.util.function.Consumer 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/function/Consumer.html">Consumer</a><code class="parameters"><code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code></code></code><code class="parameterName">listener</code></td>
 						<td></td>
 					</tr>
 				</table><span class="A"><p>Receives each new working directory the shell reports, so a tab caption can follow it.</p></span></section>
-			<section class="U" id="onNotification(java.util.function.BiConsumer)">
-				<h2 class="GB"><i class="PUBLIC"></i><code class="q">onNotification</code><code class="V">(<code><a aria-label="java.util.function.BiConsumer 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/function/BiConsumer.html">BiConsumer</a><code class="parameters"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code>, <code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></code></code><code class="parameterName">listener</code>)</code><i class="FB"><code>void</code></i></h2>
-				<table class="l">
-					<tr class="CB">
+			<section class="r" id="onNotification(java.util.function.BiConsumer)">
+				<h2 class="LB"><i class="PUBLIC"></i><code class="FB">onNotification</code><code class="K">(<code><a aria-label="java.util.function.BiConsumer 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/function/BiConsumer.html">BiConsumer</a><code class="parameters"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code>, <code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></code></code><code class="parameterName">listener</code>)</code><i class="Q"><code>void</code></i></h2>
+				<table class="t">
+					<tr class="AB">
 						<td><code><a aria-label="java.util.function.BiConsumer 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/function/BiConsumer.html">BiConsumer</a><code class="parameters"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code>, <code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></code></code><code class="parameterName">listener</code></td>
 						<td></td>
 					</tr>
 				</table><span class="A"><p>Receives notifications requested by programs in the terminal, e.g. OpenCode.</p></span></section>
-			<section class="U" id="workingDirectory()">
-				<h2 class="GB"><i class="PUBLIC"></i><code class="q">workingDirectory</code><code class="V">()</code><i class="FB"><code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code></i></h2>
-				<table class="l">
-					<tr class="X">
+			<section class="r" id="workingDirectory()">
+				<h2 class="LB"><i class="PUBLIC"></i><code class="FB">workingDirectory</code><code class="K">()</code><i class="Q"><code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code></i></h2>
+				<table class="t">
+					<tr class="x">
 						<td><code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code></td>
 						<td></td>
 					</tr>
 				</table><span class="A"><p>The latest working directory reported by the shell.</p></span></section>
-			<section class="U" id="isRunning(java.lang.String)">
-				<h2 class="GB"><i class="PUBLIC"></i><code class="q">isRunning</code><code class="V">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">command</code>)</code><i class="FB"><code>boolean</code></i></h2>
-				<table class="l">
-					<tr class="CB">
+			<section class="r" id="isRunning(java.lang.String)">
+				<h2 class="LB"><i class="PUBLIC"></i><code class="FB">isRunning</code><code class="K">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">command</code>)</code><i class="Q"><code>boolean</code></i></h2>
+				<table class="t">
+					<tr class="AB">
 						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">command</code></td>
 						<td></td>
 					</tr>
-					<tr class="X">
+					<tr class="x">
 						<td><code>boolean</code></td>
 						<td></td>
 					</tr>
 				</table><span class="A"><p>Whether a descendant of the shell runs the named program, e.g. <code>&quot;opencode&quot;</code>. This is a
 process-tree lookup: the pseudo console does not expose the foreground process directly.</p></span></section>
-			<section class="U" id="state()">
-				<h2 class="GB"><i class="PUBLIC"></i><code class="q">state</code><code class="V">()</code><i class="FB"><code><a aria-label="freja.terminal.TerminalSession.State" href="api/freja.terminal.TerminalSession.State.html">State</a></code></i></h2>
-				<table class="l">
-					<tr class="X">
+			<section class="r" id="state()">
+				<h2 class="LB"><i class="PUBLIC"></i><code class="FB">state</code><code class="K">()</code><i class="Q"><code><a aria-label="freja.terminal.TerminalSession.State" href="api/freja.terminal.TerminalSession.State.html">State</a></code></i></h2>
+				<table class="t">
+					<tr class="x">
 						<td><code><a aria-label="freja.terminal.TerminalSession.State" href="api/freja.terminal.TerminalSession.State.html">State</a></code></td>
 						<td></td>
 					</tr>
 				</table>
 			</section>
-			<section class="U" id="frame()">
-				<h2 class="GB"><i class="PUBLIC"></i><code class="q">frame</code><code class="V">()</code><i class="FB"><code><a aria-label="freja.terminal.TerminalFrame" href="api/freja.terminal.TerminalFrame.html">TerminalFrame</a></code></i></h2>
-				<table class="l">
-					<tr class="X">
+			<section class="r" id="frame()">
+				<h2 class="LB"><i class="PUBLIC"></i><code class="FB">frame</code><code class="K">()</code><i class="Q"><code><a aria-label="freja.terminal.TerminalFrame" href="api/freja.terminal.TerminalFrame.html">TerminalFrame</a></code></i></h2>
+				<table class="t">
+					<tr class="x">
 						<td><code><a aria-label="freja.terminal.TerminalFrame" href="api/freja.terminal.TerminalFrame.html">TerminalFrame</a></code></td>
 						<td></td>
 					</tr>
 				</table>
 			</section>
-			<section class="U" id="error()">
-				<h2 class="GB"><i class="PUBLIC"></i><code class="q">error</code><code class="V">()</code><i class="FB"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></h2>
-				<table class="l">
-					<tr class="X">
+			<section class="r" id="error()">
+				<h2 class="LB"><i class="PUBLIC"></i><code class="FB">error</code><code class="K">()</code><i class="Q"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></h2>
+				<table class="t">
+					<tr class="x">
 						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></td>
 						<td></td>
 					</tr>
 				</table>
 			</section>
-			<section class="U" id="exitCode()">
-				<h2 class="GB"><i class="PUBLIC"></i><code class="q">exitCode</code><code class="V">()</code><i class="FB"><code>int</code></i></h2>
-				<table class="l">
-					<tr class="X">
+			<section class="r" id="exitCode()">
+				<h2 class="LB"><i class="PUBLIC"></i><code class="FB">exitCode</code><code class="K">()</code><i class="Q"><code>int</code></i></h2>
+				<table class="t">
+					<tr class="x">
 						<td><code>int</code></td>
 						<td></td>
 					</tr>
 				</table>
 			</section>
-			<section class="U" id="termination()">
-				<h2 class="GB"><i class="PUBLIC"></i><code class="q">termination</code><code class="V">()</code><i class="FB"><code><a aria-label="java.util.concurrent.CompletableFuture 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/concurrent/CompletableFuture.html">CompletableFuture</a><code class="parameters"><code><a aria-label="java.lang.Void 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Void.html">Void</a></code></code></code></i></h2>
-				<table class="l">
-					<tr class="X">
+			<section class="r" id="termination()">
+				<h2 class="LB"><i class="PUBLIC"></i><code class="FB">termination</code><code class="K">()</code><i class="Q"><code><a aria-label="java.util.concurrent.CompletableFuture 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/concurrent/CompletableFuture.html">CompletableFuture</a><code class="parameters"><code><a aria-label="java.lang.Void 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Void.html">Void</a></code></code></code></i></h2>
+				<table class="t">
+					<tr class="x">
 						<td><code><a aria-label="java.util.concurrent.CompletableFuture 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/concurrent/CompletableFuture.html">CompletableFuture</a><code class="parameters"><code><a aria-label="java.lang.Void 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Void.html">Void</a></code></code></code></td>
 						<td></td>
 					</tr>
 				</table>
 			</section>
-			<section class="U" id="resize(freja.terminal.TerminalSession.Size)">
-				<h2 class="GB"><i class="PUBLIC"></i><code class="q">resize</code><code class="V">(<code><a aria-label="freja.terminal.TerminalSession.Size" href="api/freja.terminal.TerminalSession.Size.html">Size</a></code><code class="parameterName">size</code>)</code><i class="FB"><code>void</code></i></h2>
-				<table class="l">
-					<tr class="CB">
+			<section class="r" id="resize(freja.terminal.TerminalSession.Size)">
+				<h2 class="LB"><i class="PUBLIC"></i><code class="FB">resize</code><code class="K">(<code><a aria-label="freja.terminal.TerminalSession.Size" href="api/freja.terminal.TerminalSession.Size.html">Size</a></code><code class="parameterName">size</code>)</code><i class="Q"><code>void</code></i></h2>
+				<table class="t">
+					<tr class="AB">
 						<td><code><a aria-label="freja.terminal.TerminalSession.Size" href="api/freja.terminal.TerminalSession.Size.html">Size</a></code><code class="parameterName">size</code></td>
 						<td></td>
 					</tr>
 				</table>
 			</section>
-			<section class="U" id="reloadTheme()">
-				<h2 class="GB"><i class="PUBLIC"></i><code class="q">reloadTheme</code><code class="V">()</code><i class="FB"><code>void</code></i></h2><span class="A"><p>Re-applies the active Freja palette to the running terminal, e.g. after a theme switch.</p></span></section>
-			<section class="U" id="focus(boolean)">
-				<h2 class="GB"><i class="PUBLIC"></i><code class="q">focus</code><code class="V">(<code>boolean</code><code class="parameterName">gained</code>)</code><i class="FB"><code>void</code></i></h2>
-				<table class="l">
-					<tr class="CB">
+			<section class="r" id="reloadTheme()">
+				<h2 class="LB"><i class="PUBLIC"></i><code class="FB">reloadTheme</code><code class="K">()</code><i class="Q"><code>void</code></i></h2><span class="A"><p>Re-applies the active Freja palette to the running terminal, e.g. after a theme switch.</p></span></section>
+			<section class="r" id="focus(boolean)">
+				<h2 class="LB"><i class="PUBLIC"></i><code class="FB">focus</code><code class="K">(<code>boolean</code><code class="parameterName">gained</code>)</code><i class="Q"><code>void</code></i></h2>
+				<table class="t">
+					<tr class="AB">
 						<td><code>boolean</code><code class="parameterName">gained</code></td>
 						<td></td>
 					</tr>
 				</table><span class="A"><p>Reports whether the window hosting this terminal has focus.</p></span></section>
-			<section class="U" id="text(java.lang.String)">
-				<h2 class="GB"><i class="PUBLIC"></i><code class="q">text</code><code class="V">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">text</code>)</code><i class="FB"><code>void</code></i></h2>
-				<table class="l">
-					<tr class="CB">
+			<section class="r" id="text(java.lang.String)">
+				<h2 class="LB"><i class="PUBLIC"></i><code class="FB">text</code><code class="K">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">text</code>)</code><i class="Q"><code>void</code></i></h2>
+				<table class="t">
+					<tr class="AB">
 						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">text</code></td>
 						<td></td>
 					</tr>
 				</table>
 			</section>
-			<section class="U" id="key(freja.terminal.TerminalSession.Key,boolean,boolean,boolean)">
-				<h2 class="GB"><i class="PUBLIC"></i><code class="q">key</code><code class="V">(<code><a aria-label="freja.terminal.TerminalSession.Key" href="api/freja.terminal.TerminalSession.Key.html">Key</a></code><code class="parameterName">key</code>, <code>boolean</code><code class="parameterName">shift</code>, <code>boolean</code><code class="parameterName">alt</code>, <code>boolean</code><code class="parameterName">control</code>)</code><i class="FB"><code>void</code></i></h2>
-				<table class="l">
-					<tr class="CB">
+			<section class="r" id="key(freja.terminal.TerminalSession.Key,boolean,boolean,boolean)">
+				<h2 class="LB"><i class="PUBLIC"></i><code class="FB">key</code><code class="K">(<code><a aria-label="freja.terminal.TerminalSession.Key" href="api/freja.terminal.TerminalSession.Key.html">Key</a></code><code class="parameterName">key</code>, <code>boolean</code><code class="parameterName">shift</code>, <code>boolean</code><code class="parameterName">alt</code>, <code>boolean</code><code class="parameterName">control</code>)</code><i class="Q"><code>void</code></i></h2>
+				<table class="t">
+					<tr class="AB">
 						<td><code><a aria-label="freja.terminal.TerminalSession.Key" href="api/freja.terminal.TerminalSession.Key.html">Key</a></code><code class="parameterName">key</code></td>
 						<td></td>
 					</tr>
-					<tr class="CB">
+					<tr class="AB">
 						<td><code>boolean</code><code class="parameterName">shift</code></td>
 						<td></td>
 					</tr>
-					<tr class="CB">
+					<tr class="AB">
 						<td><code>boolean</code><code class="parameterName">alt</code></td>
 						<td></td>
 					</tr>
-					<tr class="CB">
+					<tr class="AB">
 						<td><code>boolean</code><code class="parameterName">control</code></td>
 						<td></td>
 					</tr>
 				</table>
 			</section>
-			<section class="U" id="paste(java.lang.String)">
-				<h2 class="GB"><i class="PUBLIC"></i><code class="q">paste</code><code class="V">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">text</code>)</code><i class="FB"><code>void</code></i></h2>
-				<table class="l">
-					<tr class="CB">
+			<section class="r" id="paste(java.lang.String)">
+				<h2 class="LB"><i class="PUBLIC"></i><code class="FB">paste</code><code class="K">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">text</code>)</code><i class="Q"><code>void</code></i></h2>
+				<table class="t">
+					<tr class="AB">
 						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">text</code></td>
 						<td></td>
 					</tr>
 				</table>
 			</section>
-			<section class="U" id="scroll(int)">
-				<h2 class="GB"><i class="PUBLIC"></i><code class="q">scroll</code><code class="V">(<code>int</code><code class="parameterName">rows</code>)</code><i class="FB"><code>void</code></i></h2>
-				<table class="l">
-					<tr class="CB">
+			<section class="r" id="scroll(int)">
+				<h2 class="LB"><i class="PUBLIC"></i><code class="FB">scroll</code><code class="K">(<code>int</code><code class="parameterName">rows</code>)</code><i class="Q"><code>void</code></i></h2>
+				<table class="t">
+					<tr class="AB">
 						<td><code>int</code><code class="parameterName">rows</code></td>
 						<td></td>
 					</tr>
 				</table>
 			</section>
-			<section class="U" id="mouse(freja.terminal.TerminalSession.MouseAction,freja.terminal.TerminalSession.MouseButton,int,int,boolean,boolean,boolean)">
-				<h2 class="GB"><i class="PUBLIC"></i><code class="q">mouse</code><code class="V">(<code><a aria-label="freja.terminal.TerminalSession.MouseAction" href="api/freja.terminal.TerminalSession.MouseAction.html">MouseAction</a></code><code class="parameterName">action</code>, <code><a aria-label="freja.terminal.TerminalSession.MouseButton" href="api/freja.terminal.TerminalSession.MouseButton.html">MouseButton</a></code><code class="parameterName">button</code>, <code>int</code><code class="parameterName">column</code>, <code>int</code><code class="parameterName">row</code>, <code>boolean</code><code class="parameterName">shift</code>, <code>boolean</code><code class="parameterName">alt</code>, <code>boolean</code><code class="parameterName">control</code>)</code><i class="FB"><code>void</code></i></h2>
-				<table class="l">
-					<tr class="CB">
+			<section class="r" id="mouse(freja.terminal.TerminalSession.MouseAction,freja.terminal.TerminalSession.MouseButton,int,int,boolean,boolean,boolean)">
+				<h2 class="LB"><i class="PUBLIC"></i><code class="FB">mouse</code><code class="K">(<code><a aria-label="freja.terminal.TerminalSession.MouseAction" href="api/freja.terminal.TerminalSession.MouseAction.html">MouseAction</a></code><code class="parameterName">action</code>, <code><a aria-label="freja.terminal.TerminalSession.MouseButton" href="api/freja.terminal.TerminalSession.MouseButton.html">MouseButton</a></code><code class="parameterName">button</code>, <code>int</code><code class="parameterName">column</code>, <code>int</code><code class="parameterName">row</code>, <code>boolean</code><code class="parameterName">shift</code>, <code>boolean</code><code class="parameterName">alt</code>, <code>boolean</code><code class="parameterName">control</code>)</code><i class="Q"><code>void</code></i></h2>
+				<table class="t">
+					<tr class="AB">
 						<td><code><a aria-label="freja.terminal.TerminalSession.MouseAction" href="api/freja.terminal.TerminalSession.MouseAction.html">MouseAction</a></code><code class="parameterName">action</code></td>
 						<td></td>
 					</tr>
-					<tr class="CB">
+					<tr class="AB">
 						<td><code><a aria-label="freja.terminal.TerminalSession.MouseButton" href="api/freja.terminal.TerminalSession.MouseButton.html">MouseButton</a></code><code class="parameterName">button</code></td>
 						<td></td>
 					</tr>
-					<tr class="CB">
+					<tr class="AB">
 						<td><code>int</code><code class="parameterName">column</code></td>
 						<td></td>
 					</tr>
-					<tr class="CB">
+					<tr class="AB">
 						<td><code>int</code><code class="parameterName">row</code></td>
 						<td></td>
 					</tr>
-					<tr class="CB">
+					<tr class="AB">
 						<td><code>boolean</code><code class="parameterName">shift</code></td>
 						<td></td>
 					</tr>
-					<tr class="CB">
+					<tr class="AB">
 						<td><code>boolean</code><code class="parameterName">alt</code></td>
 						<td></td>
 					</tr>
-					<tr class="CB">
+					<tr class="AB">
 						<td><code>boolean</code><code class="parameterName">control</code></td>
 						<td></td>
 					</tr>
 				</table><span class="A"><p>Reports a pointer event from the canvas; the encoder drops it when tracking is off.</p></span></section>
-			<section class="U" id="wheel(int,int,int,boolean,boolean,boolean)">
-				<h2 class="GB"><i class="PUBLIC"></i><code class="q">wheel</code><code class="V">(<code>int</code><code class="parameterName">rows</code>, <code>int</code><code class="parameterName">column</code>, <code>int</code><code class="parameterName">row</code>, <code>boolean</code><code class="parameterName">shift</code>, <code>boolean</code><code class="parameterName">alt</code>, <code>boolean</code><code class="parameterName">control</code>)</code><i class="FB"><code>void</code></i></h2>
-				<table class="l">
-					<tr class="CB">
+			<section class="r" id="wheel(int,int,int,boolean,boolean,boolean)">
+				<h2 class="LB"><i class="PUBLIC"></i><code class="FB">wheel</code><code class="K">(<code>int</code><code class="parameterName">rows</code>, <code>int</code><code class="parameterName">column</code>, <code>int</code><code class="parameterName">row</code>, <code>boolean</code><code class="parameterName">shift</code>, <code>boolean</code><code class="parameterName">alt</code>, <code>boolean</code><code class="parameterName">control</code>)</code><i class="Q"><code>void</code></i></h2>
+				<table class="t">
+					<tr class="AB">
 						<td><code>int</code><code class="parameterName">rows</code></td>
 						<td></td>
 					</tr>
-					<tr class="CB">
+					<tr class="AB">
 						<td><code>int</code><code class="parameterName">column</code></td>
 						<td></td>
 					</tr>
-					<tr class="CB">
+					<tr class="AB">
 						<td><code>int</code><code class="parameterName">row</code></td>
 						<td></td>
 					</tr>
-					<tr class="CB">
+					<tr class="AB">
 						<td><code>boolean</code><code class="parameterName">shift</code></td>
 						<td></td>
 					</tr>
-					<tr class="CB">
+					<tr class="AB">
 						<td><code>boolean</code><code class="parameterName">alt</code></td>
 						<td></td>
 					</tr>
-					<tr class="CB">
+					<tr class="AB">
 						<td><code>boolean</code><code class="parameterName">control</code></td>
 						<td></td>
 					</tr>
 				</table><span class="A"><p>Reports a wheel notch; a mouse-tracking program scrolls itself, otherwise the viewport does.</p></span></section>
-			<section class="U" id="close()">
-				<h2 class="GB"><i class="OVERRIDE PUBLIC"></i><code class="q">close</code><code class="V">()</code><i class="FB"><code>void</code></i></h2>
+			<section class="r" id="close()">
+				<h2 class="LB"><i class="OVERRIDE PUBLIC"></i><code class="FB">close</code><code class="K">()</code><i class="Q"><code>void</code></i></h2>
 			</section>
 		</article>
-		<aside class="z">
-			<div class="v">
-				<h5 class="i">Static Methods</h5>
+		<aside class="IB">
+			<div class="y">
+				<h5 class="e">Static Methods</h5>
 				<ul>
-					<li class="h"><i class="PUBLIC STATIC"></i><code><a href="api/freja.terminal.TerminalSession.html#open(java.nio.file.Path,freja.terminal.TerminalSession.Size)">open</a></code><code class="V">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">directory</code>, <code><a aria-label="freja.terminal.TerminalSession.Size" href="api/freja.terminal.TerminalSession.Size.html">Size</a></code><code class="parameterName">size</code>)</code><i class="K"><code><a aria-label="freja.terminal.TerminalSession" href="api/freja.terminal.TerminalSession.html">TerminalSession</a></code></i></li>
+					<li class="DB"><i class="STATIC PUBLIC"></i><code><a href="api/freja.terminal.TerminalSession.html#open(java.nio.file.Path,freja.terminal.TerminalSession.Size)">open</a></code><code class="K">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">directory</code>, <code><a aria-label="freja.terminal.TerminalSession.Size" href="api/freja.terminal.TerminalSession.Size.html">Size</a></code><code class="parameterName">size</code>)</code><i class="Y"><code><a aria-label="freja.terminal.TerminalSession" href="api/freja.terminal.TerminalSession.html">TerminalSession</a></code></i></li>
 				</ul>
-				<h5 class="i">Methods</h5>
+				<h5 class="e">Methods</h5>
 				<ul>
-					<li class="h"><i class="PUBLIC"></i><code><a href="api/freja.terminal.TerminalSession.html#onDirectoryChange(java.util.function.Consumer)">onDirectoryChange</a></code><code class="V">(<code><a aria-label="java.util.function.Consumer 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/function/Consumer.html">Consumer</a><code class="parameters"><code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code></code></code><code class="parameterName">listener</code>)</code><i class="K"><code>void</code></i></li>
-					<li class="h"><i class="PUBLIC"></i><code><a href="api/freja.terminal.TerminalSession.html#onNotification(java.util.function.BiConsumer)">onNotification</a></code><code class="V">(<code><a aria-label="java.util.function.BiConsumer 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/function/BiConsumer.html">BiConsumer</a><code class="parameters"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code>, <code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></code></code><code class="parameterName">listener</code>)</code><i class="K"><code>void</code></i></li>
-					<li class="h"><i class="PUBLIC"></i><code><a href="api/freja.terminal.TerminalSession.html#workingDirectory()">workingDirectory</a></code><code class="V">()</code><i class="K"><code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code></i></li>
-					<li class="h"><i class="PUBLIC"></i><code><a href="api/freja.terminal.TerminalSession.html#isRunning(java.lang.String)">isRunning</a></code><code class="V">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">command</code>)</code><i class="K"><code>boolean</code></i></li>
-					<li class="h"><i class="PUBLIC"></i><code><a href="api/freja.terminal.TerminalSession.html#state()">state</a></code><code class="V">()</code><i class="K"><code><a aria-label="freja.terminal.TerminalSession.State" href="api/freja.terminal.TerminalSession.State.html">State</a></code></i></li>
-					<li class="h"><i class="PUBLIC"></i><code><a href="api/freja.terminal.TerminalSession.html#frame()">frame</a></code><code class="V">()</code><i class="K"><code><a aria-label="freja.terminal.TerminalFrame" href="api/freja.terminal.TerminalFrame.html">TerminalFrame</a></code></i></li>
-					<li class="h"><i class="PUBLIC"></i><code><a href="api/freja.terminal.TerminalSession.html#error()">error</a></code><code class="V">()</code><i class="K"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></li>
-					<li class="h"><i class="PUBLIC"></i><code><a href="api/freja.terminal.TerminalSession.html#exitCode()">exitCode</a></code><code class="V">()</code><i class="K"><code>int</code></i></li>
-					<li class="h"><i class="PUBLIC"></i><code><a href="api/freja.terminal.TerminalSession.html#termination()">termination</a></code><code class="V">()</code><i class="K"><code><a aria-label="java.util.concurrent.CompletableFuture 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/concurrent/CompletableFuture.html">CompletableFuture</a><code class="parameters"><code><a aria-label="java.lang.Void 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Void.html">Void</a></code></code></code></i></li>
-					<li class="h"><i class="PUBLIC"></i><code><a href="api/freja.terminal.TerminalSession.html#resize(freja.terminal.TerminalSession.Size)">resize</a></code><code class="V">(<code><a aria-label="freja.terminal.TerminalSession.Size" href="api/freja.terminal.TerminalSession.Size.html">Size</a></code><code class="parameterName">size</code>)</code><i class="K"><code>void</code></i></li>
-					<li class="h"><i class="PUBLIC"></i><code><a href="api/freja.terminal.TerminalSession.html#reloadTheme()">reloadTheme</a></code><code class="V">()</code><i class="K"><code>void</code></i></li>
-					<li class="h"><i class="PUBLIC"></i><code><a href="api/freja.terminal.TerminalSession.html#focus(boolean)">focus</a></code><code class="V">(<code>boolean</code><code class="parameterName">gained</code>)</code><i class="K"><code>void</code></i></li>
-					<li class="h"><i class="PUBLIC"></i><code><a href="api/freja.terminal.TerminalSession.html#text(java.lang.String)">text</a></code><code class="V">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">text</code>)</code><i class="K"><code>void</code></i></li>
-					<li class="h"><i class="PUBLIC"></i><code><a href="api/freja.terminal.TerminalSession.html#key(freja.terminal.TerminalSession.Key,boolean,boolean,boolean)">key</a></code><code class="V">(<code><a aria-label="freja.terminal.TerminalSession.Key" href="api/freja.terminal.TerminalSession.Key.html">Key</a></code><code class="parameterName">key</code>, <code>boolean</code><code class="parameterName">shift</code>, <code>boolean</code><code class="parameterName">alt</code>, <code>boolean</code><code class="parameterName">control</code>)</code><i class="K"><code>void</code></i></li>
-					<li class="h"><i class="PUBLIC"></i><code><a href="api/freja.terminal.TerminalSession.html#paste(java.lang.String)">paste</a></code><code class="V">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">text</code>)</code><i class="K"><code>void</code></i></li>
-					<li class="h"><i class="PUBLIC"></i><code><a href="api/freja.terminal.TerminalSession.html#scroll(int)">scroll</a></code><code class="V">(<code>int</code><code class="parameterName">rows</code>)</code><i class="K"><code>void</code></i></li>
-					<li class="h"><i class="PUBLIC"></i><code><a href="api/freja.terminal.TerminalSession.html#mouse(freja.terminal.TerminalSession.MouseAction,freja.terminal.TerminalSession.MouseButton,int,int,boolean,boolean,boolean)">mouse</a></code><code class="V">(<code><a aria-label="freja.terminal.TerminalSession.MouseAction" href="api/freja.terminal.TerminalSession.MouseAction.html">MouseAction</a></code><code class="parameterName">action</code>, <code><a aria-label="freja.terminal.TerminalSession.MouseButton" href="api/freja.terminal.TerminalSession.MouseButton.html">MouseButton</a></code><code class="parameterName">button</code>, <code>int</code><code class="parameterName">column</code>, <code>int</code><code class="parameterName">row</code>, <code>boolean</code><code class="parameterName">shift</code>, <code>boolean</code><code class="parameterName">alt</code>, <code>boolean</code><code class="parameterName">control</code>)</code><i class="K"><code>void</code></i></li>
-					<li class="h"><i class="PUBLIC"></i><code><a href="api/freja.terminal.TerminalSession.html#wheel(int,int,int,boolean,boolean,boolean)">wheel</a></code><code class="V">(<code>int</code><code class="parameterName">rows</code>, <code>int</code><code class="parameterName">column</code>, <code>int</code><code class="parameterName">row</code>, <code>boolean</code><code class="parameterName">shift</code>, <code>boolean</code><code class="parameterName">alt</code>, <code>boolean</code><code class="parameterName">control</code>)</code><i class="K"><code>void</code></i></li>
-					<li class="h"><i class="OVERRIDE PUBLIC"></i><code><a href="api/freja.terminal.TerminalSession.html#close()">close</a></code><code class="V">()</code><i class="K"><code>void</code></i></li>
+					<li class="DB"><i class="PUBLIC"></i><code><a href="api/freja.terminal.TerminalSession.html#onDirectoryChange(java.util.function.Consumer)">onDirectoryChange</a></code><code class="K">(<code><a aria-label="java.util.function.Consumer 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/function/Consumer.html">Consumer</a><code class="parameters"><code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code></code></code><code class="parameterName">listener</code>)</code><i class="Y"><code>void</code></i></li>
+					<li class="DB"><i class="PUBLIC"></i><code><a href="api/freja.terminal.TerminalSession.html#onNotification(java.util.function.BiConsumer)">onNotification</a></code><code class="K">(<code><a aria-label="java.util.function.BiConsumer 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/function/BiConsumer.html">BiConsumer</a><code class="parameters"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code>, <code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></code></code><code class="parameterName">listener</code>)</code><i class="Y"><code>void</code></i></li>
+					<li class="DB"><i class="PUBLIC"></i><code><a href="api/freja.terminal.TerminalSession.html#workingDirectory()">workingDirectory</a></code><code class="K">()</code><i class="Y"><code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code></i></li>
+					<li class="DB"><i class="PUBLIC"></i><code><a href="api/freja.terminal.TerminalSession.html#isRunning(java.lang.String)">isRunning</a></code><code class="K">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">command</code>)</code><i class="Y"><code>boolean</code></i></li>
+					<li class="DB"><i class="PUBLIC"></i><code><a href="api/freja.terminal.TerminalSession.html#state()">state</a></code><code class="K">()</code><i class="Y"><code><a aria-label="freja.terminal.TerminalSession.State" href="api/freja.terminal.TerminalSession.State.html">State</a></code></i></li>
+					<li class="DB"><i class="PUBLIC"></i><code><a href="api/freja.terminal.TerminalSession.html#frame()">frame</a></code><code class="K">()</code><i class="Y"><code><a aria-label="freja.terminal.TerminalFrame" href="api/freja.terminal.TerminalFrame.html">TerminalFrame</a></code></i></li>
+					<li class="DB"><i class="PUBLIC"></i><code><a href="api/freja.terminal.TerminalSession.html#error()">error</a></code><code class="K">()</code><i class="Y"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></li>
+					<li class="DB"><i class="PUBLIC"></i><code><a href="api/freja.terminal.TerminalSession.html#exitCode()">exitCode</a></code><code class="K">()</code><i class="Y"><code>int</code></i></li>
+					<li class="DB"><i class="PUBLIC"></i><code><a href="api/freja.terminal.TerminalSession.html#termination()">termination</a></code><code class="K">()</code><i class="Y"><code><a aria-label="java.util.concurrent.CompletableFuture 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/concurrent/CompletableFuture.html">CompletableFuture</a><code class="parameters"><code><a aria-label="java.lang.Void 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Void.html">Void</a></code></code></code></i></li>
+					<li class="DB"><i class="PUBLIC"></i><code><a href="api/freja.terminal.TerminalSession.html#resize(freja.terminal.TerminalSession.Size)">resize</a></code><code class="K">(<code><a aria-label="freja.terminal.TerminalSession.Size" href="api/freja.terminal.TerminalSession.Size.html">Size</a></code><code class="parameterName">size</code>)</code><i class="Y"><code>void</code></i></li>
+					<li class="DB"><i class="PUBLIC"></i><code><a href="api/freja.terminal.TerminalSession.html#reloadTheme()">reloadTheme</a></code><code class="K">()</code><i class="Y"><code>void</code></i></li>
+					<li class="DB"><i class="PUBLIC"></i><code><a href="api/freja.terminal.TerminalSession.html#focus(boolean)">focus</a></code><code class="K">(<code>boolean</code><code class="parameterName">gained</code>)</code><i class="Y"><code>void</code></i></li>
+					<li class="DB"><i class="PUBLIC"></i><code><a href="api/freja.terminal.TerminalSession.html#text(java.lang.String)">text</a></code><code class="K">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">text</code>)</code><i class="Y"><code>void</code></i></li>
+					<li class="DB"><i class="PUBLIC"></i><code><a href="api/freja.terminal.TerminalSession.html#key(freja.terminal.TerminalSession.Key,boolean,boolean,boolean)">key</a></code><code class="K">(<code><a aria-label="freja.terminal.TerminalSession.Key" href="api/freja.terminal.TerminalSession.Key.html">Key</a></code><code class="parameterName">key</code>, <code>boolean</code><code class="parameterName">shift</code>, <code>boolean</code><code class="parameterName">alt</code>, <code>boolean</code><code class="parameterName">control</code>)</code><i class="Y"><code>void</code></i></li>
+					<li class="DB"><i class="PUBLIC"></i><code><a href="api/freja.terminal.TerminalSession.html#paste(java.lang.String)">paste</a></code><code class="K">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">text</code>)</code><i class="Y"><code>void</code></i></li>
+					<li class="DB"><i class="PUBLIC"></i><code><a href="api/freja.terminal.TerminalSession.html#scroll(int)">scroll</a></code><code class="K">(<code>int</code><code class="parameterName">rows</code>)</code><i class="Y"><code>void</code></i></li>
+					<li class="DB"><i class="PUBLIC"></i><code><a href="api/freja.terminal.TerminalSession.html#mouse(freja.terminal.TerminalSession.MouseAction,freja.terminal.TerminalSession.MouseButton,int,int,boolean,boolean,boolean)">mouse</a></code><code class="K">(<code><a aria-label="freja.terminal.TerminalSession.MouseAction" href="api/freja.terminal.TerminalSession.MouseAction.html">MouseAction</a></code><code class="parameterName">action</code>, <code><a aria-label="freja.terminal.TerminalSession.MouseButton" href="api/freja.terminal.TerminalSession.MouseButton.html">MouseButton</a></code><code class="parameterName">button</code>, <code>int</code><code class="parameterName">column</code>, <code>int</code><code class="parameterName">row</code>, <code>boolean</code><code class="parameterName">shift</code>, <code>boolean</code><code class="parameterName">alt</code>, <code>boolean</code><code class="parameterName">control</code>)</code><i class="Y"><code>void</code></i></li>
+					<li class="DB"><i class="PUBLIC"></i><code><a href="api/freja.terminal.TerminalSession.html#wheel(int,int,int,boolean,boolean,boolean)">wheel</a></code><code class="K">(<code>int</code><code class="parameterName">rows</code>, <code>int</code><code class="parameterName">column</code>, <code>int</code><code class="parameterName">row</code>, <code>boolean</code><code class="parameterName">shift</code>, <code>boolean</code><code class="parameterName">alt</code>, <code>boolean</code><code class="parameterName">control</code>)</code><i class="Y"><code>void</code></i></li>
+					<li class="DB"><i class="OVERRIDE PUBLIC"></i><code><a href="api/freja.terminal.TerminalSession.html#close()">close</a></code><code class="K">()</code><i class="Y"><code>void</code></i></li>
 				</ul>
 			</div>
 		</aside>
-		<footer class="n">
+		<footer class="S">
 			<p>Powered by <a href="https://github.com/teletha/evergarden" target="_">Evergarden</a></p>
 		</footer>
 	</body>
