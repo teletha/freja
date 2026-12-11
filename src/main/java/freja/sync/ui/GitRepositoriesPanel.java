@@ -21,7 +21,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
-import java.util.concurrent.ExecutionException;
 import java.util.function.Consumer;
 
 import javax.swing.BorderFactory;
@@ -31,7 +30,6 @@ import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.ListCellRenderer;
 import javax.swing.ListSelectionModel;
-import javax.swing.SwingWorker;
 import javax.swing.border.Border;
 
 import freja.sync.GitSyncEngine.Conflict;
@@ -50,6 +48,9 @@ import laevatain.component.ARXScrollPane;
 import laevatain.component.ARXSearchField;
 import laevatain.preference.Icons;
 import laevatain.preference.Theme;
+import laevatain.task.Task;
+import laevatain.task.TaskState;
+import laevatain.task.VirtualThreadPool;
 import net.miginfocom.swing.MigLayout;
 
 /** Browses the configured root and shows pending conflict decisions. */
@@ -98,7 +99,7 @@ final class GitRepositoriesPanel extends JPanel {
 
     private Path root;
 
-    private SwingWorker<List<RepositoryStatus>, Void> scan;
+    private Task<List<RepositoryStatus>> scan;
 
     GitRepositoriesPanel(Runnable openSettings, Consumer<Activity> onActivity) {
         this.onActivity = onActivity;
@@ -181,7 +182,7 @@ final class GitRepositoriesPanel extends JPanel {
 
     void refresh(String configured) {
         if (scan != null) {
-            scan.cancel(true);
+            scan.cancel();
             scan = null;
         }
         try {
@@ -203,47 +204,48 @@ final class GitRepositoriesPanel extends JPanel {
             return;
         }
         Path directory = root;
-        scan = new SwingWorker<>() {
-            @Override
-            protected List<RepositoryStatus> doInBackground() throws IOException {
-                return GitSyncService.scan(directory);
+        Task<List<RepositoryStatus>> next = Task.of("Git リポジトリを走査", context -> {
+            context.message("Checking branches and local changes.");
+            try {
+                return GitSyncService.scan(directory, context);
+            } catch (IOException error) {
+                throw new RuntimeException(error);
             }
-
-            @Override
-            protected void done() {
-                if (scan != this) {
-                    return;
-                }
-                scan = null;
-                try {
-                    repositories = get();
-                    if (repositories.isEmpty()) {
-                        visible.clear();
-                        showEmpty("No repositories found.", "Choose a Git repository or a folder containing repositories.", true);
-                    } else {
-                        cards.show(GitRepositoriesPanel.this, "workspace");
-                        filterRepositories();
-                    }
-                } catch (InterruptedException error) {
-                    Thread.currentThread().interrupt();
-                } catch (ExecutionException error) {
-                    repositories = List.of();
+        });
+        scan = next;
+        next.onDone(done -> {
+            if (scan != done) {
+                return;
+            }
+            scan = null;
+            if (done.state() == TaskState.SUCCEEDED) {
+                repositories = done.result().join();
+                if (repositories.isEmpty()) {
                     visible.clear();
-                    showUnavailableRoot();
+                    showEmpty("No repositories found.", "Choose a Git repository or a folder containing repositories.", true);
+                } else {
+                    cards.show(GitRepositoriesPanel.this, "workspace");
+                    filterRepositories();
                 }
+            } else {
+                repositories = List.of();
+                visible.clear();
+                showUnavailableRoot();
             }
-        };
+            updateCounts();
+            updateSelection();
+        });
         if (repositories.isEmpty()) {
             showEmpty("Scanning repositories…", "Checking branches and local changes.", false);
         } else {
             updateSelection();
             updateCounts();
         }
-        scan.execute();
+        VirtualThreadPool.shared().submit(next);
     }
 
     boolean isScanning() {
-        return scan != null;
+        return scan != null && !scan.isDone();
     }
 
     void showInitialState(boolean configured) {
@@ -319,7 +321,7 @@ final class GitRepositoriesPanel extends JPanel {
     }
 
     private void updateCounts() {
-        if (scan != null) {
+        if (isScanning()) {
             counts.setText(I.translate("Scanning repositories…").get());
         } else if (visible.size() < repositories.size()) {
             counts.setText(I.translate("Showing {0} of {1} repositories", visible.size(), repositories.size()).get());
@@ -334,7 +336,7 @@ final class GitRepositoriesPanel extends JPanel {
         if (selected == null) {
             detailCards.show(detailPane, "no matches");
         } else {
-            details.showRepository(selected, GitSyncService.isRunning(), scan != null);
+            details.showRepository(selected, GitSyncService.isRunning(), isScanning());
             detailCards.show(detailPane, "details");
         }
         showConflictFiles(selected);

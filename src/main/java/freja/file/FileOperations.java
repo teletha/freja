@@ -20,6 +20,7 @@ import java.nio.file.StandardCopyOption;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -29,6 +30,9 @@ import java.util.function.Consumer;
 import javax.swing.SwingUtilities;
 
 import freja.util.PathUtil;
+import freja.util.SizeFormat;
+import laevatain.task.Task;
+import laevatain.task.TaskContext;
 import psychopath.Folder;
 import psychopath.Locator;
 import psychopath.Option;
@@ -204,6 +208,101 @@ public final class FileOperations {
         run(listener, () -> Locator.file(archive).trackUnpackingTo(Locator.directory(target), option -> option));
     }
 
+    /** Creates a cancellable copy task; submit it to a {@link laevatain.task.VirtualThreadPool}. */
+    public Task<Void> copyTask(List<Path> sources, Path target, boolean replace) {
+        List<Path> requested = List.copyOf(sources);
+        List<Path> directories = new ArrayList<>();
+        return Task.of("ファイルをコピー", context -> {
+            try {
+                captureDirectories(requested, target, directories);
+            } catch (IOException e) {
+                throw new java.io.UncheckedIOException(e);
+            }
+            runTask(context, () -> sources(requested).trackCopyingTo(Locator.directory(target), conflict(replace)),
+                    () -> restoreDirectories(directories, replace));
+            return null;
+        });
+    }
+
+    /** Creates a cancellable task which copies sources to their explicit destinations. */
+    public Task<Void> copyAsTask(List<Path> sources, List<Path> destinations, boolean replace) {
+        List<Path> requestedSources = List.copyOf(sources);
+        List<Path> requestedDestinations = List.copyOf(destinations);
+        if (requestedSources.size() != requestedDestinations.size()) {
+            throw new IllegalArgumentException("sources and destinations must have the same size");
+        }
+        return Task.of("ファイルをコピー", context -> {
+            for (int index = 0; index < requestedSources.size(); index++) {
+                context.checkCancelled();
+                copyTree(requestedSources.get(index), requestedDestinations.get(index), replace);
+                context.progress(index + 1, requestedSources.size(), "ファイルを処理中…");
+            }
+            return null;
+        });
+    }
+
+    /** Creates a cancellable move task. */
+    public Task<Void> moveTask(List<Path> sources, Path target, boolean replace) {
+        List<Path> requested = List.copyOf(sources);
+        List<Path> directories = new ArrayList<>();
+        return Task.of("ファイルを移動", context -> {
+            try {
+                captureDirectories(requested, target, directories);
+            } catch (IOException e) {
+                throw new java.io.UncheckedIOException(e);
+            }
+            runTask(context, () -> sources(requested).trackMovingTo(Locator.directory(target), conflict(replace)),
+                    () -> restoreDirectories(directories, replace));
+            return null;
+        });
+    }
+
+    /** Creates a cancellable delete task. */
+    public Task<Void> deleteTask(List<Path> sources) {
+        List<Path> requested = List.copyOf(sources);
+        return Task.of("ファイルを削除", context -> {
+            runTask(context, () -> sources(requested).trackDeleting(option -> option), () -> {
+            });
+            return null;
+        });
+    }
+
+    /** Creates a cancellable rename task. */
+    public Task<Void> renameTask(List<FileRename.Change> changes) {
+        List<FileRename.Change> requested = List.copyOf(changes);
+        return Task.of("名前を変更", context -> {
+            context.checkCancelled();
+            FileRename.apply(requested);
+            context.progress(requested.size(), Math.max(1, requested.size()), "名前を変更しました");
+            return null;
+        });
+    }
+
+    /** Creates a cancellable task which writes the selected paths into a ZIP archive. */
+    public Task<Void> packTask(List<Path> sources, Path archive) {
+        List<Path> requested = List.copyOf(sources);
+        return Task.of("アーカイブを作成", context -> {
+            try {
+                Files.deleteIfExists(archive);
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            }
+            runTask(context, () -> sources(requested).trackPackingTo(Locator.file(archive), option -> option), () -> {
+            });
+            return null;
+        });
+    }
+
+    /** Creates a cancellable task which extracts an archive into a directory. */
+    public Task<Void> extractTask(Path archive, Path target) {
+        return Task.of("アーカイブを展開", context -> {
+            runTask(context, () -> Locator.file(archive).trackUnpackingTo(Locator.directory(target), option -> option),
+                    () -> {
+                    });
+            return null;
+        });
+    }
+
     /** Opens a physical file directly, or materializes a mounted archive entry first. */
     public void openExternally(Path path, Consumer<Exception> completed) {
         worker.execute(() -> {
@@ -324,6 +423,47 @@ public final class FileOperations {
     private void run(Listener listener, java.util.function.Supplier<kiss.Signal<Progress>> operation) {
         run(listener, operation, () -> {
         });
+    }
+
+    @FunctionalInterface
+    private interface CheckedRunnable {
+        void run() throws Exception;
+    }
+
+    /** Runs a psychopath operation as a task body, forwarding its progress into the task context. */
+    private void runTask(TaskContext context, java.util.function.Supplier<kiss.Signal<Progress>> operation,
+            CheckedRunnable afterSuccess) throws Exception {
+        Exception[] failure = new Exception[1];
+        try {
+            operation.get().to(progress -> report(context, progress),
+                    error -> failure[0] = error instanceof Exception exception ? exception : new RuntimeException(error),
+                    () -> {
+                    });
+        } catch (RuntimeException error) {
+            failure[0] = error;
+        }
+        context.checkCancelled();
+        if (failure[0] == null) {
+            afterSuccess.run();
+        }
+        if (failure[0] != null) {
+            throw failure[0];
+        }
+    }
+
+    /** Converts psychopath's progress record into task progress and checks for cancellation. */
+    private static void report(TaskContext context, Progress progress) {
+        if (progress == null) {
+            context.progress(-1, -1, "処理中…");
+            return;
+        }
+        long size = progress.totalSize;
+        long done = size > 0 ? progress.completedSize() : progress.completedFiles();
+        long total = size > 0 ? size : progress.totalFiles;
+        String status = String.format(Locale.ROOT, "%1$d / %2$d  ·  %3$s / %4$s", progress.completedFiles(),
+                progress.totalFiles, SizeFormat.format(progress.completedSize()), SizeFormat.format(size));
+        context.progress(done, total, status);
+        context.checkCancelled();
     }
 
     private void run(Listener listener, java.util.function.Supplier<kiss.Signal<Progress>> operation,

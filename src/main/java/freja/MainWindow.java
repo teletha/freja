@@ -12,6 +12,7 @@ package freja;
 import static freja.action.FrejaActions.*;
 
 import java.awt.CardLayout;
+import java.awt.Color;
 import java.awt.Cursor;
 import java.awt.Desktop;
 import java.awt.Dimension;
@@ -40,11 +41,18 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.CancellationException;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicReference;
 
 import javax.swing.BorderFactory;
 import javax.swing.Box;
@@ -102,6 +110,7 @@ import freja.setting.ui.SettingsPanel;
 import freja.showcase.ShowcasePanel;
 import freja.sync.GitSyncService;
 import freja.sync.ui.GitManagementPanel;
+import freja.task.ui.TasksPanel;
 import freja.terminal.ui.ConsolePanel;
 import freja.terminal.ui.TerminalWindow;
 import freja.util.PathUtil;
@@ -124,6 +133,12 @@ import laevatain.component.ARXToast;
 import laevatain.preference.Icons;
 import laevatain.preference.Preferences;
 import laevatain.preference.Theme;
+import laevatain.task.Task;
+import laevatain.task.TaskContext;
+import laevatain.task.TaskGroup;
+import laevatain.task.TaskRegistry;
+import laevatain.task.TaskState;
+import laevatain.task.VirtualThreadPool;
 import laevatain.util.InspectorSupport;
 import net.miginfocom.swing.MigLayout;
 
@@ -169,18 +184,17 @@ public final class MainWindow extends JFrame {
 
     private final JProgressBar progress = new JProgressBar();
 
-    /** Progress toast for the current Danbooru download. */
-    private ARXToast danbooruToast;
+    /** The current Danbooru collection, tracked as a cancellable task group. */
+    private TaskGroup danbooruTask;
+
+    /** The result message of the current collection, shown in its completion toast. */
+    private final AtomicReference<String> danbooruSummary = new AtomicReference<>("");
 
     /**
      * Image kept during one Danbooru collection, with the data needed to choose the larger copy.
      */
     private record CollectedImage(DanbooruImporter.Post post, Path file, long hash, long pixels, long bytes) {
     }
-
-    private volatile boolean danbooruRunning;
-
-    private volatile boolean danbooruCancelled;
 
     /** Pending collections live in settings so they survive a restart. */
 
@@ -205,6 +219,8 @@ public final class MainWindow extends JFrame {
     private ConsolePanel consolePanel;
 
     private GitManagementPanel gitPanel;
+
+    private TasksPanel tasksPanel;
 
     private String activeActivity;
 
@@ -476,11 +492,14 @@ public final class MainWindow extends JFrame {
         panes.add(consolePanel, "console");
         gitPanel = new GitManagementPanel(() -> switchPane("settings"));
         panes.add(gitPanel, "git");
+        tasksPanel = new TasksPanel();
+        panes.add(tasksPanel, "tasks");
         panes.add(new ShowcasePanel(), "showcase");
         add(panes, "grow, push");
         add(activityBar(), "dock west, growy");
         consolePanel.onUnreadChanged(unread -> setActivityUnread("console", unread));
         gitPanel.onUnreadChanged(unread -> setActivityUnread("git", unread));
+        TaskRegistry.global().onChanged(tasks -> setActivityCount("tasks", TaskRegistry.global().activeCount()));
         // The settings layer only stores an id; validity is decided here against the panes that
         // are actually registered, so adding a new activity needs no extra allow-list.
         String savedActivity = WindowSettings.activity();
@@ -535,6 +554,8 @@ public final class MainWindow extends JFrame {
         activityButtons.add(new ActivityButton("console", Icons.of("mdi:console", 20, Theme.MUTED), "コンソール", () -> switchPane("console")));
         activityButtons.add(new ActivityButton("viewer", Icons.grid(20, Theme.MUTED), "写真ライブラリ", () -> switchPane("viewer")));
         activityButtons.add(new ActivityButton("git", Icons.of("mdi:source-branch", 20, Theme.MUTED), "Git管理", () -> switchPane("git")));
+        activityButtons.add(new ActivityButton("tasks", Icons.clock(20, Theme.MUTED), I.translate("Tasks").get(),
+                () -> switchPane("tasks")));
         activityButtons.add(new ActivityButton("settings", Icons.settings(20, Theme.MUTED), "設定", () -> switchPane("settings")));
         activityButtons
                 .add(new ActivityButton("showcase", Icons.of("mdi:monitor", 20, Theme.MUTED), "UI ショーケース", () -> switchPane("showcase")));
@@ -576,6 +597,16 @@ public final class MainWindow extends JFrame {
         }
     }
 
+    /** Marks one activity button with the number of running tasks. */
+    private void setActivityCount(String id, int count) {
+        for (ActivityButton button : activityButtons) {
+            if (button.id.equals(id)) {
+                button.setCount(count);
+                return;
+            }
+        }
+    }
+
     /**
      * The title describes the active activity instead of always reporting the photo library size.
      */
@@ -585,6 +616,7 @@ public final class MainWindow extends JFrame {
         case "files" -> "Freja — ファイル";
         case "console" -> "Freja — コンソール";
         case "git" -> "Freja — Git管理";
+        case "tasks" -> "Freja — " + I.translate("Tasks").get();
         case "settings" -> "Freja — 設定";
         case "showcase" -> "Freja — UI ショーケース";
         default -> "Freja — " + photoCount + " 枚の写真";
@@ -616,6 +648,8 @@ public final class MainWindow extends JFrame {
         private boolean hovered;
 
         private boolean unread;
+
+        private int count;
 
         ActivityButton(String id, javax.swing.Icon icon, String tooltip, Runnable action) {
             this.id = id;
@@ -662,6 +696,13 @@ public final class MainWindow extends JFrame {
             }
         }
 
+        void setCount(int value) {
+            if (count != value) {
+                count = value;
+                repaint();
+            }
+        }
+
         @Override
         protected void paintComponent(Graphics graphics) {
             super.paintComponent(graphics);
@@ -674,12 +715,28 @@ public final class MainWindow extends JFrame {
         @Override
         protected void paintChildren(Graphics graphics) {
             super.paintChildren(graphics);
-            if (!unread) {
+            if (!unread && count == 0) {
                 return;
             }
             Graphics2D g = (Graphics2D) graphics.create();
             try {
                 g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                if (count > 0) {
+                    String text = count > 99 ? "99+" : Integer.toString(count);
+                    Font font = Theme.font(Font.BOLD, 10);
+                    g.setFont(font);
+                    int width = g.getFontMetrics(font).stringWidth(text) + UIScale.scale(8);
+                    int height = UIScale.scale(16);
+                    int x = getWidth() - width - UIScale.scale(2);
+                    int y = UIScale.scale(2);
+                    g.setColor(Theme.DANGER);
+                    g.fillRoundRect(x, y, width, height, height, height);
+                    g.setColor(Color.WHITE);
+                    g.drawString(text, x + UIScale.scale(4), y + height - UIScale.scale(4));
+                }
+                if (!unread) {
+                    return;
+                }
                 int dot = UIScale.scale(5);
                 int ring = UIScale.scale(2);
                 int maxX = Math.max(ring, getWidth() - dot - ring);
@@ -793,7 +850,7 @@ public final class MainWindow extends JFrame {
                 return;
             }
             DanbooruSettings.rememberTag(request.tag());
-            if (danbooruRunning) {
+            if (isDanbooruRunning()) {
                 DanbooruSettings.enqueue(request.tag(), request.rating().code(), request.count());
                 new ARXToast(this).show(ARXToast.Severity.INFO, "Danbooru",
                         "「" + request.tag() + "」をキューに追加しました（" + DanbooruSettings.queued().size() + " 件待機中）");
@@ -803,17 +860,32 @@ public final class MainWindow extends JFrame {
         });
     }
 
-    /** Starts one collection and shows its progress toast; only one job runs at a time. */
+    /** Starts one collection as a task group; only one job runs at a time. */
     private void startDanbooruJob(DanbooruDialog.Request request, Path target) {
         DanbooruSettings.setActive(request.tag(), request.rating().code(), request.count());
-        danbooruRunning = true;
-        danbooruCancelled = false;
-        danbooruToast = new ARXToast(this);
-        danbooruToast.showProgress("「" + request.tag() + "」の画像を取得中", this::cancelDanbooru);
-        danbooruToast.updateProgress(-1, "レーティング " + request.rating() + " で投稿を検索中…");
-        Thread worker = new Thread(() -> importDanbooru(request, target), "freja-danbooru");
-        worker.setDaemon(true);
-        worker.start();
+        List<DanbooruImporter.Post> posts = new CopyOnWriteArrayList<>();
+        List<CollectedImage> kept = new CopyOnWriteArrayList<>();
+        Map<Long, String> captions = new ConcurrentHashMap<>();
+        int[] duplicates = new int[2];
+        danbooruSummary.set("");
+
+        TaskGroup group = TaskGroup.of("Danbooru: 「" + request.tag() + "」", plan -> {
+            plan.then(Task.run("投稿を検索", context -> searchDanbooru(request, posts, context)));
+            plan.then(Task.run("画像をダウンロード",
+                    context -> downloadDanbooru(request, target, posts, kept, duplicates, context)));
+            plan.then(Task.run("ライブラリに登録",
+                    context -> registerDanbooru(request, target, posts, captions, context)));
+            plan.then(Task.run("タグを保存",
+                    context -> saveDanbooruCaptions(captions, kept, duplicates, danbooruSummary, context)));
+        });
+        danbooruTask = group;
+        new ARXToast(this).show(group, "「" + request.tag() + "」の画像を取得中");
+        VirtualThreadPool.shared().submit(group).onDone(done -> danbooruFinished(done));
+    }
+
+    /** @return true while a collection is still running */
+    private boolean isDanbooruRunning() {
+        return danbooruTask != null && !danbooruTask.isDone();
     }
 
     /** Returns {newest, oldest} from the post ids actually stored in the library. */
@@ -839,170 +911,171 @@ public final class MainWindow extends JFrame {
         return name.trim().replaceAll("\\s+", "_");
     }
 
-    /** Runs the download, library registration and caption write off the UI thread. */
-    private void importDanbooru(DanbooruDialog.Request request, Path target) {
-        try {
-            int limit = request.count();
-            if (request.resetProgress()) {
-                library.clearDanbooruPosts(request.tag(), request.rating().code());
-            }
-            java.util.function.BooleanSupplier cancelled = () -> danbooruCancelled;
-            long[] range = danbooruRange(request.tag(), request.rating().code());
-            long newest = range[0], oldest = range[1];
-            if (newest > 0) {
-                danbooruTitle("「" + request.tag() + "」の画像を取得中（続き）");
-            }
-            List<DanbooruImporter.Post> found = new ArrayList<>();
-            if (newest > 0) {
-                found.addAll(DanbooruImporter.searchAfter(request.tag(), request.rating(), limit, newest, cancelled));
-            }
-            if (found.size() < limit && oldest > 0) {
-                found.addAll(DanbooruImporter.search(request.tag(), request.rating(), limit - found.size(), oldest, cancelled));
-            }
-            if (found.isEmpty() && newest == 0 && !danbooruCancelled) {
-                found.addAll(DanbooruImporter.search(request.tag(), request.rating(), limit, 0, cancelled));
-            }
-            List<DanbooruImporter.Post> posts = new ArrayList<>();
-            for (DanbooruImporter.Post post : found) {
-                if (!posts.contains(post)) {
-                    posts.add(post);
-                }
-            }
-            if (posts.isEmpty()) {
-                danbooruFinished(danbooruCancelled ? "キャンセルしました"
-                        : "これ以上取得できる画像がありません: " + request.tag(), ARXToast.Severity.WARNING);
-                return;
-            }
-            int total = Math.min(limit, posts.size());
-            Files.createDirectories(target);
-            danbooruTitle("「" + request.tag() + "」の画像をダウンロード中");
-            List<CollectedImage> kept = new ArrayList<>();
-            int skippedDuplicates = 0, replacedDuplicates = 0;
-            for (DanbooruImporter.Post post : posts) {
-                if (danbooruCancelled) {
-                    break;
-                }
-                String name = post.fileName();
-                Path file = target.resolve(name);
-                try {
-                    long pixels = post.storedPixels();
-                    if (Files.exists(file)) {
-                        // Already collected in an earlier run; it is catalogued on the next scan.
-                        continue;
-                    }
-                    DanbooruImporter.download(post, file);
-                    long hash = ImageHashes.dHash(file);
-                    long bytes = Files.size(file);
-                    long existingId = library.findNearDuplicate(target, hash, ImageHashes.DUPLICATE_DISTANCE);
-                    if (existingId >= 0) {
-                        Photo existing = library.photo(existingId).orElse(null);
-                        if (existing != null && isBetter(pixels, bytes, existing)) {
-                            library.deletePhoto(existingId);
-                            Files.deleteIfExists(existing.path());
-                            replacedDuplicates++;
-                        } else {
-                            Files.deleteIfExists(file);
-                            skippedDuplicates++;
-                            continue;
-                        }
-                    }
-                    CollectedImage twin = findTwin(kept, hash);
-                    if (twin != null) {
-                        if (pixels > twin.pixels() || pixels == twin.pixels() && bytes > twin.bytes()) {
-                            Files.deleteIfExists(twin.file());
-                            kept.remove(twin);
-                            replacedDuplicates++;
-                        } else {
-                            Files.deleteIfExists(file);
-                            skippedDuplicates++;
-                            continue;
-                        }
-                    }
-                    kept.add(new CollectedImage(post, file, hash, pixels, bytes));
-                    int count = kept.size();
-                    danbooruProgress(count * 100 / total, count + " / " + total + " 枚をダウンロード中");
-                } catch (Throwable error) {
-                    System.err.println("Danbooru: post " + post.id() + " を保存できませんでした: " + error);
-                }
-                if (kept.size() >= total) {
-                    break;
-                }
-            }
-            int newCount = kept.size();
-            Map<String, DanbooruImporter.Post> postByName = new HashMap<>();
-            for (DanbooruImporter.Post post : posts) {
-                if (Files.exists(target.resolve(post.fileName()))) {
-                    postByName.put(post.fileName(), post);
-                }
-            }
-            if (!danbooruCancelled) {
-                danbooruTitle("「" + request.tag() + "」の画像をライブラリに登録中");
-                danbooruProgress(100, "ダウンロードした画像をライブラリに登録中…");
-            }
-            Folder folder = scanner.addFolder(target, false);
-            awaitScan(folder);
-            Map<Long, String> byId = new HashMap<>();
-            for (Photo photo : library.photos(PhotoFilter.folder(folder.id()))) {
-                DanbooruImporter.Post post = postByName.get(photo.fileName());
-                if (post == null) {
-                    continue;
-                }
-                byId.put(photo.id(), post.tags());
-                library.recordDanbooruPost(photo.id(), post.id(), request.rating().code(), request.tag());
-            }
-            if (!danbooruCancelled) {
-                danbooruTitle("Danbooru タグを caption に保存中");
-                danbooruProgress(100, "Danbooru タグを caption に保存中…");
-            }
-            int duplicates = skippedDuplicates;
-            int replaced = replacedDuplicates;
-            tasks.setCaptions(byId, () -> {
-                refreshAll();
-                if (danbooruCancelled) {
-                    danbooruFinished("キャンセルしました（" + newCount + " 枚を保存済み）", ARXToast.Severity.WARNING);
-                } else if (newCount == 0) {
-                    danbooruFinished("新規画像はありませんでした（既に取得済み、または条件に一致しません）", ARXToast.Severity.WARNING);
-                } else {
-                    StringBuilder suffix = new StringBuilder();
-                    if (replaced > 0) {
-                        suffix.append("（類似 ").append(replaced).append(" 枚を大きい方へ入れ替え）");
-                    }
-                    if (duplicates > 0) {
-                        suffix.append("（類似 ").append(duplicates).append(" 枚をスキップ）");
-                    }
-                    danbooruFinished("Danbooru: " + newCount + " 枚を " + target.getFileName() + " に追加しました" + suffix,
-                            ARXToast.Severity.SUCCESS);
-                }
-            });
-        } catch (Throwable error) {
-            System.err.println("Danbooru: " + error);
-            danbooruFinished("Danbooru の取得に失敗: " + error.getMessage(), ARXToast.Severity.ERROR);
+    /** First phase: finds the posts to download, without cataloguing anything yet. */
+    private void searchDanbooru(DanbooruDialog.Request request, List<DanbooruImporter.Post> posts,
+            TaskContext context) throws Exception {
+        int limit = request.count();
+        if (request.resetProgress()) {
+            library.clearDanbooruPosts(request.tag(), request.rating().code());
+        }
+        context.checkCancelled();
+        long[] range = danbooruRange(request.tag(), request.rating().code());
+        long newest = range[0], oldest = range[1];
+        if (newest > 0) {
+            context.title("「" + request.tag() + "」の画像を取得中（続き）");
+        }
+        context.message("レーティング " + request.rating() + " で投稿を検索中…");
+        if (newest > 0) {
+            posts.addAll(DanbooruImporter.searchAfter(request.tag(), request.rating(), limit, newest,
+                    context::isCancelled));
+        }
+        if (posts.size() < limit && oldest > 0) {
+            posts.addAll(DanbooruImporter.search(request.tag(), request.rating(), limit - posts.size(), oldest,
+                    context::isCancelled));
+        }
+        if (posts.isEmpty() && newest == 0) {
+            posts.addAll(DanbooruImporter.search(request.tag(), request.rating(), limit, 0, context::isCancelled));
+        }
+        Set<Integer> seen = new HashSet<>();
+        posts.removeIf(post -> !seen.add(post.id()));
+        context.checkCancelled();
+        if (posts.isEmpty()) {
+            context.message("これ以上取得できる画像がありません: " + request.tag());
         }
     }
 
-    /** Waits for the scanner to finish the folder that was just registered. */
-    private void awaitScan(Folder folder) {
+    /** Second phase: downloads and de-duplicates the images one by one. */
+    private void downloadDanbooru(DanbooruDialog.Request request, Path target, List<DanbooruImporter.Post> posts,
+            List<CollectedImage> kept, int[] duplicates, TaskContext context) throws Exception {
+        int total = Math.min(request.count(), posts.size());
+        if (total == 0) {
+            context.message("ダウンロードする画像がありません");
+            return;
+        }
+        Files.createDirectories(target);
+        context.title("「" + request.tag() + "」の画像をダウンロード中");
+        int skipped = 0, replaced = 0;
+        for (int index = 0; index < posts.size(); index++) {
+            DanbooruImporter.Post post = posts.get(index);
+            context.checkCancelled();
+            Path file = target.resolve(post.fileName());
+            try {
+                long pixels = post.storedPixels();
+                if (Files.exists(file)) {
+                    // Already collected in an earlier run; it is catalogued on the next scan.
+                    continue;
+                }
+                DanbooruImporter.download(post, file, context::isCancelled);
+                long hash = ImageHashes.dHash(file);
+                long bytes = Files.size(file);
+                long existingId = library.findNearDuplicate(target, hash, ImageHashes.DUPLICATE_DISTANCE);
+                if (existingId >= 0) {
+                    Photo existing = library.photo(existingId).orElse(null);
+                    if (existing != null && isBetter(pixels, bytes, existing)) {
+                        library.deletePhoto(existingId);
+                        Files.deleteIfExists(existing.path());
+                        replaced++;
+                    } else {
+                        Files.deleteIfExists(file);
+                        skipped++;
+                        continue;
+                    }
+                }
+                CollectedImage twin = findTwin(kept, hash);
+                if (twin != null) {
+                    if (pixels > twin.pixels() || pixels == twin.pixels() && bytes > twin.bytes()) {
+                        Files.deleteIfExists(twin.file());
+                        kept.remove(twin);
+                        replaced++;
+                    } else {
+                        Files.deleteIfExists(file);
+                        skipped++;
+                        continue;
+                    }
+                }
+                kept.add(new CollectedImage(post, file, hash, pixels, bytes));
+            } catch (CancellationException cancelled) {
+                throw cancelled;
+            } catch (Throwable error) {
+                System.err.println("Danbooru: post " + post.id() + " を保存できませんでした: " + error);
+            } finally {
+                context.progress(index + 1, total, (index + 1) + " / " + total + " 枚を処理中");
+            }
+            if (kept.size() >= total) {
+                break;
+            }
+        }
+        duplicates[0] = skipped;
+        duplicates[1] = replaced;
+    }
+
+    /** Third phase: registers the downloaded files in the library. */
+    private void registerDanbooru(DanbooruDialog.Request request, Path target, List<DanbooruImporter.Post> posts,
+            Map<Long, String> captions, TaskContext context) throws Exception {
+        context.title("「" + request.tag() + "」の画像をライブラリに登録中");
+        context.progress(100, 100, "ダウンロードした画像をライブラリに登録中…");
+        Map<String, DanbooruImporter.Post> byName = new HashMap<>();
+        for (DanbooruImporter.Post post : posts) {
+            if (Files.exists(target.resolve(post.fileName()))) {
+                byName.put(post.fileName(), post);
+            }
+        }
+        Folder folder = scanner.addFolder(target, false);
+        awaitScan(folder, context);
+        for (Photo photo : library.photos(PhotoFilter.folder(folder.id()))) {
+            context.checkCancelled();
+            DanbooruImporter.Post post = byName.get(photo.fileName());
+            if (post == null) {
+                continue;
+            }
+            captions.put(photo.id(), post.tags());
+            library.recordDanbooruPost(photo.id(), post.id(), request.rating().code(), request.tag());
+        }
+    }
+
+    /** Final phase: writes the tags as captions and reports the result in the task detail. */
+    private void saveDanbooruCaptions(Map<Long, String> captions, List<CollectedImage> kept, int[] duplicates,
+            AtomicReference<String> summary, TaskContext context) throws Exception {
+        context.title("Danbooru タグを caption に保存中");
+        context.progress(100, 100, "Danbooru タグを caption に保存中…");
+        CompletableFuture<Void> captionsDone = new CompletableFuture<>();
+        tasks.setCaptions(captions, () -> {
+            refreshAll();
+            captionsDone.complete(null);
+        });
+        while (!captionsDone.isDone()) {
+            context.checkCancelled();
+            Thread.sleep(25);
+        }
+        int newCount = kept.size();
+        String message;
+        if (newCount == 0) {
+            message = "新規画像はありませんでした（既に取得済み、または条件に一致しません）";
+        } else {
+            StringBuilder suffix = new StringBuilder();
+            if (duplicates[1] > 0) {
+                suffix.append("（類似 ").append(duplicates[1]).append(" 枚を大きい方へ入れ替え）");
+            }
+            if (duplicates[0] > 0) {
+                suffix.append("（類似 ").append(duplicates[0]).append(" 枚をスキップ）");
+            }
+            message = "Danbooru: " + newCount + " 枚を追加しました" + suffix;
+        }
+        summary.set(message);
+        context.message(message);
+    }
+
+    /** Waits for the scanner to finish the folder, stopping promptly when the task is cancelled. */
+    private void awaitScan(Folder folder, TaskContext context) throws InterruptedException {
         if (folder == null) {
             return;
         }
         scanner.scanFolder(folder.id());
-        scanner.awaitIdle(Duration.ofMinutes(3));
-    }
-
-    private void danbooruProgress(int percent, String status) {
-        SwingUtilities.invokeLater(() -> {
-            if (danbooruToast != null && !danbooruCancelled) {
-                danbooruToast.updateProgress(percent, status);
-            }
-        });
-    }
-
-    private void danbooruTitle(String title) {
-        SwingUtilities.invokeLater(() -> {
-            if (danbooruToast != null) {
-                danbooruToast.updateProgressTitle(title);
-            }
-        });
+        long deadline = System.nanoTime() + Duration.ofMinutes(3).toNanos();
+        while (scanner.state().scanning() && System.nanoTime() < deadline) {
+            context.checkCancelled();
+            Thread.sleep(50);
+        }
     }
 
     /** Prefers the copy with more pixels, using the byte size to break a tie. */
@@ -1020,28 +1093,30 @@ public final class MainWindow extends JFrame {
         return null;
     }
 
-    private void cancelDanbooru() {
-        danbooruCancelled = true;
-    }
-
-    private void danbooruFinished(String message, ARXToast.Severity severity) {
-        SwingUtilities.invokeLater(() -> {
-            ARXToast toast = danbooruToast;
-            if (toast != null) {
-                toast.completeProgress(message, severity != ARXToast.Severity.ERROR);
-                danbooruToast = null;
-            } else {
-                new ARXToast(this).show(severity, "Danbooru", message);
+    /** Shows the final toast, clears the active collection and starts the next queued one. */
+    private void danbooruFinished(Task<?> task) {
+        if (danbooruTask != task) {
+            return;
+        }
+        if (task.state() == TaskState.FAILED) {
+            Throwable error = task.error();
+            new ARXToast(this).show(ARXToast.Severity.ERROR, "Danbooru",
+                    "Danbooru の取得に失敗: " + (error == null ? task.detail() : error.getMessage()));
+        } else if (task.state() == TaskState.CANCELLED) {
+            new ARXToast(this).show(ARXToast.Severity.WARNING, "Danbooru", "キャンセルしました");
+        } else {
+            String message = danbooruSummary.get();
+            if (!message.isBlank()) {
+                new ARXToast(this).show(ARXToast.Severity.SUCCESS, "Danbooru", message);
             }
-            DanbooruSettings.clearActive();
-            danbooruCancelled = false;
-            danbooruRunning = false;
-            DanbooruSettings.Queued next = DanbooruSettings.dequeue();
-            if (next != null) {
-                DanbooruImporter.Rating rating = DanbooruImporter.Rating.fromCode(next.ratingCode());
-                startDanbooruJob(new DanbooruDialog.Request(next.tag(), rating, next.count(), false), danbooruTarget(next.tag()));
-            }
-        });
+        }
+        danbooruTask = null;
+        DanbooruSettings.clearActive();
+        DanbooruSettings.Queued next = DanbooruSettings.dequeue();
+        if (next != null) {
+            DanbooruImporter.Rating rating = DanbooruImporter.Rating.fromCode(next.ratingCode());
+            startDanbooruJob(new DanbooruDialog.Request(next.tag(), rating, next.count(), false), danbooruTarget(next.tag()));
+        }
     }
 
     private JComponent statusBar() {

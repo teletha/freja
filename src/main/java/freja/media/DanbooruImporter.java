@@ -25,6 +25,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
+import java.util.concurrent.CancellationException;
 import java.util.function.BooleanSupplier;
 import java.util.logging.Logger;
 
@@ -237,6 +238,15 @@ public final class DanbooruImporter {
 
     /** Downloads one post, resizes and re-encodes it to WebP before saving. */
     public static void download(Post post, Path target) throws IOException, InterruptedException {
+        download(post, target, () -> false);
+    }
+
+    /** Downloads one post, checking for cancellation before and after the network read. */
+    public static void download(Post post, Path target, BooleanSupplier cancelled)
+            throws IOException, InterruptedException {
+        if (cancelled.getAsBoolean()) {
+            throw new CancellationException("Download cancelled for post " + post.id());
+        }
         String url = post.bestUrl();
         if (url == null || url.isBlank()) {
             throw new IOException("No image URL for post " + post.id());
@@ -244,6 +254,9 @@ public final class DanbooruImporter {
         Path temporary = target.resolveSibling(target.getFileName() + ".part");
         try {
             byte[] encoded = convert(getBytes(url, DOWNLOAD_DELAY_MS), MAX_EDGE);
+            if (cancelled.getAsBoolean()) {
+                throw new CancellationException("Download cancelled for post " + post.id());
+            }
             Files.createDirectories(target.getParent());
             Files.write(temporary, encoded);
             Files.move(temporary, target, StandardCopyOption.REPLACE_EXISTING);

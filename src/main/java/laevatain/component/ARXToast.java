@@ -61,6 +61,9 @@ import kiss.I;
 import laevatain.preference.Icons;
 import laevatain.preference.Labeled;
 import laevatain.preference.Theme;
+import laevatain.task.Task;
+import laevatain.task.TaskProgress;
+import laevatain.task.TaskState;
 import laevatain.util.ThemedColor;
 import net.miginfocom.swing.MigLayout;
 
@@ -68,7 +71,8 @@ import net.miginfocom.swing.MigLayout;
  * A transient notice or task progress indicator anchored to a corner of the owner's window.
  * <p>
  * Toasts never grab focus or block input. A plain notice disappears after its timeout; a toast
- * bound to a {@link SwingWorker} follows the worker's progress and state and offers a cancel button.
+ * bound to a {@link Task} or {@link SwingWorker} follows its progress and state and offers a cancel
+ * button.
  * Several toasts in the same corner stack downwards or upwards depending on the anchor.
  * </p>
  */
@@ -216,6 +220,10 @@ public final class ARXToast {
     private PropertyChangeListener workerListener;
 
     private SwingWorker<?, ?> worker;
+
+    private Task<?> task;
+
+    private List<Task.Subscription> taskSubscriptions = List.of();
 
     private boolean counted;
 
@@ -630,6 +638,96 @@ public final class ARXToast {
         open(0);
     }
 
+    /** Shows progress for a {@link Task}, with a cancel button and automatic completion feedback. */
+    public void show(Task<?> task) {
+        show(task, null);
+    }
+
+    /** Shows progress for a task under the given title. */
+    public void show(Task<?> task, String title) {
+        if (task == null) {
+            throw new IllegalArgumentException("task is required");
+        }
+        clearContent();
+        this.task = task;
+        JPanel panel = content();
+        ToastText status = detail(task.detail().isBlank() ? "準備中…" : task.detail());
+        JLabel percent = percentLabel();
+        ARXButton cancel = cancelButton(() -> {
+            task.cancel();
+            status.setText("キャンセル中…");
+            reposition();
+        });
+        panel.add(caption(title == null || title.isBlank() ? task.title() : title), "split 3, growx, wmin 0");
+        panel.add(percent, "right, aligny center, shrinkx 0");
+        panel.add(cancel, "right, aligny top, shrinkx 0, wrap");
+
+        JProgressBar bar = progressBar();
+        applyTaskProgress(task, bar, percent, status);
+        panel.add(bar, "growx, wrap");
+        panel.add(status, "wrap");
+
+        taskSubscriptions = List.of(
+                task.onProgress(ignored -> applyTaskProgress(task, bar, percent, status)),
+                task.onState(state -> applyTaskState(task, state, bar, percent, status, cancel)));
+        open(0);
+    }
+
+    private void applyTaskProgress(Task<?> task, JProgressBar bar, JLabel percent, ToastText status) {
+        TaskProgress progress = task.progress();
+        bar.setIndeterminate(progress.indeterminate());
+        if (!progress.indeterminate()) {
+            bar.setValue(progress.percent());
+        }
+        percent.setText(progress.indeterminate() ? "" : progress.percent() + "%");
+        status.setText(task.detail().isBlank() ? "処理中…" : task.detail());
+        reposition();
+    }
+
+    private void applyTaskState(Task<?> task, TaskState state, JProgressBar bar, JLabel percent, ToastText status,
+            ARXButton cancel) {
+        if (!isShowing()) {
+            return;
+        }
+        String detail = task.detail();
+        switch (state) {
+        case CANCELLING -> status.setText("キャンセル中…");
+        case SUCCEEDED -> {
+            bar.setIndeterminate(false);
+            bar.setValue(100);
+            percent.setText("100%");
+            status.setText(detail.isBlank() ? "完了しました" : detail);
+            cancel.setEnabled(false);
+            closeSoon(1600);
+        }
+        case FAILED -> {
+            bar.setIndeterminate(false);
+            percent.setText("");
+            status.setText("失敗: " + (detail.isBlank() ? "操作に失敗しました" : detail));
+            cancel.setEnabled(false);
+            closeSoon(2200);
+        }
+        case CANCELLED -> {
+            bar.setIndeterminate(false);
+            bar.setValue(0);
+            percent.setText("");
+            status.setText("キャンセルされました");
+            cancel.setEnabled(false);
+            closeSoon(900);
+        }
+        default -> {
+        }
+        }
+        reposition();
+    }
+
+    /** Releases the listeners of a bound task so the toast can be reused. */
+    private void releaseTask() {
+        taskSubscriptions.forEach(Task.Subscription::dispose);
+        taskSubscriptions = List.of();
+        task = null;
+    }
+
     /** Closes the toast with its close animation. */
     public void close() {
         if (dismissTimer != null) {
@@ -640,6 +738,7 @@ public final class ARXToast {
             worker.removePropertyChangeListener(workerListener);
             workerListener = null;
         }
+        releaseTask();
         layer.close();
         // Keep this toast in the stack until it has actually faded out, so the remaining notices
         // start sliding at the same moment it disappears instead of while it is still visible.
@@ -671,6 +770,7 @@ public final class ARXToast {
             dismissTimer.stop();
             dismissTimer = null;
         }
+        releaseTask();
         manualProgressBar = null;
         manualStatus = null;
         manualTitle = null;

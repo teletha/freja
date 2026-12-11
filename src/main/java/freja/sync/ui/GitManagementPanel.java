@@ -15,7 +15,7 @@ import java.awt.Font;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
-import java.util.concurrent.ExecutionException;
+
 import java.util.function.Consumer;
 
 import javax.swing.BorderFactory;
@@ -25,7 +25,7 @@ import javax.swing.JList;
 import javax.swing.JPanel;
 import javax.swing.JTable;
 import javax.swing.ListSelectionModel;
-import javax.swing.SwingWorker;
+
 import javax.swing.table.AbstractTableModel;
 import javax.swing.table.TableRowSorter;
 
@@ -44,6 +44,9 @@ import laevatain.component.ARXScrollPane;
 import laevatain.component.ARXTable;
 import laevatain.component.ARXTabPanel;
 import laevatain.preference.Theme;
+import laevatain.task.Task;
+import laevatain.task.TaskState;
+import laevatain.task.VirtualThreadPool;
 import net.miginfocom.swing.MigLayout;
 
 /** The Git management activity: repository workspace and sync history. */
@@ -72,7 +75,7 @@ public final class GitManagementPanel extends JPanel {
     private final ARXButton sync = new ARXButton(I.translate("Sync all"), null,
             ARXButton.Variant.TINTED, this::syncAll).focusable(true);
 
-    private SwingWorker<List<Report>, Void> historyRead;
+    private Task<List<Report>> historyRead;
 
     private String requestedDirectory;
 
@@ -283,42 +286,34 @@ public final class GitManagementPanel extends JPanel {
 
     private void refreshHistory() {
         if (historyRead != null) {
-            historyRead.cancel(true);
+            historyRead.cancel();
         }
-        historyRead = new SwingWorker<>() {
-            @Override
-            protected List<Report> doInBackground() throws Exception {
-                return GitSyncLog.get().read();
+        Task<List<Report>> next = Task.of("Git 同期履歴を読込", context -> GitSyncLog.get().read());
+        historyRead = next;
+        next.onDone(done -> {
+            if (historyRead != done) {
+                return;
             }
-
-            @Override
-            protected void done() {
-                if (historyRead != this) {
-                    return;
-                }
-                historyRead = null;
-                try {
-                    List<Report> reports = get();
-                    Report selected = runs.getSelectedIndex() > 0 ? runs.getSelectedValue() : null;
-                    history.clear();
-                    history.addAll(reports);
-                    latest = reports.isEmpty() ? null : reports.getFirst();
-                    if (latest != null) {
-                        runs.setSelectedIndex(selected == null ? 0 : Math.max(0, reports.indexOf(selected)));
-                    } else {
-                        showRun(null);
-                    }
-                    updateToolbar();
-                } catch (InterruptedException error) {
-                    Thread.currentThread().interrupt();
-                } catch (ExecutionException error) {
-                    history.clear();
-                    results.setResults(List.of());
-                    runSummary.setText(I.translate("Could not read the sync log.").get());
-                }
+            historyRead = null;
+            if (done.state() != TaskState.SUCCEEDED) {
+                history.clear();
+                results.setResults(List.of());
+                runSummary.setText(I.translate("Could not read the sync log.").get());
+                return;
             }
-        };
-        historyRead.execute();
+            List<Report> reports = done.result().join();
+            Report selected = runs.getSelectedIndex() > 0 ? runs.getSelectedValue() : null;
+            history.clear();
+            history.addAll(reports);
+            latest = reports.isEmpty() ? null : reports.getFirst();
+            if (latest != null) {
+                runs.setSelectedIndex(selected == null ? 0 : Math.max(0, reports.indexOf(selected)));
+            } else {
+                showRun(null);
+            }
+            updateToolbar();
+        });
+        VirtualThreadPool.shared().submit(next);
     }
 
     private void showRun(Report report) {

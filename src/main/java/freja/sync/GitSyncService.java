@@ -18,15 +18,14 @@ import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.CancellationException;
 import java.util.concurrent.CopyOnWriteArrayList;
-import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
-import java.util.function.Supplier;
+import java.util.function.Function;
 
 import javax.swing.SwingUtilities;
 
@@ -41,6 +40,10 @@ import freja.setting.GitSyncSettings;
 import freja.sync.GitRepositoryActions.Head;
 import freja.sync.GitSyncEngine.Conflict;
 import freja.sync.GitSyncEngine.Pending;
+import laevatain.task.Task;
+import laevatain.task.TaskContext;
+import laevatain.task.TaskState;
+import laevatain.task.VirtualThreadPool;
 
 /**
  * Runs automatic synchronization and publishes its results to the UI.
@@ -142,7 +145,8 @@ public final class GitSyncService {
     private static final ScheduledExecutorService SCHEDULER = Executors.newSingleThreadScheduledExecutor(runnable -> daemon(runnable,
             "freja-git-sync-scheduler"));
 
-    private static final ExecutorService WORKER = Executors.newSingleThreadExecutor(runnable -> daemon(runnable, "freja-git-sync"));
+    /** The pass currently running, so it can be cancelled when the service stops. */
+    private static volatile Task<?> current;
 
     /** The scheduled pass, manual pass and conflict decisions share the same Git working trees. */
     private static final Object REPOSITORY_WRITE_LOCK = new Object();
@@ -181,7 +185,11 @@ public final class GitSyncService {
             }
         }
         SCHEDULER.shutdownNow();
-        WORKER.shutdownNow();
+        Task<?> runningTask = current;
+        if (runningTask != null) {
+            runningTask.cancel();
+        }
+        RUNNING.set(false);
     }
 
     /** Runs a synchronization immediately, even when automatic sync is disabled. */
@@ -196,8 +204,9 @@ public final class GitSyncService {
         if (!STARTED.get()) {
             return;
         }
-        launch(false, () -> {
+        launch(false, context -> {
             try {
+                context.checkCancelled();
                 GitSyncPending.choose(repository, path, side);
                 return report(java.util.List.of(GitSyncEngine.synchronize(repository)));
             } catch (IOException error) {
@@ -253,7 +262,7 @@ public final class GitSyncService {
         launch(true, GitSyncService::runConfiguredRoot);
     }
 
-    private static void launch(boolean scheduledRun, Supplier<Report> operation) {
+    private static void launch(boolean scheduledRun, Function<TaskContext, Report> operation) {
         if (!RUNNING.compareAndSet(false, true)) {
             if (scheduledRun) {
                 GitSyncLog.get().note("Skipped scheduled sync: the previous pass is still running");
@@ -261,27 +270,34 @@ public final class GitSyncService {
             return;
         }
         notifyStarted();
+        Task<Report> task = Task.of("Git 同期", context -> {
+            try {
+                return operation.apply(context);
+            } finally {
+                RUNNING.set(false);
+            }
+        });
+        current = task;
         try {
-            WORKER.execute(() -> {
-                Report report;
-                try {
-                    report = operation.get();
-                } catch (Throwable error) {
-                    report = failedReport(error);
-                } finally {
-                    RUNNING.set(false);
+            VirtualThreadPool.shared().submit(task).onDone(done -> {
+                if (current != done) {
+                    return;
                 }
+                current = null;
+                Report report = done.state() == TaskState.SUCCEEDED ? done.result().join()
+                        : failedReport(done.error());
                 lastReport = report;
                 GitSyncLog.get().append(report);
                 notifyFinished(report);
             });
-        } catch (RejectedExecutionException error) {
+        } catch (RuntimeException error) {
             RUNNING.set(false);
+            current = null;
             GitSyncLog.get().note("Skipped sync: the service is shutting down");
         }
     }
 
-    private static Report runConfiguredRoot() {
+    private static Report runConfiguredRoot(TaskContext context) {
         String configured = GitSyncSettings.get().root.get();
         if (configured == null || configured.isBlank()) {
             return new Report(Instant.now(), Instant.now(), 0, 0, 0, 0, 0, List.of());
@@ -289,8 +305,17 @@ public final class GitSyncService {
         try {
             List<Path> repositories = discover(Path.of(configured.trim()));
             synchronized (REPOSITORY_WRITE_LOCK) {
-                return report(repositories.stream().map(GitSyncEngine::synchronize).toList());
+                List<GitSyncEngine.Result> results = new ArrayList<>();
+                for (Path repository : repositories) {
+                    context.checkCancelled();
+                    context.progress(results.size() + 1, repositories.size(),
+                            repository.getFileName() == null ? repository.toString() : repository.getFileName().toString());
+                    results.add(GitSyncEngine.synchronize(repository));
+                }
+                return report(results);
             }
+        } catch (CancellationException cancelled) {
+            throw cancelled;
         } catch (IOException | RuntimeException error) {
             return failedReport(error);
         }
@@ -316,12 +341,25 @@ public final class GitSyncService {
 
     /** Reads the current state of every direct repository below the folder. */
     public static List<RepositoryStatus> scan(Path root) throws IOException {
+        return scan(root, null);
+    }
+
+    /** Reads repository states, reporting each one and reacting to cancellation. */
+    public static List<RepositoryStatus> scan(Path root, TaskContext context) throws IOException {
         if (root == null) {
             return List.of();
         }
+        List<Path> directories = discover(root);
         List<RepositoryStatus> repositories = new ArrayList<>();
-        for (Path directory : discover(root)) {
+        for (Path directory : directories) {
+            if (context != null) {
+                context.checkCancelled();
+            }
             repositories.add(scanRepository(directory));
+            if (context != null) {
+                context.progress(repositories.size(), directories.size(),
+                        directory.getFileName() == null ? directory.toString() : directory.getFileName().toString());
+            }
         }
         return repositories;
     }

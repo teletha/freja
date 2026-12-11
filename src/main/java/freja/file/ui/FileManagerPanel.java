@@ -122,9 +122,11 @@ import laevatain.composite.ARXNavList;
 import laevatain.composite.ARXSectionListPanel;
 import laevatain.preference.Icons;
 import laevatain.preference.Theme;
+import laevatain.task.Task;
+import laevatain.task.TaskState;
+import laevatain.task.VirtualThreadPool;
 import laevatain.util.InspectorSupport;
 import net.miginfocom.swing.MigLayout;
-import psychopath.Progress;
 
 /** A file manager with pinned folder tabs and a detailed file list, without a directory tree. */
 public final class FileManagerPanel extends JPanel implements ComponentHelper<FileManagerPanel> {
@@ -416,7 +418,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
             return;
         }
         boolean replace = movable.stream().anyMatch(path -> Files.exists(target.resolve(path.getFileName())));
-        Runnable move = () -> operations.move(movable, target, replace, showOperationProgress("移動"));
+        Runnable move = () -> startFileTask(operations.moveTask(movable, target, replace), "移動");
         if (replace) {
             new ARXDialog(this, new ARXLabel("同名の項目が既にあります。置換しますか？"))
                     .title("ファイル操作").focusConfirmation().confirm(move).show();
@@ -1190,12 +1192,9 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
                 break;
             }
         }
-        FileOperations.Listener listener = showOperationProgress(move ? "移動" : "コピー");
-        if (move) {
-            operations.move(sources, target, replace, listener);
-        } else {
-            operations.copy(sources, target, replace, listener);
-        }
+        Task<?> task = move ? operations.moveTask(sources, target, replace)
+                : operations.copyTask(sources, target, replace);
+        startFileTask(task, move ? "移動" : "コピー");
     }
 
     private void copyToClipboard() {
@@ -1311,32 +1310,23 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
     private void startClipboardPaste(List<Path> sources, List<Path> destinations, Path target, boolean cut,
             boolean renamed, boolean replace, java.awt.datatransfer.Clipboard clipboard,
             java.awt.datatransfer.Transferable transferable) {
-        FileOperations.Listener listener = showOperationProgress(cut ? "移動" : "コピー");
-        FileOperations.Listener completion = new FileOperations.Listener() {
-            @Override
-            public void progress(Progress progress) {
-                listener.progress(progress);
-            }
-
-            @Override
-            public void done(Exception error) {
-                listener.done(error);
-                if (error == null && cut) {
-                    try {
-                        FileClipboard.clearIfSame(clipboard, transferable);
-                    } catch (IllegalStateException ignored) {
-                        // Keep clipboard contents if the system clipboard is temporarily busy.
-                    }
+        Task<?> task;
+        if (renamed) {
+            task = operations.copyAsTask(sources, destinations, replace);
+        } else if (cut) {
+            task = operations.moveTask(sources, target, true);
+        } else {
+            task = operations.copyTask(sources, target, true);
+        }
+        startFileTask(task, cut ? "移動" : "コピー", () -> {
+            if (cut) {
+                try {
+                    FileClipboard.clearIfSame(clipboard, transferable);
+                } catch (IllegalStateException ignored) {
+                    // Keep clipboard contents if the system clipboard is temporarily busy.
                 }
             }
-        };
-        if (renamed) {
-            operations.copyAs(sources, destinations, replace, completion);
-        } else if (cut) {
-            operations.move(sources, target, true, completion);
-        } else {
-            operations.copy(sources, target, true, completion);
-        }
+        });
     }
 
     private void renameSelected() {
@@ -1347,7 +1337,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         }
         List<FileRename.Change> changes = RenameDialog.show(this, items);
         if (!changes.isEmpty()) {
-            operations.rename(changes, showOperationProgress(I.translate("Rename").get()));
+            startFileTask(operations.renameTask(changes), I.translate("Rename").get());
         }
     }
 
@@ -1460,7 +1450,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         content.add(targetScroll, "hmin 90");
         deleteConfirmation = new ARXDialog(this, content).title("削除").size(560, -1).focusConfirmation()
                 .confirm("削除", Icons.foreground("mdi:trash-can", 16),
-                        () -> operations.delete(paths, showOperationProgress("削除")));
+                        () -> startFileTask(operations.deleteTask(paths), "削除"));
         deleteConfirmation.show();
     }
 
@@ -1479,7 +1469,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         if (!archive.toString().toLowerCase(Locale.ROOT).endsWith(".zip")) {
             archive = Path.of(archive + ".zip");
         }
-        operations.pack(sources, archive, showOperationProgress("圧縮"));
+        startFileTask(operations.packTask(sources, archive), "圧縮");
     }
 
     private void extractSelected() {
@@ -1492,34 +1482,25 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         if (target == null) {
             return;
         }
-        operations.extract(paths.get(0), target, showOperationProgress("解凍"));
+        startFileTask(operations.extractTask(paths.get(0), target), "解凍");
     }
 
-    private FileOperations.Listener showOperationProgress(String title) {
-        ARXToast progressToast = new ARXToast(this);
-        progressToast.showProgress(title);
-        return new FileOperations.Listener() {
-            @Override
-            public void progress(Progress progress) {
-                if (progress == null) {
-                    progressToast.updateProgress(-1, "処理中...");
-                    return;
-                }
-                long size = progress.totalSize;
-                int percent = size > 0 ? (int) (progress.completedSize() * 100 / size)
-                        : (progress.totalFiles > 0 ? progress.completedFiles() * 100 / progress.totalFiles : 0);
-                String status = String.format(Locale.ROOT, "%1$d / %2$d  ·  %3$s / %4$s", progress
-                        .completedFiles(), progress.totalFiles, humanSize(progress.completedSize()), humanSize(size));
-                progressToast.updateProgress(Math.max(0, Math.min(100, percent)), status);
-            }
+    /** Binds a file task to the progress toast, starts it and refreshes the view when it ends. */
+    private void startFileTask(Task<?> task, String title) {
+        startFileTask(task, title, () -> {
+        });
+    }
 
-            @Override
-            public void done(Exception error) {
-                progressToast.completeProgress(error);
-                refresh();
-                listener.filesChanged();
+    private void startFileTask(Task<?> task, String title, Runnable onSuccess) {
+        new ARXToast(this).show(task, title);
+        task.onDone(done -> {
+            if (done.state() == TaskState.SUCCEEDED) {
+                onSuccess.run();
             }
-        };
+            refresh();
+            listener.filesChanged();
+        });
+        VirtualThreadPool.shared().submit(task);
     }
 
     public void refresh() {
@@ -2167,12 +2148,15 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
             super(model);
             setAutoResizeMode(AUTO_RESIZE_ALL_COLUMNS);
             // Size values read as numbers and align right; the heading stays centred like the rest.
-            DefaultTableCellRenderer sizeCells = new DefaultTableCellRenderer();
-            sizeCells.setHorizontalAlignment(SwingConstants.RIGHT);
-            getColumnModel().getColumn(2).setCellRenderer(sizeCells);
             DefaultTableCellRenderer sizeHeading = new DefaultTableCellRenderer();
             sizeHeading.setHorizontalAlignment(SwingConstants.CENTER);
             getColumnModel().getColumn(2).setHeaderRenderer(sizeHeading);
+            RecentCellRenderer recent = new RecentCellRenderer();
+            RecentCellRenderer recentSize = new RecentCellRenderer();
+            recentSize.setHorizontalAlignment(SwingConstants.RIGHT);
+            getColumnModel().getColumn(1).setCellRenderer(recent);
+            getColumnModel().getColumn(2).setCellRenderer(recentSize);
+            getColumnModel().getColumn(3).setCellRenderer(recent);
         }
 
         void dragStart(FileDragStart start) {
@@ -2258,6 +2242,10 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
     private final class FileTableModel extends AbstractTableModel {
         private final String[] columns = {"", "ファイル名", "サイズ", "最終更新日"};
 
+        FileBrowser.Entry entryAt(int row) {
+            return entries.get(row);
+        }
+
         @Override
         public int getRowCount() {
             return entries.size();
@@ -2333,11 +2321,14 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
             size.setVisible(!size.getText().isEmpty());
             modified.setVisible(!modified.getText().isEmpty());
             setVisible(size.isVisible() || modified.isVisible());
+            size.setForeground(selected ? Theme.TEXT : isRecent(entry) ? Theme.ACCENT : Theme.MUTED);
+            modified.setForeground(size.getForeground());
             Font detailFont = metadataFont(font);
+            if (isRecent(entry)) {
+                detailFont = detailFont.deriveFont(Font.BOLD);
+            }
             size.setFont(detailFont);
             modified.setFont(detailFont);
-            size.setForeground(selected ? Theme.TEXT : Theme.MUTED);
-            modified.setForeground(size.getForeground());
         }
     }
 
@@ -2367,7 +2358,8 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
             name.setFont(fileNameFont(font));
             metadata.show(value, font, selected);
             setBackground(selected ? Theme.SELECTION : list.getBackground());
-            name.setForeground(Theme.TEXT);
+            name.setForeground(!selected && isRecent(value) ? Theme.ACCENT : Theme.TEXT);
+            name.setFont(isRecent(value) ? fileNameFont(font).deriveFont(Font.BOLD) : fileNameFont(font));
             return this;
         }
     }
@@ -2415,9 +2407,32 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
             name.setFont(fileNameFont(list.getFont()));
             metadata.show(value, list.getFont(), selected);
             setBackground(selected ? Theme.SELECTION : list.getBackground());
-            name.setForeground(Theme.TEXT);
+            name.setForeground(!selected && isRecent(value) ? Theme.ACCENT : Theme.TEXT);
+            name.setFont(isRecent(value) ? fileNameFont(list.getFont()).deriveFont(Font.BOLD) : fileNameFont(list.getFont()));
             return this;
         }
+    }
+
+    /** Emphasises files modified within the last 24 hours. */
+    private static final class RecentCellRenderer extends DefaultTableCellRenderer {
+        @Override
+        public Component getTableCellRendererComponent(javax.swing.JTable table, Object value, boolean selected,
+                boolean focused, int row, int column) {
+            Component component = super.getTableCellRendererComponent(table, value, selected, focused, row, column);
+            int modelRow = table.convertRowIndexToModel(row);
+            FileTableModel model = (FileTableModel) table.getModel();
+            FileBrowser.Entry entry = modelRow < model.getRowCount() ? model.entryAt(modelRow) : null;
+            boolean recent = entry != null && isRecent(entry);
+            setFont(recent ? getFont().deriveFont(Font.BOLD) : table.getFont());
+            if (!selected) {
+                setForeground(recent ? Theme.ACCENT : table.getForeground());
+            }
+            return component;
+        }
+    }
+
+    private static boolean isRecent(FileBrowser.Entry entry) {
+        return !entry.directory() && System.currentTimeMillis() - entry.modified() < 24 * 60 * 60 * 1000L;
     }
 
     private static final class IconRenderer extends DefaultTableCellRenderer {
