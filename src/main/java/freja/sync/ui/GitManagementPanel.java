@@ -102,6 +102,7 @@ public final class GitManagementPanel extends JPanel {
         add(toolbar(), BorderLayout.NORTH);
         views.setBackground(Theme.BACKGROUND);
         views.setFont(Theme.font(Font.BOLD, 13));
+        views.uniformWidth(true).hoverBackground(false);
         addTab("Repositories", repositories);
         addTab("History", historyPane);
         add(views, BorderLayout.CENTER);

@@ -68,6 +68,8 @@ public class ARXTabPanel extends JTabbedPane {
 
     private boolean uniformWidth;
 
+    private boolean hoverBackground = true;
+
     public ARXTabPanel() {
         Color themed = UIManager.getColor("TabbedPane.underlineColor");
         underline = themed == null ? Theme.ACCENT : new Color(themed.getRGB(), true);
@@ -127,6 +129,13 @@ public class ARXTabPanel extends JTabbedPane {
             revalidate();
             repaint();
         }
+        return this;
+    }
+
+    /** Whether hovering a tab changes its background colour. */
+    public ARXTabPanel hoverBackground(boolean value) {
+        hoverBackground = value;
+        repaint();
         return this;
     }
 
@@ -236,6 +245,18 @@ public class ARXTabPanel extends JTabbedPane {
         @Override
         protected Color getTabForeground(int tabIndex, int tabPlacement, boolean selected) {
             return selected ? super.getTabForeground(tabIndex, tabPlacement, selected) : inactiveForeground;
+        }
+
+        @Override
+        protected Color getTabBackground(int tabIndex, int tabPlacement, boolean selected) {
+            if (hoverBackground) {
+                return super.getTabBackground(tabIndex, tabPlacement, selected);
+            }
+            Color own = tabPane.getBackgroundAt(tabIndex);
+            if (own != null && own != tabPane.getBackground()) {
+                return own;
+            }
+            return selected && selectedBackground != null ? selectedBackground : tabPane.getBackground();
         }
 
         @Override
