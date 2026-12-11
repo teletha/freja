@@ -16,11 +16,14 @@ import java.awt.Cursor;
 import java.awt.Desktop;
 import java.awt.Dimension;
 import java.awt.Font;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
 import java.awt.GraphicsConfiguration;
 import java.awt.GraphicsDevice;
 import java.awt.GraphicsEnvironment;
 import java.awt.Insets;
 import java.awt.Rectangle;
+import java.awt.RenderingHints;
 import java.awt.Toolkit;
 import java.awt.datatransfer.StringSelection;
 import java.awt.event.WindowAdapter;
@@ -64,6 +67,7 @@ import javax.swing.Timer;
 import javax.swing.WindowConstants;
 
 import com.formdev.flatlaf.extras.FlatInspector;
+import com.formdev.flatlaf.util.UIScale;
 
 import freja.action.ActionId;
 import freja.action.ActionSurface;
@@ -475,6 +479,7 @@ public final class MainWindow extends JFrame {
         panes.add(new ShowcasePanel(), "showcase");
         add(panes, "grow, push");
         add(activityBar(), "dock west, growy");
+        consolePanel.onUnreadChanged(unread -> setActivityUnread("console", unread));
         // The settings layer only stores an id; validity is decided here against the panes that
         // are actually registered, so adding a new activity needs no extra allow-list.
         String savedActivity = WindowSettings.activity();
@@ -560,6 +565,16 @@ public final class MainWindow extends JFrame {
         panes.repaint();
     }
 
+    /** Marks one activity button with the unread notification dot. */
+    private void setActivityUnread(String id, boolean unread) {
+        for (ActivityButton button : activityButtons) {
+            if (button.id.equals(id)) {
+                button.setUnread(unread);
+                return;
+            }
+        }
+    }
+
     /**
      * The title describes the active activity instead of always reporting the photo library size.
      */
@@ -599,6 +614,8 @@ public final class MainWindow extends JFrame {
 
         private boolean hovered;
 
+        private boolean unread;
+
         ActivityButton(String id, javax.swing.Icon icon, String tooltip, Runnable action) {
             this.id = id;
             setOpaque(true);
@@ -637,12 +654,43 @@ public final class MainWindow extends JFrame {
             paintState();
         }
 
+        void setUnread(boolean value) {
+            if (unread != value) {
+                unread = value;
+                repaint();
+            }
+        }
+
         @Override
-        protected void paintComponent(java.awt.Graphics graphics) {
+        protected void paintComponent(Graphics graphics) {
             super.paintComponent(graphics);
             if (selected) {
                 graphics.setColor(Theme.ACCENT);
                 graphics.fillRect(0, 0, 3, getHeight());
+            }
+        }
+
+        @Override
+        protected void paintChildren(Graphics graphics) {
+            super.paintChildren(graphics);
+            if (!unread) {
+                return;
+            }
+            Graphics2D g = (Graphics2D) graphics.create();
+            try {
+                g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                int dot = UIScale.scale(5);
+                int ring = UIScale.scale(2);
+                int maxX = Math.max(ring, getWidth() - dot - ring);
+                int maxY = Math.max(ring, getHeight() - dot - ring);
+                int x = Math.min(Math.max(getWidth() / 2 + UIScale.scale(5), ring), maxX);
+                int y = Math.min(Math.max(getHeight() / 2 - UIScale.scale(5) - dot, ring), maxY);
+                g.setColor(getBackground());
+                g.fillOval(x - ring, y - ring, dot + ring * 2, dot + ring * 2);
+                g.setColor(Theme.DANGER);
+                g.fillOval(x, y, dot, dot);
+            } finally {
+                g.dispose();
             }
         }
 

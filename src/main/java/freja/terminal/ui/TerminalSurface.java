@@ -76,6 +76,13 @@ import laevatain.preference.Theme;
 
 /** One shell session with its terminal canvas, ready to embed in a window or a tab. */
 final class TerminalSurface extends JPanel {
+
+    /** Identical notices from several opencode TUIs are collapsed into one toast. */
+    private static final long DUPLICATE_NOTIFICATION_WINDOW = 1000;
+
+    /** The last delivery time of each title and body; only accessed on the event dispatch thread. */
+    private static final Map<String, Long> RECENT_NOTIFICATIONS = new HashMap<>();
+
     private final Runnable themeListener = this::themeChanged;
 
     private final Path directory;
@@ -122,6 +129,9 @@ final class TerminalSurface extends JPanel {
     private final Timer focusPoll = new Timer(1000, event -> updateTerminalFocus());
     /** Reveals this terminal or the session named by a clicked notification. */
     private Consumer<String> activation = title -> {
+    };
+    /** Receives the title of an opencode session notification so its tab can flag it unread. */
+    private Consumer<String> unreadListener = title -> {
     };
 
     TerminalSurface(Path directory) {
@@ -258,6 +268,12 @@ final class TerminalSurface extends JPanel {
     void onActivate(Consumer<String> action) {
         activation = action == null ? title -> {
         } : action;
+    }
+
+    /** Receives the title of each opencode session notification, including an empty one. */
+    void onUnread(Consumer<String> listener) {
+        unreadListener = listener == null ? title -> {
+        } : listener;
     }
 
     /** Brings this terminal's window forward and reveals the session named by the notification. */
@@ -485,8 +501,19 @@ final class TerminalSurface extends JPanel {
         // Terminal notices stay twice as long as the other toast defaults.
         int timeout = Math.max(0, settings.timeoutSeconds.get() * 2000);
         boolean sessionMessage = "Session done".equals(safeBody) || "Permission needs input".equals(safeBody)
-                || severity == ARXToast.Severity.ERROR;
+                || "Input needs response".equals(safeBody) || severity == ARXToast.Severity.ERROR;
         String lookupTitle = sessionMessage && title != null ? title.trim() : "";
+        if (sessionMessage) {
+            try {
+                unreadListener.accept(lookupTitle);
+            } catch (RuntimeException e) {
+                I.warn("freja", e);
+            }
+        }
+        if (duplicateNotification(safeTitle, safeBody)) {
+            I.info("freja", "terminal notification skipped: duplicate");
+            return;
+        }
         ARXToast toast = new ARXToast(owner).onClick(() -> activate(lookupTitle)).timeout(timeout);
         if (message.isEmpty()) {
             toast.show(severity, safeTitle, "");
@@ -495,6 +522,19 @@ final class TerminalSurface extends JPanel {
         } else {
             toast.show(severity, safeTitle, message);
         }
+    }
+
+    /** Whether another opencode TUI delivered the same notice moments ago. */
+    private static boolean duplicateNotification(String title, String body) {
+        long now = System.currentTimeMillis();
+        RECENT_NOTIFICATIONS.entrySet().removeIf(entry -> now - entry.getValue() >= DUPLICATE_NOTIFICATION_WINDOW);
+        String key = title + '\n' + body;
+        Long delivered = RECENT_NOTIFICATIONS.get(key);
+        if (delivered != null && now - delivered < DUPLICATE_NOTIFICATION_WINDOW) {
+            return true;
+        }
+        RECENT_NOTIFICATIONS.put(key, now);
+        return false;
     }
 
     /** Localizes the fixed status messages emitted by OpenCode's notification plugin. */

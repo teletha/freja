@@ -11,8 +11,12 @@ package freja.terminal.ui;
 
 import java.awt.BorderLayout;
 import java.awt.Dimension;
+import java.awt.Window;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
+import java.awt.event.WindowFocusListener;
 import java.nio.file.Files;
 import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
@@ -21,8 +25,10 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.Consumer;
 import java.util.function.Supplier;
 
+import javax.swing.Icon;
 import javax.swing.JComponent;
 import javax.swing.JPanel;
 import javax.swing.JPopupMenu;
@@ -71,6 +77,25 @@ public final class ConsolePanel extends JPanel {
     private final Runnable activityActivator;
 
     private ConsoleTab active;
+
+    /** True while this activity is the visible card, so a notification on the active tab is read. */
+    private boolean visible;
+
+    /** Receives whether any opencode tab still has an unread notification. */
+    private Consumer<Boolean> unreadListener = value -> {
+    };
+
+    /** The window whose focus decides whether a notification is actually on screen. */
+    private Window focusWindow;
+
+    private final WindowFocusListener windowFocusListener = new WindowAdapter() {
+        @Override
+        public void windowGainedFocus(WindowEvent event) {
+            if (visible) {
+                clearUnread(active);
+            }
+        }
+    };
 
     /** Polls the shell's process tree so a tab can show that opencode is running. */
     private final Timer processPoll;
@@ -124,6 +149,7 @@ public final class ConsolePanel extends JPanel {
 
     /** Restores the saved tabs when the activity is first shown, or re-activates the current one. */
     public void ensureOpen() {
+        visible = true;
         if (!restored) {
             restored = true;
             restore();
@@ -143,15 +169,39 @@ public final class ConsolePanel extends JPanel {
         activityAnimation.start();
         updateProcessBadges();
         pollActivity();
+        clearUnread(active);
     }
 
     /** Stops polling while another activity covers this pane; the shells keep running. */
     public void deactivate() {
+        visible = false;
         processPoll.stop();
         activityAnimation.stop();
         if (active != null && active.surface != null) {
             active.surface.setActive(false);
         }
+    }
+
+    @Override
+    public void addNotify() {
+        super.addNotify();
+        Window window = SwingUtilities.getWindowAncestor(this);
+        if (window != null && window != focusWindow) {
+            if (focusWindow != null) {
+                focusWindow.removeWindowFocusListener(windowFocusListener);
+            }
+            focusWindow = window;
+            window.addWindowFocusListener(windowFocusListener);
+        }
+    }
+
+    @Override
+    public void removeNotify() {
+        if (focusWindow != null) {
+            focusWindow.removeWindowFocusListener(windowFocusListener);
+            focusWindow = null;
+        }
+        super.removeNotify();
     }
 
     /** Shows which tabs run opencode by polling the shell process tree once a second. */
@@ -233,8 +283,9 @@ public final class ConsolePanel extends JPanel {
         if (row == null) {
             return;
         }
+        Icon icon;
         if (tab.opencode) {
-            row.setIcon(Icons.of("mdi:code-tags", 16, Theme.ACCENT));
+            icon = Icons.of("mdi:code-tags", 16, Theme.ACCENT);
             if (tab.surface == null) {
                 // A restored tab starts its shell on first selection, so it has nothing to animate yet.
                 row.clearTrailing();
@@ -244,9 +295,10 @@ public final class ConsolePanel extends JPanel {
                 row.setTrailing(tab.equalizer);
             }
         } else {
-            row.setIcon(Icons.of("mdi:console", 16, Theme.MUTED));
+            icon = Icons.of("mdi:console", 16, Theme.MUTED);
             row.clearTrailing();
         }
+        row.setIcon(tab.unread ? new ConsoleUnreadIcon(icon) : icon);
         row.repaint();
     }
 
@@ -358,6 +410,7 @@ public final class ConsolePanel extends JPanel {
             TerminalSurface created = new TerminalSurface(tab.directory);
             created.onDirectoryChange(current -> updateDirectory(tab, current));
             created.onActivate(title -> showSurface(created, title));
+            created.onUnread(title -> notificationUnread(tab, title));
             tab.surface = created;
             surface = created;
         }
@@ -404,6 +457,83 @@ public final class ConsolePanel extends JPanel {
         }
     }
 
+    /** Flags the opencode tab which owns a session notification as unread. */
+    private void notificationUnread(ConsoleTab origin, String title) {
+        if (title == null || title.isBlank()) {
+            markUnread(origin);
+            return;
+        }
+        Thread.ofVirtual().name("freja-opencode-unread").start(() -> {
+            Path directory = OpenCodeSessions.directoryForTitle(title);
+            SwingUtilities.invokeLater(() -> {
+                ConsoleTab target = directory == null ? null : opencodeTab(directory);
+                markUnread(target == null ? origin : target);
+            });
+        });
+    }
+
+    /** The opencode tab which shows the given directory, or null when none matches. */
+    private ConsoleTab opencodeTab(Path directory) {
+        String key = OpenCodeStatus.directoryKey(directory);
+        for (ConsoleTab tab : tabs) {
+            if (tab.opencode && OpenCodeStatus.directoryKey(tab.directory).equals(key)) {
+                return tab;
+            }
+        }
+        return null;
+    }
+
+    /** Shows the unread dot unless the message arrived on a tab the user is looking at. */
+    private void markUnread(ConsoleTab tab) {
+        if (tab == null || !tabs.contains(tab) || !tab.opencode || tab.unread || isViewing(tab)) {
+            return;
+        }
+        tab.unread = true;
+        updateTabIcon(tab);
+        refreshUnread();
+    }
+
+    /** Whether the tab is the visible console in a focused window. */
+    private boolean isViewing(ConsoleTab tab) {
+        if (!visible || tab == null || tab != active) {
+            return false;
+        }
+        Window window = focusWindow != null ? focusWindow : SwingUtilities.getWindowAncestor(this);
+        return window != null && window.isFocused();
+    }
+
+    /** Clears the unread dot once the user selects the tab. */
+    private void clearUnread(ConsoleTab tab) {
+        if (tab == null || !tab.unread) {
+            return;
+        }
+        tab.unread = false;
+        updateTabIcon(tab);
+        refreshUnread();
+    }
+
+    /** Whether any opencode tab still has an unread notification. */
+    public boolean hasUnread() {
+        for (ConsoleTab tab : tabs) {
+            if (tab.unread) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Receives whether the console activity currently has an unread notification. */
+    public void onUnreadChanged(Consumer<Boolean> listener) {
+        unreadListener = listener == null ? value -> {
+        } : listener;
+        unreadListener.accept(hasUnread());
+    }
+
+    /** Keeps the activity bar dot in step with the tab dots. */
+    private void refreshUnread() {
+        unreadListener.accept(hasUnread());
+    }
+
     /** Keeps the tab caption in step with the shell after the user changes directory inside it. */
     private void updateDirectory(ConsoleTab tab, Path directory) {
         tab.directory = directory;
@@ -439,6 +569,7 @@ public final class ConsolePanel extends JPanel {
         active = null;
         host.removeAll();
         showEmptyState();
+        refreshUnread();
         return terminations;
     }
 
@@ -502,6 +633,7 @@ public final class ConsolePanel extends JPanel {
         host.revalidate();
         host.repaint();
         surface.setActive(true);
+        clearUnread(tab);
         save();
     }
 
@@ -525,6 +657,7 @@ public final class ConsolePanel extends JPanel {
             select(tabs.get(Math.min(index, tabs.size() - 1)).id);
         }
         save();
+        refreshUnread();
     }
 
     private void move(String id, int index) {
@@ -641,6 +774,9 @@ public final class ConsolePanel extends JPanel {
 
         /** True while opencode is producing output, so the trailing equalizer animates. */
         private boolean busy;
+
+        /** True when a session notification arrived while the user was not viewing this tab. */
+        private boolean unread;
 
         /** The trailing bars which animate while this opencode tab is executing. */
         private final ConsoleEqualizerIcon equalizer = new ConsoleEqualizerIcon();
