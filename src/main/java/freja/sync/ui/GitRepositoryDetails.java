@@ -129,10 +129,10 @@ final class GitRepositoryDetails extends JPanel implements Scrollable {
         conflicts.removeAll();
         if (repository.needsDecision()) {
             int count = repository.conflicts().size();
-            conflicts.add(new ARXLabel(I.translate("{0} conflicting files need your decision", count))
+            conflicts.add(new ARXLabel(I.translate("Resolve {0} conflicting files", count))
                     .font(Theme.font(Font.BOLD, 13)).color(Theme.DANGER), "growx, wmin 0");
             conflicts.add(wrapped(I.translate(
-                    "Both sides changed the same place. Compare the changes below and choose which version to keep.").get()),
+                    "For each file, choose the version to keep. The other version is discarded and synchronization continues automatically.").get()),
                     "growx, wmin 0");
             for (Conflict conflict : repository.conflicts()) {
                 conflicts.add(conflictRow(conflict), "growx, wmin 0");
@@ -144,7 +144,7 @@ final class GitRepositoryDetails extends JPanel implements Scrollable {
         help.setSource(scanning ? I.translate("Scanning repositories…").get() : syncing
                 ? I.translate("Synchronizing…").get() : repository.error() != null ? repository.error()
                         : repository.needsDecision() ? I.translate(
-                                "Choose local or remote for each file, then synchronization continues automatically.").get()
+                                "Choose the version to keep for each file. Synchronization continues automatically.").get()
                                 : I.translate("Local changes are committed and pushed automatically.").get());
         help.setForeground(!syncing && !scanning && state == State.ERROR ? Theme.DANGER : Theme.MUTED);
     }
@@ -156,14 +156,30 @@ final class GitRepositoryDetails extends JPanel implements Scrollable {
                 .color(Theme.TEXT), "wmin 0");
         row.add(diffPane(conflict), "growx, wmin 0");
 
-        ARXButton local = new ARXButton(I.translate("Use this PC"), null, ARXButton.Variant.SECONDARY,
+        ARXButton local = new ARXButton(sideAction(conflict, true), null, ARXButton.Variant.SECONDARY,
                 () -> onChoose.accept(conflict.path(), Side.LOCAL)).focusable(true);
-        local.setToolTipText(I.translate("Keep the version saved on this computer."));
-        ARXButton remote = new ARXButton(I.translate("Use GitHub"), null, ARXButton.Variant.SECONDARY,
+        local.setToolTipText(I.translate("The chosen side becomes the result for this path."));
+        ARXButton remote = new ARXButton(sideAction(conflict, false), null, ARXButton.Variant.SECONDARY,
                 () -> onChoose.accept(conflict.path(), Side.REMOTE)).focusable(true);
-        remote.setToolTipText(I.translate("Keep the version from the remote repository."));
+        remote.setToolTipText(I.translate("The chosen side becomes the result for this path."));
         row.add(new ARXFlexPanel().gap(8).add(local).add(remote), "wmin 0");
         return row;
+    }
+
+    /** Names the outcome of choosing a side, so the button never hides a deletion. */
+    private static String sideAction(Conflict conflict, boolean local) {
+        boolean directory = local ? conflict.localDirectory() : conflict.remoteDirectory();
+        boolean exists = local ? conflict.localExists() : conflict.remoteExists();
+        if (directory) {
+            return I.translate(local ? "Keep the folder on this PC" : "Keep the folder on GitHub").get();
+        }
+        if (!exists) {
+            return I.translate(local ? "Delete this file to match this PC" : "Delete this file to match GitHub").get();
+        }
+        if (conflict.localDirectory() || conflict.remoteDirectory()) {
+            return I.translate(local ? "Keep the file on this PC" : "Keep the file on GitHub").get();
+        }
+        return I.translate(local ? "Keep the version on this PC" : "Keep the version on GitHub").get();
     }
 
     /** A read-only view of both sides of one conflict, used by the list and the dialog. */
@@ -171,23 +187,23 @@ final class GitRepositoryDetails extends JPanel implements Scrollable {
         JPanel content = new ARXPanel(new BorderLayout(0, 10)).opaque(false);
         content.add(wrapped(I.translate(reason(conflict)).get()), BorderLayout.NORTH);
         JPanel sides = new ARXPanel(new GridLayout(1, 2, 10, 0)).opaque(false);
-        sides.add(sidePane(I.translate("This PC (local changes)").get(), sideText(conflict, true)));
-        sides.add(sidePane(I.translate("GitHub (remote changes)").get(), sideText(conflict, false)));
+        sides.add(sidePane(I.translate("This PC (current)").get(), sideText(conflict, true)));
+        sides.add(sidePane(I.translate("GitHub (remote)").get(), sideText(conflict, false)));
         content.add(sides, BorderLayout.CENTER);
         return content;
     }
 
     private static String reason(Conflict conflict) {
         if (conflict.localDirectory() || conflict.remoteDirectory()) {
-            return "One side has a folder where the other has a file.";
+            return "One side has a folder and the other has a file at this path. Choose the one to keep.";
         }
         if (!conflict.localExists() || !conflict.remoteExists()) {
-            return "The file was changed on one computer and deleted on the other.";
+            return "This file was deleted on one side and changed on the other. Choose the version to keep, or delete it.";
         }
         if (conflict.binary()) {
-            return "This file cannot be merged line by line. Choose one whole file.";
+            return "This file cannot be merged line by line. Choose which whole file to keep.";
         }
-        return "The same lines were changed on both computers. Only the changed lines are shown below.";
+        return "The same lines were changed on both sides. Compare the two versions below and choose the one to keep.";
     }
 
     private static String sideText(Conflict conflict, boolean local) {
