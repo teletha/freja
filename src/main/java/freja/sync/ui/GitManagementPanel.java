@@ -143,8 +143,8 @@ public final class GitManagementPanel extends JPanel {
     private JPanel toolbar() {
         lastUpdated.putClientProperty("html.disable", Boolean.TRUE);
         activity.putClientProperty("html.disable", Boolean.TRUE);
-        ARXButton reload = new ARXButton((String) null, Icons.foreground("mdi:refresh", 14),
-                ARXButton.Variant.SECONDARY, this::refresh).focusable(true);
+        ARXButton reload = new ARXButton(I.translate("Reload"), Icons.foreground("mdi:refresh", 14),
+                ARXButton.Variant.TINTED, this::refresh).focusable(true);
         reload.setToolTipText(I.translate("Reload"));
         reload.getAccessibleContext().setAccessibleName(I.translate("Reload").get());
         sync.setToolTipText(I.translate("Run a synchronization immediately."));

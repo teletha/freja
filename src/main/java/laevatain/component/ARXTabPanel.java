@@ -10,6 +10,7 @@
 package laevatain.component;
 
 import java.awt.Color;
+import java.awt.FontMetrics;
 import java.awt.Graphics;
 import java.awt.Rectangle;
 import java.awt.event.ComponentAdapter;
@@ -63,6 +64,10 @@ public class ARXTabPanel extends JTabbedPane {
 
     private Color underline;
 
+    private Color inactiveForeground = Theme.MUTED;
+
+    private boolean uniformWidth;
+
     public ARXTabPanel() {
         Color themed = UIManager.getColor("TabbedPane.underlineColor");
         underline = themed == null ? Theme.ACCENT : new Color(themed.getRGB(), true);
@@ -105,6 +110,23 @@ public class ARXTabPanel extends JTabbedPane {
     public ARXTabPanel underline(Color color) {
         underline = color == null ? Theme.ACCENT : color;
         repaint();
+        return this;
+    }
+
+    /** Changes the caption colour of tabs which are not selected. */
+    public ARXTabPanel inactiveForeground(Color color) {
+        inactiveForeground = color == null ? Theme.MUTED : color;
+        repaint();
+        return this;
+    }
+
+    /** Gives every tab the width of the widest one. */
+    public ARXTabPanel uniformWidth(boolean value) {
+        if (uniformWidth != value) {
+            uniformWidth = value;
+            revalidate();
+            repaint();
+        }
         return this;
     }
 
@@ -204,11 +226,28 @@ public class ARXTabPanel extends JTabbedPane {
         }
     }
 
-    private static final class IndicatorTabbedPaneUI extends FlatTabbedPaneUI {
+    private final class IndicatorTabbedPaneUI extends FlatTabbedPaneUI {
         @Override
         protected void paintTabSelection(Graphics graphics, int tabPlacement, int x, int y, int width, int height,
                 int tabIndex) {
             // Painted by ARXTabPanel.paint instead.
+        }
+
+        @Override
+        protected Color getTabForeground(int tabIndex, int tabPlacement, boolean selected) {
+            return selected ? super.getTabForeground(tabIndex, tabPlacement, selected) : inactiveForeground;
+        }
+
+        @Override
+        protected int calculateTabWidth(int tabPlacement, int tabIndex, FontMetrics metrics) {
+            if (!uniformWidth) {
+                return super.calculateTabWidth(tabPlacement, tabIndex, metrics);
+            }
+            int widest = 0;
+            for (int i = 0; i < tabPane.getTabCount(); i++) {
+                widest = Math.max(widest, super.calculateTabWidth(tabPlacement, i, metrics));
+            }
+            return widest;
         }
     }
 

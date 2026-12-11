@@ -60,6 +60,22 @@ class ARXTabPanelTest {
     }
 
     @Test
+    void canGiveEveryTabTheSameWidth() throws Exception {
+        javax.swing.LookAndFeel previous = javax.swing.UIManager.getLookAndFeel();
+        try {
+            com.formdev.flatlaf.FlatLightLaf.setup();
+            ARXTabPanel tabs = new ARXTabPanel();
+            tabs.addTab("短い", new JPanel()).addTab("ずっと長いタブの名前", new JPanel()).uniformWidth(true);
+            tabs.setSize(500, 60);
+            tabs.doLayout();
+
+            assertEquals(tabs.getBoundsAt(0).width, tabs.getBoundsAt(1).width);
+        } finally {
+            javax.swing.UIManager.setLookAndFeel(previous);
+        }
+    }
+
+    @Test
     void addsTranslatedTabsAndSelectsByComponent() {
         ARXTabPanel tabs = new ARXTabPanel();
         JPanel first = new JPanel();
