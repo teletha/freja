@@ -461,7 +461,8 @@ final class TerminalSurface extends JPanel {
     }
 
     private void showNotification(String title, String body) {
-        if (closed || !NotificationSettings.get().terminal.get()) {
+        NotificationSettings settings = NotificationSettings.get();
+        if (closed || !settings.terminal.get()) {
             I.info("freja", "terminal notification skipped: disabled");
             return;
         }
@@ -479,15 +480,28 @@ final class TerminalSurface extends JPanel {
             I.info("freja", "terminal notification skipped: no root pane");
             return;
         }
+        String message = notificationMessage(safeBody);
         ARXToast.Severity severity = severity(safeTitle, safeBody);
-        ARXToast toast = new ARXToast(owner).onClick(this::activate);
-        if (safeBody.isEmpty()) {
+        // Terminal notices stay twice as long as the other toast defaults.
+        int timeout = Math.max(0, settings.timeoutSeconds.get() * 2000);
+        ARXToast toast = new ARXToast(owner).onClick(this::activate).timeout(timeout);
+        if (message.isEmpty()) {
             toast.show(severity, safeTitle, "");
         } else if (safeTitle.isEmpty()) {
-            toast.show(severity, safeBody);
+            toast.show(severity, message);
         } else {
-            toast.show(severity, safeTitle, safeBody);
+            toast.show(severity, safeTitle, message);
         }
+    }
+
+    /** Localizes the fixed status messages emitted by OpenCode's notification plugin. */
+    private static String notificationMessage(String message) {
+        return switch (message) {
+        case "Session done" -> I.translate("Session done").get();
+        case "Permission needs input" -> I.translate("Permission needs input").get();
+        case "Input needs response" -> I.translate("Input needs response").get();
+        default -> message;
+        };
     }
 
     /** Keeps notification text single-line and prevents it from being rendered as HTML. */
