@@ -26,7 +26,6 @@ import javax.swing.JPanel;
 import javax.swing.JTable;
 import javax.swing.ListSelectionModel;
 import javax.swing.SwingWorker;
-import javax.swing.Timer;
 import javax.swing.table.AbstractTableModel;
 import javax.swing.table.TableRowSorter;
 
@@ -44,14 +43,11 @@ import laevatain.component.ARXPanel;
 import laevatain.component.ARXScrollPane;
 import laevatain.component.ARXTable;
 import laevatain.component.ARXTabPanel;
-import laevatain.preference.Icons;
 import laevatain.preference.Theme;
 import net.miginfocom.swing.MigLayout;
 
 /** The Git management activity: repository workspace and sync history. */
 public final class GitManagementPanel extends JPanel {
-
-    private static final int INITIAL_REFRESH_DELAY_MS = 60_000;
 
     private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("yyyy/MM/dd HH:mm").withZone(ZoneId.systemDefault());
 
@@ -75,8 +71,6 @@ public final class GitManagementPanel extends JPanel {
 
     private final ARXButton sync = new ARXButton(I.translate("Sync all"), null,
             ARXButton.Variant.TINTED, this::syncAll).focusable(true);
-
-    private final Timer initialRefresh = new Timer(INITIAL_REFRESH_DELAY_MS, event -> refresh());
 
     private SwingWorker<List<Report>, Void> historyRead;
 
@@ -106,7 +100,6 @@ public final class GitManagementPanel extends JPanel {
         addTab("Repositories", repositories);
         addTab("History", historyPane);
         add(views, BorderLayout.CENTER);
-        initialRefresh.setRepeats(false);
 
         showInitialState(configuredDirectory());
         runSummary.setText(I.translate("Waiting for the initial load…").get());
@@ -144,14 +137,9 @@ public final class GitManagementPanel extends JPanel {
     private JPanel toolbar() {
         lastUpdated.putClientProperty("html.disable", Boolean.TRUE);
         activity.putClientProperty("html.disable", Boolean.TRUE);
-        ARXButton reload = new ARXButton(I.translate("Reload"), Icons.foreground("mdi:refresh", 14),
-                ARXButton.Variant.TINTED, this::refresh).focusable(true);
-        reload.setToolTipText(I.translate("Reload"));
-        reload.getAccessibleContext().setAccessibleName(I.translate("Reload").get());
         sync.setToolTipText(I.translate("Run a synchronization immediately."));
 
-        JPanel toolbar = new ARXPanel(new MigLayout("insets 0, gap 6 4, fillx", "[][][][grow,fill]")).opaque(false);
-        toolbar.add(reload);
+        JPanel toolbar = new ARXPanel(new MigLayout("insets 0, gap 6 4, fillx", "[][grow,fill]")).opaque(false);
         toolbar.add(sync);
         toolbar.add(lastUpdated, "wmin 0");
         toolbar.add(activity, "alignx right, wmin 0, wmax 420");
@@ -165,17 +153,6 @@ public final class GitManagementPanel extends JPanel {
     /** Opens the same history tab reached from the Git management settings. */
     public void showHistory() {
         views.setSelectedComponent(historyPane);
-    }
-
-    /** Prepares the repository list and history shortly after the application starts. */
-    public void scheduleInitialRefresh() {
-        if (requestedDirectory == null) {
-            initialRefresh.start();
-        }
-    }
-
-    public void cancelInitialRefresh() {
-        initialRefresh.stop();
     }
 
     /** Receives whether Git conflicts are still waiting outside this activity. */
@@ -201,7 +178,7 @@ public final class GitManagementPanel extends JPanel {
         }
         String directory = configuredDirectory();
         if (requestedDirectory == null) {
-            showInitialState(directory);
+            refresh();
         } else if (!requestedDirectory.equals(directory) || (opened && historyRead == null && !repositories.isScanning())) {
             refresh();
         }
@@ -210,7 +187,6 @@ public final class GitManagementPanel extends JPanel {
 
     /** Reloads the repository state and the structured log off the event dispatch thread. */
     public void refresh() {
-        initialRefresh.stop();
         String directory = configuredDirectory();
         requestedDirectory = directory;
         updateToolbar();
