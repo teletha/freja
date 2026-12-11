@@ -96,6 +96,25 @@ class TaskTest {
     }
 
     @Test
+    void finishedTasksLeaveTheRegistryAutomatically() throws Exception {
+        TaskRegistry registry = TaskRegistry.global();
+        registry.clearFinished();
+        Task<Void> task = Task.run("short", context -> {
+        });
+        registry.add(task);
+        task.run();
+        SwingUtilities.invokeAndWait(() -> {
+        });
+        assertTrue(registry.tasks().contains(task));
+
+        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(6);
+        while (registry.tasks().contains(task) && System.nanoTime() < deadline) {
+            Thread.sleep(50);
+        }
+        assertFalse(registry.tasks().contains(task));
+    }
+
+    @Test
     void progressValuesDescribeDeterminateAndIndeterminateWork() {
         assertEquals(-1, TaskProgress.INDETERMINATE.percent());
         assertTrue(TaskProgress.INDETERMINATE.indeterminate());

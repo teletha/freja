@@ -2420,8 +2420,10 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
                 boolean focused, int row, int column) {
             Component component = super.getTableCellRendererComponent(table, value, selected, focused, row, column);
             int modelRow = table.convertRowIndexToModel(row);
-            FileTableModel model = (FileTableModel) table.getModel();
-            FileBrowser.Entry entry = modelRow < model.getRowCount() ? model.entryAt(modelRow) : null;
+            FileBrowser.Entry entry = null;
+            if (table.getModel() instanceof FileTableModel model && modelRow < model.getRowCount()) {
+                entry = model.entryAt(modelRow);
+            }
             boolean recent = entry != null && isRecent(entry);
             setFont(recent ? getFont().deriveFont(Font.BOLD) : table.getFont());
             if (!selected) {

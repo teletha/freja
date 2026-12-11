@@ -9,18 +9,27 @@
  */
 package laevatain.task;
 
+import java.time.Duration;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
 
 import javax.swing.SwingUtilities;
+import javax.swing.Timer;
 
 /** The shared collection of submitted tasks which backs the progress view and status badges. */
 public final class TaskRegistry {
 
     private static final TaskRegistry GLOBAL = new TaskRegistry();
+
+    /** How long a finished task stays visible before the view drops it. */
+    private static final Duration FINISHED_LINGER = Duration.ofSeconds(3);
+
+    private final Map<Task<?>, Timer> removals = new HashMap<>();
 
     private final List<Task<?>> tasks = new CopyOnWriteArrayList<>();
 
@@ -58,20 +67,28 @@ public final class TaskRegistry {
             tasks.add(task);
             publish();
         }
+        if (task != null && task.state().isTerminal()) {
+            lingerThenRemove(task);
+        }
     }
 
     /** Removes a task from the registry. */
     public void remove(Task<?> task) {
+        cancelRemoval(task);
         if (tasks.remove(task)) {
             publish();
         }
     }
 
-    /** Removes all finished tasks so the view only keeps relevant history. */
+    /** Immediately removes all finished tasks, e.g. when the user clears the view. */
     public void clearFinished() {
-        if (tasks.removeIf(task -> task.state().isTerminal())) {
-            publish();
+        for (Task<?> task : List.copyOf(tasks)) {
+            if (task.state().isTerminal()) {
+                cancelRemoval(task);
+                tasks.remove(task);
+            }
         }
+        publish();
     }
 
     /** Requests cancellation of every registered task. */
@@ -92,10 +109,42 @@ public final class TaskRegistry {
 
     /** Called by tasks whenever their state or progress changed. */
     void changed(Task<?> task) {
+        if (task.state().isTerminal()) {
+            lingerThenRemove(task);
+        }
         if (SwingUtilities.isEventDispatchThread()) {
             publishNow();
         } else {
             publish();
+        }
+    }
+
+    /** Keeps a completed row briefly, then drops it so the view only shows live work. */
+    private void lingerThenRemove(Task<?> task) {
+        if (SwingUtilities.isEventDispatchThread()) {
+            lingerOnEdt(task);
+        } else {
+            SwingUtilities.invokeLater(() -> lingerOnEdt(task));
+        }
+    }
+
+    private void lingerOnEdt(Task<?> task) {
+        if (!tasks.contains(task) || removals.containsKey(task) || !task.state().isTerminal()) {
+            return;
+        }
+        Timer timer = new Timer((int) FINISHED_LINGER.toMillis(), event -> {
+            removals.remove(task);
+            remove(task);
+        });
+        timer.setRepeats(false);
+        removals.put(task, timer);
+        timer.start();
+    }
+
+    private void cancelRemoval(Task<?> task) {
+        Timer timer = removals.remove(task);
+        if (timer != null) {
+            timer.stop();
         }
     }
 

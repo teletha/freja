@@ -1205,6 +1205,7 @@ public final class MainWindow extends JFrame {
         view.add(PRESENTATION.menuItem(ActionId.START_SLIDESHOW, () -> performApplicationAction(ActionId.START_SLIDESHOW)));
         view.add(PRESENTATION.menuItem(ActionId.FOCUS_SEARCH, () -> performApplicationAction(ActionId.FOCUS_SEARCH)));
         view.add(PRESENTATION.menuItem(ActionId.MANAGE_TAGS, () -> performApplicationAction(ActionId.MANAGE_TAGS)));
+        view.add(PRESENTATION.menuItem(ActionId.OPEN_TASKS, () -> performApplicationAction(ActionId.OPEN_TASKS)));
         view.addSeparator();
         inspectorItem.setText(I.translate(ActionId.SHOW_INSPECTOR.label()));
         PRESENTATION.registerAccelerator(inspectorItem, ActionId.SHOW_INSPECTOR);
@@ -1240,6 +1241,7 @@ public final class MainWindow extends JFrame {
         case OPEN_SCAN_FOLDERS -> openScanFolders();
         case SCAN_ALL -> scanner.scanAll();
         case OPEN_SETTINGS -> switchPane("settings");
+        case OPEN_TASKS -> switchPane("tasks");
         case RESTART -> Freja.restart();
         case QUIT -> shutdown();
         case SHOW_ALL_PHOTOS -> selectMode(Sidebar.Mode.ALL, -1);

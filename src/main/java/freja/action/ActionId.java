@@ -24,6 +24,7 @@ public enum ActionId implements ActionDefinition {
     OPEN_SCAN_FOLDERS(ActionCategory.APPLICATION, ActionSurface.APPLICATION, "Manage watched folders", "control O"),
     SCAN_ALL(ActionCategory.APPLICATION, ActionSurface.APPLICATION, "Rescan library", "F5"),
     OPEN_SETTINGS(ActionCategory.APPLICATION, ActionSurface.APPLICATION, "Settings"),
+    OPEN_TASKS(ActionCategory.APPLICATION, ActionSurface.APPLICATION, "Tasks"),
     RESTART(ActionCategory.APPLICATION, ActionSurface.APPLICATION, "Restart", "control shift R"),
     QUIT(ActionCategory.APPLICATION, ActionSurface.APPLICATION, "Quit", "control Q"),
     SHOW_ALL_PHOTOS(ActionCategory.LIBRARY, ActionSurface.APPLICATION, "All photos", "control 1"),

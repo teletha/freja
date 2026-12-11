@@ -9,8 +9,7 @@
  */
 package laevatain.task;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -18,6 +17,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Consumer;
 
 import org.junit.jupiter.api.Test;
 
@@ -50,7 +50,7 @@ class VirtualThreadPoolTest {
     void groupRunsItsChildrenAndAggregatesTheirProgress() throws Exception {
         try (VirtualThreadPool pool = new VirtualThreadPool("test-group", 2)) {
             AtomicInteger executed = new AtomicInteger();
-            TaskGroup group = TaskGroup.of("group", plan -> {
+            TaskGroup group = TaskGroup.of("group", (Consumer<TaskGroup>) plan -> {
                 for (int index = 0; index < 3; index++) {
                     plan.submit(Task.run("child " + index, context -> {
                         executed.incrementAndGet();
