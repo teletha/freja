@@ -19,10 +19,10 @@
 		<link href="https://cdn.jsdelivr.net/npm/ress@4.0.0/dist/ress.min.css" rel="stylesheet"/>
 		<link href="main.css" rel="stylesheet"/>
 	</head>
-	<body class="k">
-		<header class="V" date="2026-12-11">
-			<h1 class="W"><a href="index.html"><code>Freja</code></a></h1>
-			<nav class="X"><a href="api/main.html" id="API"><svg class="package">
+	<body class="L">
+		<header class="M" date="2026-12-11">
+			<h1 class="t"><a href="index.html"><code>Freja</code></a></h1>
+			<nav class="U"><a href="api/main.html" id="API"><svg class="package">
 						<use href="main.svg#package"/>
 					</svg>
 				</a><a href="doc/changelog.html" id="Activity"><svg class="activity">
@@ -35,286 +35,296 @@
 						<use href="main.svg#github"/>
 					</svg>
 				</a></nav>
-			<div class="Y"><a aria-label="Change color scheme" id="theme"><svg class="sun">
+			<div class="d"><a aria-label="Change color scheme" id="theme"><svg class="sun">
 						<use href="main.svg#sun"/>
 					</svg><svg class="moon">
 						<use href="main.svg#moon"/>
 					</svg>
 				</a></div>
 		</header>
-		<nav class="h"></nav>
-		<article class="l" id="Article">
-			<section class="v"><code class="c">freja.sync</code>
-				<h2 class="Record KB"><code class="FB">GitSyncService.RepositoryStatus</code></h2>
-				<div class="DB">
+		<nav class="P"></nav>
+		<article class="N" id="Article">
+			<section class="V"><code class="LB">freja.sync</code>
+				<h2 class="Record m"><code class="W">GitSyncService.RepositoryStatus</code></h2>
+				<div class="BB">
 					<ul class="E G">
 						<li><code><a aria-label="java.lang.Record 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Record.html">Record</a></code></li>
 					</ul>
-				</div><span class="A"><p>The current state of one repository, including the HEAD and tracked files shown for confirmation.</p></span></section>
-			<section class="v" id="RepositoryStatus(java.nio.file.Path,java.lang.String,java.lang.String,int,int,java.util.Set,int,freja.sync.GitSyncService.RemoteBranch,java.util.List,boolean,boolean,java.lang.String,java.lang.String)">
-				<h2 class="d"><i class="PUBLIC"></i><code class="FB">RepositoryStatus</code><code class="u">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">path</code>, <code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">branch</code>, <code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">head</code>, <code>int</code><code class="parameterName">ahead</code>, <code>int</code><code class="parameterName">behind</code>, <code><a aria-label="java.util.Set 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/Set.html">Set</a><code class="parameters"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></code></code><code class="parameterName">changedPaths</code>, <code>int</code><code class="parameterName">untracked</code>, <code><a aria-label="freja.sync.GitSyncService.RemoteBranch" href="api/freja.sync.GitSyncService.RemoteBranch.html">RemoteBranch</a></code><code class="parameterName">remoteBranch</code>, <code><a aria-label="java.util.List 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/List.html">List</a><code class="parameters"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></code></code><code class="parameterName">pushRemotes</code>, <code>boolean</code><code class="parameterName">clean</code>, <code>boolean</code><code class="parameterName">trackingKnown</code>, <code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">state</code>, <code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">error</code>)</code></h2>
-				<table class="s">
-					<tr class="P">
+				</div><span class="A"><p>The current state of one repository, including the HEAD and changed files shown for confirmation.</p></span></section>
+			<section class="V" id="RepositoryStatus(java.nio.file.Path,java.lang.String,java.lang.String,int,int,java.util.Set,java.util.Set,freja.sync.GitSyncService.RemoteBranch,java.util.List,boolean,boolean,java.lang.String,java.lang.String)">
+				<h2 class="f"><i class="PUBLIC"></i><code class="W">RepositoryStatus</code><code class="KB">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">path</code>, <code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">branch</code>, <code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">head</code>, <code>int</code><code class="parameterName">ahead</code>, <code>int</code><code class="parameterName">behind</code>, <code><a aria-label="java.util.Set 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/Set.html">Set</a><code class="parameters"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></code></code><code class="parameterName">changedPaths</code>, <code><a aria-label="java.util.Set 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/Set.html">Set</a><code class="parameters"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></code></code><code class="parameterName">untrackedPaths</code>, <code><a aria-label="freja.sync.GitSyncService.RemoteBranch" href="api/freja.sync.GitSyncService.RemoteBranch.html">RemoteBranch</a></code><code class="parameterName">remoteBranch</code>, <code><a aria-label="java.util.List 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/List.html">List</a><code class="parameters"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></code></code><code class="parameterName">pushRemotes</code>, <code>boolean</code><code class="parameterName">clean</code>, <code>boolean</code><code class="parameterName">trackingKnown</code>, <code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">state</code>, <code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">error</code>)</code></h2>
+				<table class="JB">
+					<tr class="w">
 						<td><code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">path</code></td>
 						<td></td>
 					</tr>
-					<tr class="P">
+					<tr class="w">
 						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">branch</code></td>
 						<td></td>
 					</tr>
-					<tr class="P">
+					<tr class="w">
 						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">head</code></td>
 						<td></td>
 					</tr>
-					<tr class="P">
+					<tr class="w">
 						<td><code>int</code><code class="parameterName">ahead</code></td>
 						<td></td>
 					</tr>
-					<tr class="P">
+					<tr class="w">
 						<td><code>int</code><code class="parameterName">behind</code></td>
 						<td></td>
 					</tr>
-					<tr class="P">
+					<tr class="w">
 						<td><code><a aria-label="java.util.Set 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/Set.html">Set</a><code class="parameters"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></code></code><code class="parameterName">changedPaths</code></td>
 						<td></td>
 					</tr>
-					<tr class="P">
-						<td><code>int</code><code class="parameterName">untracked</code></td>
+					<tr class="w">
+						<td><code><a aria-label="java.util.Set 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/Set.html">Set</a><code class="parameters"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></code></code><code class="parameterName">untrackedPaths</code></td>
 						<td></td>
 					</tr>
-					<tr class="P">
+					<tr class="w">
 						<td><code><a aria-label="freja.sync.GitSyncService.RemoteBranch" href="api/freja.sync.GitSyncService.RemoteBranch.html">RemoteBranch</a></code><code class="parameterName">remoteBranch</code></td>
 						<td></td>
 					</tr>
-					<tr class="P">
+					<tr class="w">
 						<td><code><a aria-label="java.util.List 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/List.html">List</a><code class="parameters"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></code></code><code class="parameterName">pushRemotes</code></td>
 						<td></td>
 					</tr>
-					<tr class="P">
+					<tr class="w">
 						<td><code>boolean</code><code class="parameterName">clean</code></td>
 						<td></td>
 					</tr>
-					<tr class="P">
+					<tr class="w">
 						<td><code>boolean</code><code class="parameterName">trackingKnown</code></td>
 						<td></td>
 					</tr>
-					<tr class="P">
+					<tr class="w">
 						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">state</code></td>
 						<td></td>
 					</tr>
-					<tr class="P">
+					<tr class="w">
 						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">error</code></td>
 						<td></td>
 					</tr>
 				</table>
 			</section>
-			<section class="v" id="modified()">
-				<h2 class="d"><i class="PUBLIC"></i><code class="FB">modified</code><code class="u">()</code><i class="JB"><code>int</code></i></h2>
-				<table class="s">
-					<tr class="M">
+			<section class="V" id="modified()">
+				<h2 class="f"><i class="PUBLIC"></i><code class="W">modified</code><code class="KB">()</code><i class="K"><code>int</code></i></h2>
+				<table class="JB">
+					<tr class="FB">
 						<td><code>int</code></td>
 						<td></td>
 					</tr>
 				</table>
 			</section>
-			<section class="v" id="upstream()">
-				<h2 class="d"><i class="PUBLIC"></i><code class="FB">upstream</code><code class="u">()</code><i class="JB"><code>boolean</code></i></h2>
-				<table class="s">
-					<tr class="M">
+			<section class="V" id="untracked()">
+				<h2 class="f"><i class="PUBLIC"></i><code class="W">untracked</code><code class="KB">()</code><i class="K"><code>int</code></i></h2>
+				<table class="JB">
+					<tr class="FB">
+						<td><code>int</code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="V" id="upstream()">
+				<h2 class="f"><i class="PUBLIC"></i><code class="W">upstream</code><code class="KB">()</code><i class="K"><code>boolean</code></i></h2>
+				<table class="JB">
+					<tr class="FB">
 						<td><code>boolean</code></td>
 						<td></td>
 					</tr>
 				</table>
 			</section>
-			<section class="v" id="upstreamBranch()">
-				<h2 class="d"><i class="PUBLIC"></i><code class="FB">upstreamBranch</code><code class="u">()</code><i class="JB"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></h2>
-				<table class="s">
-					<tr class="M">
+			<section class="V" id="upstreamBranch()">
+				<h2 class="f"><i class="PUBLIC"></i><code class="W">upstreamBranch</code><code class="KB">()</code><i class="K"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></h2>
+				<table class="JB">
+					<tr class="FB">
 						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></td>
 						<td></td>
 					</tr>
 				</table>
 			</section>
-			<section class="v" id="toString()">
-				<h2 class="d"><i class="FINAL"><i class="PUBLIC"></i></i><code class="FB">toString</code><code class="u">()</code><i class="JB"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></h2>
-				<table class="s">
-					<tr class="M">
+			<section class="V" id="toString()">
+				<h2 class="f"><i class="FINAL"><i class="PUBLIC"></i></i><code class="W">toString</code><code class="KB">()</code><i class="K"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></h2>
+				<table class="JB">
+					<tr class="FB">
 						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></td>
 						<td></td>
 					</tr>
 				</table>
 			</section>
-			<section class="v" id="hashCode()">
-				<h2 class="d"><i class="FINAL"><i class="PUBLIC"></i></i><code class="FB">hashCode</code><code class="u">()</code><i class="JB"><code>int</code></i></h2>
-				<table class="s">
-					<tr class="M">
+			<section class="V" id="hashCode()">
+				<h2 class="f"><i class="FINAL"><i class="PUBLIC"></i></i><code class="W">hashCode</code><code class="KB">()</code><i class="K"><code>int</code></i></h2>
+				<table class="JB">
+					<tr class="FB">
 						<td><code>int</code></td>
 						<td></td>
 					</tr>
 				</table>
 			</section>
-			<section class="v" id="equals(java.lang.Object)">
-				<h2 class="d"><i class="FINAL"><i class="PUBLIC"></i></i><code class="FB">equals</code><code class="u">(<code><a aria-label="java.lang.Object 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Object.html">Object</a></code><code class="parameterName">o</code>)</code><i class="JB"><code>boolean</code></i></h2>
-				<table class="s">
-					<tr class="P">
+			<section class="V" id="equals(java.lang.Object)">
+				<h2 class="f"><i class="FINAL"><i class="PUBLIC"></i></i><code class="W">equals</code><code class="KB">(<code><a aria-label="java.lang.Object 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Object.html">Object</a></code><code class="parameterName">o</code>)</code><i class="K"><code>boolean</code></i></h2>
+				<table class="JB">
+					<tr class="w">
 						<td><code><a aria-label="java.lang.Object 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Object.html">Object</a></code><code class="parameterName">o</code></td>
 						<td></td>
 					</tr>
-					<tr class="M">
+					<tr class="FB">
 						<td><code>boolean</code></td>
 						<td></td>
 					</tr>
 				</table>
 			</section>
-			<section class="v" id="path()">
-				<h2 class="d"><i class="PUBLIC"></i><code class="FB">path</code><code class="u">()</code><i class="JB"><code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code></i></h2>
-				<table class="s">
-					<tr class="M">
+			<section class="V" id="path()">
+				<h2 class="f"><i class="PUBLIC"></i><code class="W">path</code><code class="KB">()</code><i class="K"><code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code></i></h2>
+				<table class="JB">
+					<tr class="FB">
 						<td><code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code></td>
 						<td></td>
 					</tr>
 				</table>
 			</section>
-			<section class="v" id="branch()">
-				<h2 class="d"><i class="PUBLIC"></i><code class="FB">branch</code><code class="u">()</code><i class="JB"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></h2>
-				<table class="s">
-					<tr class="M">
+			<section class="V" id="branch()">
+				<h2 class="f"><i class="PUBLIC"></i><code class="W">branch</code><code class="KB">()</code><i class="K"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></h2>
+				<table class="JB">
+					<tr class="FB">
 						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></td>
 						<td></td>
 					</tr>
 				</table>
 			</section>
-			<section class="v" id="head()">
-				<h2 class="d"><i class="PUBLIC"></i><code class="FB">head</code><code class="u">()</code><i class="JB"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></h2>
-				<table class="s">
-					<tr class="M">
+			<section class="V" id="head()">
+				<h2 class="f"><i class="PUBLIC"></i><code class="W">head</code><code class="KB">()</code><i class="K"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></h2>
+				<table class="JB">
+					<tr class="FB">
 						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></td>
 						<td></td>
 					</tr>
 				</table>
 			</section>
-			<section class="v" id="ahead()">
-				<h2 class="d"><i class="PUBLIC"></i><code class="FB">ahead</code><code class="u">()</code><i class="JB"><code>int</code></i></h2>
-				<table class="s">
-					<tr class="M">
+			<section class="V" id="ahead()">
+				<h2 class="f"><i class="PUBLIC"></i><code class="W">ahead</code><code class="KB">()</code><i class="K"><code>int</code></i></h2>
+				<table class="JB">
+					<tr class="FB">
 						<td><code>int</code></td>
 						<td></td>
 					</tr>
 				</table>
 			</section>
-			<section class="v" id="behind()">
-				<h2 class="d"><i class="PUBLIC"></i><code class="FB">behind</code><code class="u">()</code><i class="JB"><code>int</code></i></h2>
-				<table class="s">
-					<tr class="M">
+			<section class="V" id="behind()">
+				<h2 class="f"><i class="PUBLIC"></i><code class="W">behind</code><code class="KB">()</code><i class="K"><code>int</code></i></h2>
+				<table class="JB">
+					<tr class="FB">
 						<td><code>int</code></td>
 						<td></td>
 					</tr>
 				</table>
 			</section>
-			<section class="v" id="changedPaths()">
-				<h2 class="d"><i class="PUBLIC"></i><code class="FB">changedPaths</code><code class="u">()</code><i class="JB"><code><a aria-label="java.util.Set 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/Set.html">Set</a><code class="parameters"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></code></code></i></h2>
-				<table class="s">
-					<tr class="M">
+			<section class="V" id="changedPaths()">
+				<h2 class="f"><i class="PUBLIC"></i><code class="W">changedPaths</code><code class="KB">()</code><i class="K"><code><a aria-label="java.util.Set 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/Set.html">Set</a><code class="parameters"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></code></code></i></h2>
+				<table class="JB">
+					<tr class="FB">
 						<td><code><a aria-label="java.util.Set 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/Set.html">Set</a><code class="parameters"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></code></code></td>
 						<td></td>
 					</tr>
 				</table>
 			</section>
-			<section class="v" id="untracked()">
-				<h2 class="d"><i class="PUBLIC"></i><code class="FB">untracked</code><code class="u">()</code><i class="JB"><code>int</code></i></h2>
-				<table class="s">
-					<tr class="M">
-						<td><code>int</code></td>
+			<section class="V" id="untrackedPaths()">
+				<h2 class="f"><i class="PUBLIC"></i><code class="W">untrackedPaths</code><code class="KB">()</code><i class="K"><code><a aria-label="java.util.Set 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/Set.html">Set</a><code class="parameters"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></code></code></i></h2>
+				<table class="JB">
+					<tr class="FB">
+						<td><code><a aria-label="java.util.Set 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/Set.html">Set</a><code class="parameters"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></code></code></td>
 						<td></td>
 					</tr>
 				</table>
 			</section>
-			<section class="v" id="remoteBranch()">
-				<h2 class="d"><i class="PUBLIC"></i><code class="FB">remoteBranch</code><code class="u">()</code><i class="JB"><code><a aria-label="freja.sync.GitSyncService.RemoteBranch" href="api/freja.sync.GitSyncService.RemoteBranch.html">RemoteBranch</a></code></i></h2>
-				<table class="s">
-					<tr class="M">
+			<section class="V" id="remoteBranch()">
+				<h2 class="f"><i class="PUBLIC"></i><code class="W">remoteBranch</code><code class="KB">()</code><i class="K"><code><a aria-label="freja.sync.GitSyncService.RemoteBranch" href="api/freja.sync.GitSyncService.RemoteBranch.html">RemoteBranch</a></code></i></h2>
+				<table class="JB">
+					<tr class="FB">
 						<td><code><a aria-label="freja.sync.GitSyncService.RemoteBranch" href="api/freja.sync.GitSyncService.RemoteBranch.html">RemoteBranch</a></code></td>
 						<td></td>
 					</tr>
 				</table>
 			</section>
-			<section class="v" id="pushRemotes()">
-				<h2 class="d"><i class="PUBLIC"></i><code class="FB">pushRemotes</code><code class="u">()</code><i class="JB"><code><a aria-label="java.util.List 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/List.html">List</a><code class="parameters"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></code></code></i></h2>
-				<table class="s">
-					<tr class="M">
+			<section class="V" id="pushRemotes()">
+				<h2 class="f"><i class="PUBLIC"></i><code class="W">pushRemotes</code><code class="KB">()</code><i class="K"><code><a aria-label="java.util.List 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/List.html">List</a><code class="parameters"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></code></code></i></h2>
+				<table class="JB">
+					<tr class="FB">
 						<td><code><a aria-label="java.util.List 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/List.html">List</a><code class="parameters"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></code></code></td>
 						<td></td>
 					</tr>
 				</table>
 			</section>
-			<section class="v" id="clean()">
-				<h2 class="d"><i class="PUBLIC"></i><code class="FB">clean</code><code class="u">()</code><i class="JB"><code>boolean</code></i></h2>
-				<table class="s">
-					<tr class="M">
+			<section class="V" id="clean()">
+				<h2 class="f"><i class="PUBLIC"></i><code class="W">clean</code><code class="KB">()</code><i class="K"><code>boolean</code></i></h2>
+				<table class="JB">
+					<tr class="FB">
 						<td><code>boolean</code></td>
 						<td></td>
 					</tr>
 				</table>
 			</section>
-			<section class="v" id="trackingKnown()">
-				<h2 class="d"><i class="PUBLIC"></i><code class="FB">trackingKnown</code><code class="u">()</code><i class="JB"><code>boolean</code></i></h2>
-				<table class="s">
-					<tr class="M">
+			<section class="V" id="trackingKnown()">
+				<h2 class="f"><i class="PUBLIC"></i><code class="W">trackingKnown</code><code class="KB">()</code><i class="K"><code>boolean</code></i></h2>
+				<table class="JB">
+					<tr class="FB">
 						<td><code>boolean</code></td>
 						<td></td>
 					</tr>
 				</table>
 			</section>
-			<section class="v" id="state()">
-				<h2 class="d"><i class="PUBLIC"></i><code class="FB">state</code><code class="u">()</code><i class="JB"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></h2>
-				<table class="s">
-					<tr class="M">
+			<section class="V" id="state()">
+				<h2 class="f"><i class="PUBLIC"></i><code class="W">state</code><code class="KB">()</code><i class="K"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></h2>
+				<table class="JB">
+					<tr class="FB">
 						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></td>
 						<td></td>
 					</tr>
 				</table>
 			</section>
-			<section class="v" id="error()">
-				<h2 class="d"><i class="PUBLIC"></i><code class="FB">error</code><code class="u">()</code><i class="JB"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></h2>
-				<table class="s">
-					<tr class="M">
+			<section class="V" id="error()">
+				<h2 class="f"><i class="PUBLIC"></i><code class="W">error</code><code class="KB">()</code><i class="K"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></h2>
+				<table class="JB">
+					<tr class="FB">
 						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></td>
 						<td></td>
 					</tr>
 				</table>
 			</section>
 		</article>
-		<aside class="m">
-			<div class="BB">
-				<h5 class="b">Constructors</h5>
+		<aside class="Q">
+			<div class="r">
+				<h5 class="X">Constructors</h5>
 				<ul>
-					<li class="g"><i class="PUBLIC"></i><code><a href="api/freja.sync.GitSyncService.RepositoryStatus.html#RepositoryStatus(java.nio.file.Path,java.lang.String,java.lang.String,int,int,java.util.Set,int,freja.sync.GitSyncService.RemoteBranch,java.util.List,boolean,boolean,java.lang.String,java.lang.String)">RepositoryStatus</a></code><code class="u">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">path</code>, <code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">branch</code>, <code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">head</code>, <code>int</code><code class="parameterName">ahead</code>, <code>int</code><code class="parameterName">behind</code>, <code><a aria-label="java.util.Set 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/Set.html">Set</a><code class="parameters"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></code></code><code class="parameterName">changedPaths</code>, <code>int</code><code class="parameterName">untracked</code>, <code><a aria-label="freja.sync.GitSyncService.RemoteBranch" href="api/freja.sync.GitSyncService.RemoteBranch.html">RemoteBranch</a></code><code class="parameterName">remoteBranch</code>, <code><a aria-label="java.util.List 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/List.html">List</a><code class="parameters"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></code></code><code class="parameterName">pushRemotes</code>, <code>boolean</code><code class="parameterName">clean</code>, <code>boolean</code><code class="parameterName">trackingKnown</code>, <code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">state</code>, <code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">error</code>)</code></li>
+					<li class="T"><i class="PUBLIC"></i><code><a href="api/freja.sync.GitSyncService.RepositoryStatus.html#RepositoryStatus(java.nio.file.Path,java.lang.String,java.lang.String,int,int,java.util.Set,java.util.Set,freja.sync.GitSyncService.RemoteBranch,java.util.List,boolean,boolean,java.lang.String,java.lang.String)">RepositoryStatus</a></code><code class="KB">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">path</code>, <code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">branch</code>, <code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">head</code>, <code>int</code><code class="parameterName">ahead</code>, <code>int</code><code class="parameterName">behind</code>, <code><a aria-label="java.util.Set 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/Set.html">Set</a><code class="parameters"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></code></code><code class="parameterName">changedPaths</code>, <code><a aria-label="java.util.Set 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/Set.html">Set</a><code class="parameters"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></code></code><code class="parameterName">untrackedPaths</code>, <code><a aria-label="freja.sync.GitSyncService.RemoteBranch" href="api/freja.sync.GitSyncService.RemoteBranch.html">RemoteBranch</a></code><code class="parameterName">remoteBranch</code>, <code><a aria-label="java.util.List 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/List.html">List</a><code class="parameters"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></code></code><code class="parameterName">pushRemotes</code>, <code>boolean</code><code class="parameterName">clean</code>, <code>boolean</code><code class="parameterName">trackingKnown</code>, <code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">state</code>, <code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">error</code>)</code></li>
 				</ul>
-				<h5 class="b">Methods</h5>
+				<h5 class="X">Methods</h5>
 				<ul>
-					<li class="g"><i class="PUBLIC"></i><code><a href="api/freja.sync.GitSyncService.RepositoryStatus.html#modified()">modified</a></code><code class="u">()</code><i class="U"><code>int</code></i></li>
-					<li class="g"><i class="PUBLIC"></i><code><a href="api/freja.sync.GitSyncService.RepositoryStatus.html#upstream()">upstream</a></code><code class="u">()</code><i class="U"><code>boolean</code></i></li>
-					<li class="g"><i class="PUBLIC"></i><code><a href="api/freja.sync.GitSyncService.RepositoryStatus.html#upstreamBranch()">upstreamBranch</a></code><code class="u">()</code><i class="U"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></li>
-					<li class="g"><i class="FINAL"><i class="PUBLIC"></i></i><code><a href="api/freja.sync.GitSyncService.RepositoryStatus.html#toString()">toString</a></code><code class="u">()</code><i class="U"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></li>
-					<li class="g"><i class="FINAL"><i class="PUBLIC"></i></i><code><a href="api/freja.sync.GitSyncService.RepositoryStatus.html#hashCode()">hashCode</a></code><code class="u">()</code><i class="U"><code>int</code></i></li>
-					<li class="g"><i class="FINAL"><i class="PUBLIC"></i></i><code><a href="api/freja.sync.GitSyncService.RepositoryStatus.html#equals(java.lang.Object)">equals</a></code><code class="u">(<code><a aria-label="java.lang.Object 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Object.html">Object</a></code><code class="parameterName">o</code>)</code><i class="U"><code>boolean</code></i></li>
-					<li class="g"><i class="PUBLIC"></i><code><a href="api/freja.sync.GitSyncService.RepositoryStatus.html#path()">path</a></code><code class="u">()</code><i class="U"><code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code></i></li>
-					<li class="g"><i class="PUBLIC"></i><code><a href="api/freja.sync.GitSyncService.RepositoryStatus.html#branch()">branch</a></code><code class="u">()</code><i class="U"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></li>
-					<li class="g"><i class="PUBLIC"></i><code><a href="api/freja.sync.GitSyncService.RepositoryStatus.html#head()">head</a></code><code class="u">()</code><i class="U"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></li>
-					<li class="g"><i class="PUBLIC"></i><code><a href="api/freja.sync.GitSyncService.RepositoryStatus.html#ahead()">ahead</a></code><code class="u">()</code><i class="U"><code>int</code></i></li>
-					<li class="g"><i class="PUBLIC"></i><code><a href="api/freja.sync.GitSyncService.RepositoryStatus.html#behind()">behind</a></code><code class="u">()</code><i class="U"><code>int</code></i></li>
-					<li class="g"><i class="PUBLIC"></i><code><a href="api/freja.sync.GitSyncService.RepositoryStatus.html#changedPaths()">changedPaths</a></code><code class="u">()</code><i class="U"><code><a aria-label="java.util.Set 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/Set.html">Set</a><code class="parameters"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></code></code></i></li>
-					<li class="g"><i class="PUBLIC"></i><code><a href="api/freja.sync.GitSyncService.RepositoryStatus.html#untracked()">untracked</a></code><code class="u">()</code><i class="U"><code>int</code></i></li>
-					<li class="g"><i class="PUBLIC"></i><code><a href="api/freja.sync.GitSyncService.RepositoryStatus.html#remoteBranch()">remoteBranch</a></code><code class="u">()</code><i class="U"><code><a aria-label="freja.sync.GitSyncService.RemoteBranch" href="api/freja.sync.GitSyncService.RemoteBranch.html">RemoteBranch</a></code></i></li>
-					<li class="g"><i class="PUBLIC"></i><code><a href="api/freja.sync.GitSyncService.RepositoryStatus.html#pushRemotes()">pushRemotes</a></code><code class="u">()</code><i class="U"><code><a aria-label="java.util.List 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/List.html">List</a><code class="parameters"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></code></code></i></li>
-					<li class="g"><i class="PUBLIC"></i><code><a href="api/freja.sync.GitSyncService.RepositoryStatus.html#clean()">clean</a></code><code class="u">()</code><i class="U"><code>boolean</code></i></li>
-					<li class="g"><i class="PUBLIC"></i><code><a href="api/freja.sync.GitSyncService.RepositoryStatus.html#trackingKnown()">trackingKnown</a></code><code class="u">()</code><i class="U"><code>boolean</code></i></li>
-					<li class="g"><i class="PUBLIC"></i><code><a href="api/freja.sync.GitSyncService.RepositoryStatus.html#state()">state</a></code><code class="u">()</code><i class="U"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></li>
-					<li class="g"><i class="PUBLIC"></i><code><a href="api/freja.sync.GitSyncService.RepositoryStatus.html#error()">error</a></code><code class="u">()</code><i class="U"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></li>
+					<li class="T"><i class="PUBLIC"></i><code><a href="api/freja.sync.GitSyncService.RepositoryStatus.html#modified()">modified</a></code><code class="KB">()</code><i class="Z"><code>int</code></i></li>
+					<li class="T"><i class="PUBLIC"></i><code><a href="api/freja.sync.GitSyncService.RepositoryStatus.html#untracked()">untracked</a></code><code class="KB">()</code><i class="Z"><code>int</code></i></li>
+					<li class="T"><i class="PUBLIC"></i><code><a href="api/freja.sync.GitSyncService.RepositoryStatus.html#upstream()">upstream</a></code><code class="KB">()</code><i class="Z"><code>boolean</code></i></li>
+					<li class="T"><i class="PUBLIC"></i><code><a href="api/freja.sync.GitSyncService.RepositoryStatus.html#upstreamBranch()">upstreamBranch</a></code><code class="KB">()</code><i class="Z"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></li>
+					<li class="T"><i class="FINAL"><i class="PUBLIC"></i></i><code><a href="api/freja.sync.GitSyncService.RepositoryStatus.html#toString()">toString</a></code><code class="KB">()</code><i class="Z"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></li>
+					<li class="T"><i class="FINAL"><i class="PUBLIC"></i></i><code><a href="api/freja.sync.GitSyncService.RepositoryStatus.html#hashCode()">hashCode</a></code><code class="KB">()</code><i class="Z"><code>int</code></i></li>
+					<li class="T"><i class="FINAL"><i class="PUBLIC"></i></i><code><a href="api/freja.sync.GitSyncService.RepositoryStatus.html#equals(java.lang.Object)">equals</a></code><code class="KB">(<code><a aria-label="java.lang.Object 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Object.html">Object</a></code><code class="parameterName">o</code>)</code><i class="Z"><code>boolean</code></i></li>
+					<li class="T"><i class="PUBLIC"></i><code><a href="api/freja.sync.GitSyncService.RepositoryStatus.html#path()">path</a></code><code class="KB">()</code><i class="Z"><code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code></i></li>
+					<li class="T"><i class="PUBLIC"></i><code><a href="api/freja.sync.GitSyncService.RepositoryStatus.html#branch()">branch</a></code><code class="KB">()</code><i class="Z"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></li>
+					<li class="T"><i class="PUBLIC"></i><code><a href="api/freja.sync.GitSyncService.RepositoryStatus.html#head()">head</a></code><code class="KB">()</code><i class="Z"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></li>
+					<li class="T"><i class="PUBLIC"></i><code><a href="api/freja.sync.GitSyncService.RepositoryStatus.html#ahead()">ahead</a></code><code class="KB">()</code><i class="Z"><code>int</code></i></li>
+					<li class="T"><i class="PUBLIC"></i><code><a href="api/freja.sync.GitSyncService.RepositoryStatus.html#behind()">behind</a></code><code class="KB">()</code><i class="Z"><code>int</code></i></li>
+					<li class="T"><i class="PUBLIC"></i><code><a href="api/freja.sync.GitSyncService.RepositoryStatus.html#changedPaths()">changedPaths</a></code><code class="KB">()</code><i class="Z"><code><a aria-label="java.util.Set 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/Set.html">Set</a><code class="parameters"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></code></code></i></li>
+					<li class="T"><i class="PUBLIC"></i><code><a href="api/freja.sync.GitSyncService.RepositoryStatus.html#untrackedPaths()">untrackedPaths</a></code><code class="KB">()</code><i class="Z"><code><a aria-label="java.util.Set 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/Set.html">Set</a><code class="parameters"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></code></code></i></li>
+					<li class="T"><i class="PUBLIC"></i><code><a href="api/freja.sync.GitSyncService.RepositoryStatus.html#remoteBranch()">remoteBranch</a></code><code class="KB">()</code><i class="Z"><code><a aria-label="freja.sync.GitSyncService.RemoteBranch" href="api/freja.sync.GitSyncService.RemoteBranch.html">RemoteBranch</a></code></i></li>
+					<li class="T"><i class="PUBLIC"></i><code><a href="api/freja.sync.GitSyncService.RepositoryStatus.html#pushRemotes()">pushRemotes</a></code><code class="KB">()</code><i class="Z"><code><a aria-label="java.util.List 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/List.html">List</a><code class="parameters"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></code></code></i></li>
+					<li class="T"><i class="PUBLIC"></i><code><a href="api/freja.sync.GitSyncService.RepositoryStatus.html#clean()">clean</a></code><code class="KB">()</code><i class="Z"><code>boolean</code></i></li>
+					<li class="T"><i class="PUBLIC"></i><code><a href="api/freja.sync.GitSyncService.RepositoryStatus.html#trackingKnown()">trackingKnown</a></code><code class="KB">()</code><i class="Z"><code>boolean</code></i></li>
+					<li class="T"><i class="PUBLIC"></i><code><a href="api/freja.sync.GitSyncService.RepositoryStatus.html#state()">state</a></code><code class="KB">()</code><i class="Z"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></li>
+					<li class="T"><i class="PUBLIC"></i><code><a href="api/freja.sync.GitSyncService.RepositoryStatus.html#error()">error</a></code><code class="KB">()</code><i class="Z"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></li>
 				</ul>
 			</div>
 		</aside>
-		<footer class="e">
+		<footer class="O">
 			<p>Powered by <a href="https://github.com/teletha/evergarden" target="_">Evergarden</a></p>
 		</footer>
 	</body>
