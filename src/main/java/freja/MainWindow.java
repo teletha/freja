@@ -869,13 +869,14 @@ public final class MainWindow extends JFrame {
         int[] duplicates = new int[2];
         danbooruSummary.set("");
 
-        TaskGroup group = TaskGroup.of("Danbooru: 「" + request.tag() + "」", plan -> {
-            plan.then(Task.run("投稿を検索", context -> searchDanbooru(request, posts, context)));
-            plan.then(Task.run("画像をダウンロード",
+        String tag = request.tag();
+        TaskGroup group = TaskGroup.of("Danbooru: 「" + tag + "」", plan -> {
+            plan.then(Task.run("「" + tag + "」の画像を取得中", context -> searchDanbooru(request, posts, context)));
+            plan.then(Task.run("「" + tag + "」の画像をダウンロード中",
                     context -> downloadDanbooru(request, target, posts, kept, duplicates, context)));
-            plan.then(Task.run("ライブラリに登録",
+            plan.then(Task.run("「" + tag + "」の画像をライブラリに登録中",
                     context -> registerDanbooru(request, target, posts, captions, context)));
-            plan.then(Task.run("タグを保存",
+            plan.then(Task.run("Danbooru タグを caption に保存中",
                     context -> saveDanbooruCaptions(captions, kept, duplicates, danbooruSummary, context)));
         });
         danbooruTask = group;
@@ -999,7 +1000,7 @@ public final class MainWindow extends JFrame {
             } catch (Throwable error) {
                 System.err.println("Danbooru: post " + post.id() + " を保存できませんでした: " + error);
             } finally {
-                context.progress(index + 1, total, (index + 1) + " / " + total + " 枚を処理中");
+                context.progress(index + 1, total, kept.size() + " / " + total + " 枚をダウンロード中");
             }
             if (kept.size() >= total) {
                 break;

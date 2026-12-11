@@ -50,9 +50,6 @@ import net.miginfocom.swing.MigLayout;
 /** A live list of every submitted task, opened from the activity bar. */
 public final class TasksPanel extends JPanel {
 
-    /** Horizontal step between a group card and its children. */
-    private static final int INDENT = 18;
-
     private final Map<Task<?>, TaskRow> rows = new HashMap<>();
 
     private final JPanel list = new ARXPanel(new MigLayout("insets 12 14, gap 8 0, wrap 1", "[grow,fill]"));
@@ -99,23 +96,24 @@ public final class TasksPanel extends JPanel {
     private void apply(List<Task<?>> tasks) {
         String nextSignature = tasks.stream().map(task -> Long.toString(task.sequence())).reduce((a, b) -> a + "," + b)
                 .orElse("");
-        Set<Task<?>> current = new HashSet<>(tasks);
-        rows.entrySet().removeIf(entry -> {
-            if (current.contains(entry.getKey())) {
-                return false;
-            }
-            entry.getValue().dispose();
-            return true;
-        });
         if (!nextSignature.equals(signature)) {
             signature = nextSignature;
+            rows.values().forEach(TaskRow::dispose);
+            rows.clear();
             list.removeAll();
             if (tasks.isEmpty()) {
                 list.add(empty, "growx, pushy");
-            }
-            for (Task<?> task : tasks) {
-                TaskRow row = rows.computeIfAbsent(task, value -> new TaskRow(value, value instanceof TaskGroup));
-                list.add(row, "growx, gapleft " + (depth(task) * INDENT) + "px");
+            } else {
+                Set<Task<?>> present = new HashSet<>(tasks);
+                for (Task<?> task : tasks) {
+                    rowOf(task, present);
+                }
+                // Only roots go into the list; children live inside their parent's card.
+                for (Task<?> task : tasks) {
+                    if (task.parent() == null || !present.contains(task.parent())) {
+                        list.add(rows.get(task), "growx");
+                    }
+                }
             }
             list.revalidate();
         }
@@ -126,14 +124,23 @@ public final class TasksPanel extends JPanel {
         list.repaint();
     }
 
-    private static int depth(Task<?> task) {
-        int depth = 0;
-        Task<?> parent = task.parent();
-        while (parent != null && depth < 4) {
-            depth++;
-            parent = parent.parent();
+    /** Creates the row of a task, creating its parent card first when needed. */
+    private TaskRow rowOf(Task<?> task, Set<Task<?>> present) {
+        TaskRow row = rows.get(task);
+        if (row != null) {
+            return row;
         }
-        return depth;
+        Task<?> parent = task.parent();
+        if (parent != null && present.contains(parent)) {
+            TaskRow card = rowOf(parent, present);
+            row = new TaskRow(task, task instanceof TaskGroup);
+            rows.put(task, row);
+            card.addChild(row);
+        } else {
+            row = new TaskRow(task, task instanceof TaskGroup);
+            rows.put(task, row);
+        }
+        return row;
     }
 
     private static JPanel emptyState() {
@@ -170,6 +177,10 @@ public final class TasksPanel extends JPanel {
 
         private final JProgressBar bar = bar();
 
+        private final JPanel children = new ARXPanel(new MigLayout("insets 0, gap 4 0, wrap 1", "[grow,fill]"));
+
+        private boolean childrenAttached;
+
         private final Task.Subscription stateSubscription;
 
         private final Task.Subscription progressSubscription;
@@ -198,9 +209,23 @@ public final class TasksPanel extends JPanel {
             add(detail, "growx, wrap");
             add(bar, "growx");
 
+            children.setOpaque(false);
             stateSubscription = owner.onState(state -> update());
             progressSubscription = owner.onProgress(progress -> update());
             update();
+        }
+
+        /** Embeds a child row into this card, below the parent's progress bar. */
+        void addChild(TaskRow child) {
+            if (!childrenAttached) {
+                children.setBorder(BorderFactory.createCompoundBorder(
+                        BorderFactory.createMatteBorder(1, 0, 0, 0, Theme.BORDER),
+                        BorderFactory.createEmptyBorder(8, 0, 0, 0)));
+                add(children, "growx, span 2");
+                childrenAttached = true;
+            }
+            children.add(child, "growx, gapleft 16px");
+            children.revalidate();
         }
 
         void dispose() {

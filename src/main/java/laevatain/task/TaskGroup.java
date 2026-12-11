@@ -138,17 +138,33 @@ public final class TaskGroup extends Task<Void> {
             long done = 0;
             int finished = 0;
             String status = null;
+            String title = null;
+            String lastDetail = null;
             for (Task<?> child : children) {
                 double fraction = child.state().isTerminal() ? 1 : child.progress().fraction();
                 done += Math.round(fraction * 100);
+                String text = child.detail().isBlank() ? child.progress().status() : child.detail();
+                if (!text.isBlank()) {
+                    lastDetail = text;
+                }
                 if (child.state().isTerminal()) {
                     finished++;
-                } else if (status == null) {
-                    status = child.detail().isBlank() ? child.title() : child.detail();
+                } else {
+                    if (title == null && !child.title().isBlank()) {
+                        title = child.title();
+                    }
+                    if (status == null && !text.isBlank()) {
+                        status = text;
+                    }
                 }
             }
-            context.progress(done, Math.max(1, children.size()) * 100L,
-                    status == null ? finished + " / " + children.size() + " 件完了" : status);
+            if (title != null) {
+                context.title(title);
+            }
+            if (status == null) {
+                status = lastDetail == null ? finished + " / " + children.size() + " 件完了" : lastDetail;
+            }
+            context.progress(done, Math.max(1, children.size()) * 100L, status);
             if (finished == children.size()) {
                 List<String> failed = children.stream().filter(child -> child.state() == TaskState.FAILED)
                         .map(Task::title).toList();

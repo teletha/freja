@@ -218,6 +218,9 @@ public class Task<V> {
         TaskProgress next = new TaskProgress(done, total, message == null ? current.status() : message);
         if (!next.equals(current)) {
             progress.set(next);
+            if (message != null && !message.isBlank()) {
+                detail.set(message);
+            }
             publish();
         }
     }
