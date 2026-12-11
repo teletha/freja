@@ -23,7 +23,9 @@ import java.awt.Point;
 import java.awt.Rectangle;
 import java.awt.RenderingHints;
 import java.awt.Shape;
+import java.awt.Toolkit;
 import java.awt.Window;
+import java.awt.datatransfer.StringSelection;
 import java.awt.event.InputEvent;
 import java.awt.event.InputMethodEvent;
 import java.awt.event.KeyAdapter;
@@ -60,6 +62,8 @@ import javax.swing.JPanel;
 import javax.swing.JPopupMenu;
 import javax.swing.SwingUtilities;
 import javax.swing.Timer;
+import javax.swing.event.PopupMenuEvent;
+import javax.swing.event.PopupMenuListener;
 
 import freja.setting.ConsoleSettings;
 import freja.setting.NotificationSettings;
@@ -344,6 +348,7 @@ final class TerminalSurface extends JPanel {
         exitControlsShown = false;
         pendingHighSurrogate = 0;
         canvas.clearComposition();
+        canvas.clearSelection();
         body.removeAll();
         message.setText("ターミナルを準備しています…");
         body.add(message, BorderLayout.CENTER);
@@ -561,11 +566,20 @@ final class TerminalSurface extends JPanel {
         /** Fallback faces for glyphs such as Nerd Font icons which the primary face lacks. */
         private final Map<String, Font> fallbackFonts = new HashMap<>();
         private final InputMethodRequests inputRequests = new TerminalInputRequests();
-        /** Paste is also available from the right-click menu when the program does not track the pointer. */
-        private final JPopupMenu pasteMenu = new JPopupMenu();
+        private final JMenuItem copyItem = new JMenuItem(I.translate("Copy").get());
+        private final JMenuItem selectAllItem = new JMenuItem(I.translate("Select all").get());
+        private final JMenuItem pasteItem = new JMenuItem(I.translate("Paste").get());
+        /** Copy and paste are also available from the right-click menu. */
+        private final JPopupMenu contextMenu = new JPopupMenu();
         /** The IME preedit, drawn at the terminal cursor until it is committed. */
         private String composition = "";
         private TerminalFrame frame;
+        /** The fixed end of a text selection and the moving end, in grid cells. */
+        private Point selectionAnchor;
+        private Point selectionCaret;
+        private boolean selecting;
+        private boolean selectionDragged;
+        private boolean menuShown;
         /** The button held for drag reports; AWT reports NOBUTTON on drag itself. */
         private TerminalSession.MouseButton pressedButton = TerminalSession.MouseButton.NONE;
         /** The last visible caret, so composition still lands correctly when the cursor blinks off. */
@@ -610,16 +624,46 @@ final class TerminalSurface extends JPanel {
                 @Override public void componentResized(java.awt.event.ComponentEvent event) { resizeSession(); }
             });
             addMouseWheelListener(this::wheel);
-            JMenuItem paste = new JMenuItem(I.translate("Paste").get());
-            paste.addActionListener(event -> pasteClipboard());
-            pasteMenu.add(paste);
+            copyItem.addActionListener(event -> copySelection());
+            selectAllItem.addActionListener(event -> selectAll());
+            pasteItem.addActionListener(event -> pasteClipboard());
+            contextMenu.add(copyItem);
+            contextMenu.add(selectAllItem);
+            contextMenu.addSeparator();
+            contextMenu.add(pasteItem);
+            contextMenu.addPopupMenuListener(new PopupMenuListener() {
+                @Override
+                public void popupMenuWillBecomeVisible(PopupMenuEvent event) {
+                    copyItem.setEnabled(hasSelection());
+                    selectAllItem.setEnabled(frame != null);
+                }
+
+                @Override
+                public void popupMenuWillBecomeInvisible(PopupMenuEvent event) {
+                    menuShown = false;
+                }
+
+                @Override
+                public void popupMenuCanceled(PopupMenuEvent event) {
+                    menuShown = false;
+                }
+            });
             MouseAdapter mouse = new MouseAdapter() {
                 @Override
                 public void mousePressed(MouseEvent event) {
                     requestFocusInWindow();
-                    if (SwingUtilities.isRightMouseButton(event) && !pointerReported()) {
+                    menuShown = false;
+                    selecting = false;
+                    if (SwingUtilities.isRightMouseButton(event) && (!pointerReported() || event.isShiftDown())) {
                         pressedButton = TerminalSession.MouseButton.NONE;
-                        pasteMenu.show(TerminalCanvas.this, event.getX(), event.getY());
+                        menuShown = true;
+                        contextMenu.show(TerminalCanvas.this, event.getX(), event.getY());
+                        event.consume();
+                        return;
+                    }
+                    if (SwingUtilities.isLeftMouseButton(event) && (event.isShiftDown() || !pointerReported())) {
+                        pressedButton = TerminalSession.MouseButton.NONE;
+                        beginSelection(event);
                         event.consume();
                         return;
                     }
@@ -629,6 +673,20 @@ final class TerminalSurface extends JPanel {
 
                 @Override
                 public void mouseReleased(MouseEvent event) {
+                    if (menuShown) {
+                        menuShown = false;
+                        pressedButton = TerminalSession.MouseButton.NONE;
+                        event.consume();
+                        return;
+                    }
+                    if (selecting) {
+                        selecting = false;
+                        if (!selectionDragged) {
+                            clearSelection();
+                        }
+                        event.consume();
+                        return;
+                    }
                     TerminalSession.MouseButton button = pressedButton == TerminalSession.MouseButton.NONE
                             ? mouseButton(event)
                             : pressedButton;
@@ -638,6 +696,19 @@ final class TerminalSurface extends JPanel {
 
                 @Override
                 public void mouseDragged(MouseEvent event) {
+                    if (selecting) {
+                        TerminalFrame current = frame;
+                        if (current != null) {
+                            Point cell = selectionCellAt(event.getPoint(), current);
+                            if (cell != null) {
+                                selectionCaret = cell;
+                                selectionDragged = true;
+                                repaint();
+                            }
+                        }
+                        event.consume();
+                        return;
+                    }
                     TerminalFrame current = frame;
                     if (current != null && (current.mouse().anyMotion()
                             || (current.mouse().buttonMotion() && pressedButton != TerminalSession.MouseButton.NONE))) {
@@ -660,11 +731,26 @@ final class TerminalSurface extends JPanel {
                     TerminalSession current = session;
                     if (current == null) return;
                     boolean shift = event.isShiftDown(), alt = event.isAltDown(), control = event.isControlDown();
+                    if ((event.getKeyCode() == KeyEvent.VK_C && control && shift)
+                            || (event.getKeyCode() == KeyEvent.VK_INSERT && control)
+                            || (event.getKeyCode() == KeyEvent.VK_C && control && !shift && !alt && hasSelection())) {
+                        copySelection();
+                        event.consume();
+                        return;
+                    }
                     if ((event.getKeyCode() == KeyEvent.VK_V && control && !alt)
                             || (event.getKeyCode() == KeyEvent.VK_INSERT && shift)) {
                         pasteClipboard();
                         event.consume();
                         return;
+                    }
+                    if (event.getKeyCode() == KeyEvent.VK_ESCAPE && hasSelection() && !control && !alt) {
+                        clearSelection();
+                        event.consume();
+                        return;
+                    }
+                    if (!control && !alt && !modifier(event.getKeyCode())) {
+                        clearSelection();
                     }
                     TerminalSession.Key key = special(event.getKeyCode());
                     if (key != null) {
@@ -682,6 +768,7 @@ final class TerminalSurface extends JPanel {
                     boolean altGraph = altGraph(event);
                     if (session == null || (event.isControlDown() && !altGraph)
                             || (event.isAltDown() && !altGraph) || value == KeyEvent.CHAR_UNDEFINED) return;
+                    clearSelection();
                     if (Character.isHighSurrogate(value)) {
                         pendingHighSurrogate = value;
                     } else if (Character.isLowSurrogate(value) && pendingHighSurrogate != 0) {
@@ -702,10 +789,145 @@ final class TerminalSurface extends JPanel {
             return (event.getModifiersEx() & InputEvent.ALT_GRAPH_DOWN_MASK) != 0;
         }
 
+        private static boolean modifier(int keyCode) {
+            return keyCode == KeyEvent.VK_SHIFT || keyCode == KeyEvent.VK_CONTROL || keyCode == KeyEvent.VK_ALT
+                    || keyCode == KeyEvent.VK_META || keyCode == KeyEvent.VK_ALT_GRAPH;
+        }
+
         /** Whether the running program asked for pointer reports, in which case right-click belongs to it. */
         private boolean pointerReported() {
             TerminalFrame current = frame;
             return current != null && (current.mouse().tracking() || current.mouse().x10());
+        }
+
+        private void beginSelection(MouseEvent event) {
+            TerminalFrame current = frame;
+            if (current == null) {
+                return;
+            }
+            Point cell = selectionCellAt(event.getPoint(), current);
+            if (cell == null) {
+                return;
+            }
+            if (event.isShiftDown() && selectionAnchor != null) {
+                selectionCaret = cell;
+                selectionDragged = true;
+                selecting = true;
+                repaint();
+                return;
+            }
+            selectionAnchor = cell;
+            selectionCaret = cell;
+            selectionDragged = false;
+            selecting = true;
+            repaint();
+        }
+
+        /** Grid cell under a point, clamped to the visible grid so a drag outside still selects. */
+        private Point selectionCellAt(Point point, TerminalFrame current) {
+            int cw = cellWidth(), ch = cellHeight();
+            Point origin = gridOrigin(cw, ch);
+            int column = Math.floorDiv(point.x - origin.x, cw);
+            int row = Math.floorDiv(point.y - origin.y, ch);
+            column = Math.max(0, Math.min(current.columns() - 1, column));
+            row = Math.max(0, Math.min(current.rows() - 1, row));
+            return new Point(column, row);
+        }
+
+        private boolean hasSelection() {
+            return selectionDragged && selectionAnchor != null && selectionCaret != null && frame != null;
+        }
+
+        private void clearSelection() {
+            if (selectionAnchor == null && selectionCaret == null) {
+                return;
+            }
+            selectionAnchor = null;
+            selectionCaret = null;
+            selecting = false;
+            selectionDragged = false;
+            repaint();
+        }
+
+        private void selectAll() {
+            TerminalFrame current = frame;
+            if (current == null) {
+                return;
+            }
+            selectionAnchor = new Point(0, 0);
+            selectionCaret = new Point(current.columns() - 1, current.rows() - 1);
+            selectionDragged = true;
+            selecting = false;
+            repaint();
+        }
+
+        private Point selectionStart() {
+            if (selectionAnchor == null || selectionCaret == null) {
+                return null;
+            }
+            return compare(selectionAnchor, selectionCaret) <= 0 ? selectionAnchor : selectionCaret;
+        }
+
+        private Point selectionEnd() {
+            if (selectionAnchor == null || selectionCaret == null) {
+                return null;
+            }
+            return compare(selectionAnchor, selectionCaret) <= 0 ? selectionCaret : selectionAnchor;
+        }
+
+        private static int compare(Point first, Point second) {
+            return first.y != second.y ? Integer.compare(first.y, second.y) : Integer.compare(first.x, second.x);
+        }
+
+        /** Copies the selected grid text, trimming trailing blanks from each line. */
+        private void copySelection() {
+            String text = selectedText();
+            if (text.isEmpty()) {
+                return;
+            }
+            try {
+                Toolkit.getDefaultToolkit().getSystemClipboard().setContents(new StringSelection(text), null);
+                clearSelection();
+            } catch (RuntimeException e) {
+                I.warn("freja", e);
+            }
+        }
+
+        private String selectedText() {
+            TerminalFrame current = frame;
+            if (current == null || !hasSelection()) {
+                return "";
+            }
+            return TerminalSelection.text(current, selectionStart(), selectionEnd());
+        }
+
+        /** Paints the selection wash below the glyphs so the text stays readable. */
+        private void paintSelection(Graphics2D g, int x0, int y0, int cw, int ch, TerminalFrame current) {
+            if (!hasSelection()) {
+                return;
+            }
+            Point start = selectionStart(), end = selectionEnd();
+            int columns = current.columns();
+            List<TerminalFrame.Cell> cells = current.cells();
+            g.setColor(Theme.SELECTION);
+            for (int row = start.y; row <= end.y; row++) {
+                int rowStart = row == start.y ? start.x : 0;
+                int rowEnd = row == end.y ? end.x : columns - 1;
+                while (rowStart > 0 && cells.get(row * columns + rowStart).width() == 0) {
+                    rowStart--;
+                }
+                while (rowEnd > 0 && cells.get(row * columns + rowEnd).width() == 0) {
+                    rowEnd--;
+                }
+                if (rowEnd < rowStart) {
+                    continue;
+                }
+                int width = rowEnd - rowStart + 1;
+                if (cells.get(row * columns + rowEnd).width() == 2) {
+                    width++;
+                }
+                g.fillRect(x0 + rowStart * cw, y0 + row * ch, width * cw, ch);
+            }
         }
 
         /** Rebuilds the four faces from the console settings when the family or size changes. */
@@ -784,6 +1006,7 @@ final class TerminalSurface extends JPanel {
         }
 
         private void pasteClipboard() {
+            clearSelection();
             try {
                 String value = (String) java.awt.Toolkit.getDefaultToolkit().getSystemClipboard()
                         .getData(java.awt.datatransfer.DataFlavor.stringFlavor);
@@ -831,6 +1054,9 @@ final class TerminalSurface extends JPanel {
         }
 
         void setFrame(TerminalFrame value) {
+            if (frame != null && (frame.columns() != value.columns() || frame.rows() != value.rows())) {
+                clearSelection();
+            }
             frame = value;
             if (value.cursorColumn() >= 0 && value.cursorRow() >= 0) {
                 lastCursorColumn = value.cursorColumn();
@@ -884,6 +1110,7 @@ final class TerminalSurface extends JPanel {
             if (committed > 0) {
                 TerminalSession current = session;
                 if (current != null) {
+                    clearSelection();
                     current.text(value.substring(0, committed));
                 }
             }
@@ -1153,6 +1380,7 @@ final class TerminalSurface extends JPanel {
                 if (picture != null) {
                     g.setComposite(AlphaComposite.SrcOver);
                 }
+                paintSelection(g, x0, y0, cw, ch, frame);
                 for (int row = 0; row < frame.rows(); row++) for (int col = 0; col < frame.columns(); col++) {
                     TerminalFrame.Cell cell = cells.get(row * frame.columns() + col);
                     if (cell.width() == 0 || cell.text() == null || cell.text().isEmpty()) continue;
