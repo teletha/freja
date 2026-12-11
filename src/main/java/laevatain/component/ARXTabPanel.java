@@ -61,25 +61,14 @@ public class ARXTabPanel extends JTabbedPane {
     private Color underline = Theme.ACCENT;
 
     public ARXTabPanel() {
-        putClientProperty("JTabbedPane.tabType", "none");
         setTabPlacement(JTabbedPane.TOP);
 
         addChangeListener((ChangeListener) this::selectionChanged);
         addComponentListener(new ComponentAdapter() {
             @Override
             public void componentResized(ComponentEvent event) {
-                if (getSelectedIndex() < 0) {
-                    return;
-                }
-                Rectangle bounds = getBoundsAt(getSelectedIndex());
-                if (bounds == null) {
-                    return;
-                }
-                toX = bounds.x;
-                toWidth = bounds.width;
                 if (!animator.isRunning()) {
-                    x = toX;
-                    width = toWidth;
+                    snapToSelectedTab();
                 }
                 repaint();
             }
@@ -116,8 +105,11 @@ public class ARXTabPanel extends JTabbedPane {
     @Override
     public void paint(Graphics graphics) {
         super.paint(graphics);
-        if (getSelectedIndex() < 0 || width <= 0) {
+        if (getSelectedIndex() < 0) {
             return;
+        }
+        if (width <= 0) {
+            snapToSelectedTab();
         }
         Rectangle bounds = getBoundsAt(getSelectedIndex());
         int y = bounds == null ? getHeight() - UNDERLINE_HEIGHT : bounds.y + bounds.height - UNDERLINE_HEIGHT;
@@ -127,22 +119,29 @@ public class ARXTabPanel extends JTabbedPane {
         g.dispose();
     }
 
+    private void snapToSelectedTab() {
+        Rectangle bounds = getBoundsAt(getSelectedIndex());
+        if (bounds == null) {
+            return;
+        }
+        x = toX = bounds.x;
+        width = toWidth = bounds.width;
+    }
+
     private void selectionChanged(ChangeEvent event) {
         int index = getSelectedIndex();
         if (index < 0) {
             return;
         }
-        Rectangle bounds = getBoundsAt(index);
-        if (bounds == null) {
-            return;
-        }
-        toX = bounds.x;
-        toWidth = bounds.width;
-        if (lastSelected < 0) {
-            x = toX;
-            width = toWidth;
+        if (lastSelected < 0 || width <= 0) {
+            snapToSelectedTab();
             repaint();
-        } else if (Math.abs(x - toX) > 0.5 || Math.abs(width - toWidth) > 0.5) {
+        } else {
+            Rectangle bounds = getBoundsAt(index);
+            if (bounds != null) {
+                toX = bounds.x;
+                toWidth = bounds.width;
+            }
             fromX = x;
             fromWidth = width;
             started = System.currentTimeMillis();
@@ -154,6 +153,14 @@ public class ARXTabPanel extends JTabbedPane {
     }
 
     private void animate() {
+        // Read the live tab bounds on every frame: a layout change while the animation runs must not
+        // leave the indicator travelling towards an obsolete position.
+        Rectangle bounds = getBoundsAt(getSelectedIndex());
+        if (bounds == null) {
+            return;
+        }
+        toX = bounds.x;
+        toWidth = bounds.width;
         double progress = Math.min(1d, (double) (System.currentTimeMillis() - started) / DURATION);
         double eased = progress < 0.5d ? 2d * progress * progress
                 : 1d - Math.pow(-2d * progress + 2d, 2d) / 2d;
