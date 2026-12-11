@@ -1026,10 +1026,11 @@ public final class MainWindow extends JFrame {
         SwingUtilities.invokeLater(() -> {
             ARXToast toast = danbooruToast;
             if (toast != null) {
-                toast.completeProgress(severity == ARXToast.Severity.ERROR ? new RuntimeException(message) : null);
+                toast.completeProgress(message, severity != ARXToast.Severity.ERROR);
                 danbooruToast = null;
+            } else {
+                new ARXToast(this).show(severity, "Danbooru", message);
             }
-            new ARXToast(this).show(severity, "Danbooru", message);
             DanbooruSettings.clearActive();
             danbooruCancelled = false;
             danbooruRunning = false;

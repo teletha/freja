@@ -69,7 +69,8 @@ public final class GitSyncLog {
                 StringBuilder text = new StringBuilder();
                 text.append('R').append('\t').append(report.startedAt()).append('\t').append(report.finishedAt())
                         .append('\t').append(report.updated()).append('\t').append(report.upToDate()).append('\t')
-                        .append(report.skipped()).append('\t').append(report.failed()).append(System.lineSeparator());
+                        .append(report.skipped()).append('\t').append(report.failed()).append('\t')
+                        .append(report.conflicts()).append(System.lineSeparator());
                 for (Result result : report.results()) {
                     text.append('D').append('\t').append(result.outcome()).append('\t').append(result.behind()).append('\t')
                             .append(escape(result.branch())).append('\t').append(escape(result.detail())).append('\t')
@@ -249,11 +250,17 @@ public final class GitSyncLog {
             } catch (RuntimeException error) {
                 path = null;
             }
-            results.add(new Result(path, branch, outcome, behind, detail.isEmpty() ? null : detail));
+            results.add(new Result(path, branch, outcome, behind, detail.isEmpty() ? null : detail, List.of()));
         }
 
         private Report build() {
-            return new Report(started, finished, updated, upToDate, skipped, failed, List.copyOf(results));
+            int conflicts = 0;
+            for (Result result : results) {
+                if (result.outcome() == Outcome.CONFLICT) {
+                    conflicts++;
+                }
+            }
+            return new Report(started, finished, updated, upToDate, skipped, failed, conflicts, List.copyOf(results));
         }
     }
 }

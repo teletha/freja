@@ -273,8 +273,7 @@ public final class GitManagementPanel extends JPanel {
         table.getColumnModel().getColumn(0).setPreferredWidth(90);
         table.getColumnModel().getColumn(1).setPreferredWidth(240);
         table.getColumnModel().getColumn(2).setPreferredWidth(100);
-        table.getColumnModel().getColumn(3).setPreferredWidth(55);
-        table.getColumnModel().getColumn(4).setPreferredWidth(240);
+        table.getColumnModel().getColumn(3).setPreferredWidth(320);
         ARXScrollPane resultScroll = new ARXScrollPane(table).background(Theme.SURFACE)
                 .border(BorderFactory.createLineBorder(Theme.BORDER));
 
@@ -332,17 +331,17 @@ public final class GitManagementPanel extends JPanel {
     }
 
     private static String summary(Report report) {
-        return I.translate("{0} updated, {1} up to date, {2} skipped, {3} failed", report.updated(), report.upToDate(),
-                report.skipped(), report.failed()).get();
+        return I.translate("{0} synced, {1} up to date, {2} need decision, {3} failed", report.synced(), report.upToDate(),
+                report.conflicts(), report.failed()).get();
     }
 
     static String status(Result result) {
         return I.translate(switch (result.outcome()) {
-        case UPDATED -> "Updated";
-        case PUSHED -> "Pushed";
+        case SYNCED, PUSHED -> "Synced";
         case RESTORED -> "Restored to HEAD";
+        case SKIPPED -> "Skipped";
         case UP_TO_DATE -> "Up to date";
-        case SKIPPED -> "Fetched only".equals(result.detail()) ? "Fetched" : "Skipped";
+        case CONFLICT -> "Needs decision";
         case FAILED -> "Failed";
         }).get();
     }
@@ -364,7 +363,7 @@ public final class GitManagementPanel extends JPanel {
 
     private static final class ResultModel extends AbstractTableModel {
 
-        private static final String[] COLUMNS = {"Status", "Repository", "Branch", "Behind", "Detail"};
+        private static final String[] COLUMNS = {"Status", "Repository", "Branch", "Detail"};
 
         private List<Result> values = List.of();
 
@@ -395,7 +394,6 @@ public final class GitManagementPanel extends JPanel {
             case 0 -> status(result);
             case 1 -> result.repository() == null ? "" : result.repository().toString();
             case 2 -> result.branch() == null ? "" : result.branch();
-            case 3 -> result.behind() > 0 ? Integer.toString(result.behind()) : "";
             default -> result.detail() == null ? "" : result.detail();
             };
         }

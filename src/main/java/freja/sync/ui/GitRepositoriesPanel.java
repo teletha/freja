@@ -21,48 +21,37 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
-import java.util.Set;
-import java.util.TreeSet;
 import java.util.concurrent.ExecutionException;
 import java.util.function.Consumer;
-import java.util.function.Supplier;
 
 import javax.swing.BorderFactory;
 import javax.swing.DefaultListModel;
 import javax.swing.JList;
-import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.ListCellRenderer;
 import javax.swing.ListSelectionModel;
-import javax.swing.SwingUtilities;
 import javax.swing.SwingWorker;
 import javax.swing.border.Border;
 
+import freja.sync.GitSyncEngine.Side;
 import freja.sync.GitSyncService;
-import freja.sync.GitSyncService.Outcome;
 import freja.sync.GitSyncService.RepositoryStatus;
-import freja.sync.GitSyncService.Result;
 import freja.sync.ui.GitRepositoryDetails.State;
 import kiss.I;
 import laevatain.component.ARXButton;
 import laevatain.component.ARXComboBox;
-import laevatain.component.ARXDialog;
 import laevatain.component.ARXFlexPanel;
 import laevatain.component.ARXLabel;
 import laevatain.component.ARXList;
 import laevatain.component.ARXPanel;
 import laevatain.component.ARXScrollPane;
 import laevatain.component.ARXSearchField;
-import laevatain.component.ARXTextArea;
-import laevatain.component.ARXWrapLabel;
 import laevatain.preference.Icons;
 import laevatain.preference.Theme;
 import net.miginfocom.swing.MigLayout;
 
-/** Browses the configured root and keeps repository operations tied to the selected path. */
+/** Browses the configured root and shows pending conflict decisions. */
 final class GitRepositoriesPanel extends JPanel {
-
-    private static final int CONFIRMATION_WIDTH = 500;
 
     private static final int NEEDS_ATTENTION_FILTER = 1;
 
@@ -94,8 +83,7 @@ final class GitRepositoriesPanel extends JPanel {
 
     private final ARXButton settings;
 
-    private final GitRepositoryDetails details = new GitRepositoryDetails(() -> syncRepository(false),
-            () -> syncRepository(true), this::confirmPush, this::confirmCommitPush, this::confirmRestore, this::openFolder);
+    private final GitRepositoryDetails details;
 
     private final JPanel detailPane = new ARXPanel(detailCards).opaque(false);
 
@@ -107,13 +95,12 @@ final class GitRepositoriesPanel extends JPanel {
 
     private SwingWorker<List<RepositoryStatus>, Void> scan;
 
-    private boolean working;
-
     GitRepositoriesPanel(Runnable openSettings, Consumer<Activity> onActivity) {
         this.onActivity = onActivity;
         setLayout(cards);
         setOpaque(false);
 
+        details = new GitRepositoryDetails(this::openFolder, this::choose);
         search.getAccessibleContext().setAccessibleName(I.translate("Search by name or branch").get());
         search.onTextChanged(this::filterRepositories);
         filter.setSources("All repositories", "Needs attention", "Up to date");
@@ -330,196 +317,18 @@ final class GitRepositoriesPanel extends JPanel {
         if (selected == null) {
             detailCards.show(detailPane, "no matches");
         } else {
-            details.showRepository(selected, working || GitSyncService.isRunning(), scan != null);
+            details.showRepository(selected, GitSyncService.isRunning(), scan != null);
             detailCards.show(detailPane, "details");
         }
     }
 
-    private RepositoryStatus actionSelection() {
-        return working || scan != null || GitSyncService.isRunning() ? null : list.getSelectedValue();
-    }
-
-    private void syncRepository(boolean pull) {
-        RepositoryStatus selected = actionSelection();
-        if (selected != null) {
-            runAction(selected, pull ? "Pulling {0}…" : "Fetching {0}…", null,
-                    () -> pull ? GitSyncService.pull(selected.path()) : GitSyncService.fetch(selected.path()));
-        }
-    }
-
-    private void confirmPush() {
-        RepositoryStatus selected = actionSelection();
-        if (selected == null || GitRepositoryDetails.pushProblem(selected) != null) {
+    private void choose(String path, Side side) {
+        RepositoryStatus selected = list.getSelectedValue();
+        if (selected == null || GitSyncService.isRunning()) {
             return;
         }
-        ARXFlexPanel preview = confirmationPreview(selected);
-        Runnable confirmed;
-        if (selected.upstream()) {
-            preview.add(wrapped(I.translate("Push committed changes to {0}?", selected.upstreamBranch()).get()), "growx");
-            confirmed = () -> push(selected, null);
-        } else {
-            preview.add(wrapped(I.translate("Choose a remote. The branch {0} will be pushed and set as the upstream.",
-                    selected.branch()).get()), "growx");
-            ARXComboBox<String> remotes = new ARXComboBox<>(selected.pushRemotes().toArray(String[]::new));
-            if (selected.pushRemotes().contains("origin")) {
-                remotes.setSelectedItem("origin");
-            }
-            remotes.getAccessibleContext().setAccessibleName(I.translate("Remote").get());
-            preview.add(remotes, "growx, wmin 0");
-            confirmed = () -> push(selected, (String) remotes.getSelectedItem());
-        }
-        preview.add(wrapped(I.translate("Uncommitted changes are not pushed.").get()), "growx");
-        String title = I.translate("Push").get();
-        new ARXDialog(this, preview).title(title).size(CONFIRMATION_WIDTH, -1)
-                .confirm(title, Icons.of("mdi:arrow-up"), confirmed).show();
-    }
-
-    private void push(RepositoryStatus selected, String firstRemote) {
-        runAction(selected, "Pushing {0}…", "Push", () -> GitSyncService.push(selected, firstRemote));
-    }
-
-    private void confirmCommitPush() {
-        RepositoryStatus selected = actionSelection();
-        if (selected == null || GitRepositoryDetails.commitPushProblem(selected) != null) {
-            return;
-        }
-        ARXFlexPanel preview = confirmationPreview(selected);
-        preview.add(wrapped(I.translate("Commit all local changes with this message and push them to the remote.").get()),
-                "growx");
-
-        preview.add(new ARXLabel(I.translate("Commit message")).font(Theme.font(Font.PLAIN, 12)).color(Theme.MUTED),
-                "growx");
-        ARXTextArea message = new ARXTextArea(3, 42).wrapWords();
-        message.getAccessibleContext().setAccessibleName(I.translate("Commit message").get());
-        preview.add(new ARXScrollPane(message).border(BorderFactory.createLineBorder(Theme.BORDER)), "growx, wmin 0");
-
-        ARXLabel error = new ARXLabel().font(Theme.font(Font.PLAIN, 12)).color(Theme.DANGER);
-        preview.add(error, "growx");
-
-        Set<String> paths = new TreeSet<>(selected.changedPaths());
-        paths.addAll(selected.untrackedPaths());
-        preview.add(new ARXLabel(I.translate("Files to commit · {0} modified · {1} untracked", selected.modified(),
-                selected.untracked())).font(Theme.font(Font.PLAIN, 12)).color(Theme.MUTED), "growx");
-        ARXTextArea files = new ARXTextArea(Math.min(7, Math.max(2, paths.size())), 42).wrapWords();
-        files.setText(String.join("\n", paths));
-        files.setEditable(false);
-        files.setCaretPosition(0);
-        preview.add(new ARXScrollPane(files).border(BorderFactory.createLineBorder(Theme.BORDER)), "growx, wmin 0");
-
-        ARXComboBox<String> remotes = selected.upstream() ? null
-                : new ARXComboBox<>(selected.pushRemotes().toArray(String[]::new));
-        if (remotes == null) {
-            preview.add(wrapped(I.translate("The new commit will be pushed to {0}.", selected.upstreamBranch()).get()),
-                    "growx");
-        } else {
-            if (selected.pushRemotes().contains("origin")) {
-                remotes.setSelectedItem("origin");
-            }
-            remotes.getAccessibleContext().setAccessibleName(I.translate("Remote").get());
-            preview.add(wrapped(I.translate("Choose a remote. The branch {0} will be pushed and set as the upstream.",
-                    selected.branch()).get()), "growx");
-            preview.add(remotes, "growx, wmin 0");
-        }
-
-        String title = I.translate("Commit & push").get();
-        ARXDialog dialog = new ARXDialog(this, preview).title(title).size(CONFIRMATION_WIDTH, -1);
-        dialog.confirmIf(title, Icons.of("mdi:check"), () -> {
-            String text = message.getText().strip();
-            if (text.isEmpty()) {
-                error.setText(I.translate("Enter a commit message.").get());
-                dialog.relayout();
-                message.requestFocusInWindow();
-                return false;
-            }
-            String remote = remotes == null ? null : (String) remotes.getSelectedItem();
-            commitAndPush(selected, text, remote);
-            return true;
-        }).show();
-        SwingUtilities.invokeLater(message::requestFocusInWindow);
-    }
-
-    private void commitAndPush(RepositoryStatus selected, String message, String firstRemote) {
-        runAction(selected, "Committing and pushing {0}…", "Commit & push",
-                () -> GitSyncService.commitAndPush(selected, message, firstRemote));
-    }
-
-    private void confirmRestore() {
-        RepositoryStatus selected = actionSelection();
-        if (selected == null || GitRepositoryDetails.restoreProblem(selected) != null) {
-            return;
-        }
-        ARXFlexPanel preview = confirmationPreview(selected);
-        preview.add(wrapped(I.translate("Discard changes to {0} tracked files, including staged changes?", selected.modified())
-                .get()), "growx");
-        ARXTextArea files = new ARXTextArea(Math.min(7, selected.modified()), 42).wrapWords();
-        files.setText(String.join("\n", selected.changedPaths().stream().sorted().toList()));
-        files.setEditable(false);
-        files.setCaretPosition(0);
-        preview.add(new ARXScrollPane(files).border(BorderFactory.createLineBorder(Theme.BORDER)), "growx, wmin 0");
-        preview.add(wrapped(I.translate("Untracked and ignored files are kept. This operation cannot be undone.").get()), "growx");
-        String title = I.translate("Restore to HEAD").get();
-        new ARXDialog(this, preview).title(title).size(CONFIRMATION_WIDTH, -1).confirm(title, null,
-                () -> runAction(selected, "Restoring {0} to HEAD…", "Restore to HEAD", () -> GitSyncService.restoreHead(selected)))
-                .show();
-    }
-
-    private static ARXFlexPanel confirmationPreview(RepositoryStatus repository) {
-        ARXFlexPanel preview = new ARXFlexPanel().vertical().gap(8);
-        String head = repository.head() == null ? "—" : repository.head().substring(0, 7);
-        String target = GitRepositoryDetails.nameOf(repository) + " · " + GitRepositoryDetails.branchOf(repository)
-                + " · " + head;
-        preview.add(wrapped(target).font(Theme.font(Font.BOLD, 14)), "growx");
-        preview.add(wrapped(repository.path().toString()).color(Theme.MUTED), "growx");
-        return preview;
-    }
-
-    private static ARXWrapLabel wrapped(String text) {
-        ARXWrapLabel label = new ARXWrapLabel();
-        label.setSource(text);
-        // Measure wrapped text at the content width before the dialog has laid out its first frame.
-        label.setSize(CONFIRMATION_WIDTH - 40, 1);
-        return label;
-    }
-
-    private void runAction(RepositoryStatus selected, String progress, String writeAction, Supplier<Result> operation) {
-        if (working || repositories.stream().noneMatch(repository -> repository.path().equals(selected.path()))) {
-            return;
-        }
-        working = true;
-        String name = GitRepositoryDetails.nameOf(selected);
-        onActivity.accept(new Activity(I.translate(progress, name).get(), null, true, false));
-        updateSelection();
-        new SwingWorker<Result, Void>() {
-            @Override
-            protected Result doInBackground() {
-                return operation.get();
-            }
-
-            @Override
-            protected void done() {
-                working = false;
-                try {
-                    Result result = get();
-                    String status = GitManagementPanel.status(result);
-                    onActivity.accept(completed(name, status, result.detail(), result.outcome() == Outcome.FAILED));
-                    if (writeAction != null && result.detail() != null
-                            && (result.outcome() == Outcome.FAILED || result.outcome() == Outcome.SKIPPED)) {
-                        JOptionPane.showMessageDialog(GitRepositoriesPanel.this, wrapped(result.detail()),
-                                I.translate(writeAction).get(), JOptionPane.WARNING_MESSAGE);
-                    }
-                } catch (InterruptedException error) {
-                    Thread.currentThread().interrupt();
-                    onActivity.accept(completed(name, I.translate("Failed").get(), null, true));
-                } catch (ExecutionException error) {
-                    onActivity.accept(completed(name, I.translate("Failed").get(), error.getCause().getMessage(), true));
-                }
-            }
-        }.execute();
-    }
-
-    private static Activity completed(String name, String status, String detail, boolean failed) {
-        String caption = status + " · " + name;
-        return new Activity(caption, detail == null ? caption : caption + " — " + detail, false, failed);
+        onActivity.accept(new Activity(I.translate("Applying your choice for {0}…", path).get(), null, true, false));
+        GitSyncService.choose(selected.path(), path, side);
     }
 
     private void openFolder() {
@@ -530,8 +339,8 @@ final class GitRepositoriesPanel extends JPanel {
         try {
             Desktop.getDesktop().open(selected.path().toFile());
         } catch (IOException | RuntimeException error) {
-            JOptionPane.showMessageDialog(this, selected.path().toString(), I.translate("Could not open the folder.").get(),
-                    JOptionPane.WARNING_MESSAGE);
+            javax.swing.JOptionPane.showMessageDialog(this, selected.path().toString(),
+                    I.translate("Could not open the folder.").get(), javax.swing.JOptionPane.WARNING_MESSAGE);
         }
     }
 
@@ -558,34 +367,30 @@ final class GitRepositoriesPanel extends JPanel {
             super(new BorderLayout(8, 0));
             name.putClientProperty("html.disable", Boolean.TRUE);
             branch.putClientProperty("html.disable", Boolean.TRUE);
-
-            JPanel metadata = new ARXPanel(new BorderLayout(8, 0)).opaque(false);
-            metadata.add(branch, BorderLayout.CENTER);
-            metadata.add(status, BorderLayout.EAST);
-            JPanel text = new ARXPanel(new BorderLayout(0, 2)).opaque(false);
-            text.add(name, BorderLayout.NORTH);
-            text.add(metadata, BorderLayout.CENTER);
-            add(new ARXLabel(Icons.folder(18, Theme.MUTED)), BorderLayout.WEST);
+            status.putClientProperty("html.disable", Boolean.TRUE);
+            ARXFlexPanel text = new ARXFlexPanel().vertical().gap(2).add(name).add(branch);
             add(text, BorderLayout.CENTER);
+            add(status, BorderLayout.EAST);
+            setBorder(PLAIN);
         }
 
         @Override
-        public Component getListCellRendererComponent(JList<? extends RepositoryStatus> list, RepositoryStatus repository,
+        public Component getListCellRendererComponent(JList<? extends RepositoryStatus> list, RepositoryStatus value,
                 int index, boolean selected, boolean focused) {
-            Font font = list.getFont();
-            name.setFont(font.deriveFont(Font.BOLD));
-            branch.setFont(font.deriveFont(Math.max(8, font.getSize2D() - 1)));
-            status.setFont(branch.getFont());
+            if (value == null) {
+                name.setText("");
+                branch.setText("");
+                status.setText("");
+            } else {
+                State state = State.of(value);
+                name.setText(GitRepositoryDetails.nameOf(value));
+                branch.setText(GitRepositoryDetails.branchOf(value));
+                status.setText(state.label());
+                status.setForeground(state.color);
+                status.setIcon(state.icon);
+            }
             setBackground(selected ? Theme.ACCENT_SOFT : Theme.SURFACE);
             setBorder(focused ? FOCUSED : selected ? SELECTED : PLAIN);
-            setToolTipText(repository.path().toString());
-            name.setText(GitRepositoryDetails.nameOf(repository));
-            String tracking = (repository.ahead() > 0 ? "  ↑" + repository.ahead() : "")
-                    + (repository.behind() > 0 ? "  ↓" + repository.behind() : "");
-            branch.setText(GitRepositoryDetails.branchOf(repository) + tracking);
-            State state = State.of(repository);
-            status.setText(state.label());
-            status.setForeground(state.color);
             return this;
         }
     }

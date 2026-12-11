@@ -361,6 +361,6 @@ final class GitRepositoryActions {
     }
 
     private static Result result(RepositoryStatus expected, Outcome outcome, String detail) {
-        return new Result(expected.path(), expected.branch(), outcome, 0, detail);
+        return new Result(expected.path(), expected.branch(), outcome, 0, detail, java.util.List.of());
     }
 }

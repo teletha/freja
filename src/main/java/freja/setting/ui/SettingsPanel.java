@@ -683,13 +683,13 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
                 Icons.of("mdi:source-branch", 16, Theme.MUTED));
         List<ARXSettingsPane.Row> rows = new ArrayList<>();
         rows.add(ARXSettingsPane
-                .row(ARXSettingsPane.Text.of("Scheduled sync"), ARXSettingsPane.Text
-                        .of("Fetch and fast-forward at minute 0 of every hour."), PreferenceControls.input(settings.enabled))
-                .keywords("git", "sync", "hourly", "schedule", "fetch", "pull"));
+                .row(ARXSettingsPane.Text.of("Automatic sync"), ARXSettingsPane.Text
+                        .of("Commit local changes, merge the remote and push automatically."), PreferenceControls.input(settings.enabled))
+                .keywords("git", "sync", "commit", "push", "schedule", "automatic"));
         rows.add(ARXSettingsPane
-                .row(ARXSettingsPane.Text.of("Update working trees"), ARXSettingsPane.Text
-                        .of("When off, scheduled synchronization only fetches."), PreferenceControls.input(settings.autoPull))
-                .keywords("git", "pull", "fetch", "update", "working tree", "fast-forward"));
+                .row(ARXSettingsPane.Text.of("Sync interval (hours)"), ARXSettingsPane.Text
+                        .of("How often the automatic synchronization runs."), PreferenceControls.input(settings.intervalHours))
+                .keywords("git", "sync", "interval", "hours", "schedule"));
         rows.add(gitManagementRootRow(settings));
         rows.add(gitManagementManualRow());
         rows.add(gitManagementHistoryRow());
@@ -791,8 +791,8 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
     }
 
     private static String gitManagementSummary(GitSyncService.Report report) {
-        return I.translate("{0} updated, {1} up to date, {2} skipped, {3} failed", report.updated(), report.upToDate(),
-                report.skipped(), report.failed()).get();
+        return I.translate("{0} synced, {1} up to date, {2} need decision, {3} failed", report.synced(),
+                report.upToDate(), report.conflicts(), report.failed()).get();
     }
 
     /** Toast defaults: the section and its rows are generated from the preferences object. */

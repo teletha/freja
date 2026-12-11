@@ -31,9 +31,9 @@ class GitSyncLogTest {
         Instant started = Instant.parse("2026-01-01T00:00:00Z");
         Path first = directory.resolve("a");
         Path second = directory.resolve("b");
-        Result updated = new Result(first, "main", Outcome.UPDATED, 0, null);
-        Result failed = new Result(second, "dev", Outcome.FAILED, 2, "tab\tnew\nline\\slash");
-        Report report = new Report(started, started.plusSeconds(5), 1, 0, 0, 1, List.of(updated, failed));
+        Result updated = new Result(first, "main", Outcome.SYNCED, 0, null, List.of());
+        Result failed = new Result(second, "dev", Outcome.FAILED, 2, "tab\tnew\nline\\slash", List.of());
+        Report report = new Report(started, started.plusSeconds(5), 1, 0, 0, 1, 0, List.of(updated, failed));
 
         log.append(report);
         List<Report> loaded = log.read();
@@ -56,11 +56,11 @@ class GitSyncLogTest {
         GitSyncLog log = new GitSyncLog(directory.resolve("sync.log"));
         Instant older = Instant.parse("2026-01-01T00:00:00Z");
         Instant newer = Instant.parse("2026-01-01T01:00:00Z");
-        log.append(new Report(older, older.plusSeconds(1), 1, 0, 0, 0,
-                List.of(new Result(directory, "main", Outcome.UPDATED, 0, null))));
+        log.append(new Report(older, older.plusSeconds(1), 1, 0, 0, 0, 0,
+                List.of(new Result(directory, "main", Outcome.SYNCED, 0, null, List.of()))));
         log.note("a missed hour");
-        log.append(new Report(newer, newer.plusSeconds(1), 0, 1, 0, 0,
-                List.of(new Result(directory, "main", Outcome.UP_TO_DATE, 0, null))));
+        log.append(new Report(newer, newer.plusSeconds(1), 0, 1, 0, 0, 0,
+                List.of(new Result(directory, "main", Outcome.UP_TO_DATE, 0, null, List.of()))));
 
         List<Report> loaded = log.read();
 

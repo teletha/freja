@@ -17,17 +17,17 @@ import laevatain.preference.Preferences;
 /** Persisted preferences for the background Git synchronizer. */
 public class GitSyncSettings extends Preferences {
 
-    /** Periodic synchronization is opt-in and only runs at minute 0 of each hour. */
+    /** Periodic synchronization is opt-in and also runs once at startup. */
     public final Preference<Boolean> enabled = initialize(false)
             .label("Scheduled Git sync")
-            .description("Fetch and fast-forward repositories at minute 0 of every hour.")
-            .keywords("git", "sync", "pull", "fetch", "repository", "hourly");
+            .description("Commit local changes, merge the remote and push on an interval.")
+            .keywords("git", "sync", "commit", "push", "repository", "automatic");
 
-    /** When off, periodic synchronization fetches without changing the working tree. */
-    public final Preference<Boolean> autoPull = initialize(true)
-            .label("Update working trees")
-            .description("When off, scheduled synchronization only fetches; pull explicitly instead.")
-            .keywords("git", "pull", "fetch", "update", "working tree", "fast-forward");
+    /** Hours between automatic synchronization passes. */
+    public final Preference<Integer> intervalHours = initialize(1)
+            .label("Sync interval (hours)")
+            .description("How often repositories are committed, merged and pushed.")
+            .keywords("git", "sync", "interval", "hours", "schedule");
 
     /** The folder whose direct children are Git repositories. */
     public final Preference<String> root = initialize(defaultRoot())

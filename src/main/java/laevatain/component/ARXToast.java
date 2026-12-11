@@ -472,27 +472,34 @@ public final class ARXToast {
         reposition();
     }
 
-    /** Completes a manually controlled progress toast and dismisses it after existing notice timeouts. */
-    public void completeProgress(Exception error) {
+    /** Completes a manually controlled progress toast with a custom final message. */
+    public void completeProgress(String status, boolean success) {
         if (manualProgressBar == null || manualStatus == null) {
             return;
         }
         manualProgressBar.setIndeterminate(false);
-        if (error == null) {
+        if (success) {
             manualProgressBar.setValue(100);
             manualPercent.setText("100%");
-            manualStatus.setText("完了しました");
-            closeSoon(1400);
         } else {
             manualPercent.setText("");
-            manualStatus.setText("失敗: " + (error.getMessage() == null ? "操作に失敗しました" : error.getMessage()));
-            closeSoon(3000);
         }
+        manualStatus.setText(status == null ? "" : status);
+        closeSoon(success ? 2400 : 4000);
         reposition();
         manualProgressBar = null;
         manualStatus = null;
         manualPercent = null;
         manualTitle = null;
+    }
+
+    /** Completes a manually controlled progress toast and dismisses it after existing notice timeouts. */
+    public void completeProgress(Exception error) {
+        if (error == null) {
+            completeProgress("完了しました", true);
+        } else {
+            completeProgress("失敗: " + (error.getMessage() == null ? "操作に失敗しました" : error.getMessage()), false);
+        }
     }
 
     /** A slim notice progress bar; its percentage is shown in a separate readable label. */
