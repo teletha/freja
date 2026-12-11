@@ -1150,16 +1150,6 @@ const root = {
 			"type": "Interface"
 		},
 		{
-			"name": "GitSyncService.Report",
-			"packageName": "freja.sync",
-			"type": "Record"
-		},
-		{
-			"name": "GitSyncService.Outcome",
-			"packageName": "freja.sync",
-			"type": "Enum"
-		},
-		{
 			"name": "GitSyncService.RepositoryStatus",
 			"packageName": "freja.sync",
 			"type": "Record"
@@ -1168,6 +1158,16 @@ const root = {
 			"name": "GitSyncService.RemoteBranch",
 			"packageName": "freja.sync",
 			"type": "Record"
+		},
+		{
+			"name": "GitSyncService.Report",
+			"packageName": "freja.sync",
+			"type": "Record"
+		},
+		{
+			"name": "GitSyncService.Outcome",
+			"packageName": "freja.sync",
+			"type": "Enum"
 		},
 		{
 			"name": "GitSyncService.Result",
@@ -1183,6 +1183,41 @@ const root = {
 			"name": "GitSyncLog",
 			"packageName": "freja.sync",
 			"type": "Class"
+		},
+		{
+			"name": "GitSyncEngine",
+			"packageName": "freja.sync",
+			"type": "Class"
+		},
+		{
+			"name": "GitSyncEngine.Pending",
+			"packageName": "freja.sync",
+			"type": "Record"
+		},
+		{
+			"name": "GitSyncEngine.Report",
+			"packageName": "freja.sync",
+			"type": "Record"
+		},
+		{
+			"name": "GitSyncEngine.Result",
+			"packageName": "freja.sync",
+			"type": "Record"
+		},
+		{
+			"name": "GitSyncEngine.Outcome",
+			"packageName": "freja.sync",
+			"type": "Enum"
+		},
+		{
+			"name": "GitSyncEngine.Conflict",
+			"packageName": "freja.sync",
+			"type": "Record"
+		},
+		{
+			"name": "GitSyncEngine.Side",
+			"packageName": "freja.sync",
+			"type": "Enum"
 		}
 	]
 }
