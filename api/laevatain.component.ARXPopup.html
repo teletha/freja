@@ -19,10 +19,10 @@
 		<link href="https://cdn.jsdelivr.net/npm/ress@4.0.0/dist/ress.min.css" rel="stylesheet"/>
 		<link href="main.css" rel="stylesheet"/>
 	</head>
-	<body class="v">
-		<header class="n" date="2026-12-11">
-			<h1 class="M"><a href="index.html"><code>Freja</code></a></h1>
-			<nav class="o"><a href="api/main.html" id="API"><svg class="package">
+	<body class="w">
+		<header class="N" date="2026-12-11">
+			<h1 class="O"><a href="index.html"><code>Freja</code></a></h1>
+			<nav class="L"><a href="api/main.html" id="API"><svg class="package">
 						<use href="main.svg#package"/>
 					</svg>
 				</a><a href="doc/changelog.html" id="Activity"><svg class="activity">
@@ -35,18 +35,18 @@
 						<use href="main.svg#github"/>
 					</svg>
 				</a></nav>
-			<div class="p"><a aria-label="Change color scheme" id="theme"><svg class="sun">
+			<div class="P"><a aria-label="Change color scheme" id="theme"><svg class="sun">
 						<use href="main.svg#sun"/>
 					</svg><svg class="moon">
 						<use href="main.svg#moon"/>
 					</svg>
 				</a></div>
 		</header>
-		<nav class="a"></nav>
-		<article class="w" id="Article">
-			<section class="CB"><code class="BB">laevatain.component</code>
-				<h2 class="Class N"><code class="x">ARXPopup</code></h2>
-				<div class="u"></div><span class="A"><p>An animated popup built on <code><a aria-label="laevatain.component.ARXLayer" href="api/laevatain.component.ARXLayer.html">ARXLayer</a></code>.</p><p>
+		<nav class="h"></nav>
+		<article class="f" id="Article">
+			<section class="HB"><code class="l">laevatain.component</code>
+				<h2 class="Class DB"><code class="IB">ARXPopup</code></h2>
+				<div class="t"></div><span class="A"><p>An animated popup built on <code><a aria-label="laevatain.component.ARXLayer" href="api/laevatain.component.ARXLayer.html">ARXLayer</a></code>.</p><p>
 The layer owns the overlay lifecycle, animation and input handling; this class only decides where
 the popup sits and exposes a small builder-style configuration API. Content is created lazily on
 the first <code><a aria-label="laevatain.component.ARXPopup" href="api/laevatain.component.ARXPopup.html#show()">#show()</a></code>, so a popup which is never opened never builds its controls.
@@ -61,372 +61,372 @@ grows out of the anchor, fading in while sliding away from it and scaling up fro
 faces it, then shrinks back toward it when closing; <code><a aria-label="laevatain.component.ARXPopup.Animation" href="api/laevatain.component.ARXPopup.Animation.html#HORIZONTAL">Animation#HORIZONTAL</a></code> fades in while
 sliding from the left to its place and fades out while sliding to the right.
 </p></span></section>
-			<section class="CB" id="ARXPopup(java.awt.Component,java.util.function.Supplier)">
-				<h2 class="U"><i class="PUBLIC"></i><code class="x">ARXPopup</code><code class="Q">(<code><a aria-label="java.awt.Component 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Component.html">Component</a></code><code class="parameterName">owner</code>, <code><a aria-label="java.util.function.Supplier 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/function/Supplier.html">Supplier</a><code class="parameters"><code><a aria-label="javax.swing.JComponent 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/JComponent.html">JComponent</a></code></code></code><code class="parameterName">content</code>)</code></h2>
-				<table class="k">
-					<tr class="z">
+			<section class="HB" id="ARXPopup(java.awt.Component,java.util.function.Supplier)">
+				<h2 class="GB"><i class="PUBLIC"></i><code class="IB">ARXPopup</code><code class="n">(<code><a aria-label="java.awt.Component 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Component.html">Component</a></code><code class="parameterName">owner</code>, <code><a aria-label="java.util.function.Supplier 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/function/Supplier.html">Supplier</a><code class="parameters"><code><a aria-label="javax.swing.JComponent 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/JComponent.html">JComponent</a></code></code></code><code class="parameterName">content</code>)</code></h2>
+				<table class="e">
+					<tr class="J">
 						<td><code><a aria-label="java.awt.Component 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Component.html">Component</a></code><code class="parameterName">owner</code></td>
 						<td><span><p>the component the popup belongs to</p></span></td>
 					</tr>
-					<tr class="z">
+					<tr class="J">
 						<td><code><a aria-label="java.util.function.Supplier 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/function/Supplier.html">Supplier</a><code class="parameters"><code><a aria-label="javax.swing.JComponent 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/JComponent.html">JComponent</a></code></code></code><code class="parameterName">content</code></td>
 						<td><span><p>supplies the content, once, on first show</p></span></td>
 					</tr>
 				</table><span class="A"><p>Creates a popup whose content is created on first show. Building the controls only when the
 popup is actually requested keeps the owner cheap to construct.</p></span></section>
-			<section class="CB" id="show()">
-				<h2 class="U"><i class="PUBLIC"></i><code class="x">show</code><code class="Q">()</code><i class="X"><code>void</code></i></h2><span class="A"><p>Shows the popup next to its anchor, on the opposite side when the chosen one has no room.</p></span></section>
-			<section class="CB" id="showAt(int,int)">
-				<h2 class="U"><i class="PUBLIC"></i><code class="x">showAt</code><code class="Q">(<code>int</code><code class="parameterName">x</code>, <code>int</code><code class="parameterName">y</code>)</code><i class="X"><code>void</code></i></h2>
-				<table class="k">
-					<tr class="z">
+			<section class="HB" id="show()">
+				<h2 class="GB"><i class="PUBLIC"></i><code class="IB">show</code><code class="n">()</code><i class="Q"><code>void</code></i></h2><span class="A"><p>Shows the popup next to its anchor, on the opposite side when the chosen one has no room.</p></span></section>
+			<section class="HB" id="showAt(int,int)">
+				<h2 class="GB"><i class="PUBLIC"></i><code class="IB">showAt</code><code class="n">(<code>int</code><code class="parameterName">x</code>, <code>int</code><code class="parameterName">y</code>)</code><i class="Q"><code>void</code></i></h2>
+				<table class="e">
+					<tr class="J">
 						<td><code>int</code><code class="parameterName">x</code></td>
 						<td></td>
 					</tr>
-					<tr class="z">
+					<tr class="J">
 						<td><code>int</code><code class="parameterName">y</code></td>
 						<td></td>
 					</tr>
 				</table><span class="A"><p>Opens at a point in the owner&apos;s coordinates, keeping the popup inside its window.</p></span></section>
-			<section class="CB" id="close()">
-				<h2 class="U"><i class="PUBLIC"></i><code class="x">close</code><code class="Q">()</code><i class="X"><code>void</code></i></h2><span class="A"><p>Closes the popup with its close animation.</p></span></section>
-			<section class="CB" id="closeImmediately()">
-				<h2 class="U"><i class="PUBLIC"></i><code class="x">closeImmediately</code><code class="Q">()</code><i class="X"><code>void</code></i></h2><span class="A"><p>Closes the popup at once, so it can be reopened immediately with new settings.</p></span></section>
-			<section class="CB" id="isShowing()">
-				<h2 class="U"><i class="PUBLIC"></i><code class="x">isShowing</code><code class="Q">()</code><i class="X"><code>boolean</code></i></h2>
-				<table class="k">
-					<tr class="b">
+			<section class="HB" id="close()">
+				<h2 class="GB"><i class="PUBLIC"></i><code class="IB">close</code><code class="n">()</code><i class="Q"><code>void</code></i></h2><span class="A"><p>Closes the popup with its close animation.</p></span></section>
+			<section class="HB" id="closeImmediately()">
+				<h2 class="GB"><i class="PUBLIC"></i><code class="IB">closeImmediately</code><code class="n">()</code><i class="Q"><code>void</code></i></h2><span class="A"><p>Closes the popup at once, so it can be reopened immediately with new settings.</p></span></section>
+			<section class="HB" id="isShowing()">
+				<h2 class="GB"><i class="PUBLIC"></i><code class="IB">isShowing</code><code class="n">()</code><i class="Q"><code>boolean</code></i></h2>
+				<table class="e">
+					<tr class="j">
 						<td><code>boolean</code></td>
 						<td><span><p>true while the popup is showing</p></span></td>
 					</tr>
 				</table>
 			</section>
-			<section class="CB" id="anchor(java.awt.Component)">
-				<h2 class="U"><i class="PUBLIC"></i><code class="x">anchor</code><code class="Q">(<code><a aria-label="java.awt.Component 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Component.html">Component</a></code><code class="parameterName">anchor</code>)</code><i class="X"><code><a aria-label="laevatain.component.ARXPopup" href="api/laevatain.component.ARXPopup.html">ARXPopup</a></code></i></h2>
-				<table class="k">
-					<tr class="z">
+			<section class="HB" id="anchor(java.awt.Component)">
+				<h2 class="GB"><i class="PUBLIC"></i><code class="IB">anchor</code><code class="n">(<code><a aria-label="java.awt.Component 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Component.html">Component</a></code><code class="parameterName">anchor</code>)</code><i class="Q"><code><a aria-label="laevatain.component.ARXPopup" href="api/laevatain.component.ARXPopup.html">ARXPopup</a></code></i></h2>
+				<table class="e">
+					<tr class="J">
 						<td><code><a aria-label="java.awt.Component 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Component.html">Component</a></code><code class="parameterName">anchor</code></td>
 						<td></td>
 					</tr>
-					<tr class="b">
+					<tr class="j">
 						<td><code><a aria-label="laevatain.component.ARXPopup" href="api/laevatain.component.ARXPopup.html">ARXPopup</a></code></td>
 						<td></td>
 					</tr>
 				</table><span class="A"><p>Sets the component the popup is attached to; <code>null</code> means the owner.</p></span></section>
-			<section class="CB" id="side(laevatain.component.ARXPopup.Side)">
-				<h2 class="U"><i class="PUBLIC"></i><code class="x">side</code><code class="Q">(<code><a aria-label="laevatain.component.ARXPopup.Side" href="api/laevatain.component.ARXPopup.Side.html">Side</a></code><code class="parameterName">side</code>)</code><i class="X"><code><a aria-label="laevatain.component.ARXPopup" href="api/laevatain.component.ARXPopup.html">ARXPopup</a></code></i></h2>
-				<table class="k">
-					<tr class="z">
+			<section class="HB" id="side(laevatain.component.ARXPopup.Side)">
+				<h2 class="GB"><i class="PUBLIC"></i><code class="IB">side</code><code class="n">(<code><a aria-label="laevatain.component.ARXPopup.Side" href="api/laevatain.component.ARXPopup.Side.html">Side</a></code><code class="parameterName">side</code>)</code><i class="Q"><code><a aria-label="laevatain.component.ARXPopup" href="api/laevatain.component.ARXPopup.html">ARXPopup</a></code></i></h2>
+				<table class="e">
+					<tr class="J">
 						<td><code><a aria-label="laevatain.component.ARXPopup.Side" href="api/laevatain.component.ARXPopup.Side.html">Side</a></code><code class="parameterName">side</code></td>
 						<td></td>
 					</tr>
-					<tr class="b">
+					<tr class="j">
 						<td><code><a aria-label="laevatain.component.ARXPopup" href="api/laevatain.component.ARXPopup.html">ARXPopup</a></code></td>
 						<td></td>
 					</tr>
 				</table><span class="A"><p>Sets the side of the anchor the popup appears on; <code>null</code> means <code><a aria-label="laevatain.component.ARXPopup.Side" href="api/laevatain.component.ARXPopup.Side.html#TOP">Side#TOP</a></code>.</p></span></section>
-			<section class="CB" id="anchor(java.awt.Component,laevatain.component.ARXPopup.Side)">
-				<h2 class="U"><i class="PUBLIC"></i><code class="x">anchor</code><code class="Q">(<code><a aria-label="java.awt.Component 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Component.html">Component</a></code><code class="parameterName">anchor</code>, <code><a aria-label="laevatain.component.ARXPopup.Side" href="api/laevatain.component.ARXPopup.Side.html">Side</a></code><code class="parameterName">side</code>)</code><i class="X"><code><a aria-label="laevatain.component.ARXPopup" href="api/laevatain.component.ARXPopup.html">ARXPopup</a></code></i></h2>
-				<table class="k">
-					<tr class="z">
+			<section class="HB" id="anchor(java.awt.Component,laevatain.component.ARXPopup.Side)">
+				<h2 class="GB"><i class="PUBLIC"></i><code class="IB">anchor</code><code class="n">(<code><a aria-label="java.awt.Component 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Component.html">Component</a></code><code class="parameterName">anchor</code>, <code><a aria-label="laevatain.component.ARXPopup.Side" href="api/laevatain.component.ARXPopup.Side.html">Side</a></code><code class="parameterName">side</code>)</code><i class="Q"><code><a aria-label="laevatain.component.ARXPopup" href="api/laevatain.component.ARXPopup.html">ARXPopup</a></code></i></h2>
+				<table class="e">
+					<tr class="J">
 						<td><code><a aria-label="java.awt.Component 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Component.html">Component</a></code><code class="parameterName">anchor</code></td>
 						<td></td>
 					</tr>
-					<tr class="z">
+					<tr class="J">
 						<td><code><a aria-label="laevatain.component.ARXPopup.Side" href="api/laevatain.component.ARXPopup.Side.html">Side</a></code><code class="parameterName">side</code></td>
 						<td></td>
 					</tr>
-					<tr class="b">
+					<tr class="j">
 						<td><code><a aria-label="laevatain.component.ARXPopup" href="api/laevatain.component.ARXPopup.html">ARXPopup</a></code></td>
 						<td></td>
 					</tr>
 				</table><span class="A"><p>Attaches the popup to <code>anchor</code> on the given side.</p></span></section>
-			<section class="CB" id="gap(int)">
-				<h2 class="U"><i class="PUBLIC"></i><code class="x">gap</code><code class="Q">(<code>int</code><code class="parameterName">pixels</code>)</code><i class="X"><code><a aria-label="laevatain.component.ARXPopup" href="api/laevatain.component.ARXPopup.html">ARXPopup</a></code></i></h2>
-				<table class="k">
-					<tr class="z">
+			<section class="HB" id="gap(int)">
+				<h2 class="GB"><i class="PUBLIC"></i><code class="IB">gap</code><code class="n">(<code>int</code><code class="parameterName">pixels</code>)</code><i class="Q"><code><a aria-label="laevatain.component.ARXPopup" href="api/laevatain.component.ARXPopup.html">ARXPopup</a></code></i></h2>
+				<table class="e">
+					<tr class="J">
 						<td><code>int</code><code class="parameterName">pixels</code></td>
 						<td></td>
 					</tr>
-					<tr class="b">
+					<tr class="j">
 						<td><code><a aria-label="laevatain.component.ARXPopup" href="api/laevatain.component.ARXPopup.html">ARXPopup</a></code></td>
 						<td></td>
 					</tr>
 				</table><span class="A"><p>Sets the distance between the anchor and the popup.</p></span></section>
-			<section class="CB" id="size(int,int)">
-				<h2 class="U"><i class="PUBLIC"></i><code class="x">size</code><code class="Q">(<code>int</code><code class="parameterName">width</code>, <code>int</code><code class="parameterName">height</code>)</code><i class="X"><code><a aria-label="laevatain.component.ARXPopup" href="api/laevatain.component.ARXPopup.html">ARXPopup</a></code></i></h2>
-				<table class="k">
-					<tr class="z">
+			<section class="HB" id="size(int,int)">
+				<h2 class="GB"><i class="PUBLIC"></i><code class="IB">size</code><code class="n">(<code>int</code><code class="parameterName">width</code>, <code>int</code><code class="parameterName">height</code>)</code><i class="Q"><code><a aria-label="laevatain.component.ARXPopup" href="api/laevatain.component.ARXPopup.html">ARXPopup</a></code></i></h2>
+				<table class="e">
+					<tr class="J">
 						<td><code>int</code><code class="parameterName">width</code></td>
 						<td></td>
 					</tr>
-					<tr class="z">
+					<tr class="J">
 						<td><code>int</code><code class="parameterName">height</code></td>
 						<td></td>
 					</tr>
-					<tr class="b">
+					<tr class="j">
 						<td><code><a aria-label="laevatain.component.ARXPopup" href="api/laevatain.component.ARXPopup.html">ARXPopup</a></code></td>
 						<td></td>
 					</tr>
 				</table><span class="A"><p>Pins the popup to an explicit size; -1 uses the content&apos;s preferred size.</p></span></section>
-			<section class="CB" id="duration(int)">
-				<h2 class="U"><i class="PUBLIC"></i><code class="x">duration</code><code class="Q">(<code>int</code><code class="parameterName">milliseconds</code>)</code><i class="X"><code><a aria-label="laevatain.component.ARXPopup" href="api/laevatain.component.ARXPopup.html">ARXPopup</a></code></i></h2>
-				<table class="k">
-					<tr class="z">
+			<section class="HB" id="duration(int)">
+				<h2 class="GB"><i class="PUBLIC"></i><code class="IB">duration</code><code class="n">(<code>int</code><code class="parameterName">milliseconds</code>)</code><i class="Q"><code><a aria-label="laevatain.component.ARXPopup" href="api/laevatain.component.ARXPopup.html">ARXPopup</a></code></i></h2>
+				<table class="e">
+					<tr class="J">
 						<td><code>int</code><code class="parameterName">milliseconds</code></td>
 						<td></td>
 					</tr>
-					<tr class="b">
+					<tr class="j">
 						<td><code><a aria-label="laevatain.component.ARXPopup" href="api/laevatain.component.ARXPopup.html">ARXPopup</a></code></td>
 						<td></td>
 					</tr>
 				</table><span class="A"><p>Sets the same open and close duration in milliseconds.</p></span></section>
-			<section class="CB" id="duration(int,int)">
-				<h2 class="U"><i class="PUBLIC"></i><code class="x">duration</code><code class="Q">(<code>int</code><code class="parameterName">enter</code>, <code>int</code><code class="parameterName">exit</code>)</code><i class="X"><code><a aria-label="laevatain.component.ARXPopup" href="api/laevatain.component.ARXPopup.html">ARXPopup</a></code></i></h2>
-				<table class="k">
-					<tr class="z">
+			<section class="HB" id="duration(int,int)">
+				<h2 class="GB"><i class="PUBLIC"></i><code class="IB">duration</code><code class="n">(<code>int</code><code class="parameterName">enter</code>, <code>int</code><code class="parameterName">exit</code>)</code><i class="Q"><code><a aria-label="laevatain.component.ARXPopup" href="api/laevatain.component.ARXPopup.html">ARXPopup</a></code></i></h2>
+				<table class="e">
+					<tr class="J">
 						<td><code>int</code><code class="parameterName">enter</code></td>
 						<td></td>
 					</tr>
-					<tr class="z">
+					<tr class="J">
 						<td><code>int</code><code class="parameterName">exit</code></td>
 						<td></td>
 					</tr>
-					<tr class="b">
+					<tr class="j">
 						<td><code><a aria-label="laevatain.component.ARXPopup" href="api/laevatain.component.ARXPopup.html">ARXPopup</a></code></td>
 						<td></td>
 					</tr>
 				</table><span class="A"><p>Sets separate open and close durations in milliseconds; closing is usually quicker.</p></span></section>
-			<section class="CB" id="easing(laevatain.component.ARXLayer.Easing)">
-				<h2 class="U"><i class="PUBLIC"></i><code class="x">easing</code><code class="Q">(<code><a aria-label="laevatain.component.ARXLayer.Easing" href="api/laevatain.component.ARXLayer.Easing.html">Easing</a></code><code class="parameterName">easing</code>)</code><i class="X"><code><a aria-label="laevatain.component.ARXPopup" href="api/laevatain.component.ARXPopup.html">ARXPopup</a></code></i></h2>
-				<table class="k">
-					<tr class="z">
+			<section class="HB" id="easing(laevatain.component.ARXLayer.Easing)">
+				<h2 class="GB"><i class="PUBLIC"></i><code class="IB">easing</code><code class="n">(<code><a aria-label="laevatain.component.ARXLayer.Easing" href="api/laevatain.component.ARXLayer.Easing.html">Easing</a></code><code class="parameterName">easing</code>)</code><i class="Q"><code><a aria-label="laevatain.component.ARXPopup" href="api/laevatain.component.ARXPopup.html">ARXPopup</a></code></i></h2>
+				<table class="e">
+					<tr class="J">
 						<td><code><a aria-label="laevatain.component.ARXLayer.Easing" href="api/laevatain.component.ARXLayer.Easing.html">Easing</a></code><code class="parameterName">easing</code></td>
 						<td></td>
 					</tr>
-					<tr class="b">
+					<tr class="j">
 						<td><code><a aria-label="laevatain.component.ARXPopup" href="api/laevatain.component.ARXPopup.html">ARXPopup</a></code></td>
 						<td></td>
 					</tr>
 				</table><span class="A"><p>Uses the same timing curve for opening and closing.</p></span></section>
-			<section class="CB" id="easing(laevatain.component.ARXLayer.Easing,laevatain.component.ARXLayer.Easing)">
-				<h2 class="U"><i class="PUBLIC"></i><code class="x">easing</code><code class="Q">(<code><a aria-label="laevatain.component.ARXLayer.Easing" href="api/laevatain.component.ARXLayer.Easing.html">Easing</a></code><code class="parameterName">enter</code>, <code><a aria-label="laevatain.component.ARXLayer.Easing" href="api/laevatain.component.ARXLayer.Easing.html">Easing</a></code><code class="parameterName">exit</code>)</code><i class="X"><code><a aria-label="laevatain.component.ARXPopup" href="api/laevatain.component.ARXPopup.html">ARXPopup</a></code></i></h2>
-				<table class="k">
-					<tr class="z">
+			<section class="HB" id="easing(laevatain.component.ARXLayer.Easing,laevatain.component.ARXLayer.Easing)">
+				<h2 class="GB"><i class="PUBLIC"></i><code class="IB">easing</code><code class="n">(<code><a aria-label="laevatain.component.ARXLayer.Easing" href="api/laevatain.component.ARXLayer.Easing.html">Easing</a></code><code class="parameterName">enter</code>, <code><a aria-label="laevatain.component.ARXLayer.Easing" href="api/laevatain.component.ARXLayer.Easing.html">Easing</a></code><code class="parameterName">exit</code>)</code><i class="Q"><code><a aria-label="laevatain.component.ARXPopup" href="api/laevatain.component.ARXPopup.html">ARXPopup</a></code></i></h2>
+				<table class="e">
+					<tr class="J">
 						<td><code><a aria-label="laevatain.component.ARXLayer.Easing" href="api/laevatain.component.ARXLayer.Easing.html">Easing</a></code><code class="parameterName">enter</code></td>
 						<td></td>
 					</tr>
-					<tr class="z">
+					<tr class="J">
 						<td><code><a aria-label="laevatain.component.ARXLayer.Easing" href="api/laevatain.component.ARXLayer.Easing.html">Easing</a></code><code class="parameterName">exit</code></td>
 						<td></td>
 					</tr>
-					<tr class="b">
+					<tr class="j">
 						<td><code><a aria-label="laevatain.component.ARXPopup" href="api/laevatain.component.ARXPopup.html">ARXPopup</a></code></td>
 						<td></td>
 					</tr>
 				</table><span class="A"><p>Sets separate timing curves for opening and closing, e.g. <code>EASE_OUT</code> then
 <code>EASE_IN</code>.</p></span></section>
-			<section class="CB" id="easing(float,float,float,float)">
-				<h2 class="U"><i class="PUBLIC"></i><code class="x">easing</code><code class="Q">(<code>float</code><code class="parameterName">x1</code>, <code>float</code><code class="parameterName">y1</code>, <code>float</code><code class="parameterName">x2</code>, <code>float</code><code class="parameterName">y2</code>)</code><i class="X"><code><a aria-label="laevatain.component.ARXPopup" href="api/laevatain.component.ARXPopup.html">ARXPopup</a></code></i></h2>
-				<table class="k">
-					<tr class="z">
+			<section class="HB" id="easing(float,float,float,float)">
+				<h2 class="GB"><i class="PUBLIC"></i><code class="IB">easing</code><code class="n">(<code>float</code><code class="parameterName">x1</code>, <code>float</code><code class="parameterName">y1</code>, <code>float</code><code class="parameterName">x2</code>, <code>float</code><code class="parameterName">y2</code>)</code><i class="Q"><code><a aria-label="laevatain.component.ARXPopup" href="api/laevatain.component.ARXPopup.html">ARXPopup</a></code></i></h2>
+				<table class="e">
+					<tr class="J">
 						<td><code>float</code><code class="parameterName">x1</code></td>
 						<td></td>
 					</tr>
-					<tr class="z">
+					<tr class="J">
 						<td><code>float</code><code class="parameterName">y1</code></td>
 						<td></td>
 					</tr>
-					<tr class="z">
+					<tr class="J">
 						<td><code>float</code><code class="parameterName">x2</code></td>
 						<td></td>
 					</tr>
-					<tr class="z">
+					<tr class="J">
 						<td><code>float</code><code class="parameterName">y2</code></td>
 						<td></td>
 					</tr>
-					<tr class="b">
+					<tr class="j">
 						<td><code><a aria-label="laevatain.component.ARXPopup" href="api/laevatain.component.ARXPopup.html">ARXPopup</a></code></td>
 						<td></td>
 					</tr>
 				</table><span class="A"><p>Uses a custom cubic-bezier timing curve (CSS <code>cubic-bezier</code> values) in both directions.</p></span></section>
-			<section class="CB" id="animation(laevatain.component.ARXPopup.Animation)">
-				<h2 class="U"><i class="PUBLIC"></i><code class="x">animation</code><code class="Q">(<code><a aria-label="laevatain.component.ARXPopup.Animation" href="api/laevatain.component.ARXPopup.Animation.html">Animation</a></code><code class="parameterName">animation</code>)</code><i class="X"><code><a aria-label="laevatain.component.ARXPopup" href="api/laevatain.component.ARXPopup.html">ARXPopup</a></code></i></h2>
-				<table class="k">
-					<tr class="z">
+			<section class="HB" id="animation(laevatain.component.ARXPopup.Animation)">
+				<h2 class="GB"><i class="PUBLIC"></i><code class="IB">animation</code><code class="n">(<code><a aria-label="laevatain.component.ARXPopup.Animation" href="api/laevatain.component.ARXPopup.Animation.html">Animation</a></code><code class="parameterName">animation</code>)</code><i class="Q"><code><a aria-label="laevatain.component.ARXPopup" href="api/laevatain.component.ARXPopup.html">ARXPopup</a></code></i></h2>
+				<table class="e">
+					<tr class="J">
 						<td><code><a aria-label="laevatain.component.ARXPopup.Animation" href="api/laevatain.component.ARXPopup.Animation.html">Animation</a></code><code class="parameterName">animation</code></td>
 						<td></td>
 					</tr>
-					<tr class="b">
+					<tr class="j">
 						<td><code><a aria-label="laevatain.component.ARXPopup" href="api/laevatain.component.ARXPopup.html">ARXPopup</a></code></td>
 						<td></td>
 					</tr>
 				</table><span class="A"><p>Chooses how the popup appears and disappears.</p></span></section>
-			<section class="CB" id="animateDistance(int,int)">
-				<h2 class="U"><i class="PUBLIC"></i><code class="x">animateDistance</code><code class="Q">(<code>int</code><code class="parameterName">x</code>, <code>int</code><code class="parameterName">y</code>)</code><i class="X"><code><a aria-label="laevatain.component.ARXPopup" href="api/laevatain.component.ARXPopup.html">ARXPopup</a></code></i></h2>
-				<table class="k">
-					<tr class="z">
+			<section class="HB" id="animateDistance(int,int)">
+				<h2 class="GB"><i class="PUBLIC"></i><code class="IB">animateDistance</code><code class="n">(<code>int</code><code class="parameterName">x</code>, <code>int</code><code class="parameterName">y</code>)</code><i class="Q"><code><a aria-label="laevatain.component.ARXPopup" href="api/laevatain.component.ARXPopup.html">ARXPopup</a></code></i></h2>
+				<table class="e">
+					<tr class="J">
 						<td><code>int</code><code class="parameterName">x</code></td>
 						<td></td>
 					</tr>
-					<tr class="z">
+					<tr class="J">
 						<td><code>int</code><code class="parameterName">y</code></td>
 						<td></td>
 					</tr>
-					<tr class="b">
+					<tr class="j">
 						<td><code><a aria-label="laevatain.component.ARXPopup" href="api/laevatain.component.ARXPopup.html">ARXPopup</a></code></td>
 						<td></td>
 					</tr>
 				</table><span class="A"><p>Sets how far a <code><a aria-label="laevatain.component.ARXPopup.Animation" href="api/laevatain.component.ARXPopup.Animation.html#HORIZONTAL">Animation#HORIZONTAL</a></code> popup travels. It slides in from <code>(-x, -y)</code>
 and out to <code>(x, y)</code>, so the default horizontal travel enters from the left and leaves
 to the right.</p></span></section>
-			<section class="CB" id="animateDistance(int)">
-				<h2 class="U"><i class="PUBLIC"></i><code class="x">animateDistance</code><code class="Q">(<code>int</code><code class="parameterName">pixels</code>)</code><i class="X"><code><a aria-label="laevatain.component.ARXPopup" href="api/laevatain.component.ARXPopup.html">ARXPopup</a></code></i></h2>
-				<table class="k">
-					<tr class="z">
+			<section class="HB" id="animateDistance(int)">
+				<h2 class="GB"><i class="PUBLIC"></i><code class="IB">animateDistance</code><code class="n">(<code>int</code><code class="parameterName">pixels</code>)</code><i class="Q"><code><a aria-label="laevatain.component.ARXPopup" href="api/laevatain.component.ARXPopup.html">ARXPopup</a></code></i></h2>
+				<table class="e">
+					<tr class="J">
 						<td><code>int</code><code class="parameterName">pixels</code></td>
 						<td></td>
 					</tr>
-					<tr class="b">
+					<tr class="j">
 						<td><code><a aria-label="laevatain.component.ARXPopup" href="api/laevatain.component.ARXPopup.html">ARXPopup</a></code></td>
 						<td></td>
 					</tr>
 				</table><span class="A"><p>Sets how far a <code><a aria-label="laevatain.component.ARXPopup.Animation" href="api/laevatain.component.ARXPopup.Animation.html#DIRECTIONAL">Animation#DIRECTIONAL</a></code> popup travels along its placement axis.</p></span></section>
-			<section class="CB" id="border(int,laevatain.component.ARXPopup.Shadow)">
-				<h2 class="U"><i class="PUBLIC"></i><code class="x">border</code><code class="Q">(<code>int</code><code class="parameterName">round</code>, <code><a aria-label="laevatain.component.ARXPopup.Shadow" href="api/laevatain.component.ARXPopup.Shadow.html">Shadow</a></code><code class="parameterName">shadow</code>)</code><i class="X"><code><a aria-label="laevatain.component.ARXPopup" href="api/laevatain.component.ARXPopup.html">ARXPopup</a></code></i></h2>
-				<table class="k">
-					<tr class="z">
+			<section class="HB" id="border(int,laevatain.component.ARXPopup.Shadow)">
+				<h2 class="GB"><i class="PUBLIC"></i><code class="IB">border</code><code class="n">(<code>int</code><code class="parameterName">round</code>, <code><a aria-label="laevatain.component.ARXPopup.Shadow" href="api/laevatain.component.ARXPopup.Shadow.html">Shadow</a></code><code class="parameterName">shadow</code>)</code><i class="Q"><code><a aria-label="laevatain.component.ARXPopup" href="api/laevatain.component.ARXPopup.html">ARXPopup</a></code></i></h2>
+				<table class="e">
+					<tr class="J">
 						<td><code>int</code><code class="parameterName">round</code></td>
 						<td></td>
 					</tr>
-					<tr class="z">
+					<tr class="J">
 						<td><code><a aria-label="laevatain.component.ARXPopup.Shadow" href="api/laevatain.component.ARXPopup.Shadow.html">Shadow</a></code><code class="parameterName">shadow</code></td>
 						<td></td>
 					</tr>
-					<tr class="b">
+					<tr class="j">
 						<td><code><a aria-label="laevatain.component.ARXPopup" href="api/laevatain.component.ARXPopup.html">ARXPopup</a></code></td>
 						<td></td>
 					</tr>
 				</table><span class="A"><p>Sets the corner radius and the shadow preset.</p></span></section>
-			<section class="CB" id="scale(float)">
-				<h2 class="U"><i class="PUBLIC"></i><code class="x">scale</code><code class="Q">(<code>float</code><code class="parameterName">scale</code>)</code><i class="X"><code><a aria-label="laevatain.component.ARXPopup" href="api/laevatain.component.ARXPopup.html">ARXPopup</a></code></i></h2>
-				<table class="k">
-					<tr class="z">
+			<section class="HB" id="scale(float)">
+				<h2 class="GB"><i class="PUBLIC"></i><code class="IB">scale</code><code class="n">(<code>float</code><code class="parameterName">scale</code>)</code><i class="Q"><code><a aria-label="laevatain.component.ARXPopup" href="api/laevatain.component.ARXPopup.html">ARXPopup</a></code></i></h2>
+				<table class="e">
+					<tr class="J">
 						<td><code>float</code><code class="parameterName">scale</code></td>
 						<td></td>
 					</tr>
-					<tr class="b">
+					<tr class="j">
 						<td><code><a aria-label="laevatain.component.ARXPopup" href="api/laevatain.component.ARXPopup.html">ARXPopup</a></code></td>
 						<td></td>
 					</tr>
 				</table><span class="A"><p>Sets the scale the popup grows from while opening (e.g. 0.96); 1 disables scaling.</p></span></section>
-			<section class="CB" id="outline(java.awt.Color)">
-				<h2 class="U"><i class="PUBLIC"></i><code class="x">outline</code><code class="Q">(<code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="X"><code><a aria-label="laevatain.component.ARXPopup" href="api/laevatain.component.ARXPopup.html">ARXPopup</a></code></i></h2>
-				<table class="k">
-					<tr class="z">
+			<section class="HB" id="outline(java.awt.Color)">
+				<h2 class="GB"><i class="PUBLIC"></i><code class="IB">outline</code><code class="n">(<code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="Q"><code><a aria-label="laevatain.component.ARXPopup" href="api/laevatain.component.ARXPopup.html">ARXPopup</a></code></i></h2>
+				<table class="e">
+					<tr class="J">
 						<td><code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code></td>
 						<td></td>
 					</tr>
-					<tr class="b">
+					<tr class="j">
 						<td><code><a aria-label="laevatain.component.ARXPopup" href="api/laevatain.component.ARXPopup.html">ARXPopup</a></code></td>
 						<td></td>
 					</tr>
 				</table><span class="A"><p>Sets the 1px outline colour; <code>null</code> derives a faint one from the background.</p></span></section>
-			<section class="CB" id="background(java.awt.Color)">
-				<h2 class="U"><i class="PUBLIC"></i><code class="x">background</code><code class="Q">(<code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="X"><code><a aria-label="laevatain.component.ARXPopup" href="api/laevatain.component.ARXPopup.html">ARXPopup</a></code></i></h2>
-				<table class="k">
-					<tr class="z">
+			<section class="HB" id="background(java.awt.Color)">
+				<h2 class="GB"><i class="PUBLIC"></i><code class="IB">background</code><code class="n">(<code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="Q"><code><a aria-label="laevatain.component.ARXPopup" href="api/laevatain.component.ARXPopup.html">ARXPopup</a></code></i></h2>
+				<table class="e">
+					<tr class="J">
 						<td><code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code></td>
 						<td></td>
 					</tr>
-					<tr class="b">
+					<tr class="j">
 						<td><code><a aria-label="laevatain.component.ARXPopup" href="api/laevatain.component.ARXPopup.html">ARXPopup</a></code></td>
 						<td></td>
 					</tr>
 				</table><span class="A"><p>Sets an explicit panel background, including its opacity.</p></span></section>
-			<section class="CB" id="dismissOnOutsideClick(boolean)">
-				<h2 class="U"><i class="PUBLIC"></i><code class="x">dismissOnOutsideClick</code><code class="Q">(<code>boolean</code><code class="parameterName">dismiss</code>)</code><i class="X"><code><a aria-label="laevatain.component.ARXPopup" href="api/laevatain.component.ARXPopup.html">ARXPopup</a></code></i></h2>
-				<table class="k">
-					<tr class="z">
+			<section class="HB" id="dismissOnOutsideClick(boolean)">
+				<h2 class="GB"><i class="PUBLIC"></i><code class="IB">dismissOnOutsideClick</code><code class="n">(<code>boolean</code><code class="parameterName">dismiss</code>)</code><i class="Q"><code><a aria-label="laevatain.component.ARXPopup" href="api/laevatain.component.ARXPopup.html">ARXPopup</a></code></i></h2>
+				<table class="e">
+					<tr class="J">
 						<td><code>boolean</code><code class="parameterName">dismiss</code></td>
 						<td></td>
 					</tr>
-					<tr class="b">
+					<tr class="j">
 						<td><code><a aria-label="laevatain.component.ARXPopup" href="api/laevatain.component.ARXPopup.html">ARXPopup</a></code></td>
 						<td></td>
 					</tr>
 				</table><span class="A"><p>Sets whether an outside click dismisses the popup.</p></span></section>
-			<section class="CB" id="closeOnEscape(boolean)">
-				<h2 class="U"><i class="PUBLIC"></i><code class="x">closeOnEscape</code><code class="Q">(<code>boolean</code><code class="parameterName">close</code>)</code><i class="X"><code><a aria-label="laevatain.component.ARXPopup" href="api/laevatain.component.ARXPopup.html">ARXPopup</a></code></i></h2>
-				<table class="k">
-					<tr class="z">
+			<section class="HB" id="closeOnEscape(boolean)">
+				<h2 class="GB"><i class="PUBLIC"></i><code class="IB">closeOnEscape</code><code class="n">(<code>boolean</code><code class="parameterName">close</code>)</code><i class="Q"><code><a aria-label="laevatain.component.ARXPopup" href="api/laevatain.component.ARXPopup.html">ARXPopup</a></code></i></h2>
+				<table class="e">
+					<tr class="J">
 						<td><code>boolean</code><code class="parameterName">close</code></td>
 						<td></td>
 					</tr>
-					<tr class="b">
+					<tr class="j">
 						<td><code><a aria-label="laevatain.component.ARXPopup" href="api/laevatain.component.ARXPopup.html">ARXPopup</a></code></td>
 						<td></td>
 					</tr>
 				</table><span class="A"><p>Sets whether Escape dismisses the popup.</p></span></section>
-			<section class="CB" id="backgroundOpacity(float)">
-				<h2 class="U"><i class="PUBLIC"></i><code class="x">backgroundOpacity</code><code class="Q">(<code>float</code><code class="parameterName">opacity</code>)</code><i class="X"><code><a aria-label="laevatain.component.ARXPopup" href="api/laevatain.component.ARXPopup.html">ARXPopup</a></code></i></h2>
-				<table class="k">
-					<tr class="z">
+			<section class="HB" id="backgroundOpacity(float)">
+				<h2 class="GB"><i class="PUBLIC"></i><code class="IB">backgroundOpacity</code><code class="n">(<code>float</code><code class="parameterName">opacity</code>)</code><i class="Q"><code><a aria-label="laevatain.component.ARXPopup" href="api/laevatain.component.ARXPopup.html">ARXPopup</a></code></i></h2>
+				<table class="e">
+					<tr class="J">
 						<td><code>float</code><code class="parameterName">opacity</code></td>
 						<td></td>
 					</tr>
-					<tr class="b">
+					<tr class="j">
 						<td><code><a aria-label="laevatain.component.ARXPopup" href="api/laevatain.component.ARXPopup.html">ARXPopup</a></code></td>
 						<td></td>
 					</tr>
 				</table><span class="A"><p>Sets the panel&apos;s background opacity; 0 is fully transparent, 1 is opaque.</p></span></section>
-			<section class="CB" id="content()">
-				<h2 class="U"><i class="PUBLIC"></i><code class="x">content</code><code class="Q">()</code><i class="X"><code><a aria-label="javax.swing.JComponent 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/JComponent.html">JComponent</a></code></i></h2>
-				<table class="k">
-					<tr class="b">
+			<section class="HB" id="content()">
+				<h2 class="GB"><i class="PUBLIC"></i><code class="IB">content</code><code class="n">()</code><i class="Q"><code><a aria-label="javax.swing.JComponent 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/JComponent.html">JComponent</a></code></i></h2>
+				<table class="e">
+					<tr class="j">
 						<td><code><a aria-label="javax.swing.JComponent 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/JComponent.html">JComponent</a></code></td>
 						<td></td>
 					</tr>
 				</table><span class="A"><p>Returns the popup&apos;s content component, creating it if the popup has not been shown yet.</p></span></section>
 		</article>
-		<aside class="S">
-			<div class="r">
-				<h5 class="FB">Constructors</h5>
+		<aside class="x">
+			<div class="a">
+				<h5 class="W">Constructors</h5>
 				<ul>
-					<li class="f"><i class="PUBLIC"></i><code><a href="api/laevatain.component.ARXPopup.html#ARXPopup(java.awt.Component,java.util.function.Supplier)">ARXPopup</a></code><code class="Q">(<code><a aria-label="java.awt.Component 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Component.html">Component</a></code><code class="parameterName">owner</code>, <code><a aria-label="java.util.function.Supplier 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/function/Supplier.html">Supplier</a><code class="parameters"><code><a aria-label="javax.swing.JComponent 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/JComponent.html">JComponent</a></code></code></code><code class="parameterName">content</code>)</code></li>
+					<li class="R"><i class="PUBLIC"></i><code><a href="api/laevatain.component.ARXPopup.html#ARXPopup(java.awt.Component,java.util.function.Supplier)">ARXPopup</a></code><code class="n">(<code><a aria-label="java.awt.Component 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Component.html">Component</a></code><code class="parameterName">owner</code>, <code><a aria-label="java.util.function.Supplier 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/function/Supplier.html">Supplier</a><code class="parameters"><code><a aria-label="javax.swing.JComponent 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/JComponent.html">JComponent</a></code></code></code><code class="parameterName">content</code>)</code></li>
 				</ul>
-				<h5 class="FB">Methods</h5>
+				<h5 class="W">Methods</h5>
 				<ul>
-					<li class="f"><i class="PUBLIC"></i><code><a href="api/laevatain.component.ARXPopup.html#show()">show</a></code><code class="Q">()</code><i class="GB"><code>void</code></i></li>
-					<li class="f"><i class="PUBLIC"></i><code><a href="api/laevatain.component.ARXPopup.html#showAt(int,int)">showAt</a></code><code class="Q">(<code>int</code><code class="parameterName">x</code>, <code>int</code><code class="parameterName">y</code>)</code><i class="GB"><code>void</code></i></li>
-					<li class="f"><i class="PUBLIC"></i><code><a href="api/laevatain.component.ARXPopup.html#close()">close</a></code><code class="Q">()</code><i class="GB"><code>void</code></i></li>
-					<li class="f"><i class="PUBLIC"></i><code><a href="api/laevatain.component.ARXPopup.html#closeImmediately()">closeImmediately</a></code><code class="Q">()</code><i class="GB"><code>void</code></i></li>
-					<li class="f"><i class="PUBLIC"></i><code><a href="api/laevatain.component.ARXPopup.html#isShowing()">isShowing</a></code><code class="Q">()</code><i class="GB"><code>boolean</code></i></li>
-					<li class="f"><i class="PUBLIC"></i><code><a href="api/laevatain.component.ARXPopup.html#anchor(java.awt.Component)">anchor</a></code><code class="Q">(<code><a aria-label="java.awt.Component 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Component.html">Component</a></code><code class="parameterName">anchor</code>)</code><i class="GB"><code><a aria-label="laevatain.component.ARXPopup" href="api/laevatain.component.ARXPopup.html">ARXPopup</a></code></i></li>
-					<li class="f"><i class="PUBLIC"></i><code><a href="api/laevatain.component.ARXPopup.html#side(laevatain.component.ARXPopup.Side)">side</a></code><code class="Q">(<code><a aria-label="laevatain.component.ARXPopup.Side" href="api/laevatain.component.ARXPopup.Side.html">Side</a></code><code class="parameterName">side</code>)</code><i class="GB"><code><a aria-label="laevatain.component.ARXPopup" href="api/laevatain.component.ARXPopup.html">ARXPopup</a></code></i></li>
-					<li class="f"><i class="PUBLIC"></i><code><a href="api/laevatain.component.ARXPopup.html#anchor(java.awt.Component,laevatain.component.ARXPopup.Side)">anchor</a></code><code class="Q">(<code><a aria-label="java.awt.Component 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Component.html">Component</a></code><code class="parameterName">anchor</code>, <code><a aria-label="laevatain.component.ARXPopup.Side" href="api/laevatain.component.ARXPopup.Side.html">Side</a></code><code class="parameterName">side</code>)</code><i class="GB"><code><a aria-label="laevatain.component.ARXPopup" href="api/laevatain.component.ARXPopup.html">ARXPopup</a></code></i></li>
-					<li class="f"><i class="PUBLIC"></i><code><a href="api/laevatain.component.ARXPopup.html#gap(int)">gap</a></code><code class="Q">(<code>int</code><code class="parameterName">pixels</code>)</code><i class="GB"><code><a aria-label="laevatain.component.ARXPopup" href="api/laevatain.component.ARXPopup.html">ARXPopup</a></code></i></li>
-					<li class="f"><i class="PUBLIC"></i><code><a href="api/laevatain.component.ARXPopup.html#size(int,int)">size</a></code><code class="Q">(<code>int</code><code class="parameterName">width</code>, <code>int</code><code class="parameterName">height</code>)</code><i class="GB"><code><a aria-label="laevatain.component.ARXPopup" href="api/laevatain.component.ARXPopup.html">ARXPopup</a></code></i></li>
-					<li class="f"><i class="PUBLIC"></i><code><a href="api/laevatain.component.ARXPopup.html#duration(int)">duration</a></code><code class="Q">(<code>int</code><code class="parameterName">milliseconds</code>)</code><i class="GB"><code><a aria-label="laevatain.component.ARXPopup" href="api/laevatain.component.ARXPopup.html">ARXPopup</a></code></i></li>
-					<li class="f"><i class="PUBLIC"></i><code><a href="api/laevatain.component.ARXPopup.html#duration(int,int)">duration</a></code><code class="Q">(<code>int</code><code class="parameterName">enter</code>, <code>int</code><code class="parameterName">exit</code>)</code><i class="GB"><code><a aria-label="laevatain.component.ARXPopup" href="api/laevatain.component.ARXPopup.html">ARXPopup</a></code></i></li>
-					<li class="f"><i class="PUBLIC"></i><code><a href="api/laevatain.component.ARXPopup.html#easing(laevatain.component.ARXLayer.Easing)">easing</a></code><code class="Q">(<code><a aria-label="laevatain.component.ARXLayer.Easing" href="api/laevatain.component.ARXLayer.Easing.html">Easing</a></code><code class="parameterName">easing</code>)</code><i class="GB"><code><a aria-label="laevatain.component.ARXPopup" href="api/laevatain.component.ARXPopup.html">ARXPopup</a></code></i></li>
-					<li class="f"><i class="PUBLIC"></i><code><a href="api/laevatain.component.ARXPopup.html#easing(laevatain.component.ARXLayer.Easing,laevatain.component.ARXLayer.Easing)">easing</a></code><code class="Q">(<code><a aria-label="laevatain.component.ARXLayer.Easing" href="api/laevatain.component.ARXLayer.Easing.html">Easing</a></code><code class="parameterName">enter</code>, <code><a aria-label="laevatain.component.ARXLayer.Easing" href="api/laevatain.component.ARXLayer.Easing.html">Easing</a></code><code class="parameterName">exit</code>)</code><i class="GB"><code><a aria-label="laevatain.component.ARXPopup" href="api/laevatain.component.ARXPopup.html">ARXPopup</a></code></i></li>
-					<li class="f"><i class="PUBLIC"></i><code><a href="api/laevatain.component.ARXPopup.html#easing(float,float,float,float)">easing</a></code><code class="Q">(<code>float</code><code class="parameterName">x1</code>, <code>float</code><code class="parameterName">y1</code>, <code>float</code><code class="parameterName">x2</code>, <code>float</code><code class="parameterName">y2</code>)</code><i class="GB"><code><a aria-label="laevatain.component.ARXPopup" href="api/laevatain.component.ARXPopup.html">ARXPopup</a></code></i></li>
-					<li class="f"><i class="PUBLIC"></i><code><a href="api/laevatain.component.ARXPopup.html#animation(laevatain.component.ARXPopup.Animation)">animation</a></code><code class="Q">(<code><a aria-label="laevatain.component.ARXPopup.Animation" href="api/laevatain.component.ARXPopup.Animation.html">Animation</a></code><code class="parameterName">animation</code>)</code><i class="GB"><code><a aria-label="laevatain.component.ARXPopup" href="api/laevatain.component.ARXPopup.html">ARXPopup</a></code></i></li>
-					<li class="f"><i class="PUBLIC"></i><code><a href="api/laevatain.component.ARXPopup.html#animateDistance(int,int)">animateDistance</a></code><code class="Q">(<code>int</code><code class="parameterName">x</code>, <code>int</code><code class="parameterName">y</code>)</code><i class="GB"><code><a aria-label="laevatain.component.ARXPopup" href="api/laevatain.component.ARXPopup.html">ARXPopup</a></code></i></li>
-					<li class="f"><i class="PUBLIC"></i><code><a href="api/laevatain.component.ARXPopup.html#animateDistance(int)">animateDistance</a></code><code class="Q">(<code>int</code><code class="parameterName">pixels</code>)</code><i class="GB"><code><a aria-label="laevatain.component.ARXPopup" href="api/laevatain.component.ARXPopup.html">ARXPopup</a></code></i></li>
-					<li class="f"><i class="PUBLIC"></i><code><a href="api/laevatain.component.ARXPopup.html#border(int,laevatain.component.ARXPopup.Shadow)">border</a></code><code class="Q">(<code>int</code><code class="parameterName">round</code>, <code><a aria-label="laevatain.component.ARXPopup.Shadow" href="api/laevatain.component.ARXPopup.Shadow.html">Shadow</a></code><code class="parameterName">shadow</code>)</code><i class="GB"><code><a aria-label="laevatain.component.ARXPopup" href="api/laevatain.component.ARXPopup.html">ARXPopup</a></code></i></li>
-					<li class="f"><i class="PUBLIC"></i><code><a href="api/laevatain.component.ARXPopup.html#scale(float)">scale</a></code><code class="Q">(<code>float</code><code class="parameterName">scale</code>)</code><i class="GB"><code><a aria-label="laevatain.component.ARXPopup" href="api/laevatain.component.ARXPopup.html">ARXPopup</a></code></i></li>
-					<li class="f"><i class="PUBLIC"></i><code><a href="api/laevatain.component.ARXPopup.html#outline(java.awt.Color)">outline</a></code><code class="Q">(<code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="GB"><code><a aria-label="laevatain.component.ARXPopup" href="api/laevatain.component.ARXPopup.html">ARXPopup</a></code></i></li>
-					<li class="f"><i class="PUBLIC"></i><code><a href="api/laevatain.component.ARXPopup.html#background(java.awt.Color)">background</a></code><code class="Q">(<code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="GB"><code><a aria-label="laevatain.component.ARXPopup" href="api/laevatain.component.ARXPopup.html">ARXPopup</a></code></i></li>
-					<li class="f"><i class="PUBLIC"></i><code><a href="api/laevatain.component.ARXPopup.html#dismissOnOutsideClick(boolean)">dismissOnOutsideClick</a></code><code class="Q">(<code>boolean</code><code class="parameterName">dismiss</code>)</code><i class="GB"><code><a aria-label="laevatain.component.ARXPopup" href="api/laevatain.component.ARXPopup.html">ARXPopup</a></code></i></li>
-					<li class="f"><i class="PUBLIC"></i><code><a href="api/laevatain.component.ARXPopup.html#closeOnEscape(boolean)">closeOnEscape</a></code><code class="Q">(<code>boolean</code><code class="parameterName">close</code>)</code><i class="GB"><code><a aria-label="laevatain.component.ARXPopup" href="api/laevatain.component.ARXPopup.html">ARXPopup</a></code></i></li>
-					<li class="f"><i class="PUBLIC"></i><code><a href="api/laevatain.component.ARXPopup.html#backgroundOpacity(float)">backgroundOpacity</a></code><code class="Q">(<code>float</code><code class="parameterName">opacity</code>)</code><i class="GB"><code><a aria-label="laevatain.component.ARXPopup" href="api/laevatain.component.ARXPopup.html">ARXPopup</a></code></i></li>
-					<li class="f"><i class="PUBLIC"></i><code><a href="api/laevatain.component.ARXPopup.html#content()">content</a></code><code class="Q">()</code><i class="GB"><code><a aria-label="javax.swing.JComponent 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/JComponent.html">JComponent</a></code></i></li>
+					<li class="R"><i class="PUBLIC"></i><code><a href="api/laevatain.component.ARXPopup.html#show()">show</a></code><code class="n">()</code><i class="u"><code>void</code></i></li>
+					<li class="R"><i class="PUBLIC"></i><code><a href="api/laevatain.component.ARXPopup.html#showAt(int,int)">showAt</a></code><code class="n">(<code>int</code><code class="parameterName">x</code>, <code>int</code><code class="parameterName">y</code>)</code><i class="u"><code>void</code></i></li>
+					<li class="R"><i class="PUBLIC"></i><code><a href="api/laevatain.component.ARXPopup.html#close()">close</a></code><code class="n">()</code><i class="u"><code>void</code></i></li>
+					<li class="R"><i class="PUBLIC"></i><code><a href="api/laevatain.component.ARXPopup.html#closeImmediately()">closeImmediately</a></code><code class="n">()</code><i class="u"><code>void</code></i></li>
+					<li class="R"><i class="PUBLIC"></i><code><a href="api/laevatain.component.ARXPopup.html#isShowing()">isShowing</a></code><code class="n">()</code><i class="u"><code>boolean</code></i></li>
+					<li class="R"><i class="PUBLIC"></i><code><a href="api/laevatain.component.ARXPopup.html#anchor(java.awt.Component)">anchor</a></code><code class="n">(<code><a aria-label="java.awt.Component 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Component.html">Component</a></code><code class="parameterName">anchor</code>)</code><i class="u"><code><a aria-label="laevatain.component.ARXPopup" href="api/laevatain.component.ARXPopup.html">ARXPopup</a></code></i></li>
+					<li class="R"><i class="PUBLIC"></i><code><a href="api/laevatain.component.ARXPopup.html#side(laevatain.component.ARXPopup.Side)">side</a></code><code class="n">(<code><a aria-label="laevatain.component.ARXPopup.Side" href="api/laevatain.component.ARXPopup.Side.html">Side</a></code><code class="parameterName">side</code>)</code><i class="u"><code><a aria-label="laevatain.component.ARXPopup" href="api/laevatain.component.ARXPopup.html">ARXPopup</a></code></i></li>
+					<li class="R"><i class="PUBLIC"></i><code><a href="api/laevatain.component.ARXPopup.html#anchor(java.awt.Component,laevatain.component.ARXPopup.Side)">anchor</a></code><code class="n">(<code><a aria-label="java.awt.Component 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Component.html">Component</a></code><code class="parameterName">anchor</code>, <code><a aria-label="laevatain.component.ARXPopup.Side" href="api/laevatain.component.ARXPopup.Side.html">Side</a></code><code class="parameterName">side</code>)</code><i class="u"><code><a aria-label="laevatain.component.ARXPopup" href="api/laevatain.component.ARXPopup.html">ARXPopup</a></code></i></li>
+					<li class="R"><i class="PUBLIC"></i><code><a href="api/laevatain.component.ARXPopup.html#gap(int)">gap</a></code><code class="n">(<code>int</code><code class="parameterName">pixels</code>)</code><i class="u"><code><a aria-label="laevatain.component.ARXPopup" href="api/laevatain.component.ARXPopup.html">ARXPopup</a></code></i></li>
+					<li class="R"><i class="PUBLIC"></i><code><a href="api/laevatain.component.ARXPopup.html#size(int,int)">size</a></code><code class="n">(<code>int</code><code class="parameterName">width</code>, <code>int</code><code class="parameterName">height</code>)</code><i class="u"><code><a aria-label="laevatain.component.ARXPopup" href="api/laevatain.component.ARXPopup.html">ARXPopup</a></code></i></li>
+					<li class="R"><i class="PUBLIC"></i><code><a href="api/laevatain.component.ARXPopup.html#duration(int)">duration</a></code><code class="n">(<code>int</code><code class="parameterName">milliseconds</code>)</code><i class="u"><code><a aria-label="laevatain.component.ARXPopup" href="api/laevatain.component.ARXPopup.html">ARXPopup</a></code></i></li>
+					<li class="R"><i class="PUBLIC"></i><code><a href="api/laevatain.component.ARXPopup.html#duration(int,int)">duration</a></code><code class="n">(<code>int</code><code class="parameterName">enter</code>, <code>int</code><code class="parameterName">exit</code>)</code><i class="u"><code><a aria-label="laevatain.component.ARXPopup" href="api/laevatain.component.ARXPopup.html">ARXPopup</a></code></i></li>
+					<li class="R"><i class="PUBLIC"></i><code><a href="api/laevatain.component.ARXPopup.html#easing(laevatain.component.ARXLayer.Easing)">easing</a></code><code class="n">(<code><a aria-label="laevatain.component.ARXLayer.Easing" href="api/laevatain.component.ARXLayer.Easing.html">Easing</a></code><code class="parameterName">easing</code>)</code><i class="u"><code><a aria-label="laevatain.component.ARXPopup" href="api/laevatain.component.ARXPopup.html">ARXPopup</a></code></i></li>
+					<li class="R"><i class="PUBLIC"></i><code><a href="api/laevatain.component.ARXPopup.html#easing(laevatain.component.ARXLayer.Easing,laevatain.component.ARXLayer.Easing)">easing</a></code><code class="n">(<code><a aria-label="laevatain.component.ARXLayer.Easing" href="api/laevatain.component.ARXLayer.Easing.html">Easing</a></code><code class="parameterName">enter</code>, <code><a aria-label="laevatain.component.ARXLayer.Easing" href="api/laevatain.component.ARXLayer.Easing.html">Easing</a></code><code class="parameterName">exit</code>)</code><i class="u"><code><a aria-label="laevatain.component.ARXPopup" href="api/laevatain.component.ARXPopup.html">ARXPopup</a></code></i></li>
+					<li class="R"><i class="PUBLIC"></i><code><a href="api/laevatain.component.ARXPopup.html#easing(float,float,float,float)">easing</a></code><code class="n">(<code>float</code><code class="parameterName">x1</code>, <code>float</code><code class="parameterName">y1</code>, <code>float</code><code class="parameterName">x2</code>, <code>float</code><code class="parameterName">y2</code>)</code><i class="u"><code><a aria-label="laevatain.component.ARXPopup" href="api/laevatain.component.ARXPopup.html">ARXPopup</a></code></i></li>
+					<li class="R"><i class="PUBLIC"></i><code><a href="api/laevatain.component.ARXPopup.html#animation(laevatain.component.ARXPopup.Animation)">animation</a></code><code class="n">(<code><a aria-label="laevatain.component.ARXPopup.Animation" href="api/laevatain.component.ARXPopup.Animation.html">Animation</a></code><code class="parameterName">animation</code>)</code><i class="u"><code><a aria-label="laevatain.component.ARXPopup" href="api/laevatain.component.ARXPopup.html">ARXPopup</a></code></i></li>
+					<li class="R"><i class="PUBLIC"></i><code><a href="api/laevatain.component.ARXPopup.html#animateDistance(int,int)">animateDistance</a></code><code class="n">(<code>int</code><code class="parameterName">x</code>, <code>int</code><code class="parameterName">y</code>)</code><i class="u"><code><a aria-label="laevatain.component.ARXPopup" href="api/laevatain.component.ARXPopup.html">ARXPopup</a></code></i></li>
+					<li class="R"><i class="PUBLIC"></i><code><a href="api/laevatain.component.ARXPopup.html#animateDistance(int)">animateDistance</a></code><code class="n">(<code>int</code><code class="parameterName">pixels</code>)</code><i class="u"><code><a aria-label="laevatain.component.ARXPopup" href="api/laevatain.component.ARXPopup.html">ARXPopup</a></code></i></li>
+					<li class="R"><i class="PUBLIC"></i><code><a href="api/laevatain.component.ARXPopup.html#border(int,laevatain.component.ARXPopup.Shadow)">border</a></code><code class="n">(<code>int</code><code class="parameterName">round</code>, <code><a aria-label="laevatain.component.ARXPopup.Shadow" href="api/laevatain.component.ARXPopup.Shadow.html">Shadow</a></code><code class="parameterName">shadow</code>)</code><i class="u"><code><a aria-label="laevatain.component.ARXPopup" href="api/laevatain.component.ARXPopup.html">ARXPopup</a></code></i></li>
+					<li class="R"><i class="PUBLIC"></i><code><a href="api/laevatain.component.ARXPopup.html#scale(float)">scale</a></code><code class="n">(<code>float</code><code class="parameterName">scale</code>)</code><i class="u"><code><a aria-label="laevatain.component.ARXPopup" href="api/laevatain.component.ARXPopup.html">ARXPopup</a></code></i></li>
+					<li class="R"><i class="PUBLIC"></i><code><a href="api/laevatain.component.ARXPopup.html#outline(java.awt.Color)">outline</a></code><code class="n">(<code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="u"><code><a aria-label="laevatain.component.ARXPopup" href="api/laevatain.component.ARXPopup.html">ARXPopup</a></code></i></li>
+					<li class="R"><i class="PUBLIC"></i><code><a href="api/laevatain.component.ARXPopup.html#background(java.awt.Color)">background</a></code><code class="n">(<code><a aria-label="java.awt.Color 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/Color.html">Color</a></code><code class="parameterName">color</code>)</code><i class="u"><code><a aria-label="laevatain.component.ARXPopup" href="api/laevatain.component.ARXPopup.html">ARXPopup</a></code></i></li>
+					<li class="R"><i class="PUBLIC"></i><code><a href="api/laevatain.component.ARXPopup.html#dismissOnOutsideClick(boolean)">dismissOnOutsideClick</a></code><code class="n">(<code>boolean</code><code class="parameterName">dismiss</code>)</code><i class="u"><code><a aria-label="laevatain.component.ARXPopup" href="api/laevatain.component.ARXPopup.html">ARXPopup</a></code></i></li>
+					<li class="R"><i class="PUBLIC"></i><code><a href="api/laevatain.component.ARXPopup.html#closeOnEscape(boolean)">closeOnEscape</a></code><code class="n">(<code>boolean</code><code class="parameterName">close</code>)</code><i class="u"><code><a aria-label="laevatain.component.ARXPopup" href="api/laevatain.component.ARXPopup.html">ARXPopup</a></code></i></li>
+					<li class="R"><i class="PUBLIC"></i><code><a href="api/laevatain.component.ARXPopup.html#backgroundOpacity(float)">backgroundOpacity</a></code><code class="n">(<code>float</code><code class="parameterName">opacity</code>)</code><i class="u"><code><a aria-label="laevatain.component.ARXPopup" href="api/laevatain.component.ARXPopup.html">ARXPopup</a></code></i></li>
+					<li class="R"><i class="PUBLIC"></i><code><a href="api/laevatain.component.ARXPopup.html#content()">content</a></code><code class="n">()</code><i class="u"><code><a aria-label="javax.swing.JComponent 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/JComponent.html">JComponent</a></code></i></li>
 				</ul>
 			</div>
 		</aside>
-		<footer class="e">
+		<footer class="k">
 			<p>Powered by <a href="https://github.com/teletha/evergarden" target="_">Evergarden</a></p>
 		</footer>
 	</body>
