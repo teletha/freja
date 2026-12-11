@@ -190,8 +190,8 @@ public final class TasksPanel extends JPanel {
         TaskRow(Task<?> owner, boolean container) {
             this.task = owner;
             this.group = container;
-            setLayout(new MigLayout(group ? "insets 7 10, gap 2 8, wrap 2, [16px][grow,fill]"
-                    : "insets 4 6, gap 1 8, wrap 2, [14px][grow,fill]"));
+            setLayout(new MigLayout(group ? "insets 7 10, gap 2 8, wrap 2" : "insets 4 6, gap 1 8, wrap 2",
+                    group ? "[16px][grow,fill]" : "[14px][grow,fill]"));
             setOpaque(false);
             this.bar = bar(group);
             this.cancel = new ARXButton((String) null, Icons.foreground("mdi:close", group ? 14 : 12),
