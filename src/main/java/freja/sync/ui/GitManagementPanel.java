@@ -70,8 +70,6 @@ public final class GitManagementPanel extends JPanel {
 
     private final JPanel historyPane = historyPane();
 
-    private final ARXLabel root = new ARXLabel().font(Theme.font(Font.PLAIN, 12)).color(Theme.MUTED);
-
     private final ARXLabel activity = new ARXLabel().font(Theme.font(Font.PLAIN, 12)).color(Theme.MUTED);
 
     private final ARXButton sync = new ARXButton(I.translate("Sync all"), null,
@@ -135,23 +133,17 @@ public final class GitManagementPanel extends JPanel {
     }
 
     private JPanel toolbar() {
-        ARXLabel title = new ARXLabel(I.translate("Git management")).font(Theme.font(Font.BOLD, 23)).color(Theme.TEXT);
-        root.setIcon(Icons.folder(14, Theme.MUTED));
-        root.setIconTextGap(6);
-        root.putClientProperty("html.disable", Boolean.TRUE);
         activity.putClientProperty("html.disable", Boolean.TRUE);
-        ARXButton reload = new ARXButton((String) null, Icons.refresh(), ARXButton.Variant.SECONDARY, this::refresh)
-                .focusable(true);
+        ARXButton reload = new ARXButton((String) null, Icons.foreground("mdi:refresh", 14),
+                ARXButton.Variant.SECONDARY, this::refresh).focusable(true);
         reload.setToolTipText(I.translate("Reload"));
         reload.getAccessibleContext().setAccessibleName(I.translate("Reload").get());
         sync.setToolTipText(I.translate("Run a synchronization immediately."));
 
-        JPanel toolbar = new ARXPanel(new MigLayout("insets 0, gap 6 4, wrap 3, fillx", "[grow,fill][][]")).opaque(false);
-        toolbar.add(title, "wmin 0");
+        JPanel toolbar = new ARXPanel(new MigLayout("insets 0, gap 6 4, fillx", "[][][grow,fill]")).opaque(false);
         toolbar.add(reload);
         toolbar.add(sync);
-        toolbar.add(root, "wmin 0");
-        toolbar.add(activity, "span 2, alignx right, wmin 0, wmax 420");
+        toolbar.add(activity, "alignx right, wmin 0, wmax 420");
         return toolbar;
     }
 
@@ -194,7 +186,6 @@ public final class GitManagementPanel extends JPanel {
         initialRefresh.stop();
         String directory = configuredDirectory();
         requestedDirectory = directory;
-        showDirectory(directory);
         updateToolbar();
         repositories.refresh(directory);
         refreshHistory();
@@ -206,14 +197,8 @@ public final class GitManagementPanel extends JPanel {
     }
 
     private void showInitialState(String directory) {
-        showDirectory(directory);
         repositories.showInitialState(!directory.isEmpty());
         updateToolbar();
-    }
-
-    private void showDirectory(String directory) {
-        root.setText(directory.isEmpty() ? I.translate("No repository folder selected.").get() : directory);
-        root.setToolTipText(directory.isEmpty() ? null : directory);
     }
 
     private void syncAll() {
