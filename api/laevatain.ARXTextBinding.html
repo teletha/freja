@@ -19,10 +19,10 @@
 		<link href="https://cdn.jsdelivr.net/npm/ress@4.0.0/dist/ress.min.css" rel="stylesheet"/>
 		<link href="main.css" rel="stylesheet"/>
 	</head>
-	<body class="L">
-		<header class="M" date="2026-12-11">
-			<h1 class="t"><a href="index.html"><code>Freja</code></a></h1>
-			<nav class="U"><a href="api/main.html" id="API"><svg class="package">
+	<body class="o">
+		<header class="b" date="2026-12-11">
+			<h1 class="c"><a href="index.html"><code>Freja</code></a></h1>
+			<nav class="Z"><a href="api/main.html" id="API"><svg class="package">
 						<use href="main.svg#package"/>
 					</svg>
 				</a><a href="doc/changelog.html" id="Activity"><svg class="activity">
@@ -42,99 +42,99 @@
 					</svg>
 				</a></div>
 		</header>
-		<nav class="P"></nav>
-		<article class="N" id="Article">
-			<section class="V"><code class="LB">laevatain</code>
-				<h2 class="Class m"><code class="W">ARXTextBinding</code></h2>
-				<div class="BB"></div><span class="A"><p>Keeps one live text subscription for a component. Rebinding disposes the previous observer, so a
+		<nav class="r"></nav>
+		<article class="p" id="Article">
+			<section class="FB"><code class="X">laevatain</code>
+				<h2 class="Class R"><code class="f">ARXTextBinding</code></h2>
+				<div class="S"></div><span class="A"><p>Keeps one live text subscription for a component. Rebinding disposes the previous observer, so a
 component can switch sources - for example when its language changes - without leaking or being
 written by two translations at once.</p></span></section>
-			<section class="V" id="ARXTextBinding()">
-				<h2 class="f"><i class="PUBLIC"></i><code class="W">ARXTextBinding</code><code class="KB">()</code></h2>
+			<section class="FB" id="ARXTextBinding()">
+				<h2 class="JB"><i class="PUBLIC"></i><code class="f">ARXTextBinding</code><code class="y">()</code></h2>
 			</section>
-			<section class="V" id="bind(kiss.Variable,java.util.function.Consumer)">
-				<h2 class="f"><i class="PUBLIC"></i><code class="W">bind</code><code class="KB">(<code>kiss.Variable<code class="parameters"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></code></code><code class="parameterName">value</code>, <code><a aria-label="java.util.function.Consumer 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/function/Consumer.html">Consumer</a><code class="parameters"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></code></code><code class="parameterName">setter</code>)</code><i class="K"><code>void</code></i></h2>
-				<table class="JB">
-					<tr class="w">
+			<section class="FB" id="bind(kiss.Variable,java.util.function.Consumer)">
+				<h2 class="JB"><i class="PUBLIC"></i><code class="f">bind</code><code class="y">(<code>kiss.Variable<code class="parameters"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></code></code><code class="parameterName">value</code>, <code><a aria-label="java.util.function.Consumer 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/function/Consumer.html">Consumer</a><code class="parameters"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></code></code><code class="parameterName">setter</code>)</code><i class="u"><code>void</code></i></h2>
+				<table class="DB">
+					<tr class="z">
 						<td><code>kiss.Variable<code class="parameters"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></code></code><code class="parameterName">value</code></td>
 						<td></td>
 					</tr>
-					<tr class="w">
+					<tr class="z">
 						<td><code><a aria-label="java.util.function.Consumer 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/function/Consumer.html">Consumer</a><code class="parameters"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></code></code><code class="parameterName">setter</code></td>
 						<td></td>
 					</tr>
 				</table><span class="A"><p>Points the setter at <code>value</code> now and on every later change.</p></span></section>
-			<section class="V" id="onEDT(kiss.Variable,java.util.function.Consumer)">
-				<h2 class="f"><i class="STATIC PUBLIC"></i><code class="W">onEDT</code><code class="KB">(<code>kiss.Variable<code class="parameters"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></code></code><code class="parameterName">value</code>, <code><a aria-label="java.util.function.Consumer 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/function/Consumer.html">Consumer</a><code class="parameters"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></code></code><code class="parameterName">setter</code>)</code><i class="K"><code>kiss.Disposable</code></i></h2>
-				<table class="JB">
-					<tr class="w">
+			<section class="FB" id="onEDT(kiss.Variable,java.util.function.Consumer)">
+				<h2 class="JB"><i class="STATIC PUBLIC"></i><code class="f">onEDT</code><code class="y">(<code>kiss.Variable<code class="parameters"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></code></code><code class="parameterName">value</code>, <code><a aria-label="java.util.function.Consumer 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/function/Consumer.html">Consumer</a><code class="parameters"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></code></code><code class="parameterName">setter</code>)</code><i class="u"><code>kiss.Disposable</code></i></h2>
+				<table class="DB">
+					<tr class="z">
 						<td><code>kiss.Variable<code class="parameters"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></code></code><code class="parameterName">value</code></td>
 						<td></td>
 					</tr>
-					<tr class="w">
+					<tr class="z">
 						<td><code><a aria-label="java.util.function.Consumer 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/function/Consumer.html">Consumer</a><code class="parameters"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></code></code><code class="parameterName">setter</code></td>
 						<td></td>
 					</tr>
-					<tr class="FB">
+					<tr class="i">
 						<td><code>kiss.Disposable</code></td>
 						<td></td>
 					</tr>
 				</table><span class="A"><p>Subscribes a Swing setter to a live text variable. Translations can resolve on a background
 thread, so a change which arrives away from the EDT is handed over before the component is
 touched. A change which already arrives on the EDT is applied immediately.</p></span></section>
-			<section class="V" id="onChange(kiss.Variable,java.util.function.Consumer)">
-				<h2 class="f"><i class="STATIC PUBLIC"></i><code class="W">onChange</code><code class="KB">(<code>kiss.Variable<code class="parameters"><code>V</code></code></code><code class="parameterName">value</code>, <code><a aria-label="java.util.function.Consumer 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/function/Consumer.html">Consumer</a><code class="parameters"><code>V</code></code></code><code class="parameterName">setter</code>)</code><i class="K"><code>kiss.Disposable</code></i></h2>
-				<table class="JB">
-					<tr class="S">
+			<section class="FB" id="onChange(kiss.Variable,java.util.function.Consumer)">
+				<h2 class="JB"><i class="STATIC PUBLIC"></i><code class="f">onChange</code><code class="y">(<code>kiss.Variable<code class="parameters"><code>V</code></code></code><code class="parameterName">value</code>, <code><a aria-label="java.util.function.Consumer 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/function/Consumer.html">Consumer</a><code class="parameters"><code>V</code></code></code><code class="parameterName">setter</code>)</code><i class="u"><code>kiss.Disposable</code></i></h2>
+				<table class="DB">
+					<tr class="GB">
 						<td><code>V</code></td>
 						<td></td>
 					</tr>
-					<tr class="w">
+					<tr class="z">
 						<td><code>kiss.Variable<code class="parameters"><code>V</code></code></code><code class="parameterName">value</code></td>
 						<td></td>
 					</tr>
-					<tr class="w">
+					<tr class="z">
 						<td><code><a aria-label="java.util.function.Consumer 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/function/Consumer.html">Consumer</a><code class="parameters"><code>V</code></code></code><code class="parameterName">setter</code></td>
 						<td></td>
 					</tr>
-					<tr class="FB">
+					<tr class="i">
 						<td><code>kiss.Disposable</code></td>
 						<td></td>
 					</tr>
 				</table><span class="A"><p>Subscribes any Swing setter to a live variable, applying the current value at once and handing
 later changes arriving off the EDT over to it.</p></span></section>
-			<section class="V" id="get(kiss.Variable)">
-				<h2 class="f"><i class="STATIC PUBLIC"></i><code class="W">get</code><code class="KB">(<code>kiss.Variable<code class="parameters"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></code></code><code class="parameterName">value</code>)</code><i class="K"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></h2>
-				<table class="JB">
-					<tr class="w">
+			<section class="FB" id="get(kiss.Variable)">
+				<h2 class="JB"><i class="STATIC PUBLIC"></i><code class="f">get</code><code class="y">(<code>kiss.Variable<code class="parameters"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></code></code><code class="parameterName">value</code>)</code><i class="u"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></h2>
+				<table class="DB">
+					<tr class="z">
 						<td><code>kiss.Variable<code class="parameters"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></code></code><code class="parameterName">value</code></td>
 						<td></td>
 					</tr>
-					<tr class="FB">
+					<tr class="i">
 						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></td>
 						<td></td>
 					</tr>
 				</table><span class="A"><p>The current wording, or null while nothing is bound.</p></span></section>
 		</article>
-		<aside class="Q">
-			<div class="r">
-				<h5 class="X">Constructors</h5>
+		<aside class="s">
+			<div class="j">
+				<h5 class="N">Constructors</h5>
 				<ul>
-					<li class="T"><i class="PUBLIC"></i><code><a href="api/laevatain.ARXTextBinding.html#ARXTextBinding()">ARXTextBinding</a></code><code class="KB">()</code></li>
+					<li class="T"><i class="PUBLIC"></i><code><a href="api/laevatain.ARXTextBinding.html#ARXTextBinding()">ARXTextBinding</a></code><code class="y">()</code></li>
 				</ul>
-				<h5 class="X">Static Methods</h5>
+				<h5 class="N">Static Methods</h5>
 				<ul>
-					<li class="T"><i class="STATIC PUBLIC"></i><code><a href="api/laevatain.ARXTextBinding.html#onEDT(kiss.Variable,java.util.function.Consumer)">onEDT</a></code><code class="KB">(<code>kiss.Variable<code class="parameters"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></code></code><code class="parameterName">value</code>, <code><a aria-label="java.util.function.Consumer 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/function/Consumer.html">Consumer</a><code class="parameters"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></code></code><code class="parameterName">setter</code>)</code><i class="Z"><code>kiss.Disposable</code></i></li>
-					<li class="T"><i class="STATIC PUBLIC"></i><code><a href="api/laevatain.ARXTextBinding.html#onChange(kiss.Variable,java.util.function.Consumer)">onChange</a></code><code class="KB">(<code>kiss.Variable<code class="parameters"><code>V</code></code></code><code class="parameterName">value</code>, <code><a aria-label="java.util.function.Consumer 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/function/Consumer.html">Consumer</a><code class="parameters"><code>V</code></code></code><code class="parameterName">setter</code>)</code><i class="Z"><code>kiss.Disposable</code></i></li>
-					<li class="T"><i class="STATIC PUBLIC"></i><code><a href="api/laevatain.ARXTextBinding.html#get(kiss.Variable)">get</a></code><code class="KB">(<code>kiss.Variable<code class="parameters"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></code></code><code class="parameterName">value</code>)</code><i class="Z"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></li>
+					<li class="T"><i class="STATIC PUBLIC"></i><code><a href="api/laevatain.ARXTextBinding.html#onEDT(kiss.Variable,java.util.function.Consumer)">onEDT</a></code><code class="y">(<code>kiss.Variable<code class="parameters"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></code></code><code class="parameterName">value</code>, <code><a aria-label="java.util.function.Consumer 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/function/Consumer.html">Consumer</a><code class="parameters"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></code></code><code class="parameterName">setter</code>)</code><i class="J"><code>kiss.Disposable</code></i></li>
+					<li class="T"><i class="STATIC PUBLIC"></i><code><a href="api/laevatain.ARXTextBinding.html#onChange(kiss.Variable,java.util.function.Consumer)">onChange</a></code><code class="y">(<code>kiss.Variable<code class="parameters"><code>V</code></code></code><code class="parameterName">value</code>, <code><a aria-label="java.util.function.Consumer 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/function/Consumer.html">Consumer</a><code class="parameters"><code>V</code></code></code><code class="parameterName">setter</code>)</code><i class="J"><code>kiss.Disposable</code></i></li>
+					<li class="T"><i class="STATIC PUBLIC"></i><code><a href="api/laevatain.ARXTextBinding.html#get(kiss.Variable)">get</a></code><code class="y">(<code>kiss.Variable<code class="parameters"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></code></code><code class="parameterName">value</code>)</code><i class="J"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></li>
 				</ul>
-				<h5 class="X">Methods</h5>
+				<h5 class="N">Methods</h5>
 				<ul>
-					<li class="T"><i class="PUBLIC"></i><code><a href="api/laevatain.ARXTextBinding.html#bind(kiss.Variable,java.util.function.Consumer)">bind</a></code><code class="KB">(<code>kiss.Variable<code class="parameters"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></code></code><code class="parameterName">value</code>, <code><a aria-label="java.util.function.Consumer 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/function/Consumer.html">Consumer</a><code class="parameters"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></code></code><code class="parameterName">setter</code>)</code><i class="Z"><code>void</code></i></li>
+					<li class="T"><i class="PUBLIC"></i><code><a href="api/laevatain.ARXTextBinding.html#bind(kiss.Variable,java.util.function.Consumer)">bind</a></code><code class="y">(<code>kiss.Variable<code class="parameters"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></code></code><code class="parameterName">value</code>, <code><a aria-label="java.util.function.Consumer 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/function/Consumer.html">Consumer</a><code class="parameters"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></code></code><code class="parameterName">setter</code>)</code><i class="J"><code>void</code></i></li>
 				</ul>
 			</div>
 		</aside>
-		<footer class="O">
+		<footer class="q">
 			<p>Powered by <a href="https://github.com/teletha/evergarden" target="_">Evergarden</a></p>
 		</footer>
 	</body>
