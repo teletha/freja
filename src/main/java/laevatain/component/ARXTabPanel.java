@@ -64,9 +64,6 @@ public class ARXTabPanel extends JTabbedPane {
     public ARXTabPanel() {
         Color themed = UIManager.getColor("TabbedPane.underlineColor");
         underline = themed == null ? Theme.ACCENT : new Color(themed.getRGB(), true);
-        // FlatLaf draws a static underline for tabType 0. "card" maps to a type which paints no
-        // underline, leaving only the animated indicator below.
-        putClientProperty("JTabbedPane.tabType", "card");
         setTabPlacement(JTabbedPane.TOP);
 
         addChangeListener((ChangeListener) this::selectionChanged);
@@ -118,8 +115,13 @@ public class ARXTabPanel extends JTabbedPane {
             snapToSelectedTab();
         }
         Rectangle bounds = getBoundsAt(getSelectedIndex());
-        int y = bounds == null ? getHeight() - UNDERLINE_HEIGHT : bounds.y + bounds.height - UNDERLINE_HEIGHT;
+        int bottom = bounds == null ? getHeight() : bounds.y + bounds.height;
+        int y = bottom - UNDERLINE_HEIGHT;
         Graphics g = graphics.create();
+        // Cover FlatLaf's static selected-tab underline without changing the tab type (which would
+        // also draw card borders around the header).
+        g.setColor(getBackground());
+        g.fillRect(0, y - 3, getWidth(), UNDERLINE_HEIGHT + 5);
         g.setColor(underline);
         g.fillRoundRect((int) x, y, (int) width, UNDERLINE_HEIGHT, UNDERLINE_HEIGHT, UNDERLINE_HEIGHT);
         g.dispose();
