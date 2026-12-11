@@ -19,10 +19,10 @@
 		<link href="https://cdn.jsdelivr.net/npm/ress@4.0.0/dist/ress.min.css" rel="stylesheet"/>
 		<link href="main.css" rel="stylesheet"/>
 	</head>
-	<body class="p">
-		<header class="V" date="2026-12-11">
-			<h1 class="W"><a href="index.html"><code>Freja</code></a></h1>
-			<nav class="X"><a href="api/main.html" id="API"><svg class="package">
+	<body class="FB">
+		<header class="h" date="2026-12-11">
+			<h1 class="f"><a href="index.html"><code>Freja</code></a></h1>
+			<nav class="i"><a href="api/main.html" id="API"><svg class="package">
 						<use href="main.svg#package"/>
 					</svg>
 				</a><a href="doc/changelog.html" id="Activity"><svg class="activity">
@@ -35,117 +35,117 @@
 						<use href="main.svg#github"/>
 					</svg>
 				</a></nav>
-			<div class="S"><a aria-label="Change color scheme" id="theme"><svg class="sun">
+			<div class="j"><a aria-label="Change color scheme" id="theme"><svg class="sun">
 						<use href="main.svg#sun"/>
 					</svg><svg class="moon">
 						<use href="main.svg#moon"/>
 					</svg>
 				</a></div>
 		</header>
-		<nav class="n"></nav>
-		<article class="q" id="Article">
-			<section class="w"><code class="k">freja.media.store</code>
-				<h2 class="Class j"><code class="Q">ImageHashes</code></h2>
-				<div class="v"></div><span class="A"><p>Perceptual hashes used to find visually similar pictures without decoding originals.</p></span></section>
-			<section class="w" id="DEFAULT_MAX_DISTANCE">
-				<h2 class="o"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="Q">DEFAULT_MAX_DISTANCE</code><i class="c"><code class="return">int</code></i></h2><span class="A"><p>Similarity threshold for perceptual-hash comparisons.</p></span></section>
-			<section class="w" id="DUPLICATE_DISTANCE">
-				<h2 class="o"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="Q">DUPLICATE_DISTANCE</code><i class="c"><code class="return">int</code></i></h2><span class="A"><p>Threshold used for near-duplicates during collection and folder cleanup.</p></span></section>
-			<section class="w" id="dHash(java.awt.image.BufferedImage)">
-				<h2 class="o"><i class="STATIC PUBLIC"></i><code class="Q">dHash</code><code class="a">(<code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code><code class="parameterName">image</code>)</code><i class="c"><code>long</code></i></h2>
-				<table class="f">
-					<tr class="AB">
+		<nav class="b"></nav>
+		<article class="l" id="Article">
+			<section class="IB"><code class="S">freja.media.store</code>
+				<h2 class="Class CB"><code class="c">ImageHashes</code></h2>
+				<div class="DB"></div><span class="A"><p>Perceptual hashes used to find visually similar pictures without decoding originals.</p></span></section>
+			<section class="IB" id="DEFAULT_MAX_DISTANCE">
+				<h2 class="R"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="c">DEFAULT_MAX_DISTANCE</code><i class="LB"><code class="return">int</code></i></h2><span class="A"><p>Similarity threshold for perceptual-hash comparisons.</p></span></section>
+			<section class="IB" id="DUPLICATE_DISTANCE">
+				<h2 class="R"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="c">DUPLICATE_DISTANCE</code><i class="LB"><code class="return">int</code></i></h2><span class="A"><p>Threshold used for near-duplicates during collection and folder cleanup.</p></span></section>
+			<section class="IB" id="dHash(java.awt.image.BufferedImage)">
+				<h2 class="R"><i class="STATIC PUBLIC"></i><code class="c">dHash</code><code class="g">(<code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code><code class="parameterName">image</code>)</code><i class="LB"><code>long</code></i></h2>
+				<table class="u">
+					<tr class="Z">
 						<td><code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code><code class="parameterName">image</code></td>
 						<td></td>
 					</tr>
-					<tr class="CB">
+					<tr class="K">
 						<td><code>long</code></td>
 						<td></td>
 					</tr>
 				</table><span class="A"><p>Computes the hash of an already decoded image.</p></span></section>
-			<section class="w" id="dHash(byte[])">
-				<h2 class="o"><i class="STATIC PUBLIC"></i><code class="Q">dHash</code><code class="a">(<code array="fix">byte</code><code class="parameterName">encoded</code>)</code><i class="c"><code>long</code></i></h2>
-				<table class="f">
-					<tr class="AB">
+			<section class="IB" id="dHash(byte[])">
+				<h2 class="R"><i class="STATIC PUBLIC"></i><code class="c">dHash</code><code class="g">(<code array="fix">byte</code><code class="parameterName">encoded</code>)</code><i class="LB"><code>long</code></i></h2>
+				<table class="u">
+					<tr class="Z">
 						<td><code array="fix">byte</code><code class="parameterName">encoded</code></td>
 						<td></td>
 					</tr>
-					<tr class="CB">
+					<tr class="K">
 						<td><code>long</code></td>
 						<td></td>
 					</tr>
 				</table><span class="A"><p>Computes the hash of an encoded thumbnail or collected picture.</p></span></section>
-			<section class="w" id="dHash(java.nio.file.Path)">
-				<h2 class="o"><i class="STATIC PUBLIC"></i><code class="Q">dHash</code><code class="a">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">file</code>)</code><i class="c"><code>long</code></i></h2>
-				<table class="f">
-					<tr class="AB">
+			<section class="IB" id="dHash(java.nio.file.Path)">
+				<h2 class="R"><i class="STATIC PUBLIC"></i><code class="c">dHash</code><code class="g">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">file</code>)</code><i class="LB"><code>long</code></i></h2>
+				<table class="u">
+					<tr class="Z">
 						<td><code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">file</code></td>
 						<td></td>
 					</tr>
-					<tr class="CB">
+					<tr class="K">
 						<td><code>long</code></td>
 						<td></td>
 					</tr>
-					<tr class="z">
+					<tr class="a">
 						<td><code><a aria-label="java.io.IOException 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/io/IOException.html">IOException</a></code></td>
 						<td></td>
 					</tr>
 				</table><span class="A"><p>Computes the hash of a file, decoding only a small scaled frame.</p></span></section>
-			<section class="w" id="distance(long,long)">
-				<h2 class="o"><i class="STATIC PUBLIC"></i><code class="Q">distance</code><code class="a">(<code>long</code><code class="parameterName">first</code>, <code>long</code><code class="parameterName">second</code>)</code><i class="c"><code>int</code></i></h2>
-				<table class="f">
-					<tr class="AB">
+			<section class="IB" id="distance(long,long)">
+				<h2 class="R"><i class="STATIC PUBLIC"></i><code class="c">distance</code><code class="g">(<code>long</code><code class="parameterName">first</code>, <code>long</code><code class="parameterName">second</code>)</code><i class="LB"><code>int</code></i></h2>
+				<table class="u">
+					<tr class="Z">
 						<td><code>long</code><code class="parameterName">first</code></td>
 						<td></td>
 					</tr>
-					<tr class="AB">
+					<tr class="Z">
 						<td><code>long</code><code class="parameterName">second</code></td>
 						<td></td>
 					</tr>
-					<tr class="CB">
+					<tr class="K">
 						<td><code>int</code></td>
 						<td></td>
 					</tr>
 				</table><span class="A"><p>Hamming distance between two hashes; 0 means the same picture.</p></span></section>
-			<section class="w" id="isNearDuplicate(long,java.util.Collection,int)">
-				<h2 class="o"><i class="STATIC PUBLIC"></i><code class="Q">isNearDuplicate</code><code class="a">(<code>long</code><code class="parameterName">hash</code>, <code><a aria-label="java.util.Collection 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/Collection.html">Collection</a><code class="parameters"><code><a aria-label="java.lang.Long 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Long.html">Long</a></code></code></code><code class="parameterName">earlier</code>, <code>int</code><code class="parameterName">maxDistance</code>)</code><i class="c"><code>boolean</code></i></h2>
-				<table class="f">
-					<tr class="AB">
+			<section class="IB" id="isNearDuplicate(long,java.util.Collection,int)">
+				<h2 class="R"><i class="STATIC PUBLIC"></i><code class="c">isNearDuplicate</code><code class="g">(<code>long</code><code class="parameterName">hash</code>, <code><a aria-label="java.util.Collection 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/Collection.html">Collection</a><code class="parameters"><code><a aria-label="java.lang.Long 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Long.html">Long</a></code></code></code><code class="parameterName">earlier</code>, <code>int</code><code class="parameterName">maxDistance</code>)</code><i class="LB"><code>boolean</code></i></h2>
+				<table class="u">
+					<tr class="Z">
 						<td><code>long</code><code class="parameterName">hash</code></td>
 						<td></td>
 					</tr>
-					<tr class="AB">
+					<tr class="Z">
 						<td><code><a aria-label="java.util.Collection 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/Collection.html">Collection</a><code class="parameters"><code><a aria-label="java.lang.Long 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Long.html">Long</a></code></code></code><code class="parameterName">earlier</code></td>
 						<td></td>
 					</tr>
-					<tr class="AB">
+					<tr class="Z">
 						<td><code>int</code><code class="parameterName">maxDistance</code></td>
 						<td></td>
 					</tr>
-					<tr class="CB">
+					<tr class="K">
 						<td><code>boolean</code></td>
 						<td></td>
 					</tr>
 				</table><span class="A"><p>Tests a hash against hashes collected earlier in the same batch.</p></span></section>
 		</article>
-		<aside class="r">
-			<div class="h">
-				<h5 class="GB">Static Fields</h5>
+		<aside class="x">
+			<div class="o">
+				<h5 class="y">Static Fields</h5>
 				<ul>
-					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/freja.media.store.ImageHashes.html#DEFAULT_MAX_DISTANCE">DEFAULT_MAX_DISTANCE</a></code><i class="R"><code class="return">int</code></i></li>
-					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/freja.media.store.ImageHashes.html#DUPLICATE_DISTANCE">DUPLICATE_DISTANCE</a></code><i class="R"><code class="return">int</code></i></li>
+					<li class="HB"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/freja.media.store.ImageHashes.html#DEFAULT_MAX_DISTANCE">DEFAULT_MAX_DISTANCE</a></code><i class="w"><code class="return">int</code></i></li>
+					<li class="HB"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/freja.media.store.ImageHashes.html#DUPLICATE_DISTANCE">DUPLICATE_DISTANCE</a></code><i class="w"><code class="return">int</code></i></li>
 				</ul>
-				<h5 class="GB">Static Methods</h5>
+				<h5 class="y">Static Methods</h5>
 				<ul>
-					<li class="x"><i class="STATIC PUBLIC"></i><code><a href="api/freja.media.store.ImageHashes.html#dHash(java.awt.image.BufferedImage)">dHash</a></code><code class="a">(<code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code><code class="parameterName">image</code>)</code><i class="R"><code>long</code></i></li>
-					<li class="x"><i class="STATIC PUBLIC"></i><code><a href="api/freja.media.store.ImageHashes.html#dHash(byte[])">dHash</a></code><code class="a">(<code array="fix">byte</code><code class="parameterName">encoded</code>)</code><i class="R"><code>long</code></i></li>
-					<li class="x"><i class="STATIC PUBLIC"></i><code><a href="api/freja.media.store.ImageHashes.html#dHash(java.nio.file.Path)">dHash</a></code><code class="a">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">file</code>)</code><i class="R"><code>long</code></i></li>
-					<li class="x"><i class="STATIC PUBLIC"></i><code><a href="api/freja.media.store.ImageHashes.html#distance(long,long)">distance</a></code><code class="a">(<code>long</code><code class="parameterName">first</code>, <code>long</code><code class="parameterName">second</code>)</code><i class="R"><code>int</code></i></li>
-					<li class="x"><i class="STATIC PUBLIC"></i><code><a href="api/freja.media.store.ImageHashes.html#isNearDuplicate(long,java.util.Collection,int)">isNearDuplicate</a></code><code class="a">(<code>long</code><code class="parameterName">hash</code>, <code><a aria-label="java.util.Collection 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/Collection.html">Collection</a><code class="parameters"><code><a aria-label="java.lang.Long 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Long.html">Long</a></code></code></code><code class="parameterName">earlier</code>, <code>int</code><code class="parameterName">maxDistance</code>)</code><i class="R"><code>boolean</code></i></li>
+					<li class="HB"><i class="STATIC PUBLIC"></i><code><a href="api/freja.media.store.ImageHashes.html#dHash(java.awt.image.BufferedImage)">dHash</a></code><code class="g">(<code><a aria-label="java.awt.image.BufferedImage 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/java/awt/image/BufferedImage.html">BufferedImage</a></code><code class="parameterName">image</code>)</code><i class="w"><code>long</code></i></li>
+					<li class="HB"><i class="STATIC PUBLIC"></i><code><a href="api/freja.media.store.ImageHashes.html#dHash(byte[])">dHash</a></code><code class="g">(<code array="fix">byte</code><code class="parameterName">encoded</code>)</code><i class="w"><code>long</code></i></li>
+					<li class="HB"><i class="STATIC PUBLIC"></i><code><a href="api/freja.media.store.ImageHashes.html#dHash(java.nio.file.Path)">dHash</a></code><code class="g">(<code><a aria-label="java.nio.file.Path 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/nio/file/Path.html">Path</a></code><code class="parameterName">file</code>)</code><i class="w"><code>long</code></i></li>
+					<li class="HB"><i class="STATIC PUBLIC"></i><code><a href="api/freja.media.store.ImageHashes.html#distance(long,long)">distance</a></code><code class="g">(<code>long</code><code class="parameterName">first</code>, <code>long</code><code class="parameterName">second</code>)</code><i class="w"><code>int</code></i></li>
+					<li class="HB"><i class="STATIC PUBLIC"></i><code><a href="api/freja.media.store.ImageHashes.html#isNearDuplicate(long,java.util.Collection,int)">isNearDuplicate</a></code><code class="g">(<code>long</code><code class="parameterName">hash</code>, <code><a aria-label="java.util.Collection 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/Collection.html">Collection</a><code class="parameters"><code><a aria-label="java.lang.Long 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Long.html">Long</a></code></code></code><code class="parameterName">earlier</code>, <code>int</code><code class="parameterName">maxDistance</code>)</code><i class="w"><code>boolean</code></i></li>
 				</ul>
 			</div>
 		</aside>
-		<footer class="m">
+		<footer class="O">
 			<p>Powered by <a href="https://github.com/teletha/evergarden" target="_">Evergarden</a></p>
 		</footer>
 	</body>

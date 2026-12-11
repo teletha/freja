@@ -170,6 +170,11 @@ const root = {
 			"type": "Class"
 		},
 		{
+			"name": "ARXTabPanel",
+			"packageName": "laevatain.component",
+			"type": "Class"
+		},
+		{
 			"name": "ARXFlexPanel",
 			"packageName": "laevatain.component",
 			"type": "Class"
