@@ -55,6 +55,9 @@ public final class ConsolePanel extends JPanel {
     /** How long a restored tab may take to report its opencode process before it is treated as gone. */
     private static final long LAUNCH_GRACE = 15_000;
 
+    /** The phase step which makes one equalizer cycle take about 1.8 seconds. */
+    private static final float ACTIVITY_STEP = 80f / 1_800f;
+
     private final ARXNavList tabList = new ARXNavList();
 
     private final JPanel host = new JPanel(new BorderLayout());
@@ -72,7 +75,7 @@ public final class ConsolePanel extends JPanel {
     /** Polls the shell's process tree so a tab can show that opencode is running. */
     private final Timer processPoll;
 
-    /** Animates the tab icon while an opencode session is executing. */
+    /** Animates the trailing equalizer while an opencode session is executing. */
     private final Timer activityAnimation;
 
     private float activityPhase;
@@ -224,26 +227,34 @@ public final class ConsolePanel extends JPanel {
         updateTabIcon(tab);
     }
 
-    /** Paints a moving activity dot while opencode is producing output. */
+    /** Marks a running opencode tab with the code-tags icon and its live equalizer. */
     private void updateTabIcon(ConsoleTab tab) {
         ARXNavList.Row row = tabList.row(tab.id);
         if (row == null) {
             return;
         }
-        if (!tab.opencode) {
-            row.setIcon(Icons.of("mdi:console", 16, Theme.MUTED));
-        } else if (tab.busy) {
-            row.setIcon(new ConsoleActivityIcon(Icons.of("mdi:code-tags", 16, Theme.ACCENT), 16, activityPhase));
-        } else {
+        if (tab.opencode) {
             row.setIcon(Icons.of("mdi:code-tags", 16, Theme.ACCENT));
+            if (tab.surface == null) {
+                // A restored tab starts its shell on first selection, so it has nothing to animate yet.
+                row.clearTrailing();
+            } else {
+                // Keep the slot while opencode is idle so starting a prompt does not shift the title.
+                tab.equalizer.setActive(tab.busy);
+                row.setTrailing(tab.equalizer);
+            }
+        } else {
+            row.setIcon(Icons.of("mdi:console", 16, Theme.MUTED));
+            row.clearTrailing();
         }
+        row.repaint();
     }
 
-    /** Advances the tab indicator while any opencode tab has a running session. */
+    /** Advances the equalizer while any opencode session is executing. */
     private void animateActivity() {
         boolean active = false;
         for (ConsoleTab tab : tabs) {
-            if (tab.busy) {
+            if (animates(tab)) {
                 active = true;
                 break;
             }
@@ -251,12 +262,21 @@ public final class ConsolePanel extends JPanel {
         if (!active) {
             return;
         }
-        activityPhase = (activityPhase + 0.08f) % 1f;
+        activityPhase = (activityPhase + ACTIVITY_STEP) % 1f;
         for (ConsoleTab tab : tabs) {
-            if (tab.busy) {
-                updateTabIcon(tab);
+            if (animates(tab)) {
+                tab.equalizer.setPhase(activityPhase);
+                ARXNavList.Row row = tabList.row(tab.id);
+                if (row != null) {
+                    row.repaint();
+                }
             }
         }
+    }
+
+    /** Whether the tab has a live opencode session which is currently executing. */
+    private static boolean animates(ConsoleTab tab) {
+        return tab.opencode && tab.surface != null && tab.busy;
     }
 
     /** Fetches the opencode server's active sessions without blocking the event thread. */
@@ -476,6 +496,7 @@ public final class ConsolePanel extends JPanel {
             tab.opencodeGraceUntil = System.currentTimeMillis() + LAUNCH_GRACE;
             surface.startProgram(opencodeCommand(tab.opencodeSession));
         }
+        updateTabIcon(tab);
         host.removeAll();
         host.add(surface, BorderLayout.CENTER);
         host.revalidate();
@@ -618,8 +639,11 @@ public final class ConsolePanel extends JPanel {
         /** True while the process tree contains opencode. */
         private boolean opencode;
 
-        /** True while opencode is producing output, so the tab icon animates. */
+        /** True while opencode is producing output, so the trailing equalizer animates. */
         private boolean busy;
+
+        /** The trailing bars which animate while this opencode tab is executing. */
+        private final ConsoleEqualizerIcon equalizer = new ConsoleEqualizerIcon();
 
         /** True for a restored tab which must start opencode the first time it is selected. */
         private boolean launchOpencode;

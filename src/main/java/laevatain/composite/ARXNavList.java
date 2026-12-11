@@ -253,7 +253,20 @@ public final class ARXNavList extends JPanel implements ComponentHelper<ARXNavLi
 
         /** Sets the right-aligned annotation, typically a count. Null or empty hides it. */
         public void setTrailing(String text) {
+            trailing.setIcon(null);
             trailing.setText(text == null ? "" : text);
+        }
+
+        /** Replaces the right-aligned annotation with an icon, e.g. a live activity marker. */
+        public void setTrailing(Icon icon) {
+            trailing.setText("");
+            trailing.setIcon(icon);
+        }
+
+        /** Removes the trailing annotation, whether it is text or an icon. */
+        public void clearTrailing() {
+            trailing.setText("");
+            trailing.setIcon(null);
         }
 
         /**

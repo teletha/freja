@@ -26,6 +26,7 @@ import javax.swing.JTabbedPane;
 import javax.swing.JTable;
 import javax.swing.ListSelectionModel;
 import javax.swing.SwingWorker;
+import javax.swing.Timer;
 import javax.swing.table.AbstractTableModel;
 import javax.swing.table.TableRowSorter;
 
@@ -50,6 +51,8 @@ import net.miginfocom.swing.MigLayout;
 /** The Git management activity: repository workspace and sync history. */
 public final class GitManagementPanel extends JPanel {
 
+    private static final int INITIAL_REFRESH_DELAY_MS = 60_000;
+
     private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("yyyy/MM/dd HH:mm").withZone(ZoneId.systemDefault());
 
     private final JTabbedPane views = new JTabbedPane();
@@ -73,7 +76,13 @@ public final class GitManagementPanel extends JPanel {
     private final ARXButton sync = new ARXButton(I.translate("Sync all"), null,
             ARXButton.Variant.TINTED, this::syncAll).focusable(true);
 
+    private final Timer initialRefresh = new Timer(INITIAL_REFRESH_DELAY_MS, event -> refresh());
+
     private SwingWorker<List<Report>, Void> historyRead;
+
+    private String requestedDirectory;
+
+    private boolean opened;
 
     private Report latest;
 
@@ -91,6 +100,10 @@ public final class GitManagementPanel extends JPanel {
         addTab("Repositories", repositories);
         addTab("History", historyPane);
         add(views, BorderLayout.CENTER);
+        initialRefresh.setRepeats(false);
+
+        showInitialState(configuredDirectory());
+        runSummary.setText(I.translate("Waiting for the initial load…").get());
 
         GitSyncService.addListener(new GitSyncService.Listener() {
             @Override
@@ -105,10 +118,13 @@ public final class GitManagementPanel extends JPanel {
             @Override
             public void syncFinished(Report report) {
                 latest = report;
-                refresh();
+                if (requestedDirectory == null) {
+                    updateToolbar();
+                } else {
+                    refresh();
+                }
             }
         });
-        updateToolbar();
     }
 
     private JPanel toolbar() {
@@ -144,15 +160,53 @@ public final class GitManagementPanel extends JPanel {
         views.setSelectedComponent(historyPane);
     }
 
+    /** Prepares the repository list and history shortly after the application starts. */
+    public void scheduleInitialRefresh() {
+        if (requestedDirectory == null) {
+            initialRefresh.start();
+        }
+    }
+
+    public void cancelInitialRefresh() {
+        initialRefresh.stop();
+    }
+
+    /** Reuses the initial load on the first visit and refreshes older results on later visits. */
+    public void onShown() {
+        String directory = configuredDirectory();
+        if (requestedDirectory == null) {
+            showInitialState(directory);
+        } else if (!requestedDirectory.equals(directory) || (opened && historyRead == null && !repositories.isScanning())) {
+            refresh();
+        }
+        opened = true;
+    }
+
     /** Reloads the repository state and the structured log off the event dispatch thread. */
     public void refresh() {
-        String configured = GitSyncSettings.get().root.get();
-        String directory = configured == null ? "" : configured.strip();
-        root.setText(directory.isEmpty() ? I.translate("No repository folder selected.").get() : directory);
-        root.setToolTipText(directory.isEmpty() ? null : directory);
+        initialRefresh.stop();
+        String directory = configuredDirectory();
+        requestedDirectory = directory;
+        showDirectory(directory);
         updateToolbar();
         repositories.refresh(directory);
         refreshHistory();
+    }
+
+    private static String configuredDirectory() {
+        String configured = GitSyncSettings.get().root.get();
+        return configured == null ? "" : configured.strip();
+    }
+
+    private void showInitialState(String directory) {
+        showDirectory(directory);
+        repositories.showInitialState(!directory.isEmpty());
+        updateToolbar();
+    }
+
+    private void showDirectory(String directory) {
+        root.setText(directory.isEmpty() ? I.translate("No repository folder selected.").get() : directory);
+        root.setToolTipText(directory.isEmpty() ? null : directory);
     }
 
     private void syncAll() {

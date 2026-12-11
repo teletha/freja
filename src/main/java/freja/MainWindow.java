@@ -553,7 +553,7 @@ public final class MainWindow extends JFrame {
             consolePanel.ensureOpen();
         }
         if ("git".equals(id) && gitPanel != null) {
-            gitPanel.refresh();
+            gitPanel.onShown();
         }
         updateWindowTitle();
         panes.revalidate();
@@ -1349,6 +1349,7 @@ public final class MainWindow extends JFrame {
      */
     public void start() {
         GitSyncService.start();
+        gitPanel.scheduleInitialRefresh();
         // scanner.start() reads the folder catalog, so it has to run on the task thread; the
         // onDone callback is already delivered on the EDT by LibraryTasks.
         boolean scanOnStartup = WindowSettings.get().scanOnStartup.get();
@@ -2689,6 +2690,7 @@ public final class MainWindow extends JFrame {
         uiWatchdogRunning = false;
         heartbeat.stop();
         refreshTimer.stop();
+        gitPanel.cancelInitialRefresh();
         GitSyncService.stop();
         if (consolePanel != null) {
             consolePanel.flushState();

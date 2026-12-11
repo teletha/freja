@@ -61,6 +61,8 @@ final class GitRepositoriesPanel extends JPanel {
 
     private static final int CONFIRMATION_WIDTH = 500;
 
+    private static final int NEEDS_ATTENTION_FILTER = 1;
+
     record Activity(String text, String detail, boolean running, boolean failed) {
     }
 
@@ -112,6 +114,7 @@ final class GitRepositoriesPanel extends JPanel {
         search.getAccessibleContext().setAccessibleName(I.translate("Search by name or branch").get());
         search.onTextChanged(this::filterRepositories);
         filter.setSources("All repositories", "Needs attention", "Up to date");
+        filter.setSelectedIndex(NEEDS_ATTENTION_FILTER);
         filter.getAccessibleContext().setAccessibleName(I.translate("Status").get());
         filter.addActionListener(event -> filterRepositories());
         list.getAccessibleContext().setAccessibleName(I.translate("Repositories").get());
@@ -147,7 +150,7 @@ final class GitRepositoriesPanel extends JPanel {
         settings = new ARXButton(I.translate("Settings"), Icons.settings(), ARXButton.Variant.SECONDARY, openSettings)
                 .focusable(true);
         add(new ARXFlexPanel().vertical().padding(12, 0, 0, 0).fill(emptyPane(emptyTitle, emptyHint, settings)), "empty");
-        showEmpty("No repository folder selected.", "Choose a repository folder under Git sync in Settings.", true);
+        showUnconfiguredRoot();
     }
 
     private JPanel repositoryList() {
@@ -198,7 +201,7 @@ final class GitRepositoriesPanel extends JPanel {
             return;
         }
         if (root == null) {
-            showEmpty("No repository folder selected.", "Choose a repository folder under Git sync in Settings.", true);
+            showUnconfiguredRoot();
             return;
         }
         Path directory = root;
@@ -241,6 +244,22 @@ final class GitRepositoriesPanel extends JPanel {
         scan.execute();
     }
 
+    boolean isScanning() {
+        return scan != null;
+    }
+
+    void showInitialState(boolean configured) {
+        if (configured) {
+            showEmpty("Waiting for the initial load…", "Use Reload to check now.", false);
+        } else {
+            showUnconfiguredRoot();
+        }
+    }
+
+    private void showUnconfiguredRoot() {
+        showEmpty("No repository folder selected.", "Choose a repository folder under Git sync in Settings.", true);
+    }
+
     private void showUnavailableRoot() {
         showEmpty("Could not read the repository folder.", "Check the repository folder under Git sync in Settings.", true);
     }
@@ -281,7 +300,7 @@ final class GitRepositoriesPanel extends JPanel {
 
     private static boolean matchesScope(RepositoryStatus repository, int scope) {
         return switch (scope) {
-        case 1 -> State.of(repository) != State.CURRENT;
+        case NEEDS_ATTENTION_FILTER -> State.of(repository) != State.CURRENT;
         case 2 -> State.of(repository) == State.CURRENT;
         default -> true;
         };
