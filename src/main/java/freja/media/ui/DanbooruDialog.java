@@ -11,19 +11,16 @@ package freja.media.ui;
 
 import java.awt.Component;
 import java.awt.Font;
-import java.awt.Window;
 import java.nio.file.Path;
+import java.util.function.Consumer;
 
-import javax.swing.JDialog;
 import javax.swing.JLabel;
-import javax.swing.JPanel;
-import javax.swing.SwingUtilities;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 
 import freja.media.DanbooruImporter;
-import laevatain.component.ARXButton;
 import laevatain.component.ARXComboBox;
+import laevatain.component.ARXDialog;
 import laevatain.component.ARXLabel;
 import laevatain.component.ARXPanel;
 import laevatain.component.ARXToggle;
@@ -33,7 +30,7 @@ import laevatain.preference.Theme;
 import net.miginfocom.swing.MigLayout;
 
 /** Collects the single tag and rating used for one Danbooru download. */
-public final class DanbooruDialog extends JDialog {
+public final class DanbooruDialog {
 
     /** What the user chose; null when the dialog was cancelled. */
     public record Request(String tag, DanbooruImporter.Rating rating, int count, boolean resetProgress) {
@@ -51,20 +48,17 @@ public final class DanbooruDialog extends JDialog {
 
     private final Path root;
 
-    private Request request;
+    private final String initialTag;
 
-    private DanbooruDialog(Window owner, Path root, String initialTag) {
-        super(owner, "Danbooru から画像を取得", ModalityType.APPLICATION_MODAL);
+    private DanbooruDialog(Path root, String initialTag) {
         this.root = root;
-        setBackground(Theme.BACKGROUND);
-        setResizable(false);
-        ARXPanel body = new ARXPanel(new MigLayout("insets 20 24 14 24, gap 8 10, hideMode 3"));
-        body.background(Theme.BACKGROUND);
+        this.initialTag = initialTag;
+    }
 
-        JLabel title = new ARXLabel("タグと取得枚数を指定します（同じタグの続きから取得）");
-        title.setFont(Theme.font(Font.BOLD, 15));
-        title.setForeground(Theme.TEXT);
-        body.add(title, "span 2, wrap");
+    private ARXPanel content() {
+        ARXPanel body = new ARXPanel(new MigLayout("insets 8 4 8 4, gap 8 12, hideMode 3",
+                "[right]80[grow,fill]"));
+        body.background(Theme.SURFACE);
 
         tag.setFont(Theme.font(Font.PLAIN, 13));
         tag.setPreferredSize(new java.awt.Dimension(300, 30));
@@ -98,23 +92,7 @@ public final class DanbooruDialog extends JDialog {
         body.add(label("保存先"), "");
         body.add(destination, "wrap");
         updateDestination();
-
-        JPanel footer = new ARXPanel(new MigLayout("insets 0 24 18 24, gap 8, hideMode 3"));
-        footer.setOpaque(false);
-        ARXButton download = new ARXButton("取得する", Icons.image(14, Theme.MUTED), ARXButton.Variant.PRIMARY,
-                this::confirm);
-        ARXButton cancel = new ARXButton("キャンセル", null, ARXButton.Variant.SECONDARY, this::dispose);
-        footer.add(cancel, "tag cancel");
-        footer.add(download, "tag ok");
-
-        JPanel content = new JPanel(new java.awt.BorderLayout());
-        content.setOpaque(false);
-        content.add(body, java.awt.BorderLayout.CENTER);
-        content.add(footer, java.awt.BorderLayout.SOUTH);
-        setContentPane(content);
-        getRootPane().setDefaultButton(download);
-        pack();
-        setLocationRelativeTo(getOwner());
+        return body;
     }
 
     private static JLabel label(String text) {
@@ -129,28 +107,33 @@ public final class DanbooruDialog extends JDialog {
         destination.setText(root.resolve("danbooru").resolve(DanbooruImporter.safeTag(value)).toString());
     }
 
-    private void confirm() {
+    private Request request() {
         String value = tag.getText().trim();
         if (value.isEmpty()) {
             tag.requestFocusInWindow();
-            return;
+            return null;
         }
-        int wanted = count.getSelectedItem() instanceof Integer count ? count : 30;
-        request = new Request(value, rating.getSelectedItem() instanceof DanbooruImporter.Rating chosen
+        int wanted = count.getSelectedItem() instanceof Integer number ? number : 30;
+        return new Request(value, rating.getSelectedItem() instanceof DanbooruImporter.Rating chosen
                 ? chosen : DanbooruImporter.Rating.NONE, wanted, resetProgress.isSelected());
-        dispose();
     }
 
-    /** Shows the dialog and returns the chosen request, or null when cancelled. */
-    public static Request show(Component parent, Path root) {
-        return show(parent, root, null);
-    }
-
-    /** Shows the dialog with a pre-filled tag and returns the chosen request. */
-    public static Request show(Component parent, Path root, String initialTag) {
-        Window owner = parent == null ? null : SwingUtilities.getWindowAncestor(parent);
-        DanbooruDialog dialog = new DanbooruDialog(owner, root, initialTag);
-        dialog.setVisible(true);
-        return dialog.request;
+    /** Shows the dialog and passes the chosen request to {@code onConfirm}. */
+    public static void show(Component parent, Path root, String initialTag, Consumer<Request> onConfirm) {
+        if (parent == null) {
+            throw new IllegalArgumentException("An owner component is required");
+        }
+        DanbooruDialog form = new DanbooruDialog(root, initialTag);
+        new ARXDialog(parent, form.content())
+                .title("Danbooru から画像を取得")
+                .confirmIf("取得する", Icons.image(14, Theme.MUTED), () -> {
+                    Request request = form.request();
+                    if (request == null) {
+                        return false;
+                    }
+                    onConfirm.accept(request);
+                    return true;
+                })
+                .show();
     }
 }

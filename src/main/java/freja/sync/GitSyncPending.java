@@ -55,6 +55,8 @@ final class GitSyncPending {
             properties.setProperty("binary." + key, Boolean.toString(conflict.binary()));
             properties.setProperty("localExists." + key, Boolean.toString(conflict.localExists()));
             properties.setProperty("remoteExists." + key, Boolean.toString(conflict.remoteExists()));
+            properties.setProperty("localDirectory." + key, Boolean.toString(conflict.localDirectory()));
+            properties.setProperty("remoteDirectory." + key, Boolean.toString(conflict.remoteDirectory()));
         }
         properties.setProperty("paths", paths.toString());
         try (var out = Files.newBufferedWriter(stateFile(directory), StandardCharsets.UTF_8)) {
@@ -84,7 +86,9 @@ final class GitSyncPending {
                         decode(properties.getProperty("remoteText." + key)),
                         Boolean.parseBoolean(properties.getProperty("binary." + key, "false")),
                         Boolean.parseBoolean(properties.getProperty("localExists." + key, "true")),
-                        Boolean.parseBoolean(properties.getProperty("remoteExists." + key, "true"))));
+                        Boolean.parseBoolean(properties.getProperty("remoteExists." + key, "true")),
+                        Boolean.parseBoolean(properties.getProperty("localDirectory." + key, "false")),
+                        Boolean.parseBoolean(properties.getProperty("remoteDirectory." + key, "false"))));
             }
         }
         return new Pending(properties.getProperty("repository", ""), properties.getProperty("branch", ""),

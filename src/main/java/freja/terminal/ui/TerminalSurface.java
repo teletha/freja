@@ -1070,6 +1070,12 @@ final class TerminalSurface extends JPanel {
 
         private void pasteClipboard() {
             clearSelection();
+            TerminalSession current = session;
+            if (current != null && current.isRunning("opencode")) {
+                // OpenCode binds Ctrl+V itself and reads the native clipboard, including images.
+                current.text("\u0016");
+                return;
+            }
             try {
                 String value = (String) java.awt.Toolkit.getDefaultToolkit().getSystemClipboard()
                         .getData(java.awt.datatransfer.DataFlavor.stringFlavor);

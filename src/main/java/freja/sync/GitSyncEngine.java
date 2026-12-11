@@ -60,7 +60,7 @@ import org.eclipse.jgit.util.RawParseUtils;
 import freja.sync.GitSyncService.RemoteBranch;
 
 /**
- * Synchronizes the repositories registered by {@link GitSyncSettings}.
+ * Synchronizes the repositories registered.
  *
  * <p>
  * Every pass snapshots local changes into a local commit, fetches the remote,
@@ -76,9 +76,9 @@ public final class GitSyncEngine {
         LOCAL, REMOTE
     }
 
-    /** A file the automatic merge could not resolve. */
+    /** A file the automatic merge could not resolve. The text fields show only the changed lines. */
     public record Conflict(String path, String local, String remote, boolean binary, boolean localExists,
-            boolean remoteExists) {
+            boolean remoteExists, boolean localDirectory, boolean remoteDirectory) {
     }
 
     /** What one pass did for one repository. */
@@ -87,8 +87,7 @@ public final class GitSyncEngine {
     }
 
     /** The result of one pass for one repository. */
-    public record Result(Path repository, String branch, Outcome outcome, String detail, String commit,
-            List<Conflict> conflicts) {
+    public record Result(Path repository, String branch, Outcome outcome, String detail, String commit, List<Conflict> conflicts) {
         public Result {
             conflicts = List.copyOf(conflicts);
         }
@@ -128,8 +127,7 @@ public final class GitSyncEngine {
     }
 
     /** A pending merge whose conflicting files need a side choice. */
-    public record Pending(String repository, String branch, String localCommit, String remoteCommit, String message,
-            List<Conflict> conflicts) {
+    public record Pending(String repository, String branch, String localCommit, String remoteCommit, String message, List<Conflict> conflicts) {
         public Pending {
             conflicts = List.copyOf(conflicts);
         }
@@ -176,10 +174,8 @@ public final class GitSyncEngine {
             }
 
             String localCommit = snapshot(git, branch, snapshotMessage);
-            git.fetch().setRemote(upstream.remote()).setTimeout(60)
-                    .setCredentialsProvider(new GitCredentials()).call();
-            org.eclipse.jgit.lib.BranchTrackingStatus tracking = org.eclipse.jgit.lib.BranchTrackingStatus.of(repository,
-                    branch);
+            git.fetch().setRemote(upstream.remote()).setTimeout(60).setCredentialsProvider(new GitCredentials()).call();
+            org.eclipse.jgit.lib.BranchTrackingStatus tracking = org.eclipse.jgit.lib.BranchTrackingStatus.of(repository, branch);
             String trackingName = tracking == null ? null : tracking.getRemoteTrackingBranch();
             ObjectId remote = trackingName == null ? null : repository.resolve(trackingName);
             if (remote == null) {
@@ -191,8 +187,7 @@ public final class GitSyncEngine {
             }
             if (local.equals(remote)) {
                 if (localCommit != null) {
-                    Result pushed = push(git, directory, branch, upstream, Constants.R_HEADS + branch, remote,
-                            "Committed local changes", Outcome.SYNCED, localCommit);
+                    Result pushed = push(git, directory, branch, upstream, Constants.R_HEADS + branch, remote, "Committed local changes", Outcome.SYNCED, localCommit);
                     if (pushed.outcome() != Outcome.SYNCED && pushed.outcome() != Outcome.UP_TO_DATE) {
                         return pushed;
                     }
@@ -206,25 +201,24 @@ public final class GitSyncEngine {
                 String message = commitMessage(git, localHead, remoteHead, localCommit);
                 Integration integration = integrate(repository, walk, localHead, remoteHead, null);
                 if (integration.conflicts().isEmpty()) {
-                    ObjectId merged = commit(repository, integration.tree(), local, remote,
-                            message == null ? "chore(sync): integrate remote changes" : message);
+                    ObjectId merged = commit(repository, integration
+                            .tree(), local, remote, message == null ? "chore(sync): integrate remote changes" : message);
                     String blocked = blockedPath(repository, integration.tree());
                     if (blocked != null) {
                         return failed(directory, "An untracked or ignored file would be overwritten: " + blocked);
                     }
                     updateBranch(repository, branch, local, merged, integration.tree());
                     String source = Constants.R_HEADS + branch;
-                    return push(git, directory, branch, upstream, source, remote, "Integrated remote changes",
-                            Outcome.SYNCED, ObjectId.toString(merged));
+                    return push(git, directory, branch, upstream, source, remote, "Integrated remote changes", Outcome.SYNCED, ObjectId
+                            .toString(merged));
                 }
                 if (message == null) {
                     message = "chore(sync): resolve merge conflicts";
                 }
-                GitSyncPending.save(directory, new Pending(directory.toString(), branch, local.name(), remote.name(),
-                        message, integration.conflicts()));
-                return new Result(directory, branch, Outcome.CONFLICT,
-                        "Choose local or remote for " + integration.conflicts().size() + " conflicting files",
-                        localCommit, integration.conflicts());
+                GitSyncPending.save(directory, new Pending(directory.toString(), branch, local.name(), remote.name(), message, integration
+                        .conflicts()));
+                return new Result(directory, branch, Outcome.CONFLICT, "Choose local or remote for " + integration.conflicts()
+                        .size() + " conflicting files", localCommit, integration.conflicts());
             }
         }
     }
@@ -241,14 +235,11 @@ public final class GitSyncEngine {
         ObjectId remote = ObjectId.fromString(pending.remoteCommit());
         Map<String, Side> choices = GitSyncPending.choices(directory, id);
         if (choices.size() < pending.conflicts().size() || !Objects.equals(repository.resolve(Constants.HEAD), local)) {
-            return new Result(directory, branch, Outcome.CONFLICT,
-                    "Choose local or remote for " + pending.conflicts().size() + " conflicting files",
-                    pending.localCommit(), pending.conflicts());
+            return new Result(directory, branch, Outcome.CONFLICT, "Choose local or remote for " + pending.conflicts()
+                    .size() + " conflicting files", pending.localCommit(), pending.conflicts());
         }
-        git.fetch().setRemote(upstream.remote()).setTimeout(60)
-                .setCredentialsProvider(new GitCredentials()).call();
-        org.eclipse.jgit.lib.BranchTrackingStatus tracking = org.eclipse.jgit.lib.BranchTrackingStatus.of(repository,
-                branch);
+        git.fetch().setRemote(upstream.remote()).setTimeout(60).setCredentialsProvider(new GitCredentials()).call();
+        org.eclipse.jgit.lib.BranchTrackingStatus tracking = org.eclipse.jgit.lib.BranchTrackingStatus.of(repository, branch);
         String trackingName = tracking == null ? null : tracking.getRemoteTrackingBranch();
         ObjectId latest = trackingName == null ? null : repository.resolve(trackingName);
         if (latest == null || !latest.equals(remote)) {
@@ -259,8 +250,7 @@ public final class GitSyncEngine {
             return synchronize(directory, pending.message());
         }
         try (RevWalk walk = new RevWalk(repository)) {
-            Integration integration = integrate(repository, walk, walk.parseCommit(local), walk.parseCommit(remote),
-                    choices);
+            Integration integration = integrate(repository, walk, walk.parseCommit(local), walk.parseCommit(remote), choices);
             if (!integration.conflicts().isEmpty()) {
                 return failed(directory, "Some conflicts could not be applied");
             }
@@ -270,16 +260,15 @@ public final class GitSyncEngine {
                 return failed(directory, "An untracked or ignored file would be overwritten: " + blocked);
             }
             updateBranch(repository, branch, local, merged, integration.tree());
-            Result result = push(git, directory, branch, upstream, Constants.R_HEADS + branch, remote,
-                    "Resolved merge conflicts", Outcome.SYNCED, ObjectId.toString(merged));
+            Result result = push(git, directory, branch, upstream, Constants.R_HEADS + branch, remote, "Resolved merge conflicts", Outcome.SYNCED, ObjectId
+                    .toString(merged));
             if (result.outcome() == Outcome.SYNCED || result.outcome() == Outcome.UP_TO_DATE) {
                 GitSyncPending.clear(directory);
             } else {
                 // The merge is installed locally. Rebase the pending record onto it so a rejected
                 // push can be retried without stranding the repository.
-                GitSyncPending.save(directory,
-                        new Pending(directory.toString(), branch, merged.name(), remote.name(), pending.message(),
-                                List.of()));
+                GitSyncPending.save(directory, new Pending(directory.toString(), branch, merged.name(), remote.name(), pending
+                        .message(), List.of()));
             }
             return result;
         }
@@ -318,8 +307,8 @@ public final class GitSyncEngine {
 
     private static boolean looksLikeDocumentation(String name) {
         String lower = name.toLowerCase(Locale.ROOT);
-        return lower.equals("readme.md") || lower.equals("changelog.md") || lower.startsWith("readme.")
-                || lower.endsWith(".md") || lower.endsWith(".txt");
+        return lower.equals("readme.md") || lower.equals("changelog.md") || lower.startsWith("readme.") || lower.endsWith(".md") || lower
+                .endsWith(".txt");
     }
 
     /** Describes an integrated remote change when the local side has no new commit. */
@@ -366,16 +355,15 @@ public final class GitSyncEngine {
             return false;
         }
         String type = message.substring(0, colon).replaceAll("\\(.*\\)", "").replace("!", "");
-        return Set.of("feat", "fix", "docs", "chore", "style", "refactor", "perf", "test", "build", "ci")
-                .contains(type);
+        return Set.of("feat", "fix", "docs", "chore", "style", "refactor", "perf", "test", "build", "ci").contains(type);
     }
 
     /** A clean merge tree, or the paths that need a side decision. */
     private record Integration(ObjectId tree, List<Conflict> conflicts) {
     }
 
-    private static Integration integrate(Repository repository, RevWalk walk, RevCommit local, RevCommit remote,
-            Map<String, Side> choices) throws IOException {
+    private static Integration integrate(Repository repository, RevWalk walk, RevCommit local, RevCommit remote, Map<String, Side> choices)
+            throws IOException {
         RevCommit base = mergeBase(repository, local, remote);
         if (base == null && !local.equals(remote)) {
             throw new IOException("The local and remote branches have no common ancestor");
@@ -401,21 +389,20 @@ public final class GitSyncEngine {
                 FileMode lb = mode(tw, 0);
                 FileMode lm = mode(tw, 1);
                 FileMode rm = mode(tw, 2);
-                boolean directoryCollision = lm == FileMode.TREE && rm != FileMode.TREE
-                        || rm == FileMode.TREE && lm != FileMode.TREE && lm != null;
+                boolean directoryCollision = lm == FileMode.TREE && rm != FileMode.TREE || rm == FileMode.TREE && lm != FileMode.TREE && lm != null;
                 if (tw.isSubtree()) {
                     if (directoryCollision) {
                         Side choice = choices == null ? null : choices.get(path);
                         if (choice == null) {
-                            conflicts.add(new Conflict(path, "", "", true, false, false));
+                            conflicts.add(new Conflict(path, "", "", true, false, false, lm == FileMode.TREE,
+                                    rm == FileMode.TREE));
                             return new Integration(null, conflicts);
                         }
                         // Commit only the chosen side of a file/directory collision and skip the
                         // other side's subtree entirely.
                         removeSubtree(resolved, path);
                         removeSubtree(modes, path);
-                        addSubtree(resolved, modes, repository,
-                                choice == Side.LOCAL ? l : r);
+                        addSubtree(resolved, modes, repository, choice == Side.LOCAL ? l : r);
                         continue;
                     }
                     tw.enterSubtree();
@@ -424,8 +411,8 @@ public final class GitSyncEngine {
                 if (directoryCollision) {
                     Side choice = choices == null ? null : choices.get(path);
                     if (choice == null) {
-                        conflicts.add(new Conflict(path, preview(repository, l), preview(repository, r), true,
-                                l != null, r != null));
+                        conflicts.add(new Conflict(path, "", "", true, l != null && lm != FileMode.TREE,
+                                r != null && rm != FileMode.TREE, lm == FileMode.TREE, rm == FileMode.TREE));
                         continue;
                     }
                     ObjectId chosen = choice == Side.LOCAL ? l : r;
@@ -438,8 +425,7 @@ public final class GitSyncEngine {
                     }
                     continue;
                 }
-                if (Objects.equals(l, r) && fileModeEquals(lm, rm)
-                        || Objects.equals(b, r) && fileModeEquals(lb, rm)) {
+                if (Objects.equals(l, r) && fileModeEquals(lm, rm) || Objects.equals(b, r) && fileModeEquals(lb, rm)) {
                     keep(resolved, modes, path, l, lm);
                     continue;
                 }
@@ -460,20 +446,19 @@ public final class GitSyncEngine {
                 }
                 boolean binary = isBinary(repository, b) || isBinary(repository, l) || isBinary(repository, r);
                 if (binary || lm == FileMode.TREE || rm == FileMode.TREE || lm != rm || l == null || r == null) {
-                    conflicts.add(new Conflict(path, preview(repository, l), preview(repository, r), binary,
-                            l != null && lm != FileMode.TREE, r != null && rm != FileMode.TREE));
+                    conflicts.add(new Conflict(path, changedLines(repository, b, l), changedLines(repository, b, r),
+                            binary, l != null && lm != FileMode.TREE, r != null && rm != FileMode.TREE, lm == FileMode.TREE,
+                            rm == FileMode.TREE));
                     continue;
                 }
-                MergeResult<RawText> merged = new MergeAlgorithm(
-                        DiffAlgorithm.getAlgorithm(DiffAlgorithm.SupportedAlgorithm.HISTOGRAM))
-                                .merge(RawTextComparator.DEFAULT, text(repository, b), text(repository, l),
-                                        text(repository, r));
+                MergeResult<RawText> merged = new MergeAlgorithm(DiffAlgorithm.getAlgorithm(DiffAlgorithm.SupportedAlgorithm.HISTOGRAM))
+                        .merge(RawTextComparator.DEFAULT, text(repository, b), text(repository, l), text(repository, r));
                 if (merged.containsConflicts()) {
-                    conflicts.add(new Conflict(path, preview(repository, l), preview(repository, r), false, true, true));
+                    conflicts.add(new Conflict(path, changedLines(repository, b, l), changedLines(repository, b, r),
+                            false, true, true, false, false));
                 } else {
                     ByteArrayOutputStream out = new ByteArrayOutputStream();
-                    new MergeFormatter().formatMerge(out, merged, List.of("BASE", "LOCAL", "REMOTE"),
-                            StandardCharsets.UTF_8);
+                    new MergeFormatter().formatMerge(out, merged, List.of("BASE", "LOCAL", "REMOTE"), StandardCharsets.UTF_8);
                     ObjectId mergedId;
                     try (ObjectInserter inserter = repository.newObjectInserter()) {
                         mergedId = inserter.insert(Constants.OBJ_BLOB, out.toByteArray());
@@ -520,8 +505,8 @@ public final class GitSyncEngine {
     }
 
     /** Adds every blob below a tree into the merge result. */
-    private static void addSubtree(Map<String, ObjectId> resolved, Map<String, FileMode> modes, Repository repository,
-            ObjectId tree) throws IOException {
+    private static void addSubtree(Map<String, ObjectId> resolved, Map<String, FileMode> modes, Repository repository, ObjectId tree)
+            throws IOException {
         if (tree == null) {
             return;
         }
@@ -551,7 +536,9 @@ public final class GitSyncEngine {
                 }
             }
             return java.util.stream.Stream.concat(status.getUntracked().stream(), status.getIgnoredNotInIndex().stream())
-                    .filter(path -> overlaps(key(path, ignoreCase), tracked)).findFirst().orElse(null);
+                    .filter(path -> overlaps(key(path, ignoreCase), tracked))
+                    .findFirst()
+                    .orElse(null);
         } catch (GitAPIException error) {
             return message(error);
         }
@@ -585,8 +572,7 @@ public final class GitSyncEngine {
         return Objects.equals(a == null ? null : a.getBits(), b == null ? null : b.getBits());
     }
 
-    private static void keep(Map<String, ObjectId> ids, Map<String, FileMode> modes, String path, ObjectId id,
-            FileMode mode) {
+    private static void keep(Map<String, ObjectId> ids, Map<String, FileMode> modes, String path, ObjectId id, FileMode mode) {
         ids.put(path, id);
         modes.put(path, mode);
     }
@@ -607,8 +593,7 @@ public final class GitSyncEngine {
 
     private static FileMode mode(TreeWalk walk, int index) {
         FileMode mode = walk.getFileMode(index);
-        return mode == FileMode.MISSING || mode == FileMode.TREE && walk.getObjectId(index).equals(ObjectId.zeroId())
-                ? null : mode;
+        return mode == FileMode.MISSING || mode == FileMode.TREE && walk.getObjectId(index).equals(ObjectId.zeroId()) ? null : mode;
     }
 
     /** Uses JGit's merge-base traversal in a dedicated walk so the caller's walk stays reusable. */
@@ -630,16 +615,30 @@ public final class GitSyncEngine {
         return id != null && RawText.isBinary(repository.open(id, Constants.OBJ_BLOB).getBytes());
     }
 
-    private static String preview(Repository repository, ObjectId id) throws IOException {
-        if (id == null) {
+    /** Shows only the lines changed on one side, so the UI can display the actual conflict. */
+    private static String changedLines(Repository repository, ObjectId base, ObjectId side) throws IOException {
+        if (side == null) {
             return "";
         }
-        byte[] content = repository.open(id, Constants.OBJ_BLOB).getBytes();
-        if (RawText.isBinary(content)) {
-            return "<binary>";
+        RawText baseText = text(repository, base);
+        RawText sideText = text(repository, side);
+        org.eclipse.jgit.diff.EditList edits = new org.eclipse.jgit.diff.HistogramDiff()
+                .diff(RawTextComparator.DEFAULT, baseText, sideText);
+        if (edits.isEmpty()) {
+            return "";
         }
-        String text = RawParseUtils.decode(content);
-        return text.length() <= 4000 ? text : text.substring(0, 4000) + "\n…";
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        try (org.eclipse.jgit.diff.DiffFormatter formatter = new org.eclipse.jgit.diff.DiffFormatter(out)) {
+            formatter.setRepository(repository);
+            formatter.setContext(2);
+            formatter.format(edits, baseText, sideText);
+        }
+        String diff = out.toString(StandardCharsets.UTF_8);
+        String[] lines = diff.split("\\R", -1);
+        if (lines.length > 16) {
+            diff = String.join("\n", java.util.Arrays.copyOf(lines, 16)) + "\n…";
+        }
+        return diff.stripTrailing();
     }
 
     private static ObjectId commit(Repository repository, ObjectId tree, ObjectId local, ObjectId remote, String message)
@@ -648,10 +647,8 @@ public final class GitSyncEngine {
             CommitBuilder builder = new CommitBuilder();
             builder.setTreeId(tree);
             builder.setParentIds(local, remote);
-            String name = repository.getConfig().getString(ConfigConstants.CONFIG_USER_SECTION, null,
-                    ConfigConstants.CONFIG_KEY_NAME);
-            String email = repository.getConfig().getString(ConfigConstants.CONFIG_USER_SECTION, null,
-                    ConfigConstants.CONFIG_KEY_EMAIL);
+            String name = repository.getConfig().getString(ConfigConstants.CONFIG_USER_SECTION, null, ConfigConstants.CONFIG_KEY_NAME);
+            String email = repository.getConfig().getString(ConfigConstants.CONFIG_USER_SECTION, null, ConfigConstants.CONFIG_KEY_EMAIL);
             PersonIdent author = name == null ? new PersonIdent(repository) : new PersonIdent(name, email == null ? "" : email);
             builder.setAuthor(author);
             builder.setCommitter(author);
@@ -663,21 +660,20 @@ public final class GitSyncEngine {
     }
 
     /** Moves the checked-out branch to the integrated commit and checks out its tree. */
-    private static void updateBranch(Repository repository, String branch, ObjectId before, ObjectId after,
-            ObjectId tree) throws IOException {
+    private static void updateBranch(Repository repository, String branch, ObjectId before, ObjectId after, ObjectId tree)
+            throws IOException {
         String full = Constants.R_HEADS + branch;
         org.eclipse.jgit.lib.RefUpdate update = repository.updateRef(full);
         update.setExpectedOldObjectId(before);
         update.setNewObjectId(after);
         update.setRefLogMessage("sync: integrate", true);
-        if (update.update() != org.eclipse.jgit.lib.RefUpdate.Result.NEW
-                && update.getResult() != org.eclipse.jgit.lib.RefUpdate.Result.FORCED
-                && update.getResult() != org.eclipse.jgit.lib.RefUpdate.Result.FAST_FORWARD) {
+        if (update.update() != org.eclipse.jgit.lib.RefUpdate.Result.NEW && update
+                .getResult() != org.eclipse.jgit.lib.RefUpdate.Result.FORCED && update
+                        .getResult() != org.eclipse.jgit.lib.RefUpdate.Result.FAST_FORWARD) {
             throw new IOException("Could not move " + branch + ": " + update.getResult());
         }
         org.eclipse.jgit.dircache.DirCache cache = repository.lockDirCache();
-        org.eclipse.jgit.dircache.DirCacheCheckout checkout = new org.eclipse.jgit.dircache.DirCacheCheckout(
-                repository, cache, tree);
+        org.eclipse.jgit.dircache.DirCacheCheckout checkout = new org.eclipse.jgit.dircache.DirCacheCheckout(repository, cache, tree);
         if (!checkout.checkout()) {
             org.eclipse.jgit.lib.RefUpdate rollback = repository.updateRef(full);
             rollback.setExpectedOldObjectId(after);
@@ -689,11 +685,16 @@ public final class GitSyncEngine {
         }
     }
 
-    private static Result push(Git git, Path directory, String branch, RemoteBranch upstream, String source,
-            ObjectId expectedRemote, String detail, Outcome outcome, String localCommit) throws GitAPIException {
+    private static Result push(Git git, Path directory, String branch, RemoteBranch upstream, String source, ObjectId expectedRemote, String detail, Outcome outcome, String localCommit)
+            throws GitAPIException {
         RefSpec spec = new RefSpec(source + ":" + upstream.ref());
-        Iterable<PushResult> responses = git.push().setRemote(upstream.remote()).setRefSpecs(spec).setForce(false)
-                .setTimeout(60).setCredentialsProvider(new GitCredentials()).call();
+        Iterable<PushResult> responses = git.push()
+                .setRemote(upstream.remote())
+                .setRefSpecs(spec)
+                .setForce(false)
+                .setTimeout(60)
+                .setCredentialsProvider(new GitCredentials())
+                .call();
         String rejection = null;
         for (PushResult response : responses) {
             RemoteRefUpdate update = response.getRemoteUpdate(upstream.ref());
@@ -701,8 +702,7 @@ public final class GitSyncEngine {
                 rejection = "No push result was returned";
                 continue;
             }
-            if (update.getStatus() != RemoteRefUpdate.Status.OK
-                    && update.getStatus() != RemoteRefUpdate.Status.UP_TO_DATE) {
+            if (update.getStatus() != RemoteRefUpdate.Status.OK && update.getStatus() != RemoteRefUpdate.Status.UP_TO_DATE) {
                 rejection = update.getMessage() == null ? update.getStatus().name() : update.getMessage();
             }
         }

@@ -784,24 +784,22 @@ public final class MainWindow extends JFrame {
             return;
         }
         Path root = Path.of(configured);
-        DanbooruDialog.Request request = DanbooruDialog.show(this, root, initialTag);
-        if (request == null) {
-            return;
-        }
-        Path danbooruRoot = root.resolve("danbooru");
-        Path target = danbooruRoot.resolve(DanbooruImporter.safeTag(request.tag()));
-        if (!target.startsWith(danbooruRoot)) {
-            statusMessage.setText("タグ名を確認してください");
-            return;
-        }
-        DanbooruSettings.rememberTag(request.tag());
-        if (danbooruRunning) {
-            DanbooruSettings.enqueue(request.tag(), request.rating().code(), request.count());
-            new ARXToast(this).show(ARXToast.Severity.INFO, "Danbooru",
-                    "「" + request.tag() + "」をキューに追加しました（" + DanbooruSettings.queued().size() + " 件待機中）");
-            return;
-        }
-        startDanbooruJob(request, target);
+        DanbooruDialog.show(this, root, initialTag, request -> {
+            Path danbooruRoot = root.resolve("danbooru");
+            Path target = danbooruRoot.resolve(DanbooruImporter.safeTag(request.tag()));
+            if (!target.startsWith(danbooruRoot)) {
+                statusMessage.setText("タグ名を確認してください");
+                return;
+            }
+            DanbooruSettings.rememberTag(request.tag());
+            if (danbooruRunning) {
+                DanbooruSettings.enqueue(request.tag(), request.rating().code(), request.count());
+                new ARXToast(this).show(ARXToast.Severity.INFO, "Danbooru",
+                        "「" + request.tag() + "」をキューに追加しました（" + DanbooruSettings.queued().size() + " 件待機中）");
+                return;
+            }
+            startDanbooruJob(request, target);
+        });
     }
 
     /** Starts one collection and shows its progress toast; only one job runs at a time. */

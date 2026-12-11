@@ -33,6 +33,7 @@ import javax.swing.table.TableRowSorter;
 import freja.setting.GitSyncSettings;
 import freja.sync.GitSyncLog;
 import freja.sync.GitSyncService;
+import freja.sync.GitSyncService.Outcome;
 import freja.sync.GitSyncService.Report;
 import freja.sync.GitSyncService.Result;
 import freja.sync.ui.GitRepositoriesPanel.Activity;
@@ -122,6 +123,12 @@ public final class GitManagementPanel extends JPanel {
                     updateToolbar();
                 } else {
                     refresh();
+                }
+                if (report.conflicts() > 0) {
+                    new laevatain.component.ARXToast(GitManagementPanel.this)
+                            .show(laevatain.component.ARXToast.Severity.WARNING,
+                                    I.translate("Git conflicts need your decision").get(),
+                                    I.translate("{0} files need your decision", report.conflicts()).get());
                 }
             }
         });

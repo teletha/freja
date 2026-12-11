@@ -77,6 +77,10 @@ class GitSyncEngineTest {
         assertEquals(Outcome.CONFLICT, conflict.outcome(), conflict.detail());
         assertEquals(1, conflict.conflicts().size());
         assertEquals("shared.txt", conflict.conflicts().getFirst().path());
+        assertTrue(conflict.conflicts().getFirst().local().contains("+local"),
+                conflict.conflicts().getFirst().local());
+        assertTrue(conflict.conflicts().getFirst().remote().contains("+remote"),
+                conflict.conflicts().getFirst().remote());
         assertTrue(Files.readString(local.resolve("shared.txt")).contains("local"));
 
         GitSyncPending.choose(local, "shared.txt", Side.REMOTE);
@@ -110,8 +114,8 @@ class GitSyncEngineTest {
         String id = GitSyncPending.get(local);
         var pending = GitSyncPending.load(local, id);
         assertEquals("shared.txt", pending.conflicts().getFirst().path());
-        assertTrue(pending.conflicts().getFirst().local().contains("local"));
-        assertTrue(pending.conflicts().getFirst().remote().contains("remote"));
+        assertTrue(pending.conflicts().getFirst().local().contains("+local"));
+        assertTrue(pending.conflicts().getFirst().remote().contains("+remote"));
         GitSyncPending.choose(local, "shared.txt", Side.LOCAL);
         assertEquals(Side.LOCAL, GitSyncPending.choices(local, id).get("shared.txt"));
         assertEquals(Outcome.SYNCED, GitSyncEngine.synchronize(local).outcome());

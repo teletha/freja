@@ -39,8 +39,6 @@ import net.miginfocom.swing.MigLayout;
 /** The state of the selected repository and the conflict decisions it may need. */
 final class GitRepositoryDetails extends JPanel implements Scrollable {
 
-    private static final int PREVIEW_LINES = 4;
-
     private final ARXLabel name = value(22, Font.BOLD);
 
     private final ARXLabel path = value(12, Font.PLAIN).color(Theme.MUTED);
@@ -130,6 +128,12 @@ final class GitRepositoryDetails extends JPanel implements Scrollable {
 
         conflicts.removeAll();
         if (repository.needsDecision()) {
+            int count = repository.conflicts().size();
+            conflicts.add(new ARXLabel(I.translate("{0} conflicting files need your decision", count))
+                    .font(Theme.font(Font.BOLD, 13)).color(Theme.DANGER), "growx, wmin 0");
+            conflicts.add(wrapped(I.translate(
+                    "Both sides changed the same place. Compare the changes below and choose which version to keep.").get()),
+                    "growx, wmin 0");
             for (Conflict conflict : repository.conflicts()) {
                 conflicts.add(conflictRow(conflict), "growx, wmin 0");
             }
@@ -147,32 +151,76 @@ final class GitRepositoryDetails extends JPanel implements Scrollable {
 
     private JPanel conflictRow(Conflict conflict) {
         ARXFlexPanel row = new ARXFlexPanel().vertical().gap(6).background(Theme.BACKGROUND).opaque(true)
-                .padding(10, 12, 10, 12);
+                .padding(12, 12, 12, 12);
         row.add(new ARXLabel(I.translate("Conflict: {0}", conflict.path())).font(Theme.font(Font.BOLD, 13))
                 .color(Theme.TEXT), "wmin 0");
-        if (!conflict.binary()) {
-            row.add(preview("Local", conflict.local(), conflict.localExists()), "wmin 0");
-            row.add(preview("Remote", conflict.remote(), conflict.remoteExists()), "wmin 0");
-        } else {
-            row.add(new ARXLabel(I.translate("Binary file")).font(Theme.font(Font.PLAIN, 12)).color(Theme.MUTED),
-                    "wmin 0");
-        }
-        ARXButton local = new ARXButton(I.translate("Use local"), null, ARXButton.Variant.SECONDARY,
+        row.add(diffPane(conflict), "growx, wmin 0");
+
+        ARXButton local = new ARXButton(I.translate("Use this PC"), null, ARXButton.Variant.SECONDARY,
                 () -> onChoose.accept(conflict.path(), Side.LOCAL)).focusable(true);
-        ARXButton remote = new ARXButton(I.translate("Use remote"), null, ARXButton.Variant.SECONDARY,
+        local.setToolTipText(I.translate("Keep the version saved on this computer."));
+        ARXButton remote = new ARXButton(I.translate("Use GitHub"), null, ARXButton.Variant.SECONDARY,
                 () -> onChoose.accept(conflict.path(), Side.REMOTE)).focusable(true);
+        remote.setToolTipText(I.translate("Keep the version from the remote repository."));
         row.add(new ARXFlexPanel().gap(8).add(local).add(remote), "wmin 0");
         return row;
     }
 
-    private static ARXWrapLabel preview(String caption, String content, boolean exists) {
-        String text = exists ? content == null ? "" : content.strip() : I.translate("Deleted").get();
-        String[] lines = text.split("\\R");
-        if (lines.length > PREVIEW_LINES) {
-            text = String.join("\n", java.util.Arrays.copyOf(lines, PREVIEW_LINES)) + "\n…";
+    /** A read-only view of both sides of one conflict, used by the list and the dialog. */
+    static JPanel diffPane(Conflict conflict) {
+        JPanel content = new ARXPanel(new BorderLayout(0, 10)).opaque(false);
+        content.add(wrapped(I.translate(reason(conflict)).get()), BorderLayout.NORTH);
+        JPanel sides = new ARXPanel(new GridLayout(1, 2, 10, 0)).opaque(false);
+        sides.add(sidePane(I.translate("This PC (local changes)").get(),
+                sideText(conflict.local(), conflict.localExists(), conflict.localDirectory(), conflict.binary())));
+        sides.add(sidePane(I.translate("GitHub (remote changes)").get(),
+                sideText(conflict.remote(), conflict.remoteExists(), conflict.remoteDirectory(), conflict.binary())));
+        content.add(sides, BorderLayout.CENTER);
+        return content;
+    }
+
+    private static String reason(Conflict conflict) {
+        if (conflict.localDirectory() || conflict.remoteDirectory()) {
+            return "One side has a folder where the other has a file.";
         }
+        if (!conflict.localExists() || !conflict.remoteExists()) {
+            return "The file was changed on one computer and deleted on the other.";
+        }
+        if (conflict.binary()) {
+            return "This file cannot be merged line by line. Choose one whole file.";
+        }
+        return "The same lines were changed on both computers. Only the changed lines are shown below.";
+    }
+
+    private static String sideText(String content, boolean exists, boolean directory, boolean binary) {
+        if (!exists) {
+            return I.translate("Deleted").get();
+        }
+        if (directory) {
+            return I.translate("Folder").get();
+        }
+        if (binary) {
+            return I.translate("Binary file").get();
+        }
+        return content == null || content.isBlank() ? I.translate("No changes").get() : content.strip();
+    }
+
+    private static JPanel sidePane(String caption, String text) {
+        ARXFlexPanel pane = new ARXFlexPanel().vertical().gap(4).background(Theme.SURFACE).opaque(true)
+                .padding(8, 10, 8, 10);
+        pane.add(new ARXLabel(caption).font(Theme.font(Font.BOLD, 12)).color(Theme.MUTED), "wmin 0");
+        int rows = Math.min(10, Math.max(3, text.split("\\R", -1).length));
+        laevatain.component.ARXTextArea area = new laevatain.component.ARXTextArea(rows, 30).wrapWords();
+        area.setText(text);
+        area.setEditable(false);
+        area.setCaretPosition(0);
+        pane.add(area, "growx, wmin 0");
+        return pane;
+    }
+
+    private static ARXWrapLabel wrapped(String text) {
         ARXWrapLabel label = new ARXWrapLabel().font(Theme.font(Font.PLAIN, 12)).color(Theme.MUTED);
-        label.setSource(caption + ": " + text);
+        label.setSource(text);
         return label;
     }
 

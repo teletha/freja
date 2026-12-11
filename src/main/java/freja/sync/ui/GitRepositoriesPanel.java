@@ -27,12 +27,14 @@ import java.util.function.Consumer;
 import javax.swing.BorderFactory;
 import javax.swing.DefaultListModel;
 import javax.swing.JList;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.ListCellRenderer;
 import javax.swing.ListSelectionModel;
 import javax.swing.SwingWorker;
 import javax.swing.border.Border;
 
+import freja.sync.GitSyncEngine.Conflict;
 import freja.sync.GitSyncEngine.Side;
 import freja.sync.GitSyncService;
 import freja.sync.GitSyncService.RepositoryStatus;
@@ -76,6 +78,9 @@ final class GitRepositoriesPanel extends JPanel {
     private final ARXComboBox<String> filter = new ARXComboBox<>();
 
     private final ARXLabel counts = new ARXLabel().font(Theme.font(Font.PLAIN, 12)).color(Theme.MUTED);
+
+    private final JPanel conflictFiles = new ARXPanel(new MigLayout("insets 6 8, gap 4 4, wrap 1", "[grow,fill]"))
+            .opaque(false);
 
     private final ARXLabel emptyTitle = new ARXLabel().font(Theme.font(Font.BOLD, 18)).color(Theme.TEXT);
 
@@ -155,7 +160,10 @@ final class GitRepositoriesPanel extends JPanel {
                 .border(BorderFactory.createLineBorder(Theme.BORDER));
         panel.add(controls, BorderLayout.NORTH);
         panel.add(new ARXScrollPane(list).background(Theme.SURFACE), BorderLayout.CENTER);
-        panel.add(counts, BorderLayout.SOUTH);
+        JPanel south = new ARXPanel(new BorderLayout()).opaque(false);
+        south.add(conflictFiles, BorderLayout.CENTER);
+        south.add(counts, BorderLayout.SOUTH);
+        panel.add(south, BorderLayout.SOUTH);
         return panel;
     }
 
@@ -280,7 +288,16 @@ final class GitRepositoriesPanel extends JPanel {
         visible.clear();
         visible.addAll(matches);
         if (!matches.isEmpty()) {
-            list.setSelectedIndex(Math.max(0, selection));
+            int target = selection >= 0 ? selection : -1;
+            if (target < 0) {
+                for (int i = 0; i < matches.size(); i++) {
+                    if (matches.get(i).needsDecision()) {
+                        target = i;
+                        break;
+                    }
+                }
+            }
+            list.setSelectedIndex(Math.max(0, target));
             list.ensureIndexIsVisible(list.getSelectedIndex());
         }
         list.getSelectionModel().setValueIsAdjusting(false);
@@ -320,6 +337,30 @@ final class GitRepositoriesPanel extends JPanel {
             details.showRepository(selected, GitSyncService.isRunning(), scan != null);
             detailCards.show(detailPane, "details");
         }
+        showConflictFiles(selected);
+    }
+
+    /** Lists the conflicting files of the selected repository directly beside the repository list. */
+    private void showConflictFiles(RepositoryStatus repository) {
+        conflictFiles.removeAll();
+        if (repository != null && repository.needsDecision()) {
+            conflictFiles.add(new ARXLabel(I.translate("Conflicting files")).font(Theme.font(Font.BOLD, 12))
+                    .color(Theme.DANGER), "growx, wmin 0");
+            for (Conflict conflict : repository.conflicts()) {
+                ARXButton view = new ARXButton(I.translate("View diff"), null, ARXButton.Variant.SECONDARY,
+                        () -> showDiff(conflict)).focusable(true);
+                ARXFlexPanel row = new ARXFlexPanel().gap(6)
+                        .add(new ARXLabel(conflict.path()).color(Theme.TEXT), "growx, wmin 0").add(view);
+                conflictFiles.add(row, "growx, wmin 0");
+            }
+        }
+        conflictFiles.revalidate();
+        conflictFiles.repaint();
+    }
+
+    private void showDiff(Conflict conflict) {
+        JOptionPane.showMessageDialog(this, GitRepositoryDetails.diffPane(conflict),
+                I.translate("Diff: {0}", conflict.path()).get(), JOptionPane.PLAIN_MESSAGE);
     }
 
     private void choose(String path, Side side) {
@@ -385,7 +426,21 @@ final class GitRepositoriesPanel extends JPanel {
                 State state = State.of(value);
                 name.setText(GitRepositoryDetails.nameOf(value));
                 branch.setText(GitRepositoryDetails.branchOf(value));
-                status.setText(state.label());
+                if (value.needsDecision()) {
+                    int count = value.conflicts().size();
+                    status.setText(I.translate("{0} ({1} files)", state.label(), count).get());
+                    StringBuilder paths = new StringBuilder();
+                    for (var conflict : value.conflicts()) {
+                        if (paths.length() > 0) {
+                            paths.append('\n');
+                        }
+                        paths.append(conflict.path());
+                    }
+                    status.setToolTipText(paths.toString());
+                } else {
+                    status.setText(state.label());
+                    status.setToolTipText((String) null);
+                }
                 status.setForeground(state.color);
                 status.setIcon(state.icon);
             }
