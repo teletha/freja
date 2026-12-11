@@ -171,10 +171,8 @@ final class GitRepositoryDetails extends JPanel implements Scrollable {
         JPanel content = new ARXPanel(new BorderLayout(0, 10)).opaque(false);
         content.add(wrapped(I.translate(reason(conflict)).get()), BorderLayout.NORTH);
         JPanel sides = new ARXPanel(new GridLayout(1, 2, 10, 0)).opaque(false);
-        sides.add(sidePane(I.translate("This PC (local changes)").get(),
-                sideText(conflict.local(), conflict.localExists(), conflict.localDirectory(), conflict.binary())));
-        sides.add(sidePane(I.translate("GitHub (remote changes)").get(),
-                sideText(conflict.remote(), conflict.remoteExists(), conflict.remoteDirectory(), conflict.binary())));
+        sides.add(sidePane(I.translate("This PC (local changes)").get(), sideText(conflict, true)));
+        sides.add(sidePane(I.translate("GitHub (remote changes)").get(), sideText(conflict, false)));
         content.add(sides, BorderLayout.CENTER);
         return content;
     }
@@ -192,14 +190,22 @@ final class GitRepositoryDetails extends JPanel implements Scrollable {
         return "The same lines were changed on both computers. Only the changed lines are shown below.";
     }
 
-    private static String sideText(String content, boolean exists, boolean directory, boolean binary) {
-        if (!exists) {
-            return I.translate("Deleted").get();
-        }
+    private static String sideText(Conflict conflict, boolean local) {
+        String content = local ? conflict.local() : conflict.remote();
+        boolean exists = local ? conflict.localExists() : conflict.remoteExists();
+        boolean directory = local ? conflict.localDirectory() : conflict.remoteDirectory();
+        boolean typeConflict = conflict.localDirectory() || conflict.remoteDirectory();
         if (directory) {
             return I.translate("Folder").get();
         }
-        if (binary) {
+        if (typeConflict) {
+            // The folder/file collision never deletes either entry, so a present side is a file.
+            return exists ? I.translate("File").get() : I.translate("Deleted").get();
+        }
+        if (!exists) {
+            return I.translate("Deleted").get();
+        }
+        if (conflict.binary()) {
             return I.translate("Binary file").get();
         }
         return content == null || content.isBlank() ? I.translate("No changes").get() : content.strip();

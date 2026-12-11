@@ -11,9 +11,9 @@ package laevatain.task;
 
 import java.time.Duration;
 import java.util.Comparator;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
@@ -26,10 +26,10 @@ public final class TaskRegistry {
 
     private static final TaskRegistry GLOBAL = new TaskRegistry();
 
-    /** How long a finished task stays visible before the view drops it. */
-    private static final Duration FINISHED_LINGER = Duration.ofSeconds(3);
+    /** How long a finished top-level task and its children stay visible. */
+    private static final Duration FINISHED_LINGER = Duration.ofSeconds(30);
 
-    private final Map<Task<?>, Timer> removals = new HashMap<>();
+    private final Map<Task<?>, Timer> removals = new ConcurrentHashMap<>();
 
     private final List<Task<?>> tasks = new CopyOnWriteArrayList<>();
 
@@ -51,14 +51,14 @@ public final class TaskRegistry {
                 .thenComparing((Task<?> left, Task<?> right) -> Long.compare(right.sequence(), left.sequence()))).toList();
     }
 
-    /** @return the number of tasks which are waiting to run or running */
+    /** @return the number of root tasks which are waiting to run or running; groups count as one */
     public int activeCount() {
-        return (int) tasks.stream().filter(task -> task.state().isActive()).count();
+        return (int) tasks.stream().filter(task -> task.parent() == null && task.state().isActive()).count();
     }
 
-    /** @return the number of finished tasks still kept by the registry */
+    /** @return the number of finished root tasks still kept by the registry */
     public int finishedCount() {
-        return tasks.size() - activeCount();
+        return (int) tasks.stream().filter(task -> task.parent() == null && task.state().isTerminal()).count();
     }
 
     /** Adds a task to the registry. Duplicate registrations are ignored. */
@@ -72,23 +72,38 @@ public final class TaskRegistry {
         }
     }
 
-    /** Removes a task from the registry. */
+    /** Removes a task and its descendants from the registry together. */
     public void remove(Task<?> task) {
+        if (task == null) {
+            return;
+        }
         cancelRemoval(task);
-        if (tasks.remove(task)) {
+        if (tasks.removeIf(candidate -> isInTree(candidate, task))) {
             publish();
         }
     }
 
-    /** Immediately removes all finished tasks, e.g. when the user clears the view. */
+    /** Immediately removes finished top-level tasks together with their children. */
     public void clearFinished() {
-        for (Task<?> task : List.copyOf(tasks)) {
-            if (task.state().isTerminal()) {
-                cancelRemoval(task);
-                tasks.remove(task);
+        tasks.stream().filter(task -> task.isDone() && !hasRegisteredAncestor(task)).toList().forEach(this::remove);
+    }
+
+    private static boolean isInTree(Task<?> candidate, Task<?> root) {
+        for (Task<?> task = candidate; task != null; task = task.parent()) {
+            if (task == root) {
+                return true;
             }
         }
-        publish();
+        return false;
+    }
+
+    private boolean hasRegisteredAncestor(Task<?> task) {
+        for (Task<?> parent = task.parent(); parent != null; parent = parent.parent()) {
+            if (tasks.contains(parent)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Requests cancellation of every registered task. */
@@ -129,12 +144,13 @@ public final class TaskRegistry {
     }
 
     private void lingerOnEdt(Task<?> task) {
-        if (!tasks.contains(task) || removals.containsKey(task) || !task.state().isTerminal()) {
+        if (!tasks.contains(task) || removals.containsKey(task) || !task.isDone() || hasRegisteredAncestor(task)) {
             return;
         }
         Timer timer = new Timer((int) FINISHED_LINGER.toMillis(), event -> {
-            removals.remove(task);
-            remove(task);
+            if (removals.remove(task, event.getSource()) && !hasRegisteredAncestor(task)) {
+                remove(task);
+            }
         });
         timer.setRepeats(false);
         removals.put(task, timer);

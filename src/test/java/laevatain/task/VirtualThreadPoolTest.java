@@ -98,6 +98,27 @@ class VirtualThreadPoolTest {
     }
 
     @Test
+    void aGroupAndItsChildCountAsOneActiveTask() throws Exception {
+        try (VirtualThreadPool pool = new VirtualThreadPool("test-count", 2)) {
+            CountDownLatch childRunning = new CountDownLatch(1);
+            CountDownLatch release = new CountDownLatch(1);
+            TaskRegistry registry = TaskRegistry.global();
+            int before = registry.activeCount();
+            TaskGroup group = TaskGroup.of("group", (TaskGroup plan) -> plan.submit(Task.run("child", context -> {
+                childRunning.countDown();
+                release.await();
+            }))).pool(pool);
+
+            pool.submit(group);
+            assertTrue(childRunning.await(5, TimeUnit.SECONDS));
+            assertEquals(before + 1, registry.activeCount(), "a running group counts as one task");
+
+            release.countDown();
+            group.result().get(5, TimeUnit.SECONDS);
+        }
+    }
+
+    @Test
     void closedPoolRejectsNewTasks() {
         VirtualThreadPool pool = new VirtualThreadPool("test-closed", 1);
         pool.close();

@@ -96,22 +96,50 @@ class TaskTest {
     }
 
     @Test
-    void finishedTasksLeaveTheRegistryAutomatically() throws Exception {
+    void finishedTasksExpireWithTheirChildren() throws Exception {
         TaskRegistry registry = TaskRegistry.global();
-        registry.clearFinished();
-        Task<Void> task = Task.run("short", context -> {
-        });
-        registry.add(task);
-        task.run();
+        TaskGroup group = TaskGroup.of("collection");
+        Task<?> child = group.add(Task.run("search", context -> {}));
+        Task<Void> standalone = Task.run("short", context -> {});
         SwingUtilities.invokeAndWait(() -> {
+            registry.add(group);
+            registry.add(child);
         });
-        assertTrue(registry.tasks().contains(task));
+        AtomicBoolean splitGroup = new AtomicBoolean();
+        Task.Subscription subscription = registry.onChanged(tasks -> {
+            if (tasks.contains(group) != tasks.contains(child)) {
+                splitGroup.set(true);
+            }
+        });
+        try {
+            child.run();
+            SwingUtilities.invokeAndWait(registry::clearFinished);
+            assertTrue(registry.tasks().contains(child), "a completed child stays under a pending parent");
 
-        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(6);
-        while (registry.tasks().contains(task) && System.nanoTime() < deadline) {
-            Thread.sleep(50);
+            // Give the child a different expiration time if it incorrectly gets its own timer.
+            Thread.sleep(500);
+            registry.add(standalone);
+            long beforeFinish = System.nanoTime();
+            standalone.run();
+            group.run();
+            assertTrue(registry.tasks().contains(standalone));
+            assertTrue(registry.tasks().contains(group));
+
+            long deadline = beforeFinish + TimeUnit.SECONDS.toNanos(40);
+            while ((registry.tasks().contains(group) || registry.tasks().contains(standalone)) && System.nanoTime() < deadline) {
+                Thread.sleep(50);
+            }
+            SwingUtilities.invokeAndWait(() -> {});
+            assertFalse(registry.tasks().contains(standalone));
+            assertFalse(registry.tasks().contains(group));
+            assertFalse(registry.tasks().contains(child));
+            assertFalse(splitGroup.get(), "the parent and child disappear in the same snapshot");
+            assertTrue(System.nanoTime() - beforeFinish >= TimeUnit.SECONDS.toNanos(30));
+        } finally {
+            subscription.dispose();
+            registry.remove(group);
+            registry.remove(standalone);
         }
-        assertFalse(registry.tasks().contains(task));
     }
 
     @Test

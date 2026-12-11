@@ -389,13 +389,16 @@ public final class GitSyncEngine {
                 FileMode lb = mode(tw, 0);
                 FileMode lm = mode(tw, 1);
                 FileMode rm = mode(tw, 2);
-                boolean directoryCollision = lm == FileMode.TREE && rm != FileMode.TREE || rm == FileMode.TREE && lm != FileMode.TREE && lm != null;
+                // A folder on one side only is not a collision: the absent side simply lacks the
+                // entry. Only a folder facing an existing file needs the user's decision.
+                boolean directoryCollision = lm == FileMode.TREE && rm != null && rm != FileMode.TREE
+                        || rm == FileMode.TREE && lm != null && lm != FileMode.TREE;
                 if (tw.isSubtree()) {
                     if (directoryCollision) {
                         Side choice = choices == null ? null : choices.get(path);
                         if (choice == null) {
-                            conflicts.add(new Conflict(path, "", "", true, false, false, lm == FileMode.TREE,
-                                    rm == FileMode.TREE));
+                            conflicts.add(new Conflict(path, "", "", true, l != null && lm != FileMode.TREE,
+                                    r != null && rm != FileMode.TREE, lm == FileMode.TREE, rm == FileMode.TREE));
                             return new Integration(null, conflicts);
                         }
                         // Commit only the chosen side of a file/directory collision and skip the

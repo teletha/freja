@@ -175,6 +175,33 @@ class GitSyncEngineTest {
         assertEquals(Side.LOCAL, GitSyncPending.choices(local, GitSyncPending.get(local)).get("item"));
     }
 
+    @Test
+    void acceptsADirectoryAddedOnOneSideOnly(@TempDir Path directory) throws Exception {
+        Path workspace = Files.createTempDirectory(directory, "run-");
+        Path bare = workspace.resolve("bare.git");
+        Path local = workspace.resolve("local");
+        setup(bare, local, "base\n");
+
+        Path second = workspace.resolve("second");
+        try (Git ignored = Git.cloneRepository().setURI(bare.toUri().toString()).setDirectory(second.toFile()).call()) {
+        }
+        commitAndPush(second, "remote.txt", "remote\n", "chore: remote change");
+
+        Path added = local.resolve("src/added/nested.txt");
+        Files.createDirectories(added.getParent());
+        Files.writeString(added, "local\n");
+        try (Git git = Git.open(local.toFile())) {
+            git.add().addFilepattern(".").call();
+            git.commit().setMessage("docs: add directory").call();
+        }
+
+        Result result = GitSyncEngine.synchronize(local);
+
+        assertEquals(Outcome.SYNCED, result.outcome(), result.detail());
+        assertEquals("local\n", Files.readString(added));
+        assertEquals("remote\n", Files.readString(local.resolve("remote.txt")));
+    }
+
     /** Sets up a bare remote and its initial local checkout. */
     private static void setup(Path bare, Path local, String content) throws Exception {
         try (Git ignored = Git.init().setBare(true).setDirectory(bare.toFile()).call()) {

@@ -13,6 +13,7 @@ import java.awt.BasicStroke;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
+import java.awt.Container;
 import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
@@ -134,6 +135,7 @@ public final class ARXDialog {
         body.add(content, BorderLayout.CENTER);
 
         panel.setOpaque(false);
+        panel.setFocusable(true);
         panel.setBorder(BorderFactory.createEmptyBorder(18, 20, 18, 20));
         panel.add(header, BorderLayout.NORTH);
         panel.add(body, BorderLayout.CENTER);
@@ -213,10 +215,49 @@ public final class ARXDialog {
             return;
         }
         layer.show();
-        if (footerInstalled && isShowing()) {
-            ARXButton initialFocus = focusConfirmation || !cancelButton.isVisible() ? confirmButton : cancelButton;
-            initialFocus.requestFocusInWindow();
+        // The surface has only just entered the hierarchy. Deferring gives it a chance to become
+        // displayable before a focus request, which Swing otherwise silently drops.
+        SwingUtilities.invokeLater(() -> {
+            if (isShowing()) {
+                initialFocus().requestFocusInWindow();
+            }
+        });
+    }
+
+    /**
+     * Prefers an interactive control in the content, then a footer button. An explicit
+     * {@link #focusConfirmation()} request still wins over the content.
+     */
+    private Component initialFocus() {
+        if (focusConfirmation && footerInstalled) {
+            return confirmButton;
         }
+        Component content = firstFocusable(body);
+        if (content != null) {
+            return content;
+        }
+        if (footerInstalled) {
+            return cancelButton.isVisible() ? cancelButton : confirmButton;
+        }
+        return panel;
+    }
+
+    private static Component firstFocusable(Component component) {
+        if (!component.isVisible() || !component.isEnabled()) {
+            return null;
+        }
+        if (component.isFocusable() && !(component instanceof Container)) {
+            return component;
+        }
+        if (component instanceof Container container) {
+            for (Component child : container.getComponents()) {
+                Component found = firstFocusable(child);
+                if (found != null) {
+                    return found;
+                }
+            }
+        }
+        return null;
     }
 
     /** Closes the dialog with its close animation. */

@@ -17,6 +17,7 @@ import java.awt.Cursor;
 import java.awt.Desktop;
 import java.awt.Dimension;
 import java.awt.Font;
+import java.awt.FontMetrics;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.GraphicsConfiguration;
@@ -29,6 +30,7 @@ import java.awt.Toolkit;
 import java.awt.datatransfer.StringSelection;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
+import java.awt.font.TextAttribute;
 import java.awt.image.BufferedImage;
 import java.io.IOError;
 import java.io.IOException;
@@ -112,6 +114,7 @@ import freja.sync.GitSyncService;
 import freja.sync.ui.GitManagementPanel;
 import freja.task.ui.TasksPanel;
 import freja.terminal.ui.ConsolePanel;
+import freja.terminal.ui.TerminalFonts;
 import freja.terminal.ui.TerminalWindow;
 import freja.util.PathUtil;
 import imagify.Imagify;
@@ -723,16 +726,18 @@ public final class MainWindow extends JFrame {
                 g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
                 if (count > 0) {
                     String text = count > 99 ? "99+" : Integer.toString(count);
-                    Font font = Theme.font(Font.BOLD, 10);
-                    g.setFont(font);
-                    int width = g.getFontMetrics(font).stringWidth(text) + UIScale.scale(8);
-                    int height = UIScale.scale(16);
-                    int x = getWidth() - width - UIScale.scale(2);
+                    g.setFont(TerminalFonts.font().deriveFont(Font.BOLD, Theme.font(Font.BOLD, 8).getSize())
+                            .deriveFont(Map.of(TextAttribute.WEIGHT, TextAttribute.WEIGHT_EXTRABOLD)));
+                    FontMetrics metrics = g.getFontMetrics();
+                    int textWidth = metrics.stringWidth(text);
+                    int diameter = Math.max(UIScale.scale(16), textWidth + 2 * UIScale.scale(4));
+                    int x = getWidth() - diameter - UIScale.scale(2);
                     int y = UIScale.scale(2);
                     g.setColor(Theme.DANGER);
-                    g.fillRoundRect(x, y, width, height, height, height);
+                    g.fillOval(x, y, diameter, diameter);
                     g.setColor(Color.WHITE);
-                    g.drawString(text, x + UIScale.scale(4), y + height - UIScale.scale(4));
+                    g.drawString(text, x + (diameter - textWidth) / 2,
+                            y + (diameter - metrics.getHeight()) / 2 + metrics.getAscent());
                 }
                 if (!unread) {
                     return;
