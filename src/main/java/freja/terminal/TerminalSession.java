@@ -125,9 +125,6 @@ public final class TerminalSession implements AutoCloseable {
     /** The working directory reported by the shell's OSC 7 or OSC 9;9 sequence. */
     private volatile Path workingDirectory;
 
-    /** When the shell last wrote output, used for the running indicator on a console tab. */
-    private volatile long lastOutput;
-
     private volatile Consumer<Path> directoryListener = path -> {
     };
 
@@ -176,11 +173,6 @@ public final class TerminalSession implements AutoCloseable {
     /** The latest working directory reported by the shell. */
     public Path workingDirectory() {
         return workingDirectory;
-    }
-
-    /** Whether the shell wrote output within the given number of milliseconds. */
-    public boolean active(long milliseconds) {
-        return System.nanoTime() - lastOutput < TimeUnit.MILLISECONDS.toNanos(Math.max(0, milliseconds));
     }
 
     /**
@@ -514,7 +506,6 @@ public final class TerminalSession implements AutoCloseable {
             int count;
             while ((count = pipe.read(buffer)) >= 0) {
                 if (count != 0) {
-                    lastOutput = System.nanoTime();
                     scanDirectory(buffer, count);
                 }
                 if (count != 0 && !stopping) {

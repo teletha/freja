@@ -18,6 +18,7 @@ import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Supplier;
@@ -53,9 +54,6 @@ public final class ConsolePanel extends JPanel {
     /** How long a restored tab may take to report its opencode process before it is treated as gone. */
     private static final long LAUNCH_GRACE = 15_000;
 
-    /** How long after the last output a tab keeps its activity animation. */
-    private static final long ACTIVITY_GRACE = 1_500;
-
     private final ARXNavList tabList = new ARXNavList();
 
     private final JPanel host = new JPanel(new BorderLayout());
@@ -73,10 +71,15 @@ public final class ConsolePanel extends JPanel {
     /** Polls the shell's process tree so a tab can show that opencode is running. */
     private final Timer processPoll;
 
-    /** Animates the tab icon while opencode produces output. */
+    /** Animates the tab icon while an opencode session is executing. */
     private final Timer activityAnimation;
 
     private float activityPhase;
+
+    /** Normalized directories which currently have a running opencode session. */
+    private Set<String> activeDirectories = Set.of();
+
+    private boolean activityPolling;
 
     /** Whether the saved tabs were already restored; restore waits until the activity is shown. */
     private boolean restored;
@@ -106,7 +109,10 @@ public final class ConsolePanel extends JPanel {
         split.setBorder(null);
         split.setDividerLocation(WindowSettings.sidebarDivider());
         add(split, "grow, push");
-        processPoll = new Timer(1000, event -> updateProcessBadges());
+        processPoll = new Timer(1000, event -> {
+            updateProcessBadges();
+            pollActivity();
+        });
         activityAnimation = new Timer(80, event -> animateActivity());
         activityAnimation.setCoalesce(true);
         showEmptyState();
@@ -132,6 +138,7 @@ public final class ConsolePanel extends JPanel {
         processPoll.start();
         activityAnimation.start();
         updateProcessBadges();
+        pollActivity();
     }
 
     /** Stops polling while another activity covers this pane; the shells keep running. */
@@ -167,6 +174,8 @@ public final class ConsolePanel extends JPanel {
             if (!running) {
                 tab.opencodeSession = null;
                 tab.busy = false;
+            } else {
+                tab.busy = activeDirectories.contains(OpenCodeStatus.directoryKey(tab.directory));
             }
             updateTabAppearance(tab);
             changed = true;
@@ -229,17 +238,13 @@ public final class ConsolePanel extends JPanel {
         }
     }
 
-    /** Advances the tab indicator while any opencode tab is writing output. */
+    /** Advances the tab indicator while any opencode tab has a running session. */
     private void animateActivity() {
         boolean active = false;
         for (ConsoleTab tab : tabs) {
-            boolean busy = tab.opencode && tab.surface != null && tab.surface.active(ACTIVITY_GRACE);
-            if (busy) {
+            if (tab.busy) {
                 active = true;
-            }
-            if (busy != tab.busy) {
-                tab.busy = busy;
-                updateTabIcon(tab);
+                break;
             }
         }
         if (!active) {
@@ -248,6 +253,39 @@ public final class ConsolePanel extends JPanel {
         activityPhase = (activityPhase + 0.08f) % 1f;
         for (ConsoleTab tab : tabs) {
             if (tab.busy) {
+                updateTabIcon(tab);
+            }
+        }
+    }
+
+    /** Fetches the opencode server's active sessions without blocking the event thread. */
+    private void pollActivity() {
+        if (activityPolling) {
+            return;
+        }
+        activityPolling = true;
+        Thread.ofVirtual().name("freja-opencode-status").start(() -> {
+            Set<String> directories;
+            try {
+                directories = OpenCodeStatus.activeDirectories();
+            } catch (RuntimeException e) {
+                directories = Set.of();
+            }
+            Set<String> result = directories;
+            SwingUtilities.invokeLater(() -> {
+                activityPolling = false;
+                applyActiveDirectories(result);
+            });
+        });
+    }
+
+    private void applyActiveDirectories(Set<String> directories) {
+        activeDirectories = Set.copyOf(directories);
+        for (ConsoleTab tab : tabs) {
+            boolean busy = tab.opencode && tab.surface != null
+                    && activeDirectories.contains(OpenCodeStatus.directoryKey(tab.directory));
+            if (busy != tab.busy) {
+                tab.busy = busy;
                 updateTabIcon(tab);
             }
         }
@@ -319,11 +357,15 @@ public final class ConsolePanel extends JPanel {
     /** Keeps the tab caption in step with the shell after the user changes directory inside it. */
     private void updateDirectory(ConsoleTab tab, Path directory) {
         tab.directory = directory;
+        if (tab.opencode) {
+            tab.busy = activeDirectories.contains(OpenCodeStatus.directoryKey(directory));
+        }
         ARXNavList.Row row = tabList.row(tab.id);
         if (row != null) {
             row.setTitle(tab.opencode ? RUNNING_PROGRAM : label(directory));
             row.setSubtitle(directory.toString());
             row.setToolTipText(tab.opencode ? directory + "  ·  " + RUNNING_PROGRAM : directory.toString());
+            updateTabIcon(tab);
         }
         save();
     }
