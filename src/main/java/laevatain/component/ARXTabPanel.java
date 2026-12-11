@@ -120,7 +120,14 @@ public class ARXTabPanel extends JTabbedPane {
     }
 
     private void snapToSelectedTab() {
-        Rectangle bounds = getBoundsAt(getSelectedIndex());
+        snapToTab(getSelectedIndex());
+    }
+
+    private void snapToTab(int index) {
+        if (index < 0) {
+            return;
+        }
+        Rectangle bounds = getBoundsAt(index);
         if (bounds == null) {
             return;
         }
@@ -133,10 +140,15 @@ public class ARXTabPanel extends JTabbedPane {
         if (index < 0) {
             return;
         }
-        if (lastSelected < 0 || width <= 0) {
-            snapToSelectedTab();
+        if (lastSelected < 0) {
+            snapToTab(index);
             repaint();
         } else {
+            // The indicator may still be uninitialised if the panel was never resized. Start from
+            // the previously selected tab so the first user click still slides visibly.
+            if (width <= 0) {
+                snapToTab(lastSelected);
+            }
             Rectangle bounds = getBoundsAt(index);
             if (bounds != null) {
                 toX = bounds.x;
@@ -178,6 +190,10 @@ public class ARXTabPanel extends JTabbedPane {
 
     double targetX() {
         return toX;
+    }
+
+    double indicatorWidth() {
+        return width;
     }
 
     void tick() {
