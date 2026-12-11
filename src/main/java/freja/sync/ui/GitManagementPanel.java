@@ -59,8 +59,6 @@ public final class GitManagementPanel extends JPanel {
 
     private final GitRepositoriesPanel repositories;
 
-    private final GitGraphPanel graph = new GitGraphPanel();
-
     private final DefaultListModel<Report> history = new DefaultListModel<>();
 
     private final JList<Report> runs = new JList<>(history);
@@ -100,13 +98,7 @@ public final class GitManagementPanel extends JPanel {
         views.setBackground(Theme.BACKGROUND);
         views.setFont(Theme.font(Font.BOLD, 13));
         addTab("Repositories", repositories);
-        addTab("Graph", graph);
         addTab("History", historyPane);
-        views.addChangeListener(event -> {
-            if (views.getSelectedComponent() == graph) {
-                graph.onShown();
-            }
-        });
         add(views, BorderLayout.CENTER);
         initialRefresh.setRepeats(false);
 
@@ -198,7 +190,6 @@ public final class GitManagementPanel extends JPanel {
         showDirectory(directory);
         updateToolbar();
         repositories.refresh(directory);
-        graph.refresh(directory);
         refreshHistory();
     }
 
@@ -210,7 +201,6 @@ public final class GitManagementPanel extends JPanel {
     private void showInitialState(String directory) {
         showDirectory(directory);
         repositories.showInitialState(!directory.isEmpty());
-        graph.showInitialState(directory);
         updateToolbar();
     }
 
