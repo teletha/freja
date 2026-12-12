@@ -45,6 +45,7 @@ import freja.setting.WindowSettings;
 import kiss.I;
 import laevatain.component.ARXButton;
 import laevatain.component.ARXContextMenu;
+import laevatain.component.ARXFileChooser;
 import laevatain.component.ARXLabel;
 import laevatain.component.ARXSplitPane;
 import laevatain.composite.ARXNavList;
@@ -579,7 +580,8 @@ public final class ConsolePanel extends JPanel {
 
     /** The vertical tab strip on the left, mirroring the file manager's folder rail. */
     private JPanel tabPane() {
-        Supplier<ARXButton> add = () -> new ARXButton((String) null, Icons.plus(), ARXButton.Variant.SECONDARY, this::openDefault);
+        Supplier<ARXButton> add = () -> new ARXButton((String) null, Icons.plus(), ARXButton.Variant.SECONDARY,
+                this::chooseDirectory);
         ARXSectionListPanel panel = new ARXSectionListPanel("コンソール", tabList.scrolled(), List.of(add))
                 .padding(16, 16, 8, 16);
         panel.scroll().setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
@@ -613,6 +615,18 @@ public final class ConsolePanel extends JPanel {
         Path directory = active != null ? active.directory
                 : defaultDirectory == null ? null : defaultDirectory.get();
         open(directory);
+    }
+
+    /** Asks for a folder and opens a console there. */
+    private void chooseDirectory() {
+        Path start = active != null ? active.directory
+                : defaultDirectory == null ? null : defaultDirectory.get();
+        ARXFileChooser chooser = new ARXFileChooser("consoleAddTab", start == null ? null : start.toFile());
+        chooser.setFileSelectionMode(ARXFileChooser.DIRECTORIES_ONLY);
+        chooser.setDialogTitle("コンソールを開くフォルダを選択");
+        if (chooser.showOpenDialog(this) == ARXFileChooser.APPROVE_OPTION) {
+            open(chooser.getSelectedFile().toPath());
+        }
     }
 
     private void select(String id) {
@@ -731,13 +745,17 @@ public final class ConsolePanel extends JPanel {
     private JPopupMenu tabMenu(String id) {
         ConsoleTab tab = find(id);
         return ARXContextMenu.of(menu -> {
-            menu.menu("新しいコンソール").action(this::openDefault);
             if (tab != null) {
-                menu.menu("このフォルダで新しいコンソール").action(() -> open(tab.directory));
+                menu.menu("コンソールを複製する").action(() -> duplicate(tab));
                 menu.separator();
                 menu.menu("コンソールを閉じる").action(() -> close(tab));
             }
         });
+    }
+
+    /** Opens another shell in the same folder and focuses it. */
+    private void duplicate(ConsoleTab tab) {
+        select(addTab(tab.directory).id);
     }
 
     private ConsoleTab find(String id) {

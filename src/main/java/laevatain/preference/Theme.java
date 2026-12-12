@@ -34,6 +34,8 @@ import com.formdev.flatlaf.FlatLaf;
 import com.formdev.flatlaf.FlatLightLaf;
 import com.formdev.flatlaf.util.UIScale;
 
+import laevatain.component.ARXCheckBoxUI;
+
 /**
  * The visual language of the application.
  * <p>
@@ -443,6 +445,10 @@ public final class Theme {
         UIManager.put("Component.arc", 10);
         UIManager.put("Button.arc", 10);
         UIManager.put("TextComponent.arc", 10);
+        // FlatLaf scales these values with the display, so keep the logical gap here.
+        UIManager.put("CheckBox.iconTextGap", 8);
+        UIManager.put("RadioButton.iconTextGap", 8);
+        UIManager.put("CheckBoxUI", ARXCheckBoxUI.class.getName());
         UIManager.put("TitlePane.iconSize", new Dimension(20, 20));
         UIManager.put("ScrollBar.width", 8);
         UIManager.put("ScrollBar.thumbArc", 999);
@@ -540,7 +546,7 @@ public final class Theme {
         putColors(defaults, p.border, "PopupMenu.borderColor", "Separator.foreground");
         putColors(defaults, tableDivider, "Table.gridColor", "TableHeader.separatorColor", "TableHeader.bottomSeparatorColor");
         putColors(defaults, controlBorder, "Component.borderColor", "Button.borderColor", "ComboBox.buttonSeparatorColor", "Spinner.buttonSeparatorColor");
-        putColors(defaults, p.faint, "CheckBox.icon.borderColor", "ScrollBar.thumb");
+        putColors(defaults, p.faint, "CheckBox.icon.borderColor", "RadioButton.icon.borderColor", "ScrollBar.thumb");
         putColors(defaults, p.muted, "ScrollBar.hoverThumbColor", "ScrollBar.pressedThumbColor");
         putColors(defaults, p.accent, "Component.accentColor", "Component.linkColor", "Component.focusedBorderColor", "Button.focusedBorderColor", "Button.hoverBorderColor");
         putColors(defaults, p.danger, "Component.error.borderColor", "Component.error.focusedBorderColor");
@@ -548,9 +554,21 @@ public final class Theme {
         putColors(defaults, p.hover, "Button.focusedBackground", "ProgressBar.background");
         putColors(defaults, p.accentSoft, "Button.pressedBackground", "Button.toolbar.pressedBackground", "Button.toolbar.selectedBackground", "Button.selectedBackground");
         putColors(defaults, p.text, "ProgressBar.selectionBackground");
-        putColors(defaults, primary, "Button.default.background", "Button.default.borderColor", "ProgressBar.foreground", "CheckBox.icon.selectedBackground", "CheckBox.icon.selectedBorderColor");
-        putColors(defaults, primaryHover, "Button.default.hoverBackground", "Button.default.focusedBackground", "Button.default.pressedBackground", "Button.default.hoverBorderColor", "Button.default.focusedBorderColor");
-        putColors(defaults, Color.WHITE, "Button.default.foreground", "CheckBox.icon.checkmarkColor", "ProgressBar.selectionForeground");
+        putColors(defaults, primary, "Button.default.background", "Button.default.borderColor", "ProgressBar.foreground",
+                "CheckBox.icon.selectedBackground", "CheckBox.icon.selectedBorderColor",
+                "CheckBox.icon.focusedSelectedBackground", "CheckBox.icon.focusedSelectedBorderColor",
+                "RadioButton.icon.selectedBackground", "RadioButton.icon.selectedBorderColor",
+                "RadioButton.icon.focusedSelectedBackground", "RadioButton.icon.focusedSelectedBorderColor");
+        putColors(defaults, primaryHover, "Button.default.hoverBackground", "Button.default.focusedBackground", "Button.default.pressedBackground", "Button.default.hoverBorderColor", "Button.default.focusedBorderColor",
+                "CheckBox.icon.hoverSelectedBackground", "CheckBox.icon.hoverSelectedBorderColor",
+                "CheckBox.icon.pressedSelectedBackground", "CheckBox.icon.pressedSelectedBorderColor",
+                "RadioButton.icon.hoverSelectedBackground", "RadioButton.icon.hoverSelectedBorderColor",
+                "RadioButton.icon.pressedSelectedBackground", "RadioButton.icon.pressedSelectedBorderColor");
+        putColors(defaults, Color.WHITE, "Button.default.foreground", "CheckBox.icon.checkmarkColor",
+                "CheckBox.icon.focusedCheckmarkColor", "CheckBox.icon.hoverCheckmarkColor",
+                "CheckBox.icon.pressedCheckmarkColor", "RadioButton.icon.checkmarkColor",
+                "RadioButton.icon.focusedCheckmarkColor", "RadioButton.icon.hoverCheckmarkColor",
+                "RadioButton.icon.pressedCheckmarkColor", "ProgressBar.selectionForeground");
         for (String control : List.of("List", "Table", "Tree")) {
             putColors(defaults, p.accentSoft, control + ".selectionBackground");
             putColors(defaults, p.hover, control + ".selectionInactiveBackground");

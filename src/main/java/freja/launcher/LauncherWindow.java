@@ -107,13 +107,13 @@ public final class LauncherWindow extends JFrame implements AutoCloseable {
         CONFIG("config", "Open launcher settings"),
         CONSOLE("console", "Open the console"),
         DISPLAY_TOGGLE("dd", "Toggle display mode"),
-        EXIT("/exit", "Quit Freja"),
+        EXIT("exit", "Quit Freja"),
         CHANGE_DIRECTORY("cd", "Open a favorite by its number (0–9)"),
         FILE("file", "Open the file manager"),
         GOOGLE("g", "Search the web with Google", "Google", "https://www.google.co.jp/search?q="),
         MEDIA("media", "Open the photo library"),
         RESTART("restart", "Restart the application"),
-        SCAN("/scan", "Rescan applications");
+        SCAN("scan", "Rescan applications");
 
         private final String text;
         private final String description;

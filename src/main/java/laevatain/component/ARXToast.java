@@ -221,8 +221,6 @@ public final class ARXToast {
 
     private SwingWorker<?, ?> worker;
 
-    private Task<?> task;
-
     private List<Task.Subscription> taskSubscriptions = List.of();
 
     private boolean counted;
@@ -649,43 +647,49 @@ public final class ARXToast {
             throw new IllegalArgumentException("task is required");
         }
         clearContent();
-        this.task = task;
         JPanel panel = content();
         ToastText status = detail(taskStatus(task, "準備中…"));
         JLabel secondary = trailingLabel();
         JLabel item = itemLabel();
         JLabel percent = percentLabel();
-        ARXButton cancel = cancelButton(() -> {
-            task.cancel();
-            status.setText("キャンセル中…");
-            reposition();
-        });
+        ARXButton cancel = cancelButton(task::cancel);
         panel.add(caption(title == null || title.isBlank() ? task.title() : title), "split 3, growx, wmin 0");
         panel.add(percent, "right, aligny center, shrinkx 0");
         panel.add(cancel, "right, aligny top, shrinkx 0, wrap");
 
         JProgressBar bar = progressBar();
-        applyTaskProgress(task, bar, percent, status, item, secondary);
         panel.add(bar, "growx, wrap");
         panel.add(status, "split 2, growx, wmin 0");
         panel.add(secondary, "right, aligny center, shrinkx 0, wrap");
         panel.add(item, "wrap, gaptop 1");
 
-        taskSubscriptions = List.of(
-                task.onProgress(ignored -> applyTaskProgress(task, bar, percent, status, item, secondary)),
-                task.onState(state -> applyTaskState(task, state, bar, percent, status, item, secondary, cancel)));
         open(0);
+        // Opening can close a previous toast. Attach the new listeners only after that cleanup,
+        // and use completion for the final UI even when the task has already finished.
+        taskSubscriptions = List.of(
+                task.onProgress(ignored -> applyTaskProgress(task, bar, percent, status, item, secondary, cancel)),
+                task.onDone(done -> applyTaskResult(done, bar, percent, status, item, secondary, cancel)));
+        applyTaskProgress(task, bar, percent, status, item, secondary, cancel);
     }
 
     private void applyTaskProgress(Task<?> task, JProgressBar bar, JLabel percent, ToastText status, JLabel item,
-            JLabel secondary) {
+            JLabel secondary, ARXButton cancel) {
+        TaskState state = task.state();
+        if (state.isTerminal()) {
+            return;
+        }
         TaskProgress progress = task.progress();
         bar.setIndeterminate(progress.indeterminate());
         if (!progress.indeterminate()) {
             bar.setValue(progress.percent());
         }
         percent.setText(progress.indeterminate() ? "" : progress.percent() + "%");
-        status.setText(taskStatus(task, "処理中…"));
+        status.setText(switch (state) {
+        case PENDING -> taskStatus(task, "準備中…");
+        case CANCELLING -> "キャンセル中…";
+        default -> taskStatus(task, "処理中…");
+        });
+        cancel.setEnabled(state != TaskState.CANCELLING);
         showTrailing(secondary, progress.currentSecondary());
         showItem(item, progress.currentItem());
         reposition();
@@ -746,41 +750,32 @@ public final class ARXToast {
         return detail.isBlank() ? fallback : detail;
     }
 
-    private void applyTaskState(Task<?> task, TaskState state, JProgressBar bar, JLabel percent, ToastText status,
+    private void applyTaskResult(Task<?> task, JProgressBar bar, JLabel percent, ToastText status,
             JLabel item, JLabel secondary, ARXButton cancel) {
         if (!isShowing()) {
             return;
         }
         String detail = task.detail();
-        switch (state) {
-        case CANCELLING -> status.setText("キャンセル中…");
+        bar.setIndeterminate(false);
+        item.setVisible(false);
+        secondary.setVisible(false);
+        cancel.setEnabled(false);
+        switch (task.state()) {
         case SUCCEEDED -> {
-            bar.setIndeterminate(false);
             bar.setValue(100);
             percent.setText("100%");
-            status.setText(detail.isBlank() ? "完了しました" : detail);
-            item.setVisible(false);
-            secondary.setVisible(false);
-            cancel.setEnabled(false);
+            status.setText(detail.isBlank() ? "完了しました" : "完了: " + detail);
             closeSoon(1600);
         }
         case FAILED -> {
-            bar.setIndeterminate(false);
             percent.setText("");
             status.setText("失敗: " + (detail.isBlank() ? "操作に失敗しました" : detail));
-            item.setVisible(false);
-            secondary.setVisible(false);
-            cancel.setEnabled(false);
             closeSoon(2200);
         }
         case CANCELLED -> {
-            bar.setIndeterminate(false);
             bar.setValue(0);
             percent.setText("");
             status.setText("キャンセルされました");
-            item.setVisible(false);
-            secondary.setVisible(false);
-            cancel.setEnabled(false);
             closeSoon(900);
         }
         default -> {
@@ -793,7 +788,6 @@ public final class ARXToast {
     private void releaseTask() {
         taskSubscriptions.forEach(Task.Subscription::dispose);
         taskSubscriptions = List.of();
-        task = null;
     }
 
     /** Closes the toast with its close animation. */

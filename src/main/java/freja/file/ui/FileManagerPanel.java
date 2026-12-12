@@ -116,11 +116,13 @@ import laevatain.component.ARXDialog;
 import laevatain.component.ARXFileChooser;
 import laevatain.component.ARXFlexPanel;
 import laevatain.component.ARXLabel;
+import laevatain.component.ARXPanel;
 import laevatain.component.ARXList;
 import laevatain.component.ARXScrollPane;
 import laevatain.component.ARXSplitPane;
 import laevatain.component.ARXTable;
 import laevatain.component.ARXTextArea;
+import laevatain.component.ARXWrapLabel;
 import laevatain.composite.ARXNavList;
 import laevatain.composite.ARXSectionListPanel;
 import laevatain.preference.Icons;
@@ -209,6 +211,12 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
     private View view = View.DETAILS;
 
     private final ARXScrollPane listScroll = new ARXScrollPane(table);
+
+    /** Shown instead of the list while the open folder has no entries. */
+    private final JPanel emptyFolder = new EmptyFolderPane();
+
+    /** Whether the last folder listing returned no entries. */
+    private boolean folderEmpty;
 
     private JPanel homePanel;
 
@@ -801,7 +809,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
             // zero drives first and then adding the real cards makes the page lay out twice.
             return;
         }
-        Component target = home ? homePanel : switch (view) {
+        Component target = home ? homePanel : folderEmpty ? emptyFolder : switch (view) {
         case DETAILS -> table;
         case CONTENT -> contentList;
         case TILES -> tileList;
@@ -1464,22 +1472,35 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         if (paths.isEmpty()) {
             return;
         }
-        ARXLabel message = new ARXLabel(paths.size() + " 件を削除しますか？");
+        JPanel content = new JPanel(new MigLayout("insets 0, gap 12 0, wrap 1", "[grow,fill]"));
+        content.setOpaque(false);
+
+        ARXWrapLabel summary = note(paths.size() + " 件を削除します。この操作は取り消せません。");
+        content.add(summary, "growx, wmin 0");
+
         ARXTextArea targets = new ARXTextArea(Math.min(8, Math.max(3, paths.size())), 36);
         targets.setText(String.join("\n", paths.stream().map(Path::toString).toList()));
         targets.setEditable(false);
         targets.setFocusable(false);
         targets.setFont(Theme.font(Font.PLAIN, 13));
+        targets.setBackground(Theme.SIDEBAR);
+        targets.setBorder(BorderFactory.createEmptyBorder(6, 8, 6, 8));
         ARXScrollPane targetScroll = new ARXScrollPane(targets);
         targetScroll.setBorder(BorderFactory.createLineBorder(Theme.BORDER));
-        JPanel content = new JPanel(new MigLayout("insets 2, fillx, wrap 1, gap 8", "[grow,fill]"));
-        content.setOpaque(false);
-        content.add(message);
-        content.add(targetScroll, "hmin 90");
-        content.setPreferredSize(new Dimension(420, content.getPreferredSize().height));
-        deleteConfirmation = new ARXDialog(this, content).title("削除").size(460, -1).focusConfirmation()
+        targetScroll.setHorizontalScrollBarPolicy(javax.swing.JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
+        JPanel listBox = new JPanel(new MigLayout("insets 12 0 0 0, gap 6 0, wrap 1", "[grow,fill]"));
+        listBox.setOpaque(false);
+        listBox.add(new ARXLabel("削除する項目").font(Theme.font(Font.BOLD, 12)).color(Theme.MUTED), "wmin 0");
+        listBox.add(targetScroll, "growx, wmin 0, hmin 90");
+        content.add(listBox, "growx, wmin 0");
+
+        int height = summary.getPreferredSize().height + listBox.getPreferredSize().height;
+        content.setPreferredSize(new Dimension(420, height));
+        content.setMaximumSize(new Dimension(420, height));
+        deleteConfirmation = new ARXDialog(this, content).title("削除").icon(Icons.of("mdi:trash-can", 18, Theme.DANGER))
+                .topAligned().size(460, -1).focusConfirmation()
                 .confirm("削除", Icons.foreground("mdi:trash-can", 16),
-                        () -> startFileTask(operations.deleteTask(paths), "削除"));
+                         () -> startFileTask(operations.deleteTask(paths, (path, error) -> DeleteFailureDialog.choose(this, path, error)), "削除"));
         deleteConfirmation.show();
     }
 
@@ -1542,6 +1563,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         long id = ++request;
         if (active == null) {
             entries.clear();
+            folderEmpty = false;
             tableModel.fireTableDataChanged();
             updateViews();
             showPath("フォルダを追加してください");
@@ -1601,6 +1623,8 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
                 }
             }
             table.fitColumns(largestListedFile);
+            folderEmpty = entries.isEmpty();
+            updateViewport();
             status.setText(String.format(Locale.ROOT, "%1$d 項目  ·  %2$s", entries
                     .size(), humanSize(bytes)) + elapsed(started)
                     + (error == null ? "" : "  ·  読み込みに失敗しました"));
@@ -2134,8 +2158,63 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         return "  ·  " + (System.nanoTime() - started) / 1_000_000 + " ms";
     }
 
+    /** A centered hint shown when the open folder has no entries. */
+    private static final class EmptyFolderPane extends ARXPanel implements Scrollable {
+
+        EmptyFolderPane() {
+            super(new java.awt.GridBagLayout());
+            setOpaque(true);
+            setBackground(Theme.BACKGROUND);
+
+            java.awt.GridBagConstraints constraints = new java.awt.GridBagConstraints();
+            constraints.gridx = 0;
+            constraints.gridy = 0;
+            constraints.anchor = java.awt.GridBagConstraints.CENTER;
+            constraints.insets = new java.awt.Insets(0, 0, 6, 0);
+
+            ARXLabel glyph = new ARXLabel(Icons.folder(34, Theme.FAINT));
+            add(glyph, constraints);
+            constraints.gridy = 1;
+            add(new ARXLabel("このフォルダは空です").font(Theme.font(Font.BOLD, 14)).color(Theme.TEXT), constraints);
+            constraints.gridy = 2;
+            add(new ARXLabel("ファイルをドロップするか、右クリックで新規作成できます").font(Theme.font(Font.PLAIN, 12))
+                    .color(Theme.MUTED), constraints);
+        }
+
+        @Override
+        public boolean getScrollableTracksViewportWidth() {
+            return true;
+        }
+
+        @Override
+        public boolean getScrollableTracksViewportHeight() {
+            return true;
+        }
+
+        @Override
+        public Dimension getPreferredScrollableViewportSize() {
+            return getPreferredSize();
+        }
+
+        @Override
+        public int getScrollableUnitIncrement(Rectangle visible, int orientation, int direction) {
+            return 24;
+        }
+
+        @Override
+        public int getScrollableBlockIncrement(Rectangle visible, int orientation, int direction) {
+            return Math.max(24, visible.height);
+        }
+    }
+
     private static String humanSize(long bytes) {
         return SizeFormat.format(bytes);
+    }
+
+    private static ARXWrapLabel note(String text) {
+        ARXWrapLabel label = new ARXWrapLabel().font(Theme.font(Font.PLAIN, 12)).color(Theme.MUTED);
+        label.setSource(text);
+        return label;
     }
 
     /** Shows the path at a fixed width so a long folder name cannot push the status bar out of view. */

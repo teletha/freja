@@ -9,17 +9,26 @@
  */
 package freja.file;
 
+import static java.lang.foreign.ValueLayout.ADDRESS;
+import static java.lang.foreign.ValueLayout.JAVA_INT;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
+import java.io.IOException;
 import java.lang.foreign.Arena;
+import java.lang.foreign.FunctionDescriptor;
+import java.lang.foreign.Linker;
+import java.lang.foreign.MemorySegment;
 import java.lang.foreign.SymbolLookup;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.attribute.DosFileAttributeView;
 import java.util.List;
+import java.util.concurrent.CancellationException;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
@@ -33,6 +42,8 @@ import org.junit.jupiter.api.io.TempDir;
 
 import javax.swing.SwingUtilities;
 
+import freja.file.FileOperations.DeleteAction;
+import freja.file.FileOperations.DeleteDecision;
 import laevatain.task.Task;
 import laevatain.task.TaskProgress;
 import laevatain.task.TaskState;
@@ -85,6 +96,120 @@ class FileOperationsTest {
                 || "second.txt".equals(progress.item())), () -> String.valueOf(snapshots));
         assertTrue(snapshots.stream().noneMatch(progress -> progress.status().contains("first.txt")),
                 "the file name must stay out of the message");
+    }
+
+    @Test
+    void retriesEveryReadOnlyGitObjectWhenRequested() throws Exception {
+        assumeTrue(WindowsNative.supported());
+        Path source = temporary.resolve("repository");
+        Path objects = Files.createDirectories(source.resolve(".git/objects/ab"));
+        Path first = readOnlyFile(objects.resolve("first"));
+        Path second = readOnlyFile(objects.resolve("second"));
+        AtomicInteger prompts = new AtomicInteger();
+        try {
+            Task<Void> task = new FileOperations().deleteTask(List.of(source), (path, error) -> {
+                assertTrue(List.of(first, second).contains(path));
+                prompts.incrementAndGet();
+                return new DeleteDecision(DeleteAction.RETRY, true);
+            });
+            VirtualThreadPool.shared().submit(task).result().get(10, TimeUnit.SECONDS);
+            assertEquals(1, prompts.get());
+            assertFalse(Files.exists(source));
+        } finally {
+            restoreWritable(first);
+            restoreWritable(second);
+        }
+    }
+
+    @Test
+    void skipsReadOnlyFilesWithoutRetryingTheirParentDirectories() throws Exception {
+        assumeTrue(WindowsNative.supported());
+        Path source = temporary.resolve("tree");
+        Path nested = Files.createDirectories(source.resolve("nested"));
+        Path first = readOnlyFile(nested.resolve("first.txt"));
+        Path second = readOnlyFile(source.resolve("second.txt"));
+        Path third = Files.writeString(nested.resolve("writable.txt"), "writable");
+        AtomicInteger prompts = new AtomicInteger();
+        try {
+            Task<Void> task = new FileOperations().deleteTask(List.of(source), (path, error) -> {
+                assertTrue(List.of(first, second).contains(path), "Skipped entries must not trigger another prompt for their parents");
+                prompts.incrementAndGet();
+                return new DeleteDecision(DeleteAction.SKIP, true);
+            });
+            VirtualThreadPool.shared().submit(task).result().get(10, TimeUnit.SECONDS);
+            assertEquals(1, prompts.get());
+            assertTrue(Files.exists(first));
+            assertTrue(Files.exists(second));
+            assertFalse(Files.exists(third));
+        } finally {
+            restoreWritable(first);
+            restoreWritable(second);
+        }
+    }
+
+    @Test
+    void stopsBeforeDeletingTheRemainingFiles() throws Exception {
+        assumeTrue(WindowsNative.supported());
+        Path blocked = readOnlyFile(temporary.resolve("blocked.txt"));
+        Path next = Files.writeString(temporary.resolve("next.txt"), "keep");
+        try {
+            Task<Void> task = new FileOperations().deleteTask(List.of(blocked, next), (path, error) -> {
+                assertEquals(blocked, path);
+                return new DeleteDecision(DeleteAction.STOP, false);
+            });
+            VirtualThreadPool.shared().submit(task);
+            assertThrows(CancellationException.class, () -> task.result().get(10, TimeUnit.SECONDS));
+            assertEquals(TaskState.CANCELLED, task.state());
+            assertTrue(Files.exists(blocked));
+            assertTrue(Files.exists(next));
+        } finally {
+            restoreWritable(blocked);
+        }
+    }
+
+    @Test
+    void retriesATrailingSpaceWithoutDeletingTheOrdinarySibling() throws Throwable {
+        assumeTrue(WindowsNative.supported());
+        Path directory = Files.createTempDirectory(temporary, "exact-delete-");
+        Path ordinary = Files.createDirectory(directory.resolve("d"));
+        Linker linker = Linker.nativeLinker();
+        try (Arena arena = Arena.ofConfined()) {
+            SymbolLookup kernel = SymbolLookup.libraryLookup("kernel32.dll", arena);
+            var create = linker.downcallHandle(kernel.findOrThrow("CreateDirectoryW"), FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS));
+            var remove = linker.downcallHandle(kernel.findOrThrow("RemoveDirectoryW"), FunctionDescriptor.of(JAVA_INT, ADDRESS));
+            MemorySegment literal = WindowsNative.wideString(arena, WindowsNative.extendedPath(directory.toString() + "\\d "));
+            assertTrue((int) create.invokeExact(literal, MemorySegment.NULL) != 0, "Create the literal directory fixture");
+            try {
+                Path unusual;
+                try (var entries = Files.list(directory)) {
+                    unusual = entries.filter(path -> path.getFileName().toString().equals("d ")).findFirst().orElseThrow();
+                }
+                AtomicInteger prompts = new AtomicInteger();
+                Task<Void> task = new FileOperations().deleteTask(List.of(unusual), (path, error) -> {
+                    assertEquals(unusual, path);
+                    prompts.incrementAndGet();
+                    return new DeleteDecision(DeleteAction.RETRY, false);
+                });
+                VirtualThreadPool.shared().submit(task).result().get(10, TimeUnit.SECONDS);
+                assertEquals(1, prompts.get());
+                assertTrue(Files.isDirectory(ordinary));
+                assertEquals(List.of("d"), WindowsDirectory.list(directory).stream().map(WindowsDirectory.Item::name).toList());
+            } finally {
+                remove.invoke(literal);
+            }
+        }
+    }
+
+    private static Path readOnlyFile(Path path) throws IOException {
+        Files.writeString(path, "read-only");
+        Files.getFileAttributeView(path, DosFileAttributeView.class).setReadOnly(true);
+        return path;
+    }
+
+    private static void restoreWritable(Path path) throws IOException {
+        if (Files.exists(path)) {
+            Files.getFileAttributeView(path, DosFileAttributeView.class).setReadOnly(false);
+        }
     }
 
     @Test

@@ -83,11 +83,19 @@ public final class ARXDialog {
 
     private final JLabel titleLabel = new JLabel();
 
-    private final JPanel header = new JPanel(new BorderLayout(12, 0));
+    private JLabel titleIcon;
+
+    private final JPanel titleRow = new JPanel(new BorderLayout(12, 0));
+
+    private final JLabel subtitleLabel = new JLabel();
+
+    private final JPanel header = new JPanel(new BorderLayout(0, 1));
 
     private final CloseButton closeButton;
 
     private final JPanel body = new JPanel(new BorderLayout());
+
+    private JComponent bodyContent;
 
     private final JPanel panel = new JPanel(new BorderLayout(0, 12));
 
@@ -126,12 +134,21 @@ public final class ARXDialog {
 
         closeButton = new CloseButton(this::close);
 
+        titleRow.setOpaque(false);
+        titleRow.add(titleLabel, BorderLayout.CENTER);
+        titleRow.add(closeButton, BorderLayout.EAST);
+
+        subtitleLabel.setFont(base == null ? new Font(Font.DIALOG, Font.PLAIN, 12)
+                : base.deriveFont(Font.PLAIN, base.getSize2D() - 1f));
+        subtitleLabel.setForeground(ThemedColor.of(FOREGROUND_KEY, Color.WHITE));
+
         header.setOpaque(false);
-        header.add(titleLabel, BorderLayout.CENTER);
-        header.add(closeButton, BorderLayout.EAST);
+        header.add(titleRow, BorderLayout.NORTH);
+        header.add(subtitleLabel, BorderLayout.SOUTH);
         updateHeader();
 
         body.setOpaque(false);
+        bodyContent = content;
         body.add(content, BorderLayout.CENTER);
 
         panel.setOpaque(false);
@@ -148,7 +165,7 @@ public final class ARXDialog {
                 .easing(ARXLayer.Easing.EASE_OUT_QUART, ARXLayer.Easing.EASE_IN_QUART)
                 .enterFrom(-65, 0)
                 .exitTo(65, 0)
-                .round(28)
+                .round(12)
                 .shadow(ARXLayer.Shadow.LARGE)
                 .background(ThemedColor.of(Key.SURFACE, ThemedColor.of(BACKGROUND_KEY, BACKGROUND_FALLBACK)))
                 .dismissOnOutsideClick(false)
@@ -162,6 +179,26 @@ public final class ARXDialog {
         return this;
     }
 
+    /** Places an icon to the left of the caption on the same header line. */
+    public ARXDialog icon(javax.swing.Icon icon) {
+        if (titleIcon == null) {
+            titleIcon = new JLabel();
+            titleIcon.setVerticalAlignment(SwingConstants.CENTER);
+            titleRow.add(titleIcon, BorderLayout.WEST);
+        }
+        titleIcon.setIcon(icon);
+        titleIcon.setVisible(icon != null);
+        titleRow.revalidate();
+        return this;
+    }
+
+    /** Sets a second line under the caption; an empty subtitle hides it. */
+    public ARXDialog subtitle(String text) {
+        subtitleLabel.setText(text == null ? "" : text);
+        updateHeader();
+        return this;
+    }
+
     /**
      * Sets the dialog size; -1 uses the content's preferred size. A value smaller than what the
      * content needs is treated as a minimum, so the buttons and other children are never clipped.
@@ -169,6 +206,21 @@ public final class ARXDialog {
     public ARXDialog size(int width, int height) {
         this.width = width;
         this.height = height;
+        return this;
+    }
+
+    /** Keeps the content at its natural height instead of stretching it into the body area. */
+    public ARXDialog topAligned() {
+        body.removeAll();
+        body.add(bodyContent, BorderLayout.NORTH);
+        body.revalidate();
+        return this;
+    }
+
+    /** Adjusts the vertical space between the header, body and footer. */
+    public ARXDialog gap(int pixels) {
+        ((BorderLayout) panel.getLayout()).setVgap(pixels);
+        panel.revalidate();
         return this;
     }
 
@@ -371,12 +423,14 @@ public final class ARXDialog {
         }
     }
 
-    /** The header is only worth its space when there is a title or a close button. */
+    /** The header is only worth its space when it carries a title, a subtitle or a close button. */
     private void updateHeader() {
         boolean hasTitle = titleLabel.getText() != null && !titleLabel.getText().isEmpty();
+        boolean hasSubtitle = subtitleLabel.getText() != null && !subtitleLabel.getText().isEmpty();
         titleLabel.setVisible(hasTitle);
+        subtitleLabel.setVisible(hasSubtitle);
         closeButton.setVisible(closable);
-        header.setVisible(hasTitle || closable);
+        header.setVisible(hasTitle || hasSubtitle || closable);
     }
 
     /**

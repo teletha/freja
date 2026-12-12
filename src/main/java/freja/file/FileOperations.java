@@ -49,6 +49,18 @@ public final class FileOperations {
         void done(Exception error);
     }
 
+    public enum DeleteAction {
+        STOP, SKIP, RETRY
+    }
+
+    public record DeleteDecision(DeleteAction action, boolean applyToRemaining) {
+    }
+
+    @FunctionalInterface
+    public interface DeleteFailureHandler {
+        DeleteDecision resolve(Path path, IOException error) throws IOException;
+    }
+
     private final ExecutorService worker = Executors.newSingleThreadExecutor(runnable -> {
         Thread thread = new Thread(runnable, "freja-file-operations");
         thread.setDaemon(true);
@@ -259,10 +271,16 @@ public final class FileOperations {
 
     /** Creates a cancellable delete task. */
     public Task<Void> deleteTask(List<Path> sources) {
+        return deleteTask(sources, (path, error) -> {
+            throw error;
+        });
+    }
+
+    /** Creates a delete task which lets its caller decide how to handle individual failures. */
+    public Task<Void> deleteTask(List<Path> sources, DeleteFailureHandler failures) {
         List<Path> requested = List.copyOf(sources);
         return Task.of("ファイルを削除", context -> {
-            runTask(context, () -> sources(requested).trackDeleting(option -> option), () -> {
-            });
+            new FileDeletion(context, failures).delete(requested);
             return null;
         });
     }

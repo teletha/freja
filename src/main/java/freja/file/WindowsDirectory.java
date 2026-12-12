@@ -144,6 +144,18 @@ public final class WindowsDirectory {
         if (BINDINGS == null || directory.getFileSystem() != FileSystems.getDefault()) {
             return null;
         }
+        return list(directory.toAbsolutePath().normalize().toString());
+    }
+
+    /** Lists an already extended Windows path, without parsing its possibly irregular name. */
+    static List<Item> listLiteral(String directory) throws IOException, InterruptedException {
+        if (BINDINGS == null) {
+            throw new IOException("Windows directory listing is unavailable: " + directory);
+        }
+        return list(directory);
+    }
+
+    private static List<Item> list(String directory) throws IOException, InterruptedException {
         checkInterrupted();
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment pattern = WindowsNative.wideString(arena, searchPattern(directory));
@@ -214,13 +226,9 @@ public final class WindowsDirectory {
         }
     }
 
-    private static String searchPattern(Path directory) {
-        String path = directory.toAbsolutePath().normalize().toString();
+    private static String searchPattern(String path) {
         String pattern = path + (path.endsWith("\\") ? "*" : "\\*");
-        if (pattern.length() < MAX_PATH || pattern.startsWith("\\\\?\\") || pattern.startsWith("\\\\.\\")) {
-            return pattern;
-        }
-        return pattern.startsWith("\\\\") ? "\\\\?\\UNC\\" + pattern.substring(2) : "\\\\?\\" + pattern;
+        return pattern.length() < MAX_PATH ? pattern : WindowsNative.extendedPath(pattern);
     }
 
     private static MemorySegment findFirst(MemorySegment state, MemorySegment pattern, MemorySegment data, int flags) throws Throwable {
@@ -236,7 +244,7 @@ public final class WindowsDirectory {
         return ((long) data.get(JAVA_INT, high) << 32) | Integer.toUnsignedLong(data.get(JAVA_INT, low));
     }
 
-    private static IOException failure(String operation, Path directory, int error) {
+    private static IOException failure(String operation, String directory, int error) {
         return new IOException(operation + " failed (" + error + "): " + directory);
     }
 

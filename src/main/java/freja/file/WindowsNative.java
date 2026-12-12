@@ -26,6 +26,14 @@ final class WindowsNative {
         return System.getProperty("os.name", "").toLowerCase(Locale.ROOT).startsWith("windows");
     }
 
+    /** Preserves the exact spelling of an absolute Windows path, including trailing spaces. */
+    static String extendedPath(String absolute) {
+        if (absolute.startsWith("\\\\?\\") || absolute.startsWith("\\\\.\\")) {
+            return absolute;
+        }
+        return absolute.startsWith("\\\\") ? "\\\\?\\UNC\\" + absolute.substring(2) : "\\\\?\\" + absolute;
+    }
+
     /** Allocates a NUL-terminated UTF-16 string, the format Win32 expects for {@code LPCWSTR}. */
     static MemorySegment wideString(Arena arena, String text) {
         MemorySegment string = arena.allocate((long) (text.length() + 1) * Character.BYTES, 2);

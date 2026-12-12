@@ -83,6 +83,23 @@ class TaskTest {
     }
 
     @Test
+    void cancellationAndCompletionAgreeOnTheFinalState() throws Exception {
+        for (int attempt = 0; attempt < 200; attempt++) {
+            CountDownLatch started = new CountDownLatch(1);
+            Task<Void> task = Task.run("quick task", context -> started.countDown());
+            Thread worker = Thread.startVirtualThread(task::run);
+            assertTrue(started.await(5, TimeUnit.SECONDS));
+            boolean cancelled = task.cancel();
+            worker.join(5000);
+
+            assertFalse(worker.isAlive());
+            assertEquals(cancelled ? TaskState.CANCELLED : TaskState.SUCCEEDED, task.state());
+            assertEquals(cancelled, task.result().isCancelled());
+            assertTrue(task.result().isDone());
+        }
+    }
+
+    @Test
     void aFailureIsKeptAsTheTaskError() {
         IllegalStateException failure = new IllegalStateException("broken");
         Task<Void> task = Task.run("failing", context -> {

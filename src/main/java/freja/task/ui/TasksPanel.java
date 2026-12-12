@@ -71,6 +71,8 @@ public final class TasksPanel extends JPanel {
 
     private final JPanel empty = emptyState();
 
+    private final BoundedPane listPane = new BoundedPane(list);
+
     private List<Task<?>> displayed;
 
     /** Builds the progress view and binds it to the shared task registry. */
@@ -91,7 +93,7 @@ public final class TasksPanel extends JPanel {
         add(toolbar, BorderLayout.NORTH);
 
         list.setOpaque(false);
-        ARXScrollPane scroll = new ARXScrollPane(new BoundedPane(list));
+        ARXScrollPane scroll = new ARXScrollPane(listPane);
         scroll.setBorder(BorderFactory.createEmptyBorder());
         scroll.setBackground(Theme.BACKGROUND);
         scroll.getVerticalScrollBar().setUnitIncrement(24);
@@ -116,8 +118,9 @@ public final class TasksPanel extends JPanel {
             rows.values().forEach(TaskRow::dispose);
             rows.clear();
             list.removeAll();
+            listPane.fullWidth = roots.isEmpty();
             if (roots.isEmpty()) {
-                list.add(empty, "growx");
+                list.add(empty, "grow");
             } else {
                 for (Task<?> task : ordered) {
                     rowOf(task, present);
@@ -169,6 +172,8 @@ public final class TasksPanel extends JPanel {
 
         private final JComponent content;
 
+        private boolean fullWidth;
+
         BoundedPane(JComponent content) {
             setLayout(null);
             setOpaque(false);
@@ -179,7 +184,8 @@ public final class TasksPanel extends JPanel {
         @Override
         public void doLayout() {
             int height = getHeight() - getInsets().bottom;
-            content.setBounds(0, 0, Math.min(getWidth(), UIScale.scale(MAX_WIDTH)), Math.max(0, height));
+            int width = fullWidth ? getWidth() : Math.min(getWidth(), UIScale.scale(MAX_WIDTH));
+            content.setBounds(0, 0, width, Math.max(0, height));
         }
 
         @Override

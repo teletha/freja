@@ -79,10 +79,6 @@ public class Task<V> {
 
     private final AtomicReference<Task<?>> parent = new AtomicReference<>();
 
-    private final AtomicBoolean cancelRequested = new AtomicBoolean();
-
-    private final AtomicBoolean started = new AtomicBoolean();
-
     private final AtomicBoolean publishPending = new AtomicBoolean();
 
     private final AtomicBoolean completionPublished = new AtomicBoolean();
@@ -157,9 +153,10 @@ public class Task<V> {
         return error.get();
     }
 
-    /** @return true when cancellation has been requested */
+    /** @return true when the task is cancelling or has been cancelled */
     public boolean isCancelled() {
-        return cancelRequested.get();
+        TaskState current = state.get();
+        return current == TaskState.CANCELLING || current == TaskState.CANCELLED;
     }
 
     /** @return true when this task will no longer change state */
@@ -294,18 +291,20 @@ public class Task<V> {
      * @return true when this call changed the task's state
      */
     public boolean cancel() {
-        if (isDone() || cancelRequested.getAndSet(true)) {
-            return false;
-        }
-        state.compareAndSet(TaskState.PENDING, TaskState.CANCELLED);
-        if (state.get() == TaskState.CANCELLED) {
+        TaskState previous = state.getAndUpdate(current -> switch (current) {
+        case PENDING -> TaskState.CANCELLED;
+        case RUNNING -> TaskState.CANCELLING;
+        default -> current;
+        });
+        if (previous == TaskState.PENDING) {
             result.completeExceptionally(new CancellationException(title.get()));
+        } else if (previous == TaskState.RUNNING) {
+            Thread thread = worker;
+            if (thread != null) {
+                thread.interrupt();
+            }
         } else {
-            state.set(TaskState.CANCELLING);
-        }
-        Thread thread = worker;
-        if (thread != null) {
-            thread.interrupt();
+            return false;
         }
         publish();
         return true;
@@ -313,29 +312,21 @@ public class Task<V> {
 
     /** Runs the task. Called by {@link VirtualThreadPool}; calling it twice has no effect. */
     public final void run() {
-        if (!started.compareAndSet(false, true)) {
-            return;
-        }
-        if (cancelRequested.get()) {
-            finish(TaskState.CANCELLED, null, null);
+        if (!state.compareAndSet(TaskState.PENDING, TaskState.RUNNING)) {
             return;
         }
         startedAt = System.nanoTime();
-        state.set(TaskState.RUNNING);
         publish();
         Thread previous = worker;
         worker = Thread.currentThread();
         try {
+            context.checkCancelled();
             V value = execute(context);
-            if (cancelRequested.get()) {
-                finish(TaskState.CANCELLED, null, null);
-            } else {
-                finish(TaskState.SUCCEEDED, value, null);
-            }
+            finish(TaskState.SUCCEEDED, value, null);
         } catch (CancellationException error) {
             finish(TaskState.CANCELLED, null, null);
         } catch (InterruptedException interrupted) {
-            if (cancelRequested.get()) {
+            if (isCancelled()) {
                 finish(TaskState.CANCELLED, null, null);
             } else {
                 Thread.currentThread().interrupt();
@@ -356,13 +347,14 @@ public class Task<V> {
         return body.run(context);
     }
 
-    private void finish(TaskState terminal, V value, Throwable failure) {
+    private void finish(TaskState proposed, V value, Throwable failure) {
         finishedAt = System.nanoTime();
-        state.set(terminal);
         if (failure != null) {
             error.set(failure);
             detail.set(failure.getMessage() == null ? failure.getClass().getSimpleName() : failure.getMessage());
         }
+        TaskState terminal = state.updateAndGet(current -> proposed == TaskState.SUCCEEDED && current == TaskState.CANCELLING
+                ? TaskState.CANCELLED : proposed);
         if (terminal == TaskState.SUCCEEDED) {
             result.complete(value);
         } else if (terminal == TaskState.CANCELLED) {
@@ -407,13 +399,15 @@ public class Task<V> {
 
         @Override
         public boolean isCancelled() {
-            return cancelRequested.get();
+            return Task.this.isCancelled();
         }
 
         @Override
         public void checkCancelled() {
-            if (cancelRequested.get() || Thread.currentThread().isInterrupted()) {
-                cancelRequested.set(true);
+            if (Thread.currentThread().isInterrupted() && state.compareAndSet(TaskState.RUNNING, TaskState.CANCELLING)) {
+                publish();
+            }
+            if (isCancelled()) {
                 throw new CancellationException(title.get());
             }
         }
@@ -433,7 +427,7 @@ public class Task<V> {
                 emit(listener, progress.get());
             }
             TaskRegistry.global().changed(this);
-            if (current.isTerminal() && completionPublished.compareAndSet(false, true)) {
+            if (current.isTerminal() && result.isDone() && completionPublished.compareAndSet(false, true)) {
                 for (Consumer<Task<V>> listener : doneListeners) {
                     emit(listener, this);
                 }
