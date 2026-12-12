@@ -28,7 +28,8 @@ const root = {
 		"freja.media.ui",
 		"freja.media.store",
 		"freja.sync",
-		"freja.sync.ui"
+		"freja.sync.ui",
+		"freja.launcher"
 	],
 	"types": [
 		{
@@ -777,6 +778,11 @@ const root = {
 			"type": "Record"
 		},
 		{
+			"name": "WindowsShellExecute",
+			"packageName": "freja.file",
+			"type": "Class"
+		},
+		{
 			"name": "FileOperations",
 			"packageName": "freja.file",
 			"type": "Class"
@@ -918,6 +924,21 @@ const root = {
 		},
 		{
 			"name": "FileSettings.SizeUnit",
+			"packageName": "freja.setting",
+			"type": "Enum"
+		},
+		{
+			"name": "LauncherSettings",
+			"packageName": "freja.setting",
+			"type": "Class"
+		},
+		{
+			"name": "LauncherSettings.ScanLocation",
+			"packageName": "freja.setting",
+			"type": "Record"
+		},
+		{
+			"name": "LauncherSettings.Modifier",
 			"packageName": "freja.setting",
 			"type": "Enum"
 		},
@@ -1280,6 +1301,11 @@ const root = {
 			"name": "GitSyncEngine.Side",
 			"packageName": "freja.sync",
 			"type": "Enum"
+		},
+		{
+			"name": "LauncherWindow",
+			"packageName": "freja.launcher",
+			"type": "Class"
 		}
 	]
 }

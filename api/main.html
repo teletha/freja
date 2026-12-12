@@ -19,9 +19,9 @@
 		<link href="https://cdn.jsdelivr.net/npm/ress@4.0.0/dist/ress.min.css" rel="stylesheet"/>
 		<link href="main.css" rel="stylesheet"/>
 	</head>
-	<body class="m">
-		<header class="W" date="2026-12-12">
-			<h1 class="X"><a href="index.html"><code>Freja</code></a></h1>
+	<body class="v">
+		<header class="w" date="2026-12-12">
+			<h1 class="JB"><a href="index.html"><code>Freja</code></a></h1>
 			<nav class="Y"><a href="api/main.html" id="API"><svg class="package">
 						<use href="main.svg#package"/>
 					</svg>
@@ -35,16 +35,16 @@
 						<use href="main.svg#github"/>
 					</svg>
 				</a></nav>
-			<div class="Z"><a aria-label="Change color scheme" id="theme"><svg class="sun">
+			<div class="r"><a aria-label="Change color scheme" id="theme"><svg class="sun">
 						<use href="main.svg#sun"/>
 					</svg><svg class="moon">
 						<use href="main.svg#moon"/>
 					</svg>
 				</a></div>
 		</header>
-		<nav class="o"></nav>
-		<article class="J" id="Article">
-			<div class="d">
+		<nav class="X"></nav>
+		<article class="W" id="Article">
+			<div class="t">
 				<section class="A">
 					<h2>Freja API Overview</h2>
 					<p>This page provides a concise overview of the available APIs, including their purpose, key functionalities, and usage patterns. It serves as a starting point for developers to understand how to integrate and interact with the system effectively.</p>
@@ -635,6 +635,10 @@ tagged with them, e.g. 【旅行】(２０２４) 写真 yields 旅行 and 2024.
 								<td>Lists a directory lazily with psychopath and delivers the result on the EDT.</td>
 							</tr>
 							<tr>
+								<td><code><a href="api/freja.file.WindowsShellExecute.html">WindowsShellExecute</a></code></td>
+								<td>Opens explicit files through the Windows shell.</td>
+							</tr>
+							<tr>
 								<td><code><a href="api/freja.file.FileOperations.html">FileOperations</a></code></td>
 								<td>Thin adapter from the file manager UI to psychopath&apos;s copy/move/delete/rename operations.</td>
 							</tr>
@@ -695,6 +699,10 @@ whole preference directory so stale values from the current machine cannot survi
 							<tr>
 								<td><code><a href="api/freja.setting.FileSettings.html">FileSettings</a></code></td>
 								<td>File manager preferences shared by the settings page and the browser.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/freja.setting.LauncherSettings.html">LauncherSettings</a></code></td>
+								<td>Preferences for the Windows application launcher, including its scan roots.</td>
 							</tr>
 							<tr>
 								<td><code><a href="api/freja.setting.FavoriteFolders.html">FavoriteFolders</a></code></td>
@@ -827,6 +835,10 @@ below the archive and all reads of the original bytes go through #read(Photo).</
 								<td><code><a href="api/freja.sync.GitSyncEngine.html">GitSyncEngine</a></code></td>
 								<td>Synchronizes the repositories registered.</td>
 							</tr>
+							<tr>
+								<td><code><a href="api/freja.launcher.LauncherWindow.html">LauncherWindow</a></code></td>
+								<td>Diana&apos;s keyboard-driven application launcher, owned by Freja&apos;s application lifecycle.</td>
+							</tr>
 						</table>
 					</section>
 					<section class="A">
@@ -934,6 +946,10 @@ variants for small sizes and HiDPI screens instead of shrinking a single 128px b
 							<tr>
 								<td><code><a href="api/freja.setting.FileSettings.SizeUnit.html">FileSettings.SizeUnit</a></code></td>
 								<td>Whether size units step up at 1024 (binary) or 1000 (decimal).</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/freja.setting.LauncherSettings.Modifier.html">LauncherSettings.Modifier</a></code></td>
+								<td>no description</td>
 							</tr>
 							<tr>
 								<td><code><a href="api/freja.setting.ConsoleSettings.Position.html">ConsoleSettings.Position</a></code></td>
@@ -1064,6 +1080,10 @@ asked for it, so ordinary shells keep their text selection behaviour.</td>
 								<td>no description</td>
 							</tr>
 							<tr>
+								<td><code><a href="api/freja.setting.LauncherSettings.ScanLocation.html">LauncherSettings.ScanLocation</a></code></td>
+								<td>no description</td>
+							</tr>
+							<tr>
 								<td><code><a href="api/freja.setting.DanbooruSettings.Queued.html">DanbooruSettings.Queued</a></code></td>
 								<td>no description</td>
 							</tr>
@@ -1164,8 +1184,8 @@ asked for it, so ordinary shells keep their text selection behaviour.</td>
 				</section>
 			</div>
 		</article>
-		<aside class="O"></aside>
-		<footer class="n">
+		<aside class="x"></aside>
+		<footer class="Q">
 			<p>Powered by <a href="https://github.com/teletha/evergarden" target="_">Evergarden</a></p>
 		</footer>
 	</body>

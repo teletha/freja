@@ -19,9 +19,9 @@
 		<link href="https://cdn.jsdelivr.net/npm/ress@4.0.0/dist/ress.min.css" rel="stylesheet"/>
 		<link href="main.css" rel="stylesheet"/>
 	</head>
-	<body class="m">
-		<header class="W" date="2026-12-12">
-			<h1 class="X"><a href="index.html"><code>Freja</code></a></h1>
+	<body class="v">
+		<header class="w" date="2026-12-12">
+			<h1 class="JB"><a href="index.html"><code>Freja</code></a></h1>
 			<nav class="Y"><a href="api/main.html" id="API"><svg class="package">
 						<use href="main.svg#package"/>
 					</svg>
@@ -35,18 +35,18 @@
 						<use href="main.svg#github"/>
 					</svg>
 				</a></nav>
-			<div class="Z"><a aria-label="Change color scheme" id="theme"><svg class="sun">
+			<div class="r"><a aria-label="Change color scheme" id="theme"><svg class="sun">
 						<use href="main.svg#sun"/>
 					</svg><svg class="moon">
 						<use href="main.svg#moon"/>
 					</svg>
 				</a></div>
 		</header>
-		<nav class="o"></nav>
-		<article class="J" id="Article">
-			<section class="d"><code class="k">laevatain.util</code>
-				<h2 class="Class Q"><code class="CB">Language</code></h2>
-				<div class="f">
+		<nav class="X"></nav>
+		<article class="W" id="Article">
+			<section class="t"><code class="AB">laevatain.util</code>
+				<h2 class="Class c"><code class="LB">Language</code></h2>
+				<div class="T">
 					<ul class="E G">
 						<li><code><a aria-label="laevatain.preference.Preferences" href="api/laevatain.preference.Preferences.html">Preferences</a></code></li>
 					</ul>
@@ -58,100 +58,100 @@ Interface text is written in the source as plain English and passed through I#tr
 which resolves it against the language held in I#Lang. The result is a kiss.Variable,
 so widgets bound here follow a language change immediately and without restarting the application.
 </p></span></section>
-			<section class="d" id="SUPPORTS">
-				<h2 class="KB"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="CB">SUPPORTS</code><i class="U"><code class="return"><a aria-label="java.util.List 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/List.html">List</a><code class="parameters"><code><a aria-label="laevatain.util.Language.Supported" href="api/laevatain.util.Language.Supported.html">Supported</a></code></code></code></i></h2><span class="A"><p>The offered languages. Their names are written in their own language, the way every operating
+			<section class="t" id="SUPPORTS">
+				<h2 class="p"><i class="FINAL"><i class="PUBLIC STATIC"></i></i><code class="LB">SUPPORTS</code><i class="BB"><code class="return"><a aria-label="java.util.List 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/List.html">List</a><code class="parameters"><code><a aria-label="laevatain.util.Language.Supported" href="api/laevatain.util.Language.Supported.html">Supported</a></code></code></code></i></h2><span class="A"><p>The offered languages. Their names are written in their own language, the way every operating
 system lists them, so a bad translation can never hide the option the user is looking for.
 The first entry is the language the source sentences are written in.</p></span></section>
-			<section class="d" id="language">
-				<h2 class="KB"><i class="FINAL"><i class="PUBLIC"></i></i><code class="CB">language</code><i class="U"><code class="return"><a aria-label="laevatain.preference.Preferences.Preference" href="api/laevatain.preference.Preferences.Preference.html">Preference</a><code class="parameters"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></code></code></i></h2><span class="A"><p>Empty means the system language, until the user picks one.</p></span></section>
-			<section class="d" id="get()">
-				<h2 class="KB"><i class="STATIC PUBLIC"></i><code class="CB">get</code><code class="b">()</code><i class="U"><code><a aria-label="laevatain.util.Language" href="api/laevatain.util.Language.html">Language</a></code></i></h2>
-				<table class="j">
-					<tr class="i">
+			<section class="t" id="language">
+				<h2 class="p"><i class="FINAL"><i class="PUBLIC"></i></i><code class="LB">language</code><i class="BB"><code class="return"><a aria-label="laevatain.preference.Preferences.Preference" href="api/laevatain.preference.Preferences.Preference.html">Preference</a><code class="parameters"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></code></code></i></h2><span class="A"><p>Empty means the system language, until the user picks one.</p></span></section>
+			<section class="t" id="get()">
+				<h2 class="p"><i class="PUBLIC STATIC"></i><code class="LB">get</code><code class="FB">()</code><i class="BB"><code><a aria-label="laevatain.util.Language" href="api/laevatain.util.Language.html">Language</a></code></i></h2>
+				<table class="g">
+					<tr class="EB">
 						<td><code><a aria-label="laevatain.util.Language" href="api/laevatain.util.Language.html">Language</a></code></td>
 						<td></td>
 					</tr>
 				</table>
 			</section>
-			<section class="d" id="install()">
-				<h2 class="KB"><i class="STATIC PUBLIC"></i><code class="CB">install</code><code class="b">()</code><i class="U"><code>void</code></i></h2><span class="A"><p>Switches the interface language, remembers the choice and notifies the listeners.</p></span></section>
-			<section class="d" id="install(java.lang.String)">
-				<h2 class="KB"><i class="STATIC PUBLIC"></i><code class="CB">install</code><code class="b">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">code</code>)</code><i class="U"><code>void</code></i></h2>
-				<table class="j">
-					<tr class="AB">
+			<section class="t" id="install()">
+				<h2 class="p"><i class="PUBLIC STATIC"></i><code class="LB">install</code><code class="FB">()</code><i class="BB"><code>void</code></i></h2><span class="A"><p>Switches the interface language, remembers the choice and notifies the listeners.</p></span></section>
+			<section class="t" id="install(java.lang.String)">
+				<h2 class="p"><i class="PUBLIC STATIC"></i><code class="LB">install</code><code class="FB">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">code</code>)</code><i class="BB"><code>void</code></i></h2>
+				<table class="g">
+					<tr class="S">
 						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">code</code></td>
 						<td></td>
 					</tr>
 				</table><span class="A"><p>Switches the interface language, remembers the choice and notifies the listeners.</p></span></section>
-			<section class="d" id="language()">
-				<h2 class="KB"><i class="STATIC PUBLIC"></i><code class="CB">language</code><code class="b">()</code><i class="U"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></h2>
-				<table class="j">
-					<tr class="i">
+			<section class="t" id="language()">
+				<h2 class="p"><i class="PUBLIC STATIC"></i><code class="LB">language</code><code class="FB">()</code><i class="BB"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></h2>
+				<table class="g">
+					<tr class="EB">
 						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></td>
 						<td></td>
 					</tr>
 				</table><span class="A"><p>The active language code, in the form the translation service expects.</p></span></section>
-			<section class="d" id="name(java.lang.String)">
-				<h2 class="KB"><i class="STATIC PUBLIC"></i><code class="CB">name</code><code class="b">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">code</code>)</code><i class="U"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></h2>
-				<table class="j">
-					<tr class="AB">
+			<section class="t" id="name(java.lang.String)">
+				<h2 class="p"><i class="PUBLIC STATIC"></i><code class="LB">name</code><code class="FB">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">code</code>)</code><i class="BB"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></h2>
+				<table class="g">
+					<tr class="S">
 						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">code</code></td>
 						<td></td>
 					</tr>
-					<tr class="i">
+					<tr class="EB">
 						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></td>
 						<td></td>
 					</tr>
 				</table><span class="A"><p>The name of a language code as that language writes it, e.g. Français for <code>fr</code>.</p></span></section>
-			<section class="d" id="locale()">
-				<h2 class="KB"><i class="STATIC PUBLIC"></i><code class="CB">locale</code><code class="b">()</code><i class="U"><code><a aria-label="java.util.Locale 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/Locale.html">Locale</a></code></i></h2>
-				<table class="j">
-					<tr class="i">
+			<section class="t" id="locale()">
+				<h2 class="p"><i class="PUBLIC STATIC"></i><code class="LB">locale</code><code class="FB">()</code><i class="BB"><code><a aria-label="java.util.Locale 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/Locale.html">Locale</a></code></i></h2>
+				<table class="g">
+					<tr class="EB">
 						<td><code><a aria-label="java.util.Locale 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/Locale.html">Locale</a></code></td>
 						<td></td>
 					</tr>
 				</table><span class="A"><p>The locale matching the active language, for dates, numbers and collation.</p></span></section>
-			<section class="d" id="name()">
-				<h2 class="KB"><i class="STATIC PUBLIC"></i><code class="CB">name</code><code class="b">()</code><i class="U"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></h2>
-				<table class="j">
-					<tr class="i">
+			<section class="t" id="name()">
+				<h2 class="p"><i class="PUBLIC STATIC"></i><code class="LB">name</code><code class="FB">()</code><i class="BB"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></h2>
+				<table class="g">
+					<tr class="EB">
 						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></td>
 						<td></td>
 					</tr>
 				</table><span class="A"><p>The name of the active language, as that language writes it.</p></span></section>
-			<section class="d" id="displayName()">
-				<h2 class="KB"><i class="STATIC PUBLIC"></i><code class="CB">displayName</code><code class="b">()</code><i class="U"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></h2>
-				<table class="j">
-					<tr class="i">
+			<section class="t" id="displayName()">
+				<h2 class="p"><i class="PUBLIC STATIC"></i><code class="LB">displayName</code><code class="FB">()</code><i class="BB"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></h2>
+				<table class="g">
+					<tr class="EB">
 						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></td>
 						<td></td>
 					</tr>
 				</table><span class="A"><p>The active locale in its own words, e.g. 日本語 (日本) or English (United States).</p></span></section>
 		</article>
-		<aside class="O">
-			<div class="BB">
-				<h5 class="DB">Static Fields</h5>
+		<aside class="x">
+			<div class="CB">
+				<h5 class="N">Static Fields</h5>
 				<ul>
-					<li class="a"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/laevatain.util.Language.html#SUPPORTS">SUPPORTS</a></code><i class="S"><code class="return"><a aria-label="java.util.List 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/List.html">List</a><code class="parameters"><code><a aria-label="laevatain.util.Language.Supported" href="api/laevatain.util.Language.Supported.html">Supported</a></code></code></code></i></li>
+					<li class="HB"><i class="FINAL"><i class="PUBLIC STATIC"></i></i><code><a href="api/laevatain.util.Language.html#SUPPORTS">SUPPORTS</a></code><i class="q"><code class="return"><a aria-label="java.util.List 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/List.html">List</a><code class="parameters"><code><a aria-label="laevatain.util.Language.Supported" href="api/laevatain.util.Language.Supported.html">Supported</a></code></code></code></i></li>
 				</ul>
-				<h5 class="DB">Fields</h5>
+				<h5 class="N">Fields</h5>
 				<ul>
-					<li class="a"><i class="FINAL"><i class="PUBLIC"></i></i><code><a href="api/laevatain.util.Language.html#language">language</a></code><i class="S"><code class="return"><a aria-label="laevatain.preference.Preferences.Preference" href="api/laevatain.preference.Preferences.Preference.html">Preference</a><code class="parameters"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></code></code></i></li>
+					<li class="HB"><i class="FINAL"><i class="PUBLIC"></i></i><code><a href="api/laevatain.util.Language.html#language">language</a></code><i class="q"><code class="return"><a aria-label="laevatain.preference.Preferences.Preference" href="api/laevatain.preference.Preferences.Preference.html">Preference</a><code class="parameters"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></code></code></i></li>
 				</ul>
-				<h5 class="DB">Static Methods</h5>
+				<h5 class="N">Static Methods</h5>
 				<ul>
-					<li class="a"><i class="STATIC PUBLIC"></i><code><a href="api/laevatain.util.Language.html#get()">get</a></code><code class="b">()</code><i class="S"><code><a aria-label="laevatain.util.Language" href="api/laevatain.util.Language.html">Language</a></code></i></li>
-					<li class="a"><i class="STATIC PUBLIC"></i><code><a href="api/laevatain.util.Language.html#install()">install</a></code><code class="b">()</code><i class="S"><code>void</code></i></li>
-					<li class="a"><i class="STATIC PUBLIC"></i><code><a href="api/laevatain.util.Language.html#install(java.lang.String)">install</a></code><code class="b">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">code</code>)</code><i class="S"><code>void</code></i></li>
-					<li class="a"><i class="STATIC PUBLIC"></i><code><a href="api/laevatain.util.Language.html#language()">language</a></code><code class="b">()</code><i class="S"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></li>
-					<li class="a"><i class="STATIC PUBLIC"></i><code><a href="api/laevatain.util.Language.html#name(java.lang.String)">name</a></code><code class="b">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">code</code>)</code><i class="S"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></li>
-					<li class="a"><i class="STATIC PUBLIC"></i><code><a href="api/laevatain.util.Language.html#locale()">locale</a></code><code class="b">()</code><i class="S"><code><a aria-label="java.util.Locale 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/Locale.html">Locale</a></code></i></li>
-					<li class="a"><i class="STATIC PUBLIC"></i><code><a href="api/laevatain.util.Language.html#name()">name</a></code><code class="b">()</code><i class="S"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></li>
-					<li class="a"><i class="STATIC PUBLIC"></i><code><a href="api/laevatain.util.Language.html#displayName()">displayName</a></code><code class="b">()</code><i class="S"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></li>
+					<li class="HB"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.util.Language.html#get()">get</a></code><code class="FB">()</code><i class="q"><code><a aria-label="laevatain.util.Language" href="api/laevatain.util.Language.html">Language</a></code></i></li>
+					<li class="HB"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.util.Language.html#install()">install</a></code><code class="FB">()</code><i class="q"><code>void</code></i></li>
+					<li class="HB"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.util.Language.html#install(java.lang.String)">install</a></code><code class="FB">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">code</code>)</code><i class="q"><code>void</code></i></li>
+					<li class="HB"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.util.Language.html#language()">language</a></code><code class="FB">()</code><i class="q"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></li>
+					<li class="HB"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.util.Language.html#name(java.lang.String)">name</a></code><code class="FB">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">code</code>)</code><i class="q"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></li>
+					<li class="HB"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.util.Language.html#locale()">locale</a></code><code class="FB">()</code><i class="q"><code><a aria-label="java.util.Locale 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/Locale.html">Locale</a></code></i></li>
+					<li class="HB"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.util.Language.html#name()">name</a></code><code class="FB">()</code><i class="q"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></li>
+					<li class="HB"><i class="PUBLIC STATIC"></i><code><a href="api/laevatain.util.Language.html#displayName()">displayName</a></code><code class="FB">()</code><i class="q"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></li>
 				</ul>
 			</div>
 		</aside>
-		<footer class="n">
+		<footer class="Q">
 			<p>Powered by <a href="https://github.com/teletha/evergarden" target="_">Evergarden</a></p>
 		</footer>
 	</body>
