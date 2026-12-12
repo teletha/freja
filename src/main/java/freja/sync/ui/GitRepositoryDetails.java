@@ -16,6 +16,7 @@ import java.awt.Font;
 import java.awt.GridLayout;
 import java.awt.Rectangle;
 import java.nio.file.Path;
+import java.util.List;
 
 import javax.swing.BorderFactory;
 import javax.swing.Icon;
@@ -39,6 +40,9 @@ import net.miginfocom.swing.MigLayout;
 /** The state of the selected repository and the conflict decisions it may need. */
 final class GitRepositoryDetails extends JPanel implements Scrollable {
 
+    /** How many changed files the overview lists before summarizing the rest. */
+    private static final int MAX_LISTED_FILES = 50;
+
     private final ARXLabel name = value(22, Font.BOLD);
 
     private final ARXLabel path = value(12, Font.PLAIN).color(Theme.MUTED);
@@ -56,6 +60,11 @@ final class GitRepositoryDetails extends JPanel implements Scrollable {
     private final ARXLabel changes = value(22, Font.BOLD);
 
     private final ARXLabel changeSummary = value(12, Font.PLAIN).color(Theme.MUTED);
+
+    private final ARXLabel changedTitle = new ARXLabel().font(Theme.font(Font.BOLD, 13)).color(Theme.TEXT);
+
+    private final JPanel changed = new ARXPanel(new MigLayout("insets 0, gap 3 0, fillx, wrap 1", "[grow,fill]"))
+            .opaque(false);
 
     private final ARXWrapLabel help = new ARXWrapLabel().font(Theme.font(Font.PLAIN, 12)).color(Theme.MUTED);
 
@@ -97,6 +106,8 @@ final class GitRepositoryDetails extends JPanel implements Scrollable {
         card.add(refs, "wmin 0, gapbottom 16");
         card.add(metrics, "wmin 0, gapbottom 8");
         card.add(changeSummary, "wmin 0");
+        card.add(changedTitle, "wmin 0, gaptop 14");
+        card.add(changed, "wmin 0");
         card.add(new ARXDivider(), "gaptop 18, gapbottom 14");
         card.add(conflicts, "wmin 0");
         card.add(help, "wmin 0, gaptop 8");
@@ -126,6 +137,8 @@ final class GitRepositoryDetails extends JPanel implements Scrollable {
         changeSummary.setText(state == State.ERROR ? " " : I.translate("{0} modified · {1} untracked",
                 repository.modified(), repository.untracked()).get());
 
+        showChangedFiles(repository);
+
         conflicts.removeAll();
         if (repository.needsDecision()) {
             int count = repository.conflicts().size();
@@ -145,8 +158,62 @@ final class GitRepositoryDetails extends JPanel implements Scrollable {
                 ? I.translate("Synchronizing…").get() : repository.error() != null ? repository.error()
                         : repository.needsDecision() ? I.translate(
                                 "Choose the version to keep for each file. Synchronization continues automatically.").get()
-                                : I.translate("Local changes are committed and pushed automatically.").get());
+                                : I.translate("Remote changes are pulled automatically. Use Sync all to commit and push local changes.").get());
         help.setForeground(!syncing && !scanning && state == State.ERROR ? Theme.DANGER : Theme.MUTED);
+    }
+
+    /** Lists the working-tree changes so the overview does not stop at a count. */
+    private void showChangedFiles(RepositoryStatus repository) {
+        List<String> modified = repository.changedPaths().stream().sorted().toList();
+        List<String> untracked = repository.untrackedPaths().stream().sorted().toList();
+        int total = modified.size() + untracked.size();
+        changedTitle.setText(I.translate("Changed files ({0})", total).get());
+        changed.removeAll();
+        if (total == 0) {
+            changed.add(new ARXLabel(I.translate("No local changes.")).font(Theme.font(Font.PLAIN, 12))
+                    .color(Theme.MUTED), "growx, wmin 0");
+        } else {
+            int listed = 0;
+            for (String file : modified) {
+                if (listed++ >= MAX_LISTED_FILES) {
+                    break;
+                }
+                changed.add(changedRow(file, false), "growx, wmin 0");
+            }
+            for (String file : untracked) {
+                if (listed++ >= MAX_LISTED_FILES) {
+                    break;
+                }
+                changed.add(changedRow(file, true), "growx, wmin 0");
+            }
+            int remaining = total - listed;
+            if (remaining > 0) {
+                changed.add(new ARXLabel(I.translate("+{0} more", remaining)).font(Theme.font(Font.PLAIN, 12))
+                        .color(Theme.MUTED), "growx, wmin 0");
+            }
+        }
+        changed.revalidate();
+        changed.repaint();
+    }
+
+    /** One working-tree change: a status letter and the path, with the full path in a tooltip. */
+    private static JPanel changedRow(String file, boolean untracked) {
+        ARXFlexPanel row = new ARXFlexPanel().horizontal().gap(8);
+        ARXLabel kind = new ARXLabel(untracked ? "U" : "M").font(Theme.font(Font.BOLD, 10))
+                .color(untracked ? Theme.ACCENT_DARK : Theme.GOLD);
+        kind.setPreferredSize(new Dimension(12, 14));
+        kind.setToolTipText(I.translate(untracked ? "Untracked" : "Modified").get());
+        ARXLabel name = new ARXLabel(shortenPath(file)).font(Theme.font(Font.PLAIN, 12)).color(Theme.TEXT);
+        name.putClientProperty("html.disable", Boolean.TRUE);
+        name.setToolTipText(file);
+        row.add(kind, "shrinkx 0");
+        row.add(name, "growx, pushx, wmin 0");
+        return row;
+    }
+
+    /** Keeps the file name visible when a deep path does not fit the details column. */
+    private static String shortenPath(String file) {
+        return file.length() <= 56 ? file : "…" + file.substring(file.length() - 55);
     }
 
     private JPanel conflictRow(Conflict conflict) {

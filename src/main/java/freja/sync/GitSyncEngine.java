@@ -63,10 +63,11 @@ import freja.sync.GitSyncService.RemoteBranch;
  * Synchronizes the repositories registered.
  *
  * <p>
- * Every pass snapshots local changes into a local commit, fetches the remote,
- * integrates it without touching the working tree, and pushes the result. The
- * only operation left to the user is choosing "local" or "remote" for each
- * file whose conflicting lines cannot be merged mechanically.
+ * A full pass snapshots local changes into a local commit, fetches the remote, integrates it and
+ * pushes the result. A pull pass fetches and integrates the remote only: it never commits the
+ * working tree and never pushes, so background synchronization cannot publish local work. The
+ * only operation left to the user after either pass is choosing "local" or "remote" for each file
+ * whose conflicting lines cannot be merged mechanically.
  * </p>
  */
 public final class GitSyncEngine {
@@ -144,6 +145,85 @@ public final class GitSyncEngine {
             results.add(synchronize(repository));
         }
         return new Report(started, Instant.now(), results);
+    }
+
+    /** Pulls remote changes into every registered repository without committing or pushing. */
+    static Report pull(Collection<Path> repositories) {
+        Instant started = Instant.now();
+        List<Result> results = new ArrayList<>();
+        for (Path repository : repositories) {
+            results.add(pull(repository));
+        }
+        return new Report(started, Instant.now(), results);
+    }
+
+    /** Pulls remote changes into one repository, leaving local changes uncommitted and unpushed. */
+    static Result pull(Path directory) {
+        try {
+            return pullInternal(directory);
+        } catch (IOException | GitAPIException error) {
+            return failed(directory, message(error));
+        }
+    }
+
+    private static Result pullInternal(Path directory) throws IOException, GitAPIException {
+        try (Git git = Git.open(directory.toFile())) {
+            Repository repository = git.getRepository();
+            String problem = problem(repository);
+            if (problem != null) {
+                return failed(directory, problem);
+            }
+            String branch = Repository.shortenRefName(repository.getFullBranch());
+            RemoteBranch upstream = GitRepositoryActions.upstream(repository, branch);
+            if (upstream == null) {
+                return failed(directory, "No upstream branch is configured");
+            }
+            if (GitSyncPending.get(directory) != null) {
+                // The decision records specific commits. Leave it for a manual pass instead of
+                // invalidating it with a background fetch.
+                return new Result(directory, branch, Outcome.UP_TO_DATE,
+                        "A conflict decision is waiting; run a manual sync to finish it", null, List.of());
+            }
+
+            git.fetch().setRemote(upstream.remote()).setTimeout(60).setCredentialsProvider(new GitCredentials()).call();
+            org.eclipse.jgit.lib.BranchTrackingStatus tracking = org.eclipse.jgit.lib.BranchTrackingStatus.of(repository, branch);
+            String trackingName = tracking == null ? null : tracking.getRemoteTrackingBranch();
+            ObjectId remote = trackingName == null ? null : repository.resolve(trackingName);
+            if (remote == null) {
+                return failed(directory, "The remote branch is missing");
+            }
+            ObjectId local = repository.resolve(Constants.HEAD);
+            if (local == null) {
+                return failed(directory, "This repository has no commit at HEAD");
+            }
+            if (local.equals(remote)) {
+                return new Result(directory, branch, Outcome.UP_TO_DATE, "Up to date", null, List.of());
+            }
+
+            try (RevWalk walk = new RevWalk(repository)) {
+                RevCommit localHead = walk.parseCommit(local);
+                RevCommit remoteHead = walk.parseCommit(remote);
+                String message = commitMessage(git, localHead, remoteHead, null);
+                Integration integration = integrate(repository, walk, localHead, remoteHead, null);
+                if (integration.conflicts().isEmpty()) {
+                    String blocked = blockedPath(repository, integration.tree());
+                    if (blocked != null) {
+                        return failed(directory, "An untracked or ignored file would be overwritten: " + blocked);
+                    }
+                    ObjectId merged = commit(repository, integration
+                            .tree(), local, remote, message == null ? "chore(sync): pull remote changes" : message);
+                    updateBranch(repository, branch, local, merged, integration.tree());
+                    return new Result(directory, branch, Outcome.SYNCED, "Pulled remote changes", null, List.of());
+                }
+                if (message == null) {
+                    message = "chore(sync): resolve merge conflicts";
+                }
+                GitSyncPending.save(directory, new Pending(directory.toString(), branch, local.name(), remote.name(), message, integration
+                        .conflicts()));
+                return new Result(directory, branch, Outcome.CONFLICT, "Choose local or remote for " + integration.conflicts()
+                        .size() + " conflicting files", null, integration.conflicts());
+            }
+        }
     }
 
     /** Synchronizes one repository, resolving pending conflicts from settings first. */

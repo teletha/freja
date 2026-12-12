@@ -684,8 +684,8 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
         List<ARXSettingsPane.Row> rows = new ArrayList<>();
         rows.add(ARXSettingsPane
                 .row(ARXSettingsPane.Text.of("Automatic sync"), ARXSettingsPane.Text
-                        .of("Commit local changes, merge the remote and push automatically."), PreferenceControls.input(settings.enabled))
-                .keywords("git", "sync", "commit", "push", "schedule", "automatic"));
+                        .of("Pull remote changes automatically. Local changes are not committed or pushed."), PreferenceControls.input(settings.enabled))
+                .keywords("git", "sync", "pull", "fetch", "schedule", "automatic"));
         rows.add(ARXSettingsPane
                 .row(ARXSettingsPane.Text.of("Sync interval (hours)"), ARXSettingsPane.Text
                         .of("How often the automatic synchronization runs."), PreferenceControls.input(settings.intervalHours))

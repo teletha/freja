@@ -10,6 +10,7 @@
 package freja.sync;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Files;
@@ -200,6 +201,38 @@ class GitSyncEngineTest {
         assertEquals(Outcome.SYNCED, result.outcome(), result.detail());
         assertEquals("local\n", Files.readString(added));
         assertEquals("remote\n", Files.readString(local.resolve("remote.txt")));
+    }
+
+    @Test
+    void pullsRemoteChangesWithoutCommittingOrPushingLocalWork(@TempDir Path directory) throws Exception {
+        Path workspace = Files.createTempDirectory(directory, "run-");
+        Path bare = workspace.resolve("bare.git");
+        Path local = workspace.resolve("local");
+        setup(bare, local, "base\n");
+
+        Path second = workspace.resolve("second");
+        try (Git ignored = Git.cloneRepository().setURI(bare.toUri().toString()).setDirectory(second.toFile()).call()) {
+        }
+        commitAndPush(second, "remote.txt", "remote\n", "chore: remote change");
+        commit(local, "local.txt", "local\n", "chore: local change");
+        Files.writeString(local.resolve("draft.txt"), "uncommitted\n");
+
+        Result result = GitSyncEngine.pull(local);
+
+        assertEquals(Outcome.SYNCED, result.outcome(), result.detail());
+        assertEquals("remote\n", Files.readString(local.resolve("remote.txt")));
+        assertEquals("local\n", Files.readString(local.resolve("local.txt")));
+        assertEquals("uncommitted\n", Files.readString(local.resolve("draft.txt")));
+        try (Git git = Git.open(local.toFile())) {
+            assertTrue(git.status().call().getUntracked().contains("draft.txt"),
+                    "pull must not commit the working tree");
+        }
+
+        Path third = workspace.resolve("third");
+        try (Git ignored = Git.cloneRepository().setURI(bare.toUri().toString()).setDirectory(third.toFile()).call()) {
+        }
+        assertTrue(Files.exists(third.resolve("remote.txt")));
+        assertFalse(Files.exists(third.resolve("draft.txt")), "pull must not push local work");
     }
 
     /** Sets up a bare remote and its initial local checkout. */

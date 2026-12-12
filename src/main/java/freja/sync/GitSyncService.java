@@ -49,9 +49,10 @@ import laevatain.task.VirtualThreadPool;
  * Runs automatic synchronization and publishes its results to the UI.
  *
  * <p>
- * A pass commits local changes, fetches the remote, integrates both sides in memory and pushes.
- * Conflicts are saved to {@link GitSyncPending}; the user only chooses a side per file, after which
- * the next pass finishes the merge and push automatically.
+ * The periodic pass only pulls: it fetches the remote and integrates it, leaving local changes
+ * uncommitted and unpushed. A manual pass ({@link #syncNow()}) commits local changes, fetches,
+ * integrates and pushes. Conflicts are saved to {@link GitSyncPending}; the user only chooses a
+ * side per file, after which the next pass finishes the merge and push automatically.
  * </p>
  */
 public final class GitSyncService {
@@ -162,7 +163,7 @@ public final class GitSyncService {
     private GitSyncService() {
     }
 
-    /** Starts the scheduler. An immediate pass runs only when automatic sync is already enabled. */
+    /** Starts the scheduler. An immediate pull runs only when automatic sync is already enabled. */
     public static void start() {
         if (!STARTED.compareAndSet(false, true)) {
             return;
@@ -171,7 +172,7 @@ public final class GitSyncService {
         GitSyncSettings.get().intervalHours.observe().to(ignored -> schedule());
         schedule();
         if (GitSyncSettings.get().enabled.get()) {
-            syncNow();
+            launch(true, GitSyncService::pullConfiguredRoot);
         }
     }
 
@@ -259,7 +260,7 @@ public final class GitSyncService {
             GitSyncLog.get().note("Skipped scheduled sync: disabled");
             return;
         }
-        launch(true, GitSyncService::runConfiguredRoot);
+        launch(true, GitSyncService::pullConfiguredRoot);
     }
 
     private static void launch(boolean scheduledRun, Function<TaskContext, Report> operation) {
@@ -270,7 +271,7 @@ public final class GitSyncService {
             return;
         }
         notifyStarted();
-        Task<Report> task = Task.of("Git 同期", context -> {
+        Task<Report> task = Task.of(scheduledRun ? "Git 取得" : "Git 同期", context -> {
             try {
                 return operation.apply(context);
             } finally {
@@ -298,6 +299,15 @@ public final class GitSyncService {
     }
 
     private static Report runConfiguredRoot(TaskContext context) {
+        return runConfiguredRoot(context, GitSyncEngine::synchronize);
+    }
+
+    /** The periodic pass: fetch and integrate the remote, never commit or push local work. */
+    private static Report pullConfiguredRoot(TaskContext context) {
+        return runConfiguredRoot(context, GitSyncEngine::pull);
+    }
+
+    private static Report runConfiguredRoot(TaskContext context, Function<Path, GitSyncEngine.Result> operation) {
         String configured = GitSyncSettings.get().root.get();
         if (configured == null || configured.isBlank()) {
             return new Report(Instant.now(), Instant.now(), 0, 0, 0, 0, 0, List.of());
@@ -310,7 +320,7 @@ public final class GitSyncService {
                     context.checkCancelled();
                     context.progress(results.size() + 1, repositories.size(),
                             repository.getFileName() == null ? repository.toString() : repository.getFileName().toString());
-                    results.add(GitSyncEngine.synchronize(repository));
+                    results.add(operation.apply(repository));
                 }
                 return report(results);
             }
