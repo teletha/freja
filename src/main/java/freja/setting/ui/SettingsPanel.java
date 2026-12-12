@@ -919,7 +919,7 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
 
     /** Shortcut assignments for actions across the application surfaces. */
     private void shortcutsSection() {
-        ARXSettingsPane.Section section = pane.addSection(SHORTCUTS, ARXSettingsPane.Text.of("Keyboard shortcuts"),
+        ARXSettingsPane.Section section = pane.addSection(SHORTCUTS, ARXSettingsPane.Text.of("Shortcuts"),
                 null, Icons.of("mdi:keyboard"));
         section.addContent(shortcuts, "keyboard", "keys", "shortcuts", "key bindings", "actions");
     }
@@ -934,11 +934,12 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
         LauncherSettings settings = LauncherSettings.get();
         ARXSettingsPane.Section section = pane.addSection(LAUNCHER, ARXSettingsPane.Text.of(settings.title()),
                 ARXSettingsPane.Text.of(settings.description()), Icons.search());
-        PreferenceControls.addRowsFiltered(section, Set.of("globalHotkey", "modifier", "key", "width", "showFullPath"), settings);
+        List<ARXSettingsPane.Row> rows = PreferenceControls.rows(settings, Set.of("globalHotkey", "modifier", "key", "width", "showFullPath"));
         ARXButton edit = new ARXButton(I.translate("Edit launcher folders…"), null, ARXButton.Variant.SECONDARY,
                 () -> new LauncherFoldersDialog(SwingUtilities.getWindowAncestor(this)).setVisible(true));
-        section.addCard(List.of(ARXSettingsPane.row(ARXSettingsPane.Text.of("Launcher scan folders"),
-                ARXSettingsPane.Text.of("Choose which folders the launcher searches for applications."), edit)));
+        rows.add(ARXSettingsPane.row(ARXSettingsPane.Text.of("Launcher scan folders"),
+                ARXSettingsPane.Text.of("Choose which folders the launcher searches for applications."), edit));
+        section.addCard(rows);
     }
 
     /** The system section: update controls, app information and restart. */

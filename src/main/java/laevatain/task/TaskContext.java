@@ -18,10 +18,22 @@ public interface TaskContext {
     /** Reports the amount of completed work. A non-positive total means indeterminate progress. */
     void progress(long done, long total, String message);
 
+    /** Reports progress together with the entry currently being processed. */
+    default void progress(long done, long total, String message, String item) {
+        item(item);
+        progress(done, total, message);
+    }
+
     /** Reports progress without changing the status message. */
     default void progress(long done, long total) {
         progress(done, total, null);
     }
+
+    /** Changes the entry currently being processed; blank clears it. */
+    void item(String item);
+
+    /** Changes a trailing figure such as the byte size; blank clears it. */
+    void secondary(String secondary);
 
     /** Changes the status message without changing the progress values. */
     void message(String message);

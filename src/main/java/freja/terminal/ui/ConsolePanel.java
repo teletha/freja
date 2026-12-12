@@ -241,6 +241,10 @@ public final class ConsolePanel extends JPanel {
 
     /** Refreshes the process state and persists it before the application exits. */
     public void flushState() {
+        if (!restored && ConsoleSettings.get().initialized.get()) {
+            // The saved rail has not been loaded yet: writing the empty in-memory list would erase it.
+            return;
+        }
         updateProcessBadges();
         for (ConsoleTab tab : tabs) {
             if (tab.opencode && tab.surface != null) {
@@ -709,10 +713,11 @@ public final class ConsolePanel extends JPanel {
 
     /** Persists the working directory of every tab, in order, and the selected index. */
     private void save() {
-        if (restoring) {
+        ConsoleSettings settings = ConsoleSettings.get();
+        if (restoring || !restored && settings.initialized.get()) {
+            // Keep the persisted rail intact until it has actually been restored.
             return;
         }
-        ConsoleSettings settings = ConsoleSettings.get();
         StringBuilder text = new StringBuilder();
         for (ConsoleTab tab : tabs) {
             text.append(tab.directory).append('\t').append(tab.opencode).append('\t')

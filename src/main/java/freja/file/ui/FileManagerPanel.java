@@ -34,6 +34,7 @@ import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -62,6 +63,7 @@ import javax.swing.MenuSelectionManager;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JPopupMenu;
+import javax.swing.JProgressBar;
 import javax.swing.JScrollPane;
 import javax.swing.JSplitPane;
 import javax.swing.JTable;
@@ -95,6 +97,7 @@ import freja.file.FileOperations;
 import freja.file.FileRename;
 import freja.file.FileTab;
 import freja.file.FileTabs;
+import freja.file.WindowsDisplayMode;
 import freja.action.ActionId;
 import freja.action.ActionSurface;
 import freja.setting.FavoriteFolders;
@@ -238,7 +241,14 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
 
     private final JLabel pathLabel = new ARXLabel().font(Theme.font(Font.PLAIN, 12)).color(Theme.MUTED);
 
+    private String fullPath = "";
+
     private final JLabel status = new ARXLabel().font(Theme.font(Font.PLAIN, 11)).color(Theme.MUTED).padding(4, 10, 4, 10);
+
+    private final JLabel capacity = new ARXLabel().font(Theme.font(Font.PLAIN, 11)).color(Theme.MUTED)
+            .padding(4, 10, 4, 10);
+
+    private final JPanel statusBar = new JPanel(new BorderLayout(8, 0));
 
     private long request;
 
@@ -506,11 +516,9 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
 
     /** A plain digit opens the favourite that was assigned to it. */
     private void goFavoriteByKey(int key) {
-        for (Path folder : FavoriteFolders.folders()) {
-            if (FavoriteFolders.shortcut(folder) == key) {
-                openPath(folder);
-                return;
-            }
+        Path folder = FavoriteFolders.folderForShortcut(key);
+        if (folder != null) {
+            openPath(folder);
         }
     }
 
@@ -633,6 +641,15 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         tabs.add(folder);
     }
 
+    /** Opens a favorite from the launcher, reusing an existing folder tab when possible. */
+    public void openFavoriteTab(Path path) {
+        if (Files.isDirectory(path) || PathUtil.isArchive(path)) {
+            tabs.openFolder(path);
+        } else {
+            openPath(path);
+        }
+    }
+
     private void addTab() {
         ARXFileChooser chooser = new ARXFileChooser("fileManagerAddTab");
         chooser.setFileSelectionMode(ARXFileChooser.DIRECTORIES_ONLY);
@@ -659,6 +676,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         for (JButton button : List.of(back, forward, up, reload)) {
             bar.add(button);
         }
+        pathLabel.setPreferredSize(new Dimension(260, pathLabel.getPreferredSize().height));
         bar.add(pathLabel);
 
         ARXComboBox<String> views = new ARXComboBox<>(new String[] {"詳細表示", "コンテンツ表示", "並べて表示"});
@@ -724,11 +742,12 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         installFileMenu(tileList, event -> entryAt(tileList, event));
         panel.stretch(bar);
         panel.fill(listScroll);
-        status.setOpaque(true);
-        status.setBackground(Theme.BACKGROUND);
-        status.setBorder(javax.swing.BorderFactory.createCompoundBorder(
-                javax.swing.BorderFactory.createMatteBorder(1, 0, 0, 0, Theme.BORDER), status.getBorder()));
-        panel.stretch(status);
+        statusBar.add(status, BorderLayout.WEST);
+        statusBar.add(capacity, BorderLayout.EAST);
+        statusBar.setOpaque(true);
+        statusBar.setBackground(Theme.BACKGROUND);
+        statusBar.setBorder(javax.swing.BorderFactory.createMatteBorder(1, 0, 0, 0, Theme.BORDER));
+        panel.stretch(statusBar);
         return panel;
     }
 
@@ -891,11 +910,12 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         fileMenu(entry).show(event.getComponent(), event.getX(), event.getY());
     }
 
-    /** The blank-area menu: create a folder or reload the current directory. */
+    /** The blank-area menu acts on the current directory. */
     private JPopupMenu folderMenu() {
         Path terminalDirectory = terminalLocation();
         return ARXContextMenu.of(m -> {
             if (terminalDirectory != null) {
+                addExplorerMenuItem(m, terminalDirectory);
                 fileMenuItem(m, ActionId.FILE_OPEN_TERMINAL, Icons.of("mdi:console"))
                         .action(() -> listener.openTerminal(terminalDirectory));
                 m.separator();
@@ -918,6 +938,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
                             .shortcut(PRESENTATION.shortcutText(ActionId.FILE_OPEN))
                             .action(() -> open(entry));
                 }
+                addExplorerMenuItem(open, path);
                 if (!entry.directory()) {
                     String keys = openInFreja ? PRESENTATION.shortcutText(ActionId.FILE_OPEN_WITH)
                             : PRESENTATION.shortcutText(ActionId.FILE_OPEN, ActionId.FILE_OPEN_WITH);
@@ -968,6 +989,13 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
                         buildHome();
                     });
         });
+    }
+
+    private void addExplorerMenuItem(ARXContextMenu menu, Path path) {
+        if (FileOperations.canOpenInExplorer() && FileBrowser.archiveLocation(path) == null) {
+            menu.menu(I.translate("Open in File Explorer"), Icons.folder())
+                    .action(() -> operations.openInExplorer(path, this::reportOpenError));
+        }
     }
 
     private void openTerminal() {
@@ -1437,18 +1465,19 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
             return;
         }
         ARXLabel message = new ARXLabel(paths.size() + " 件を削除しますか？");
-        ARXTextArea targets = new ARXTextArea(Math.min(8, Math.max(3, paths.size())), 52);
+        ARXTextArea targets = new ARXTextArea(Math.min(8, Math.max(3, paths.size())), 36);
         targets.setText(String.join("\n", paths.stream().map(Path::toString).toList()));
         targets.setEditable(false);
         targets.setFocusable(false);
-        targets.setFont(Theme.font(Font.PLAIN, 11));
+        targets.setFont(Theme.font(Font.PLAIN, 13));
         ARXScrollPane targetScroll = new ARXScrollPane(targets);
         targetScroll.setBorder(BorderFactory.createLineBorder(Theme.BORDER));
         JPanel content = new JPanel(new MigLayout("insets 2, fillx, wrap 1, gap 8", "[grow,fill]"));
         content.setOpaque(false);
         content.add(message);
         content.add(targetScroll, "hmin 90");
-        deleteConfirmation = new ARXDialog(this, content).title("削除").size(560, -1).focusConfirmation()
+        content.setPreferredSize(new Dimension(420, content.getPreferredSize().height));
+        deleteConfirmation = new ARXDialog(this, content).title("削除").size(460, -1).focusConfirmation()
                 .confirm("削除", Icons.foreground("mdi:trash-can", 16),
                         () -> startFileTask(operations.deleteTask(paths), "削除"));
         deleteConfirmation.show();
@@ -1515,16 +1544,18 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
             entries.clear();
             tableModel.fireTableDataChanged();
             updateViews();
-            pathLabel.setText("フォルダを追加してください");
+            showPath("フォルダを追加してください");
             status.setText("");
+            capacity.setText("");
             updateViewport();
             return;
         }
         FileLocation location = active.current();
         long started = System.nanoTime();
         if (location instanceof FileLocation.Home) {
-            pathLabel.setText("HOME");
+            showPath("HOME");
             status.setText("読み込み中...");
+            capacity.setText("");
             // Leave the previous view and the previous entries in place until the listing is
             // complete. The home panel is then built once with the real drive cards instead of
             // appearing first with an empty drive section and laying out again when they arrive.
@@ -1547,7 +1578,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         }
         updateViewport();
         Path path = ((FileLocation.Folder) location).path();
-        pathLabel.setText(FileBrowser.displayPath(path));
+        showPath(FileBrowser.displayPath(path));
         browser.list(path, (found, error) -> {
             if (id != request) {
                 return;
@@ -1571,7 +1602,9 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
             }
             table.fitColumns(largestListedFile);
             status.setText(String.format(Locale.ROOT, "%1$d 項目  ·  %2$s", entries
-                    .size(), humanSize(bytes)) + elapsed(started) + (error == null ? "" : "  ·  読み込みに失敗しました"));
+                    .size(), humanSize(bytes)) + elapsed(started)
+                    + (error == null ? "" : "  ·  読み込みに失敗しました"));
+            capacity.setText(driveCapacity(location));
         });
     }
 
@@ -1771,9 +1804,9 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
                                                                                         "ms-settings:windowsupdate"}, Icons
                                                                                         .refresh(20, Theme.MUTED)));
         links = new ArrayList<>(links);
-        links.add(new SystemLink("外部ディスプレイ", new String[] {"DisplaySwitch.exe", "/external"},
+        links.add(new SystemLink("画面を削減", WindowsDisplayMode.EXTERNAL.command(),
                 Icons.of("mdi:monitor", 20, Theme.MUTED)));
-        links.add(new SystemLink("画面を拡張", new String[] {"DisplaySwitch.exe", "/extend"},
+        links.add(new SystemLink("画面を拡張", WindowsDisplayMode.EXTEND.command(),
                 Icons.of("mdi:monitor-multiple", 20, Theme.MUTED)));
         for (SystemLink link : links) {
             items.add(linkTile(link.name(), link.icon(), () -> launch(link.command())));
@@ -1880,7 +1913,7 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
             // is: 70% used is worth a second look, 90% is urgent.
             int percent = (int) Math.round(entry.free() * 100.0 / entry.total());
             int used = 100 - percent;
-            Font detailFont = Theme.fileListFont();
+            Font detailFont = Theme.font(Font.PLAIN, Math.max(8, Theme.fileListFontSize() - 2));
             JPanel detail = new ARXFlexPanel().gap(0);
             detail.setAlignmentX(Component.LEFT_ALIGNMENT);
             JLabel sizes = new ARXLabel("残り " + humanSize(entry.free()) + " / " + humanSize(entry.total()) + " ");
@@ -1892,6 +1925,16 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
             detail.add(sizes);
             detail.add(ratio);
             text.add(detail);
+
+            JProgressBar usage = new JProgressBar(0, 100);
+            usage.setValue(used);
+            usage.setStringPainted(false);
+            usage.setBorderPainted(false);
+            usage.setBackground(Theme.BACKGROUND);
+            usage.setForeground(used >= 90 ? Theme.DANGER : used >= 70 ? Theme.GOLD : Theme.ACCENT);
+            usage.setPreferredSize(new Dimension(0, UIScale.scale(4)));
+            text.add(Box.createVerticalStrut(3));
+            text.add(usage, "growx, wmin 0");
         }
         tile.add(text, "growx, pushx, wmin 0");
         tile.addMouseListener(new MouseAdapter() {
@@ -2093,6 +2136,40 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
 
     private static String humanSize(long bytes) {
         return SizeFormat.format(bytes);
+    }
+
+    /** Shows the path at a fixed width so a long folder name cannot push the status bar out of view. */
+    private void showPath(String text) {
+        fullPath = text == null ? "" : text;
+        pathLabel.setToolTipText(fullPath);
+        int available = Math.max(20, pathLabel.getPreferredSize().width - 8);
+        FontMetrics metrics = pathLabel.getFontMetrics(pathLabel.getFont());
+        String shown = fullPath;
+        if (metrics.stringWidth(shown) > available) {
+            while (!shown.isEmpty() && metrics.stringWidth(shown + "…") > available) {
+                shown = shown.substring(0, shown.length() - 1);
+            }
+            shown += "…";
+        }
+        pathLabel.setText(shown);
+    }
+
+    /** Adds the free and total space of the drive holding the current folder to the status line. */
+    private static String driveCapacity(FileLocation location) {
+        Path path = location == null ? null : location.path();
+        if (path == null) {
+            return "";
+        }
+        try {
+            File folder = path.toFile();
+            long total = folder.getTotalSpace();
+            if (total <= 0) {
+                return "";
+            }
+            return "ドライブ 残り " + humanSize(folder.getUsableSpace()) + " / " + humanSize(total);
+        } catch (RuntimeException ignored) {
+            return "";
+        }
     }
 
     private static String date(long millis) {

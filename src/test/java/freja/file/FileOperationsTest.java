@@ -20,6 +20,7 @@ import java.lang.foreign.SymbolLookup;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -32,12 +33,59 @@ import org.junit.jupiter.api.io.TempDir;
 
 import javax.swing.SwingUtilities;
 
+import laevatain.task.Task;
+import laevatain.task.TaskProgress;
+import laevatain.task.TaskState;
+import laevatain.task.VirtualThreadPool;
 import psychopath.Locator;
 
 class FileOperationsTest {
 
     @TempDir
     Path temporary;
+
+    @Test
+    void deleteTaskReportsTheFinalFileCount() throws Exception {
+        Path first = temporary.resolve("first.txt");
+        Path second = temporary.resolve("second.txt");
+        Files.writeString(first, "first");
+        Files.writeString(second, "second");
+
+        Task<Void> task = new FileOperations().deleteTask(List.of(first, second));
+        CountDownLatch done = new CountDownLatch(1);
+        task.onDone(finished -> done.countDown());
+        VirtualThreadPool.shared().submit(task);
+
+        assertTrue(done.await(10, TimeUnit.SECONDS));
+        assertEquals(TaskState.SUCCEEDED, task.state(), () -> String.valueOf(task.error()));
+        TaskProgress progress = task.progress();
+        assertEquals(progress.total(), progress.done());
+        assertEquals("2 / 2", progress.status());
+        assertFalse(Files.exists(first));
+        assertFalse(Files.exists(second));
+    }
+
+    @Test
+    void deleteTaskReportsTheFileBeingRemovedAsTheCurrentItem() throws Exception {
+        Path first = temporary.resolve("first.txt");
+        Path second = temporary.resolve("second.txt");
+        Files.writeString(first, "first");
+        Files.writeString(second, "second");
+
+        Task<Void> task = new FileOperations().deleteTask(List.of(first, second));
+        List<TaskProgress> snapshots = new CopyOnWriteArrayList<>();
+        task.onProgress(snapshots::add);
+        CountDownLatch done = new CountDownLatch(1);
+        task.onDone(finished -> done.countDown());
+        VirtualThreadPool.shared().submit(task);
+
+        assertTrue(done.await(10, TimeUnit.SECONDS));
+        assertEquals(TaskState.SUCCEEDED, task.state(), () -> String.valueOf(task.error()));
+        assertTrue(snapshots.stream().anyMatch(progress -> "first.txt".equals(progress.item())
+                || "second.txt".equals(progress.item())), () -> String.valueOf(snapshots));
+        assertTrue(snapshots.stream().noneMatch(progress -> progress.status().contains("first.txt")),
+                "the file name must stay out of the message");
+    }
 
     @Test
     void createsNestedDirectoryTrees() throws Exception {

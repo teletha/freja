@@ -326,6 +326,14 @@ public final class TasksPanel extends JPanel {
             title.setText(name);
             title.setToolTipText(name);
             String message = task.detail().isBlank() ? task.progress().status() : task.detail();
+            String secondary = task.progress().currentSecondary();
+            if (!secondary.isEmpty()) {
+                message = message.isBlank() ? secondary : message + "    " + secondary;
+            }
+            String item = task.progress().currentItem();
+            if (!item.isEmpty()) {
+                message = message.isBlank() ? item : message + "  ·  " + item;
+            }
             boolean hasDetail = children == null && !message.isBlank() && !message.equals(name);
             detail.setText(message);
             detail.setToolTipText(hasDetail ? message : null);

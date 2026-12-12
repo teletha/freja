@@ -305,16 +305,41 @@ public final class FileOperations {
 
     /** Opens a physical file directly, or materializes a mounted archive entry first. */
     public void openExternally(Path path, Consumer<Exception> completed) {
+        openOnWorker(() -> {
+            Path file = physical(path);
+            if (isWindowsExecutable(file) && Files.isRegularFile(file)) {
+                // AWT's document opener rejects executables on current Windows JDKs.
+                WindowsShellExecute.open(file);
+            } else {
+                Desktop.getDesktop().open(file.toFile());
+            }
+        }, completed);
+    }
+
+    /** Whether the Windows file manager is available on this platform. */
+    public static boolean canOpenInExplorer() {
+        return WindowsNative.supported();
+    }
+
+    /** Opens a directory in Explorer, or selects a file in its containing folder. */
+    public void openInExplorer(Path path, Consumer<Exception> completed) {
+        openOnWorker(() -> {
+            Path target = path.toAbsolutePath();
+            if (Files.readAttributes(target, BasicFileAttributes.class).isDirectory()) {
+                Desktop.getDesktop().open(target.toFile());
+            } else {
+                Path explorer = Path.of(System.getenv("SystemRoot"), "explorer.exe");
+                // Explorer treats commas in the command line as separators, even without spaces.
+                new ProcessBuilder(explorer.toString(), "/select,", "\"" + target + "\"").start();
+            }
+        }, completed);
+    }
+
+    private void openOnWorker(CheckedRunnable action, Consumer<Exception> completed) {
         worker.execute(() -> {
             Exception failure = null;
             try {
-                Path file = physical(path);
-                if (isWindowsExecutable(file) && Files.isRegularFile(file)) {
-                    // AWT's document opener rejects executables on current Windows JDKs.
-                    WindowsShellExecute.open(file);
-                } else {
-                    Desktop.getDesktop().open(file.toFile());
-                }
+                action.run();
             } catch (Exception e) {
                 failure = e;
             }
@@ -460,9 +485,18 @@ public final class FileOperations {
         long size = progress.totalSize;
         long done = size > 0 ? progress.completedSize() : progress.completedFiles();
         long total = size > 0 ? size : progress.totalFiles;
-        String status = String.format(Locale.ROOT, "%1$d / %2$d  ·  %3$s / %4$s", progress.completedFiles(),
-                progress.totalFiles, SizeFormat.format(progress.completedSize()), SizeFormat.format(size));
-        context.progress(done, total, status);
+        // Deletions carry no size, so the size segment is only worth showing when it is meaningful.
+        String counts = String.format(Locale.ROOT, "%1$d / %2$d", progress.completedFiles(), progress.totalFiles);
+        String sizes = size > 0
+                ? String.format(Locale.ROOT, "%1$s / %2$s", SizeFormat.format(progress.completedSize()),
+                        SizeFormat.format(size))
+                : null;
+        // Psychopath tags each progress event with the entry it is working on. Keep that name apart
+        // from the counts so every view can decide how to present it.
+        String item = progress.location == null ? null : progress.location.name();
+        context.item(item);
+        context.secondary(sizes);
+        context.progress(done, total, counts);
         context.checkCancelled();
     }
 

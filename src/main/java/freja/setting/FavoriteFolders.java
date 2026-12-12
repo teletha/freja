@@ -43,6 +43,18 @@ public class FavoriteFolders extends Preferences {
         return -1;
     }
 
+    /** The favorite assigned to a number key, or {@code null} when the slot is empty. */
+    public static Path folderForShortcut(int key) {
+        if (key >= 0 && key <= 9) {
+            for (Item item : items()) {
+                if (item.shortcut() == key) {
+                    return item.path();
+                }
+            }
+        }
+        return null;
+    }
+
     public static boolean contains(Path folder) {
         return folders().stream().anyMatch(favorite -> favorite.equals(folder));
     }

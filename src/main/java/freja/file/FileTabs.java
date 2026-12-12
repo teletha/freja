@@ -52,6 +52,32 @@ public final class FileTabs {
         changed();
     }
 
+    /** Selects a tab showing this folder, returns to its pinned tab, or opens a new tab. */
+    public void openFolder(Path folder) {
+        FileLocation target = FileLocation.folder(folder);
+        FileTab active = active();
+        if (active != null && target.equals(active.current())) {
+            return;
+        }
+        int pinned = -1;
+        for (int i = 0; i < tabs.size(); i++) {
+            FileTab tab = tabs.get(i);
+            if (target.equals(tab.current())) {
+                select(i);
+                return;
+            }
+            if (pinned < 0 && target.path().equals(tab.root())) {
+                pinned = i;
+            }
+        }
+        if (pinned >= 0) {
+            selected = pinned;
+            navigate(target);
+        } else {
+            add(target.path());
+        }
+    }
+
     /** Opens the virtual home page in a new tab. */
     public void addHome() {
         tabs.add(FileTab.home());

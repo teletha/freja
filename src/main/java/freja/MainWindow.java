@@ -120,7 +120,6 @@ import freja.sync.ui.GitManagementPanel;
 import freja.task.ui.TasksPanel;
 import freja.terminal.ui.ConsolePanel;
 import freja.terminal.ui.TerminalFonts;
-import freja.terminal.ui.TerminalWindow;
 import freja.util.PathUtil;
 import imagify.Imagify;
 import kiss.I;
@@ -282,8 +281,6 @@ public final class MainWindow extends JFrame {
     private Photo inspectorPhoto;
 
     private ViewerWindow viewer;
-
-    private final List<TerminalWindow> terminalWindows = new ArrayList<>();
 
     private boolean refreshScheduled;
 
@@ -500,7 +497,9 @@ public final class MainWindow extends JFrame {
 
             @Override
             public void openTerminal(Path directory) {
-                openTerminalWindow(directory);
+                consolePanel.ensureOpen();
+                consolePanel.open(directory);
+                switchPane("console");
             }
         });
         fileManager.setDividerLocation(sidebarDivider);
@@ -526,13 +525,6 @@ public final class MainWindow extends JFrame {
         // Apply the saved visibility before the window is shown. Doing it in start() let a hidden
         // inspector appear for one frame and then disappear once the scanner had started.
         setInspectorVisible(WindowSettings.get().inspectorVisible.get());
-    }
-
-    private void openTerminalWindow(Path directory) {
-        TerminalWindow window = new TerminalWindow(this, directory);
-        terminalWindows.add(window);
-        window.termination().whenComplete((ignored, error) -> SwingUtilities.invokeLater(() -> terminalWindows.remove(window)));
-        window.setVisible(true);
     }
 
     /** Enables or disables both development inspectors for this window. */
@@ -1523,13 +1515,9 @@ public final class MainWindow extends JFrame {
      */
     public void start() {
         if (launcher == null && LauncherWindow.supported()) {
-            launcher = new LauncherWindow(pane -> {
-                setExtendedState(getExtendedState() & ~JFrame.ICONIFIED);
-                toFront();
-                switchPane(pane);
-                if ("settings".equals(pane)) {
-                    settingsPanel.showLauncherSettings();
-                }
+            launcher = new LauncherWindow(this::showLauncherPane, path -> {
+                showLauncherPane("files");
+                fileManager.openFavoriteTab(path);
             }, this::shutdown);
         }
         GitSyncService.start();
@@ -1548,6 +1536,15 @@ public final class MainWindow extends JFrame {
                 }
             }
         });
+    }
+
+    private void showLauncherPane(String pane) {
+        setExtendedState(getExtendedState() & ~JFrame.ICONIFIED);
+        toFront();
+        switchPane(pane);
+        if ("settings".equals(pane)) {
+            settingsPanel.showLauncherSettings();
+        }
     }
 
     /**
@@ -2886,12 +2883,7 @@ public final class MainWindow extends JFrame {
         if (viewer != null) {
             viewer.dispose();
         }
-        List<TerminalWindow> closingTerminals = List.copyOf(terminalWindows);
-        List<java.util.concurrent.CompletableFuture<Void>> terminalTerminations = new ArrayList<>();
-        for (TerminalWindow terminal : closingTerminals) {
-            terminalTerminations.add(terminal.termination());
-            terminal.closeForApplicationExit();
-        }
+        List<CompletableFuture<Void>> terminalTerminations = new ArrayList<>();
         if (consolePanel != null) {
             terminalTerminations.addAll(consolePanel.closeAll());
         }

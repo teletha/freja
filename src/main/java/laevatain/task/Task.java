@@ -215,7 +215,8 @@ public class Task<V> {
     /** Publishes a progress value; a non-positive total marks indeterminate progress. */
     public void setProgress(long done, long total, String message) {
         TaskProgress current = progress.get();
-        TaskProgress next = new TaskProgress(done, total, message == null ? current.status() : message);
+        TaskProgress next = new TaskProgress(done, total, message == null ? current.status() : message, current
+                .item(), current.secondary());
         if (!next.equals(current)) {
             progress.set(next);
             if (message != null && !message.isBlank()) {
@@ -223,6 +224,31 @@ public class Task<V> {
             }
             publish();
         }
+    }
+
+    /** Publishes the entry currently being processed, or clears it when {@code value} is blank. */
+    public void setItem(String value) {
+        TaskProgress current = progress.get();
+        TaskProgress next = current.withItem(value);
+        if (!next.equals(current)) {
+            progress.set(next);
+            publish();
+        }
+    }
+
+    /** Publishes a trailing figure such as the byte size, or clears it when {@code value} is blank. */
+    public void setSecondary(String value) {
+        TaskProgress current = progress.get();
+        TaskProgress next = current.withSecondary(value);
+        if (!next.equals(current)) {
+            progress.set(next);
+            publish();
+        }
+    }
+
+    /** @return the entry currently being processed, or an empty string */
+    public String item() {
+        return progress.get().currentItem();
     }
 
     /** Subscribes to state changes; the listener is always invoked on the EDT. */
@@ -351,6 +377,22 @@ public class Task<V> {
         @Override
         public void progress(long done, long total, String message) {
             setProgress(done, total, message);
+        }
+
+        @Override
+        public void progress(long done, long total, String message, String item) {
+            setItem(item);
+            setProgress(done, total, message);
+        }
+
+        @Override
+        public void item(String value) {
+            setItem(value);
+        }
+
+        @Override
+        public void secondary(String value) {
+            setSecondary(value);
         }
 
         @Override

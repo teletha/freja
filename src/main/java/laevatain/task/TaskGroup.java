@@ -144,6 +144,10 @@ public final class TaskGroup extends Task<Void> {
                 double fraction = child.state().isTerminal() ? 1 : child.progress().fraction();
                 done += Math.round(fraction * 100);
                 String text = child.detail().isBlank() ? child.progress().status() : child.detail();
+                String item = child.progress().currentItem();
+                if (!item.isEmpty()) {
+                    text = text.isBlank() ? item : text + "  ·  " + item;
+                }
                 if (!text.isBlank()) {
                     lastDetail = text;
                 }

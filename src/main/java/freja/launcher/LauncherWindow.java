@@ -21,6 +21,7 @@ import java.awt.Graphics;
 import java.awt.GraphicsConfiguration;
 import java.awt.GraphicsDevice.WindowTranslucency;
 import java.awt.MouseInfo;
+import java.awt.Point;
 import java.awt.PointerInfo;
 import java.awt.Rectangle;
 import java.awt.event.ActionEvent;
@@ -70,6 +71,8 @@ import javax.swing.event.DocumentListener;
 import javax.swing.filechooser.FileSystemView;
 
 import com.formdev.flatlaf.FlatClientProperties;
+import com.formdev.flatlaf.util.Animator;
+import com.formdev.flatlaf.util.CubicBezierEasing;
 import com.formdev.flatlaf.util.UIScale;
 import com.sun.jna.Native;
 import com.sun.jna.Platform;
@@ -84,7 +87,10 @@ import com.sun.jna.platform.win32.WinUser.INPUT;
 import com.sun.jna.platform.win32.WinUser.KEYBDINPUT;
 import com.sun.jna.win32.StdCallLibrary;
 
+import freja.Freja;
+import freja.file.WindowsDisplayMode;
 import freja.file.WindowsShellExecute;
+import freja.setting.FavoriteFolders;
 import freja.setting.LauncherSettings;
 import kiss.Disposable;
 import kiss.I;
@@ -97,25 +103,30 @@ import laevatain.preference.Theme;
 public final class LauncherWindow extends JFrame implements AutoCloseable {
 
     private enum Command {
-        AMAZON("a", "Amazon", "https://www.amazon.co.jp/s?k="),
-        CONFIG("config"),
-        CONSOLE("console"),
-        EXIT("/exit"),
-        FILE("file"),
-        GOOGLE("g", "Google", "https://www.google.co.jp/search?q="),
-        MEDIA("media"),
-        SCAN("/scan");
+        AMAZON("a", "Search for products on Amazon", "Amazon", "https://www.amazon.co.jp/s?k="),
+        CONFIG("config", "Open launcher settings"),
+        CONSOLE("console", "Open the console"),
+        DISPLAY_TOGGLE("dd", "Toggle display mode"),
+        EXIT("/exit", "Quit Freja"),
+        CHANGE_DIRECTORY("cd", "Open a favorite by its number (0–9)"),
+        FILE("file", "Open the file manager"),
+        GOOGLE("g", "Search the web with Google", "Google", "https://www.google.co.jp/search?q="),
+        MEDIA("media", "Open the photo library"),
+        RESTART("restart", "Restart the application"),
+        SCAN("/scan", "Rescan applications");
 
         private final String text;
+        private final String description;
         private final String site;
         private final String url;
 
-        Command(String text) {
-            this(text, "", "");
+        Command(String text, String description) {
+            this(text, description, "", "");
         }
 
-        Command(String text, String site, String url) {
+        Command(String text, String description, String site, String url) {
             this.text = text;
+            this.description = description;
             this.site = site;
             this.url = url;
         }
@@ -137,8 +148,20 @@ public final class LauncherWindow extends JFrame implements AutoCloseable {
 
         @Override
         public String toString() {
-            return I.translate("Search {0} for {1}", command.site, query).get();
+            return command.text + " — " + I.translate("Search {0} for {1}", command.site, query).get();
         }
+    }
+
+    private record FavoriteJump(int slot) {
+        @Override
+        public String toString() {
+            return Command.CHANGE_DIRECTORY.text + " " + slot + " — " + I.translate("Open favorite slot " + slot).get();
+        }
+    }
+
+    @FunctionalInterface
+    private interface LaunchAction {
+        void run() throws IOException;
     }
 
     private static final Pattern COMMAND_SEPARATOR = Pattern.compile("\\p{javaWhitespace}+");
@@ -149,7 +172,15 @@ public final class LauncherWindow extends JFrame implements AutoCloseable {
 
     private static final int SEARCH_ICON_PADDING = 4;
 
+    private static final int SLIDE_DISTANCE = 16;
+
+    private static final int SHOW_DURATION = 180;
+
+    private static final int HIDE_DURATION = 130;
+
     private static final Icon EMPTY_ICON = new ImageIcon(new BufferedImage(16, 16, BufferedImage.TYPE_INT_ARGB));
+
+    private static final Icon COMMAND_ICON = Icons.of("mdi:console", 16, Theme.MUTED);
 
     private final ARXTextField input = new ARXTextField();
 
@@ -183,6 +214,8 @@ public final class LauncherWindow extends JFrame implements AutoCloseable {
 
     private final Consumer<String> openPane;
 
+    private final Consumer<Path> openFavorite;
+
     private final Runnable exit;
 
     private boolean hotkeyAvailable = true;
@@ -203,15 +236,25 @@ public final class LauncherWindow extends JFrame implements AutoCloseable {
 
     private boolean focusedSinceShow;
 
+    /** The requested visibility; the native window stays visible until the exit animation ends. */
+    private boolean showing;
+
+    private Point restingLocation;
+
+    private float reveal;
+
+    private Animator visibilityAnimation;
+
     private int presentation;
 
     public static boolean supported() {
         return Platform.isWindows();
     }
 
-    public LauncherWindow(Consumer<String> openPane, Runnable exit) {
+    public LauncherWindow(Consumer<String> openPane, Consumer<Path> openFavorite, Runnable exit) {
         super("Freja — " + I.translate("Launcher").get());
         this.openPane = openPane;
+        this.openFavorite = openFavorite;
         this.exit = exit;
         Path data = Preferences.directory().resolve("launcher");
         Path legacy = LauncherSettings.dianaDirectory();
@@ -221,7 +264,7 @@ public final class LauncherWindow extends JFrame implements AutoCloseable {
         setUndecorated(true);
         setAlwaysOnTop(true);
         setType(Type.UTILITY);
-        setDefaultCloseOperation(HIDE_ON_CLOSE);
+        setDefaultCloseOperation(DO_NOTHING_ON_CLOSE);
         if (getGraphicsConfiguration().getDevice().isWindowTranslucencySupported(WindowTranslucency.PERPIXEL_TRANSLUCENT)) {
             setBackground(new Color(0, 0, 0, 0));
         }
@@ -261,19 +304,24 @@ public final class LauncherWindow extends JFrame implements AutoCloseable {
             public void keyPressed(KeyEvent event) {
                 if (event.getKeyCode() == KeyEvent.VK_BACK_SPACE && input.getDocument().getLength() == 0) {
                     event.consume();
+                } else if (event.getKeyCode() == KeyEvent.VK_KANA) {
+                    // A Japanese IME hotkey may turn composition back on while the launcher is open.
+                    disableIme();
                 }
             }
         });
         input.addFocusListener(new FocusAdapter() {
             @Override
             public void focusGained(FocusEvent event) {
-                disableIme();
+                if (showing) {
+                    disableIme();
+                }
             }
         });
-        addWindowFocusListener(new WindowAdapter() {
+        WindowAdapter windowEvents = new WindowAdapter() {
             @Override
             public void windowGainedFocus(WindowEvent event) {
-                if (isShowing()) {
+                if (showing) {
                     focusedSinceShow = true;
                     input.requestFocusInWindow();
                 }
@@ -286,7 +334,14 @@ public final class LauncherWindow extends JFrame implements AutoCloseable {
                     hideLauncher();
                 }
             }
-        });
+
+            @Override
+            public void windowClosing(WindowEvent event) {
+                hideLauncher();
+            }
+        };
+        addWindowFocusListener(windowEvents);
+        addWindowListener(windowEvents);
 
         results.setFocusable(false);
         results.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
@@ -298,6 +353,11 @@ public final class LauncherWindow extends JFrame implements AutoCloseable {
                 if (value instanceof Path path) {
                     setText(settings.showFullPath.get() ? path.toString() : path.getFileName().toString());
                     setIcon(icon(path));
+                } else if (value instanceof Command command) {
+                    setText(command.text + " — " + I.translate(command.description).get());
+                    setIcon(COMMAND_ICON);
+                } else if (value instanceof WebSearch || value instanceof FavoriteJump) {
+                    setIcon(COMMAND_ICON);
                 }
                 return this;
             }
@@ -355,26 +415,33 @@ public final class LauncherWindow extends JFrame implements AutoCloseable {
         if (closed) {
             return;
         }
-        if (isVisible()) {
+        if (showing) {
             hideLauncher();
             return;
         }
+        showing = true;
         input.setText("");
         status(settings.globalHotkey.get() && !hotkeyAvailable ? I.translate("The launcher shortcut is unavailable.").get() : "");
-        PointerInfo pointer = MouseInfo.getPointerInfo();
-        GraphicsConfiguration display = pointer == null ? getGraphicsConfiguration() : pointer.getDevice().getDefaultConfiguration();
-        Rectangle bounds = display.getBounds();
-        setLocation(bounds.x + (bounds.width - getWidth()) / 2, bounds.y + bounds.height / 3);
+        if (!isVisible()) {
+            PointerInfo pointer = MouseInfo.getPointerInfo();
+            GraphicsConfiguration display = pointer == null ? getGraphicsConfiguration() : pointer.getDevice().getDefaultConfiguration();
+            Rectangle bounds = display.getBounds();
+            restingLocation = new Point(bounds.x + (bounds.width - getWidth()) / 2, bounds.y + bounds.height / 3);
+            applyReveal(Animator.useAnimation() ? 0f : 1f);
+        }
         focusedSinceShow = false;
         altSent = false;
         activationDeadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(500);
+        setFocusableWindowState(true);
         setVisible(true);
         toFront();
+        disableIme();
         activate();
+        animateVisibility();
     }
 
     private void activate() {
-        if (!isShowing()) {
+        if (!showing || !isShowing()) {
             activationRetry.stop();
             return;
         }
@@ -420,11 +487,55 @@ public final class LauncherWindow extends JFrame implements AutoCloseable {
     }
 
     private void hideLauncher() {
+        if (!showing) {
+            return;
+        }
+        showing = false;
         activationRetry.stop();
         focusedSinceShow = false;
         presentation++;
         launching = false;
-        setVisible(false);
+        setFocusableWindowState(false);
+        animateVisibility();
+    }
+
+    private void animateVisibility() {
+        cancelVisibilityAnimation();
+        boolean opening = showing;
+        float start = reveal;
+        float target = opening ? 1f : 0f;
+        Runnable settle = () -> {
+            visibilityAnimation = null;
+            if (!opening) {
+                setVisible(false);
+            }
+            applyReveal(target);
+        };
+        if (!Animator.useAnimation() || start == target) {
+            settle.run();
+            return;
+        }
+
+        int duration = opening ? SHOW_DURATION : HIDE_DURATION;
+        int remaining = Math.max(1, Math.round(duration * Math.abs(target - start)));
+        visibilityAnimation = new Animator(remaining, fraction -> applyReveal(start + (target - start) * fraction), settle);
+        visibilityAnimation.setInterpolator(opening ? CubicBezierEasing.EASE_OUT : CubicBezierEasing.EASE_IN);
+        visibilityAnimation.start();
+    }
+
+    private void applyReveal(float amount) {
+        reveal = amount;
+        setLocation(restingLocation.x, restingLocation.y - Math.round(UIScale.scale(SLIDE_DISTANCE) * (1f - amount)));
+        if (amount == 1f || getGraphicsConfiguration().getDevice().isWindowTranslucencySupported(WindowTranslucency.TRANSLUCENT)) {
+            setOpacity(amount);
+        }
+    }
+
+    private void cancelVisibilityAnimation() {
+        if (visibilityAnimation != null) {
+            visibilityAnimation.cancel();
+            visibilityAnimation = null;
+        }
     }
 
     private void bindHotkey() {
@@ -452,31 +563,25 @@ public final class LauncherWindow extends JFrame implements AutoCloseable {
     }
 
     private void refresh(boolean keepSelection) {
-        if (closed) {
+        if (!showing) {
             return;
         }
         Object selected = keepSelection ? results.getSelectedValue() : null;
         String text = input.getText().strip();
         matches.clear();
         if (!text.isEmpty()) {
-            WebSearch web = webSearch(text);
-            if (web != null) {
-                matches.addElement(web);
+            Object command = commandWithArgument(text);
+            if (command != null) {
+                matches.addElement(command);
             } else if (text.startsWith("/")) {
                 String prefix = text.toLowerCase(Locale.ROOT);
-                for (Command command : Command.values()) {
-                    if (command.slashForm().startsWith(prefix)) {
-                        matches.addElement(command);
+                for (Command candidate : Command.values()) {
+                    if (candidate.slashForm().startsWith(prefix)) {
+                        matches.addElement(candidate);
                     }
                 }
             } else {
-                for (Command command : Command.values()) {
-                    if (command.url.isEmpty() && command.text.equalsIgnoreCase(text)) {
-                        matches.addElement(command);
-                        break;
-                    }
-                }
-                index.search(text, 30).forEach(matches::addElement);
+                addBareMatches(text);
             }
         }
         if (!matches.isEmpty()) {
@@ -487,6 +592,21 @@ public final class LauncherWindow extends JFrame implements AutoCloseable {
         resizeToContents();
     }
 
+    private void addBareMatches(String text) {
+        String query = text.toLowerCase(Locale.ROOT);
+        for (Command command : Command.values()) {
+            if (!command.url.isEmpty() || command.text.startsWith("/") || !command.text.contains(query)) {
+                continue;
+            }
+            if (command.text.equals(query)) {
+                matches.add(0, command);
+            } else {
+                matches.addElement(command);
+            }
+        }
+        index.search(text, 30).forEach(matches::addElement);
+    }
+
     private void moveSelection(int direction) {
         if (!matches.isEmpty()) {
             int row = Math.clamp(results.getSelectedIndex() + direction, 0, matches.size() - 1);
@@ -495,11 +615,15 @@ public final class LauncherWindow extends JFrame implements AutoCloseable {
         }
     }
 
-    private static WebSearch webSearch(String text) {
+    private static Object commandWithArgument(String text) {
         String commandText = text.startsWith("/") ? text.substring(1) : text;
         String[] parts = COMMAND_SEPARATOR.split(commandText, 2);
         if (parts.length != 2) {
             return null;
+        }
+        if (Command.CHANGE_DIRECTORY.text.equalsIgnoreCase(parts[0])) {
+            int slot = parts[1].length() == 1 ? parts[1].charAt(0) - '0' : -1;
+            return slot >= 0 && slot <= 9 ? new FavoriteJump(slot) : Command.CHANGE_DIRECTORY;
         }
         for (Command command : Command.values()) {
             if (!command.url.isEmpty() && command.text.equalsIgnoreCase(parts[0])) {
@@ -510,22 +634,30 @@ public final class LauncherWindow extends JFrame implements AutoCloseable {
     }
 
     private void execute() {
-        if (launching) {
+        if (!showing || launching) {
             return;
         }
         String text = input.getText().strip();
         Object selected = results.getSelectedValue();
         if (selected instanceof WebSearch web) {
             launch(web.url(), null);
+        } else if (selected instanceof FavoriteJump favorite) {
+            openFavorite(favorite.slot());
         } else if (selected instanceof Command command) {
             switch (command) {
+                case CHANGE_DIRECTORY -> status(I.translate("Enter a favorite number from 0 to 9, for example: cd 1.").get());
                 case CONFIG -> showPane("settings");
                 case CONSOLE -> showPane("console");
+                case DISPLAY_TOGGLE -> launch(WindowsDisplayMode::toggle);
                 case FILE -> showPane("files");
                 case MEDIA -> showPane("viewer");
                 case EXIT -> {
                     hideLauncher();
                     exit.run();
+                }
+                case RESTART -> {
+                    hideLauncher();
+                    Freja.restart();
                 }
                 case SCAN -> {
                     input.setText("");
@@ -545,43 +677,59 @@ public final class LauncherWindow extends JFrame implements AutoCloseable {
         openPane.accept(pane);
     }
 
+    private void openFavorite(int slot) {
+        Path path = FavoriteFolders.folderForShortcut(slot);
+        if (path == null) {
+            status(I.translate("No favorite is assigned to slot {0}.", slot).get());
+            return;
+        }
+        hideLauncher();
+        openFavorite.accept(path);
+    }
+
     private void rescan() {
         int current = presentation;
-        if (isVisible()) {
+        if (showing) {
             status(I.translate("Scanning for applications…").get());
         }
         index.rescan(() -> {
             refresh(true);
-            if (isVisible() && presentation == current) {
+            if (showing && presentation == current) {
                 status(I.translate("Indexed {0} applications.", index.size()).get());
             }
         });
     }
 
     private void launch(String text, Path selected) {
+        launch(() -> {
+            if (selected != null) {
+                open(selected);
+            } else if (text.regionMatches(true, 0, "https://", 0, 8) || text.regionMatches(true, 0, "http://", 0, 7)) {
+                Desktop.getDesktop().browse(URI.create(text));
+            } else {
+                Path path = existingPath(text);
+                if (path == null) {
+                    new ProcessBuilder(text.split("\\s+")).start();
+                } else {
+                    open(path);
+                }
+            }
+        });
+    }
+
+    private void launch(LaunchAction action) {
         int current = presentation;
         launching = true;
         launches.execute(() -> {
             String failure = null;
             try {
-                if (selected != null) {
-                    open(selected);
-                } else if (text.regionMatches(true, 0, "https://", 0, 8) || text.regionMatches(true, 0, "http://", 0, 7)) {
-                    Desktop.getDesktop().browse(URI.create(text));
-                } else {
-                    Path path = existingPath(text);
-                    if (path == null) {
-                        new ProcessBuilder(text.split("\\s+")).start();
-                    } else {
-                        open(path);
-                    }
-                }
+                action.run();
             } catch (Exception e) {
                 failure = e.getMessage() == null ? e.toString() : e.getMessage();
             }
             String message = failure;
             SwingUtilities.invokeLater(() -> {
-                if (!closed && isVisible() && current == presentation) {
+                if (showing && current == presentation) {
                     launching = false;
                     if (message == null) {
                         hideLauncher();
@@ -661,6 +809,13 @@ public final class LauncherWindow extends JFrame implements AutoCloseable {
 
     /** Reset the Windows IME on focus, like Diana, without waiting on the Swing thread. */
     private void disableIme() {
+        // A dummy AWT input context keeps IME composition off for this field even if it was
+        // switched on after the launcher received focus.
+        try {
+            input.enableInputMethods(false);
+        } catch (RuntimeException ignored) {
+            // The native reset below is still attempted.
+        }
         try {
             HWND launcher = new HWND(Native.getComponentPointer(this));
             Thread.ofVirtual().name("freja-launcher-ime").start(() -> {
@@ -692,6 +847,8 @@ public final class LauncherWindow extends JFrame implements AutoCloseable {
     @Override
     public void close() {
         closed = true;
+        showing = false;
+        cancelVisibilityAnimation();
         Theme.removeOnChange(themeListener);
         activationRetry.stop();
         settingsChanges.dispose();

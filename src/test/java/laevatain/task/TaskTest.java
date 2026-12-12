@@ -11,6 +11,7 @@ package laevatain.task;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -140,6 +141,30 @@ class TaskTest {
             registry.remove(group);
             registry.remove(standalone);
         }
+    }
+
+    @Test
+    void keepsTheCurrentItemAndTrailingFigureSeparateFromTheStatusMessage() {
+        Task<Void> task = Task.run("copy", context -> {
+        });
+        task.setProgress(1, 4, "working");
+        task.setItem("a.txt");
+        task.setSecondary("1.2 MB / 4.0 MB");
+        assertEquals("a.txt", task.item());
+        assertEquals("1.2 MB / 4.0 MB", task.progress().currentSecondary());
+        assertEquals("working", task.progress().status());
+
+        task.setProgress(2, 4, "still working");
+        assertEquals("a.txt", task.item(), "a progress update keeps the current item");
+        assertEquals("1.2 MB / 4.0 MB", task.progress().currentSecondary(),
+                "a progress update keeps the trailing figure");
+
+        task.setItem("");
+        task.setSecondary("");
+        assertNull(task.progress().item());
+        assertNull(task.progress().secondary());
+        assertEquals("", task.item());
+        assertEquals("", task.progress().currentSecondary());
     }
 
     @Test

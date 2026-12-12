@@ -651,7 +651,9 @@ public final class ARXToast {
         clearContent();
         this.task = task;
         JPanel panel = content();
-        ToastText status = detail(task.detail().isBlank() ? "準備中…" : task.detail());
+        ToastText status = detail(taskStatus(task, "準備中…"));
+        JLabel secondary = trailingLabel();
+        JLabel item = itemLabel();
         JLabel percent = percentLabel();
         ARXButton cancel = cancelButton(() -> {
             task.cancel();
@@ -663,29 +665,89 @@ public final class ARXToast {
         panel.add(cancel, "right, aligny top, shrinkx 0, wrap");
 
         JProgressBar bar = progressBar();
-        applyTaskProgress(task, bar, percent, status);
+        applyTaskProgress(task, bar, percent, status, item, secondary);
         panel.add(bar, "growx, wrap");
-        panel.add(status, "wrap");
+        panel.add(status, "split 2, growx, wmin 0");
+        panel.add(secondary, "right, aligny center, shrinkx 0, wrap");
+        panel.add(item, "wrap, gaptop 1");
 
         taskSubscriptions = List.of(
-                task.onProgress(ignored -> applyTaskProgress(task, bar, percent, status)),
-                task.onState(state -> applyTaskState(task, state, bar, percent, status, cancel)));
+                task.onProgress(ignored -> applyTaskProgress(task, bar, percent, status, item, secondary)),
+                task.onState(state -> applyTaskState(task, state, bar, percent, status, item, secondary, cancel)));
         open(0);
     }
 
-    private void applyTaskProgress(Task<?> task, JProgressBar bar, JLabel percent, ToastText status) {
+    private void applyTaskProgress(Task<?> task, JProgressBar bar, JLabel percent, ToastText status, JLabel item,
+            JLabel secondary) {
         TaskProgress progress = task.progress();
         bar.setIndeterminate(progress.indeterminate());
         if (!progress.indeterminate()) {
             bar.setValue(progress.percent());
         }
         percent.setText(progress.indeterminate() ? "" : progress.percent() + "%");
-        status.setText(task.detail().isBlank() ? "処理中…" : task.detail());
+        status.setText(taskStatus(task, "処理中…"));
+        showTrailing(secondary, progress.currentSecondary());
+        showItem(item, progress.currentItem());
         reposition();
     }
 
+    /** Shows the trailing figure at the right edge of the status row. */
+    private static void showTrailing(JLabel label, String value) {
+        boolean visible = value != null && !value.isBlank();
+        label.setText(visible ? value : "");
+        label.setVisible(visible);
+    }
+
+    private static JLabel trailingLabel() {
+        JLabel label = new JLabel();
+        label.putClientProperty("html.disable", Boolean.TRUE);
+        label.setFont(Theme.font(Font.PLAIN, 11));
+        Color base = FOREGROUND;
+        label.setForeground(new Color(base.getRed(), base.getGreen(), base.getBlue(), 190));
+        label.setVisible(false);
+        return label;
+    }
+
+    /** Shows the entry being processed on its own quiet line, shortened to fit one row. */
+    private static void showItem(JLabel item, String current) {
+        boolean visible = current != null && !current.isBlank();
+        if (visible) {
+            item.setText(shorten(current, 52));
+            item.setToolTipText(current);
+        } else {
+            item.setText("");
+            item.setToolTipText(null);
+        }
+        item.setVisible(visible);
+    }
+
+    private static JLabel itemLabel() {
+        JLabel label = new JLabel();
+        label.putClientProperty("html.disable", Boolean.TRUE);
+        label.setFont(Theme.font(Font.PLAIN, 11));
+        Color base = FOREGROUND;
+        label.setForeground(new Color(base.getRed(), base.getGreen(), base.getBlue(), 170));
+        label.setVisible(false);
+        return label;
+    }
+
+    /** Keeps the start and the file name when a long entry cannot fit one line. */
+    private static String shorten(String text, int max) {
+        if (text.length() <= max) {
+            return text;
+        }
+        int head = Math.max(8, max / 3);
+        return text.substring(0, head) + "…" + text.substring(text.length() - (max - head - 1));
+    }
+
+    /** @return the status message alone; the current entry is rendered separately */
+    private static String taskStatus(Task<?> task, String fallback) {
+        String detail = task.detail().isBlank() ? task.progress().status() : task.detail();
+        return detail.isBlank() ? fallback : detail;
+    }
+
     private void applyTaskState(Task<?> task, TaskState state, JProgressBar bar, JLabel percent, ToastText status,
-            ARXButton cancel) {
+            JLabel item, JLabel secondary, ARXButton cancel) {
         if (!isShowing()) {
             return;
         }
@@ -697,6 +759,8 @@ public final class ARXToast {
             bar.setValue(100);
             percent.setText("100%");
             status.setText(detail.isBlank() ? "完了しました" : detail);
+            item.setVisible(false);
+            secondary.setVisible(false);
             cancel.setEnabled(false);
             closeSoon(1600);
         }
@@ -704,6 +768,8 @@ public final class ARXToast {
             bar.setIndeterminate(false);
             percent.setText("");
             status.setText("失敗: " + (detail.isBlank() ? "操作に失敗しました" : detail));
+            item.setVisible(false);
+            secondary.setVisible(false);
             cancel.setEnabled(false);
             closeSoon(2200);
         }
@@ -712,6 +778,8 @@ public final class ARXToast {
             bar.setValue(0);
             percent.setText("");
             status.setText("キャンセルされました");
+            item.setVisible(false);
+            secondary.setVisible(false);
             cancel.setEnabled(false);
             closeSoon(900);
         }
