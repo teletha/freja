@@ -278,6 +278,11 @@ const root = {
 			"type": "Class"
 		},
 		{
+			"name": "ARXCheckBoxUI",
+			"packageName": "laevatain.component",
+			"type": "Class"
+		},
+		{
 			"name": "ARXTable",
 			"packageName": "laevatain.component",
 			"type": "Class"
@@ -738,6 +743,11 @@ const root = {
 			"type": "Class"
 		},
 		{
+			"name": "WindowsDisplayMode",
+			"packageName": "freja.file",
+			"type": "Enum"
+		},
+		{
 			"name": "FileBrowser",
 			"packageName": "freja.file",
 			"type": "Class"
@@ -786,6 +796,21 @@ const root = {
 			"name": "FileOperations",
 			"packageName": "freja.file",
 			"type": "Class"
+		},
+		{
+			"name": "FileOperations.DeleteFailureHandler",
+			"packageName": "freja.file",
+			"type": "Functional"
+		},
+		{
+			"name": "FileOperations.DeleteDecision",
+			"packageName": "freja.file",
+			"type": "Record"
+		},
+		{
+			"name": "FileOperations.DeleteAction",
+			"packageName": "freja.file",
+			"type": "Enum"
 		},
 		{
 			"name": "FileOperations.Listener",
