@@ -4,7 +4,7 @@
 	<artifactId>freja</artifactId>
 	<version>1.0</version>
 	<packaging>jar</packaging>
-	<name>Danaan</name>
+	<name>freja</name>
 	<description>Danaan (Tuatha de Danaan) — a fast, local-first photo library for the desktop.</description>
 	<licenses>
 		<license>
@@ -175,10 +175,6 @@
 				<version>3.5.2</version>
 				<configuration>
 					<argLine>-ea --enable-native-access=ALL-UNNAMED -Dfile.encoding=UTF-8</argLine>
-					<!-- Keep tests away from the real .prefs next to the project. -->
-					<environmentVariables>
-						<PreferenceDirectory>${project.build.directory}/test-prefs</PreferenceDirectory>
-					</environmentVariables>
 					<reportFormat>plain</reportFormat>
 					<consoleOutputReporter>
 						<disable>true</disable>
