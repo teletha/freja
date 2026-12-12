@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 The FREJA Development Team
+ * Copyright (C) 2026 The DANAAN Development Team
  *
  * Licensed under the MIT License (the "License");
  * you may not use this file except in compliance with the License.
@@ -687,7 +687,7 @@ public final class ARXSettingsPane extends JPanel implements ComponentHelper<ARX
     }
 
     /**
-     * Places a component at the right edge of the search row. Freja uses this for the actions which
+     * Places a component at the right edge of the search row. Danaan uses this for the actions which
      * apply to the whole settings page, keeping them on the same line as the search field.
      *
      * @param component the accessory, e.g. a small toolbar of icon buttons

@@ -79,7 +79,7 @@ jobs:
           echo "::warning::No version was given, using ${value} from version.txt."
         fi
         echo "version=${value}" >> "$GITHUB_OUTPUT"
-        echo "Releasing freja ${value}"
+        echo "Releasing danaan ${value}"
 
     - name: Check out repository
       uses: actions/checkout@v7

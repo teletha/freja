@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 The FREJA Development Team
+ * Copyright (C) 2026 The DANAAN Development Team
  *
  * Licensed under the MIT License (the "License");
  * you may not use this file except in compliance with the License.
@@ -14,17 +14,50 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import java.awt.Component;
 import java.awt.Container;
+import java.awt.Insets;
 import java.util.concurrent.atomic.AtomicReference;
 
 import javax.swing.JProgressBar;
 import javax.swing.JRootPane;
 import javax.swing.SwingUtilities;
+import javax.swing.UIManager;
 
+import com.formdev.flatlaf.FlatLightLaf;
+
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import laevatain.preference.Theme;
 import laevatain.task.Task;
 
 class ARXToastTest {
+
+    private javax.swing.LookAndFeel previous;
+
+    private Object previousPadding;
+
+    @BeforeEach
+    void installLookAndFeel() throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            previous = UIManager.getLookAndFeel();
+            previousPadding = UIManager.get(Theme.Key.BUTTON_PADDING);
+            FlatLightLaf.setup();
+            UIManager.put(Theme.Key.BUTTON_PADDING, new Insets(6, 12, 6, 12));
+        });
+    }
+
+    @AfterEach
+    void restoreLookAndFeel() throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            UIManager.put(Theme.Key.BUTTON_PADDING, previousPadding);
+            try {
+                UIManager.setLookAndFeel(previous);
+            } catch (Exception ignored) {
+                // Keep the test environment as it was found.
+            }
+        });
+    }
 
     @Test
     void completionSurvivesTheLastProgressEventAndReopening() throws Exception {

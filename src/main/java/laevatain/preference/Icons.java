@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 The FREJA Development Team
+ * Copyright (C) 2026 The DANAAN Development Team
  *
  * Licensed under the MIT License (the "License");
  * you may not use this file except in compliance with the License.
@@ -96,7 +96,7 @@ public final class Icons {
 
     /** Background fetches for missing icons; daemon so it cannot keep the JVM alive. */
     private static final ExecutorService fetcher = Executors.newSingleThreadExecutor(runnable -> {
-        Thread thread = new Thread(runnable, "freja-icon-fetch");
+        Thread thread = new Thread(runnable, "danaan-icon-fetch");
         thread.setDaemon(true);
         return thread;
     });
@@ -132,8 +132,8 @@ public final class Icons {
      * runs on a background thread so the EDT is not frozen; a placeholder is shown until it
      * completes. Invalid names or failed downloads also return the fallback.</li>
      * </ul>
-     * Set {@code -Dfreja.icons.download=false} to force offline behaviour and
-     * {@code -Dfreja.icons.endpoint=...} to override the Iconify base URL.
+     * Set {@code -Ddanaan.icons.download=false} to force offline behaviour and
+     * {@code -Ddanaan.icons.endpoint=...} to override the Iconify base URL.
      *
      * @param iconifyName the icon name, with or without an {@code mdi:} prefix
      * @param size the display size in pixels
@@ -276,7 +276,7 @@ public final class Icons {
     }
 
     private static boolean devMode() {
-        return !"false".equals(System.getProperty("freja.icons.download")) && CACHE_DIRS != null;
+        return !"false".equals(System.getProperty("danaan.icons.download")) && CACHE_DIRS != null;
     }
 
     /**
@@ -293,7 +293,7 @@ public final class Icons {
             return directories;
         }
         // An explicit opt-in still works when the class path cannot be resolved to a source tree.
-        if ("true".equals(System.getProperty("freja.icons.download"))) {
+        if ("true".equals(System.getProperty("danaan.icons.download"))) {
             Path source = Path.of("src/main/resources/icons").toAbsolutePath().normalize();
             if (Files.isDirectory(source)) {
                 return new Path[]{source};
@@ -336,7 +336,7 @@ public final class Icons {
     }
 
     private static String endpoint(Ref ref) {
-        String custom = System.getProperty("freja.icons.endpoint");
+        String custom = System.getProperty("danaan.icons.endpoint");
         return custom != null ? custom : ICONIFY + ref.collection() + "/";
     }
 

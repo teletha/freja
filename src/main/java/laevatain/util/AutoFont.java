@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 The FREJA Development Team
+ * Copyright (C) 2026 The DANAAN Development Team
  *
  * Licensed under the MIT License (the "License");
  * you may not use this file except in compliance with the License.
@@ -267,8 +267,6 @@ public final class AutoFont {
 
     /** Shares the application's data directory with the library database. */
     private static Path directory() {
-        String local = System.getenv("LOCALAPPDATA");
-        Path root = local == null || local.isBlank() ? Path.of(System.getProperty("user.home"), ".freja") : Path.of(local, "Freja");
-        return root.resolve("fonts");
+        return laevatain.preference.Preferences.directory().resolve("fonts");
     }
 }

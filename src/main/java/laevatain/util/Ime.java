@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 The FREJA Development Team
+ * Copyright (C) 2026 The DANAAN Development Team
  *
  * Licensed under the MIT License (the "License");
  * you may not use this file except in compliance with the License.
@@ -40,7 +40,7 @@ public final class Ime {
     private static final int IMC_SETOPENSTATUS = 0x006;
 
     private static final ExecutorService WORKER = Executors
-            .newSingleThreadExecutor(runnable -> Thread.ofVirtual().name("freja-ime").unstarted(runnable));
+            .newSingleThreadExecutor(runnable -> Thread.ofVirtual().name("danaan-ime").unstarted(runnable));
 
     private Ime() {
     }

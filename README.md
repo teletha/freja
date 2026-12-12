@@ -7,7 +7,7 @@
 </p>
 
 ## Summary
-A fast, local-first photo library for the desktop.
+Danaan (Tuatha de Danaan) — a fast, local-first photo library for the desktop.
 <p align="right"><a href="#top">back to top</a></p>
 
 
@@ -16,12 +16,12 @@ A fast, local-first photo library for the desktop.
 
 
 ## Prerequisites
-Freja runs on all major operating systems and requires only [Java version 25](https://docs.oracle.com/en/java/javase/25/) or later to run.
+Danaan runs on all major operating systems and requires only [Java version 25](https://docs.oracle.com/en/java/javase/25/) or later to run.
 To check, please run `java -version` on your terminal.
 <p align="right"><a href="#top">back to top</a></p>
 
 ## Install
-For any code snippet below, please substitute the version given with the version of Freja you wish to use.
+For any code snippet below, please substitute the version given with the version of Danaan you wish to use.
 #### [Maven](https://maven.apache.org/)
 Add JitPack repository at the end of repositories element in your build.xml:
 ```xml
@@ -92,14 +92,14 @@ The overwhelming majority of changes to this project don't add new features at a
 Contributing improvements in these areas is much easier, and much less of a hassle, than contributing code for new features.
 
 ### Bug Reports
-If you come across a bug, please file a bug report. Warning us of a bug is possibly the most valuable contribution you can make to Freja.
+If you come across a bug, please file a bug report. Warning us of a bug is possibly the most valuable contribution you can make to Danaan.
 If you encounter a bug that hasn't already been filed, [please file a report](https://github.com/teletha/freja/issues/new) with an [SSCCE](http://sscce.org/) demonstrating the bug.
 If you think something might be a bug, but you're not sure, ask on StackOverflow or on [freja-discuss](https://github.com/teletha/freja/discussions).
 <p align="right"><a href="#top">back to top</a></p>
 
 
 ## Dependency
-Freja depends on the following products on runtime.
+Danaan depends on the following products on runtime.
 * [JavaEWAH-1.2.3](https://mvnrepository.com/artifact/com.googlecode.javaewah/JavaEWAH/1.2.3)
 * [annotations-26.1.0](https://mvnrepository.com/artifact/org.jetbrains/annotations/26.1.0)
 * [commons-codec-1.23.0](https://mvnrepository.com/artifact/commons-codec/commons-codec/1.23.0)
@@ -126,7 +126,7 @@ Freja depends on the following products on runtime.
 
 
 ## License
-Copyright (C) 2026 The FREJA Development Team
+Copyright (C) 2026 The DANAAN Development Team
 
 MIT License
 

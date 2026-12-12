@@ -47,6 +47,8 @@ replay_pid*
 .nfs*
 
 ### Maven ###
+# Local settings, launcher data and the library database.
+.prefs/
 target/
 # sinobu's translation cache: written next to the working directory on the first fetch.
 lang/

@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 The FREJA Development Team
+ * Copyright (C) 2026 The DANAAN Development Team
  *
  * Licensed under the MIT License (the "License");
  * you may not use this file except in compliance with the License.
@@ -28,7 +28,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  */
 public final class VirtualThreadPool implements AutoCloseable {
 
-    private static final VirtualThreadPool SHARED = new VirtualThreadPool("freja-task",
+    private static final VirtualThreadPool SHARED = new VirtualThreadPool("danaan-task",
             Math.clamp(Runtime.getRuntime().availableProcessors() * 4, 8, 64));
 
     private final String name;

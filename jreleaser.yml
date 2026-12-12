@@ -1,5 +1,5 @@
 project:
-  name: freja
+  name: Danaan
   # Rewritten by the release workflow to the released version, so the committed
   # default is only a placeholder.
   version: '0.0.0'

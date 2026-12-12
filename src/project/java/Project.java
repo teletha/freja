@@ -1,6 +1,6 @@
 
 /*
- * Copyright (C) 2026 The FREJA Development Team
+ * Copyright (C) 2026 The DANAAN Development Team
  *
  * Licensed under the MIT License (the "License");
  * you may not use this file except in compliance with the License.
@@ -13,7 +13,7 @@ import static bee.api.License.*;
 public class Project extends bee.api.Project {
     {
         product("io.github.teletha", "freja", "1.0");
-        describe("A fast, local-first photo library for the desktop.");
+        describe("Danaan (Tuatha de Danaan) — a fast, local-first photo library for the desktop.");
         license(MIT);
         versionControlSystem("https://github.com/teletha/freja");
 

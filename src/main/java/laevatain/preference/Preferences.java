@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 The FREJA Development Team
+ * Copyright (C) 2026 The DANAAN Development Team
  *
  * Licensed under the MIT License (the "License");
  * you may not use this file except in compliance with the License.
@@ -41,8 +41,8 @@ public abstract class Preferences implements Storable<Preferences> {
     /** One instance per settings class, restored from disk on first access. */
     private static final Map<Class<? extends Preferences>, Preferences> CACHE = new ConcurrentHashMap<>();
 
-    /** The directory holding the JSON files, relative to the user's home unless overridden. */
-    private static final String DIRECTORY = ".freja";
+    /** The directory holding the JSON files, relative to the working directory unless overridden. */
+    private static final String DIRECTORY = ".prefs";
 
     /** English caption and explanation of this page, used when a settings panel is generated. */
     private String title;
@@ -94,9 +94,15 @@ public abstract class Preferences implements Storable<Preferences> {
         return new DoublePreference(defaultValue);
     }
 
-    /** The directory holding the JSON settings files. */
+    /**
+     * The directory holding the JSON settings files. A relative {@code PreferenceDirectory}
+     * override is resolved against the working directory, so {@code .prefs} stays beside the
+     * application instead of inside the user's home.
+     */
     public static Path directory() {
-        return Path.of(System.getProperty("user.home"), I.env("PreferenceDirectory", DIRECTORY));
+        Path configured = Path.of(I.env("PreferenceDirectory", DIRECTORY));
+        Path base = Path.of(System.getProperty("user.dir", "."));
+        return (configured.isAbsolute() ? configured : base.resolve(configured)).toAbsolutePath().normalize();
     }
 
     /** The file backing this settings class. */
