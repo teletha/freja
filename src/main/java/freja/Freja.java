@@ -26,8 +26,10 @@ import javax.swing.JOptionPane;
 import javax.swing.RepaintManager;
 import javax.swing.SwingUtilities;
 
+import freja.launcher.LauncherWindow;
 import freja.media.scan.LibraryScanner;
 import freja.media.store.Library;
+import freja.setting.LauncherSettings;
 import freja.setting.NotificationSettings;
 import laevatain.preference.Theme;
 import laevatain.util.AutoFont;
@@ -198,6 +200,9 @@ public final class Freja {
             Theme.autoFontFamily(AutoFont.install(Language.language()));
             Theme.install();
             NotificationSettings.apply();
+            if (LauncherWindow.supported()) {
+                LauncherSettings.migrateDiana();
+            }
             Library library = null;
             LibraryScanner scanner = null;
             try {

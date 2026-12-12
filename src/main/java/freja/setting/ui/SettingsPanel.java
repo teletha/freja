@@ -47,15 +47,18 @@ import javax.swing.JList;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.SwingConstants;
+import javax.swing.SwingUtilities;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 import javax.swing.filechooser.FileNameExtensionFilter;
 
 import freja.AppIcon;
+import freja.launcher.LauncherWindow;
 import freja.setting.ConsoleSettings;
 import freja.setting.DanbooruSettings;
 import freja.setting.FileSettings;
 import freja.setting.GitSyncSettings;
+import freja.setting.LauncherSettings;
 import freja.setting.NotificationSettings;
 import freja.setting.SettingsBackup;
 import freja.action.ActionId;
@@ -140,6 +143,8 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
 
     private static final String SHORTCUTS = "shortcuts";
 
+    private static final String LAUNCHER = "launcher";
+
     private static final String FONTS = "fonts";
 
     private static final String DATA_SCAN = "dataScan";
@@ -199,6 +204,9 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
         fontSection();
         filesSection();
         shortcutsSection();
+        if (LauncherWindow.supported()) {
+            launcherSection();
+        }
         dataScanSection();
         gitManagementSection();
         notificationSection();
@@ -914,6 +922,23 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
         ARXSettingsPane.Section section = pane.addSection(SHORTCUTS, ARXSettingsPane.Text.of("Keyboard shortcuts"),
                 null, Icons.of("mdi:keyboard"));
         section.addContent(shortcuts, "keyboard", "keys", "shortcuts", "key bindings", "actions");
+    }
+
+    /** Shows the launcher section when opened by the launcher's config command. */
+    public void showLauncherSettings() {
+        pane.clearSearch();
+        SwingUtilities.invokeLater(() -> pane.show(LAUNCHER));
+    }
+
+    private void launcherSection() {
+        LauncherSettings settings = LauncherSettings.get();
+        ARXSettingsPane.Section section = pane.addSection(LAUNCHER, ARXSettingsPane.Text.of(settings.title()),
+                ARXSettingsPane.Text.of(settings.description()), Icons.search());
+        PreferenceControls.addRowsFiltered(section, Set.of("globalHotkey", "modifier", "key", "width", "showFullPath"), settings);
+        ARXButton edit = new ARXButton(I.translate("Edit launcher folders…"), null, ARXButton.Variant.SECONDARY,
+                () -> new LauncherFoldersDialog(SwingUtilities.getWindowAncestor(this)).setVisible(true));
+        section.addCard(List.of(ARXSettingsPane.row(ARXSettingsPane.Text.of("Launcher scan folders"),
+                ARXSettingsPane.Text.of("Choose which folders the launcher searches for applications."), edit)));
     }
 
     /** The system section: update controls, app information and restart. */

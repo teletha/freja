@@ -281,7 +281,7 @@ public final class PreferenceControls {
         ARXComboBox<Object> combo = new ARXComboBox<>(options.keySet().toArray());
         combo.setFont(Theme.font(Font.PLAIN, 13));
         combo.setPreferredSize(new Dimension(200, 30));
-        combo.setRenderer(new OptionRenderer(options));
+        combo.setRenderer(new OptionRenderer(options, preference.hasLiteralOptionLabels()));
         combo.setSelectedItem(preference.get());
         combo.addActionListener(event -> preference.set(combo.getSelectedItem()));
         ARXTextBinding.onChange(preference, next -> {
@@ -311,13 +311,16 @@ public final class PreferenceControls {
         }
     }
 
-    /** Shows a declared option's translated caption instead of the stored value. */
+    /** Shows a declared option's caption instead of the stored value. */
     private static final class OptionRenderer extends ARXLabel implements ListCellRenderer<Object> {
 
         private final Map<Object, String> options;
 
-        OptionRenderer(Map<Object, String> options) {
+        private final boolean literalLabels;
+
+        OptionRenderer(Map<Object, String> options, boolean literalLabels) {
             this.options = options;
+            this.literalLabels = literalLabels;
         }
 
         @Override
@@ -329,9 +332,9 @@ public final class PreferenceControls {
             if (source == null) {
                 setText(Variable.of(value == null ? "" : value.toString()));
             } else {
-                // Language names are already written in their own language; only translate ASCII sources.
-                boolean ascii = source.chars().allMatch(c -> c < 128);
-                setText(ascii ? I.translate(source) : Variable.of(source));
+                // Non-ASCII captions such as native language names are already display text.
+                boolean translate = !literalLabels && source.chars().allMatch(c -> c < 128);
+                setText(translate ? I.translate(source) : Variable.of(source));
             }
             return this;
         }

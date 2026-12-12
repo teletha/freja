@@ -517,6 +517,8 @@ public final class ARXSettingsPane extends JPanel implements ComponentHelper<ARX
 
     private ARXSearchField search;
 
+    private String appliedQuery = "";
+
     private Timer glide;
 
     private int target;
@@ -651,7 +653,12 @@ public final class ARXSettingsPane extends JPanel implements ComponentHelper<ARX
     public final void search(Text placeholder, Text noneMessage) {
         search = new ARXSearchField(placeholder.display(), null);
         search.setFont(labelFont());
-        search.onTextChanged(() -> filter(search.query()));
+        search.onTextChanged(() -> {
+            String query = search.query();
+            if (!query.equals(appliedQuery)) {
+                filter(query);
+            }
+        });
         ARXTextBinding.onEDT(placeholder.value(), search::setPlaceholder);
         ARXTextBinding.onEDT(noneMessage.value(), none::setText);
         search.setPreferredSize(new Dimension(340, 30));
@@ -666,6 +673,16 @@ public final class ARXSettingsPane extends JPanel implements ComponentHelper<ARX
     public final void focusSearch() {
         if (search != null) {
             search.reveal();
+        }
+    }
+
+    /** Restores the full settings document before navigating to a specific section. */
+    public final void clearSearch() {
+        if (search != null && !search.getText().isEmpty()) {
+            search.setText("");
+        }
+        if (!appliedQuery.isEmpty()) {
+            filter("");
         }
     }
 
@@ -694,6 +711,7 @@ public final class ARXSettingsPane extends JPanel implements ComponentHelper<ARX
     /** Applies a query to the document; an empty query shows everything again. */
     public void filter(String needle) {
         String query = needle == null ? "" : needle.trim();
+        appliedQuery = query;
         // Filtering rebuilds cards and rail rows, and removing a component from the tree hands its
         // focus elsewhere. Remember who had it, and give it back when the query is done.
         Component owner = KeyboardFocusManager.getCurrentKeyboardFocusManager().getFocusOwner();

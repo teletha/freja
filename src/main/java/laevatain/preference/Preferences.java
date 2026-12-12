@@ -213,6 +213,8 @@ public abstract class Preferences implements Storable<Preferences> {
         /** Allowed values mapped to their untranslated captions, for a generated combo box. */
         private Map<V, String> options;
 
+        private boolean literalOptionLabels;
+
         Preference(V defaultValue) {
             super(Objects.requireNonNull(defaultValue, "A preference needs a non-null default value."));
             intercept((old, next) -> {
@@ -256,12 +258,24 @@ public abstract class Preferences implements Storable<Preferences> {
         /** Declares the selectable values and their English captions. */
         public Preference<V> options(Map<V, String> values) {
             options = values == null ? null : Map.copyOf(values);
+            literalOptionLabels = false;
+            return this;
+        }
+
+        /** Declares options whose captions should be displayed verbatim. */
+        public Preference<V> literalOptions(Map<V, String> values) {
+            options(values);
+            literalOptionLabels = true;
             return this;
         }
 
         /** The selectable values, or null when the value is free-form. */
         public Map<V, String> options() {
             return options;
+        }
+
+        public boolean hasLiteralOptionLabels() {
+            return literalOptionLabels;
         }
 
         /** The value used when nothing has been stored. */

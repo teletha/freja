@@ -21,8 +21,8 @@ import java.lang.foreign.SymbolLookup;
 import java.lang.invoke.MethodHandle;
 import java.nio.file.Path;
 
-/** Launches explicit executable files through the Windows shell. */
-final class WindowsShellExecute {
+/** Opens explicit files through the Windows shell. */
+public final class WindowsShellExecute {
 
     /** {@code SW_SHOWNORMAL}: let the target application decide how its window appears. */
     private static final int SW_SHOWNORMAL = 1;
@@ -34,10 +34,10 @@ final class WindowsShellExecute {
     private WindowsShellExecute() {
     }
 
-    /** Performs the normal Windows launch, with the executable's folder as the working directory. */
-    static void open(Path file) throws IOException {
-        Path executable = file.toAbsolutePath();
-        launch(executable, "open", executable.getParent());
+    /** Opens a file with its containing folder as the working directory. */
+    public static void open(Path file) throws IOException {
+        Path target = file.toAbsolutePath();
+        launch(target, "open", target.getParent());
     }
 
     /** Opens an executable with administrator privileges, subject to Windows' UAC prompt. */

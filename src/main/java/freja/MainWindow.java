@@ -24,10 +24,13 @@ import java.awt.GraphicsConfiguration;
 import java.awt.GraphicsDevice;
 import java.awt.GraphicsEnvironment;
 import java.awt.Insets;
+import java.awt.KeyEventDispatcher;
+import java.awt.KeyboardFocusManager;
 import java.awt.Rectangle;
 import java.awt.RenderingHints;
 import java.awt.Toolkit;
 import java.awt.datatransfer.StringSelection;
+import java.awt.event.KeyEvent;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.awt.font.TextAttribute;
@@ -70,6 +73,7 @@ import javax.swing.JPopupMenu;
 import javax.swing.JProgressBar;
 import javax.swing.JScrollPane;
 import javax.swing.JSlider;
+import javax.swing.KeyStroke;
 import javax.swing.MenuSelectionManager;
 import javax.swing.ScrollPaneConstants;
 import javax.swing.SwingUtilities;
@@ -84,6 +88,7 @@ import freja.action.ActionSurface;
 import freja.file.FileBrowser;
 import freja.file.FileOperations;
 import freja.file.ui.FileManagerPanel;
+import freja.launcher.LauncherWindow;
 import freja.media.DanbooruImporter;
 import freja.media.Folder;
 import freja.media.LibraryStats;
@@ -149,6 +154,8 @@ import net.miginfocom.swing.MigLayout;
  * The main application window.
  */
 public final class MainWindow extends JFrame {
+    private static final KeyStroke ESCAPE = KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0);
+
     /** How many thumbnails of the visible page are decoded before its first paint. */
     private static final int THUMBNAIL_WARMUP = 36;
 
@@ -217,6 +224,8 @@ public final class MainWindow extends JFrame {
 
     private SettingsPanel settingsPanel;
 
+    private LauncherWindow launcher;
+
     private FileManagerPanel fileManager;
 
     private ConsolePanel consolePanel;
@@ -279,6 +288,10 @@ public final class MainWindow extends JFrame {
     private boolean refreshScheduled;
 
     private boolean shuttingDown;
+
+    private final KeyboardFocusManager keyboard = KeyboardFocusManager.getCurrentKeyboardFocusManager();
+
+    private final KeyEventDispatcher minimizeShortcut = this::minimizeOnEscape;
 
     private volatile long uiHeartbeat = System.nanoTime();
 
@@ -356,6 +369,7 @@ public final class MainWindow extends JFrame {
         restoreViewSelection();
         resumeDanbooruQueue();
         InspectorSupport.register(this);
+        keyboard.addKeyEventDispatcher(minimizeShortcut);
     }
 
     private void buildUi() {
@@ -1199,6 +1213,9 @@ public final class MainWindow extends JFrame {
         file.add(PRESENTATION.menuItem(ActionId.OPEN_SCAN_FOLDERS, () -> performApplicationAction(ActionId.OPEN_SCAN_FOLDERS)));
         file.add(PRESENTATION.menuItem(ActionId.SCAN_ALL, () -> performApplicationAction(ActionId.SCAN_ALL)));
         file.add(PRESENTATION.menuItem(ActionId.OPEN_SETTINGS, () -> performApplicationAction(ActionId.OPEN_SETTINGS)));
+        if (LauncherWindow.supported()) {
+            file.add(PRESENTATION.menuItem(ActionId.OPEN_LAUNCHER, () -> performApplicationAction(ActionId.OPEN_LAUNCHER)));
+        }
         file.addSeparator();
         file.add(PRESENTATION.menuItem(ActionId.RESTART, () -> performApplicationAction(ActionId.RESTART)));
         file.add(PRESENTATION.menuItem(ActionId.QUIT, () -> performApplicationAction(ActionId.QUIT)));
@@ -1239,6 +1256,24 @@ public final class MainWindow extends JFrame {
         }
     }
 
+    private boolean minimizeOnEscape(KeyEvent event) {
+        if (event.getID() != KeyEvent.KEY_PRESSED || event.getKeyCode() != KeyEvent.VK_ESCAPE
+                || event.getModifiersEx() != 0 || keyboard.getFocusedWindow() != this
+                || MenuSelectionManager.defaultManager().getSelectedPath().length != 0
+                || getRootPane().getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW).get(ESCAPE) != null) {
+            // An open menu or a lightweight dialog can own Escape while this window has focus.
+            return false;
+        }
+        setExtendedState(getExtendedState() | ICONIFIED);
+        return true;
+    }
+
+    @Override
+    public void dispose() {
+        keyboard.removeKeyEventDispatcher(minimizeShortcut);
+        super.dispose();
+    }
+
     private void performApplicationAction(ActionId action) {
         switch (action) {
         case TOGGLE_INSPECTOR -> toggleUiInspector();
@@ -1248,6 +1283,11 @@ public final class MainWindow extends JFrame {
         case SCAN_ALL -> scanner.scanAll();
         case OPEN_SETTINGS -> switchPane("settings");
         case OPEN_TASKS -> switchPane("tasks");
+        case OPEN_LAUNCHER -> {
+            if (launcher != null) {
+                launcher.toggle();
+            }
+        }
         case RESTART -> Freja.restart();
         case QUIT -> shutdown();
         case SHOW_ALL_PHOTOS -> selectMode(Sidebar.Mode.ALL, -1);
@@ -1479,9 +1519,19 @@ public final class MainWindow extends JFrame {
     }
 
     /**
-     * Starts the background scanner.
+     * Starts the background services used by the main window.
      */
     public void start() {
+        if (launcher == null && LauncherWindow.supported()) {
+            launcher = new LauncherWindow(pane -> {
+                setExtendedState(getExtendedState() & ~JFrame.ICONIFIED);
+                toFront();
+                switchPane(pane);
+                if ("settings".equals(pane)) {
+                    settingsPanel.showLauncherSettings();
+                }
+            }, this::shutdown);
+        }
         GitSyncService.start();
         // scanner.start() reads the folder catalog, so it has to run on the task thread; the
         // onDone callback is already delivered on the EDT by LibraryTasks.
@@ -2823,6 +2873,9 @@ public final class MainWindow extends JFrame {
         uiWatchdogRunning = false;
         heartbeat.stop();
         refreshTimer.stop();
+        if (launcher != null) {
+            launcher.close();
+        }
         GitSyncService.stop();
         if (consolePanel != null) {
             consolePanel.flushState();
