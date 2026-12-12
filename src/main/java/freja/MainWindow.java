@@ -30,7 +30,11 @@ import java.awt.Rectangle;
 import java.awt.RenderingHints;
 import java.awt.Toolkit;
 import java.awt.datatransfer.StringSelection;
+import java.awt.event.ComponentAdapter;
+import java.awt.event.ComponentEvent;
 import java.awt.event.KeyEvent;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.awt.font.TextAttribute;
@@ -76,6 +80,7 @@ import javax.swing.JSlider;
 import javax.swing.KeyStroke;
 import javax.swing.MenuSelectionManager;
 import javax.swing.ScrollPaneConstants;
+import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 import javax.swing.Timer;
 import javax.swing.WindowConstants;
@@ -155,6 +160,8 @@ import net.miginfocom.swing.MigLayout;
 public final class MainWindow extends JFrame {
     private static final KeyStroke ESCAPE = KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0);
 
+    private static final String EMPTY_ACTIVITY = "empty";
+
     /** How many thumbnails of the visible page are decoded before its first paint. */
     private static final int THUMBNAIL_WARMUP = 36;
 
@@ -233,7 +240,7 @@ public final class MainWindow extends JFrame {
 
     private TasksPanel tasksPanel;
 
-    private String activeActivity;
+    private ActivityButton activeActivity;
 
     /**
      * The number of photos in the current library view, shown while the library activity is active.
@@ -336,6 +343,7 @@ public final class MainWindow extends JFrame {
         watchdog.start();
         buildUi();
         restorePreferences();
+        restoreActivities();
         wireActions();
         scanner.addListener(new LibraryScanner.Listener() {
             @Override
@@ -358,7 +366,7 @@ public final class MainWindow extends JFrame {
                 shutdown();
             }
         });
-        installApplicationActions();
+        installApplicationActions(this);
         installLibraryActions();
         applyState(scanner.state());
         // The first refresh is started by restoreViewSelection() once the saved mode and folder
@@ -408,12 +416,20 @@ public final class MainWindow extends JFrame {
                 syncSidebarDivider(sidebarSplit.getDividerLocation());
             }
         });
-        panes = new ARXPanel(new java.awt.CardLayout());
-        panes.add(sidebarSplit, "viewer");
+        panes = new ARXPanel(new CardLayout());
+        ARXLabel empty = new ARXLabel(I.translate("All panels are open in separate windows."));
+        empty.setHorizontalAlignment(SwingConstants.CENTER);
+        empty.setForeground(Theme.MUTED);
+        panes.add(empty, EMPTY_ACTIVITY);
         settingsPanel = new SettingsPanel(new SettingsPanel.Listener() {
             @Override
             public void onFontChanged(float ratio) {
                 Theme.scaleFonts(MainWindow.this, ratio);
+                for (ActivityButton activity : activityButtons) {
+                    if (activity.detachedWindow != null) {
+                        Theme.scaleFonts(activity.detachedWindow, ratio);
+                    }
+                }
                 if (fileManager != null) {
                     fileManager.applyListSettings();
                 }
@@ -462,6 +478,11 @@ public final class MainWindow extends JFrame {
             @Override
             public void onAppIconChanged() {
                 setIconImages(AppIcon.applicationImages());
+                for (ActivityButton activity : activityButtons) {
+                    if (activity.detachedWindow != null) {
+                        activity.detachedWindow.setIconImages(getIconImages());
+                    }
+                }
                 if (viewer != null) {
                     viewer.setIconImages(AppIcon.applicationImages());
                 }
@@ -469,7 +490,7 @@ public final class MainWindow extends JFrame {
 
             @Override
             public void onManageFolders() {
-                openScanFolders();
+                openScanFolders(activityWindow(settingsPanel));
             }
 
             @Override
@@ -478,7 +499,6 @@ public final class MainWindow extends JFrame {
                 switchPane("git");
             }
         });
-        panes.add(settingsPanel, "settings");
         fileManager = new FileManagerPanel(new FileManagerPanel.Listener() {
             @Override
             public void openMedia(List<Path> paths, int start) {
@@ -503,24 +523,14 @@ public final class MainWindow extends JFrame {
             }
         });
         fileManager.setDividerLocation(sidebarDivider);
-        panes.add(fileManager, "files");
         consolePanel = new ConsolePanel(this::consoleDirectory, () -> switchPane("console"));
-        panes.add(consolePanel, "console");
         gitPanel = new GitManagementPanel(() -> switchPane("settings"));
-        panes.add(gitPanel, "git");
         tasksPanel = new TasksPanel();
-        panes.add(tasksPanel, "tasks");
-        panes.add(new ShowcasePanel(), "showcase");
         add(panes, "grow, push");
         add(activityBar(), "dock west, growy");
         consolePanel.onUnreadChanged(unread -> setActivityUnread("console", unread));
         gitPanel.onUnreadChanged(unread -> setActivityUnread("git", unread));
         TaskRegistry.global().onChanged(tasks -> setActivityCount("tasks", TaskRegistry.global().activeCount()));
-        // The settings layer only stores an id; validity is decided here against the panes that
-        // are actually registered, so adding a new activity needs no extra allow-list.
-        String savedActivity = WindowSettings.activity();
-        boolean known = activityButtons.stream().anyMatch(button -> button.id.equals(savedActivity));
-        switchPane(known ? savedActivity : "viewer");
         setJMenuBar(menuBar());
         // Apply the saved visibility before the window is shown. Doing it in start() let a hidden
         // inspector appear for one frame and then disappear once the scanner had started.
@@ -559,16 +569,15 @@ public final class MainWindow extends JFrame {
         bar.setBorder(BorderFactory.createMatteBorder(0, 0, 0, 1, Theme.BORDER));
         bar.setPreferredSize(new Dimension(48, 0));
         bar.add(Box.createVerticalStrut(8));
-        activityButtons.add(new ActivityButton("files", Icons.folder(20, Theme.MUTED), "ファイル", () -> switchPane("files")));
-        activityButtons.add(new ActivityButton("console", Icons.of("mdi:console", 20, Theme.MUTED), "コンソール", () -> switchPane("console")));
-        activityButtons.add(new ActivityButton("viewer", Icons.grid(20, Theme.MUTED), "写真ライブラリ", () -> switchPane("viewer")));
-        activityButtons.add(new ActivityButton("git", Icons.of("mdi:source-branch", 20, Theme.MUTED), "Git管理", () -> switchPane("git")));
-        activityButtons.add(new ActivityButton("tasks", Icons.clock(20, Theme.MUTED), I.translate("Tasks").get(),
-                () -> switchPane("tasks")));
-        activityButtons.add(new ActivityButton("settings", Icons.settings(20, Theme.MUTED), "設定", () -> switchPane("settings")));
-        activityButtons
-                .add(new ActivityButton("showcase", Icons.of("mdi:monitor", 20, Theme.MUTED), "UI ショーケース", () -> switchPane("showcase")));
+        activityButtons.add(new ActivityButton("files", Icons.folder(20, Theme.MUTED), "ファイル", fileManager));
+        activityButtons.add(new ActivityButton("console", Icons.of("mdi:console", 20, Theme.MUTED), "コンソール", consolePanel));
+        activityButtons.add(new ActivityButton("viewer", Icons.grid(20, Theme.MUTED), "写真ライブラリ", sidebarSplit));
+        activityButtons.add(new ActivityButton("git", Icons.of("mdi:source-branch", 20, Theme.MUTED), "Git管理", gitPanel));
+        activityButtons.add(new ActivityButton("tasks", Icons.clock(20, Theme.MUTED), I.translate("Tasks").get(), tasksPanel));
+        activityButtons.add(new ActivityButton("settings", Icons.settings(20, Theme.MUTED), "設定", settingsPanel));
+        activityButtons.add(new ActivityButton("showcase", Icons.of("mdi:monitor", 20, Theme.MUTED), "UI ショーケース", new ShowcasePanel()));
         for (ActivityButton button : activityButtons) {
+            panes.add(button.panel, button.id);
             bar.add(button);
         }
         bar.spacer();
@@ -576,24 +585,174 @@ public final class MainWindow extends JFrame {
     }
 
     private void switchPane(String id) {
-        if ("console".equals(activeActivity) && !"console".equals(id) && consolePanel != null) {
+        ActivityButton activity = activity(id);
+        if (activity.detachedWindow != null) {
+            bringToFront(activity.detachedWindow);
+            showActivity(id);
+        } else {
+            showDockedActivity(activity);
+            if (isShowing()) {
+                bringToFront(this);
+            }
+        }
+    }
+
+    private ActivityButton activity(String id) {
+        return activityButtons.stream().filter(button -> button.id.equals(id)).findFirst().orElseThrow();
+    }
+
+    private void restoreActivities() {
+        Map<String, Rectangle> saved = WindowSettings.get().detachedWindowBounds();
+        for (ActivityButton activity : activityButtons) {
+            Rectangle bounds = saved.get(activity.id);
+            if (bounds != null) {
+                createDetachedWindow(activity, bounds);
+            }
+        }
+        String selected = WindowSettings.activity();
+        showDockedActivity(activityButtons.stream().filter(button -> button.detachedWindow == null && button.id.equals(selected))
+                .findFirst().orElseGet(this::defaultDockedActivity));
+    }
+
+    private ActivityButton defaultDockedActivity() {
+        ActivityButton viewer = activity("viewer");
+        return viewer.detachedWindow == null ? viewer : activityButtons.stream()
+                .filter(button -> button.detachedWindow == null).findFirst().orElse(null);
+    }
+
+    private void showDockedActivity(ActivityButton activity) {
+        if (activeActivity != null && "console".equals(activeActivity.id)
+                && activeActivity != activity && activeActivity.detachedWindow == null) {
             consolePanel.deactivate();
         }
-        activeActivity = id;
-        WindowSettings.activity(id);
-        ((java.awt.CardLayout) panes.getLayout()).show(panes, id);
+        activeActivity = activity;
+        String id = activity == null ? EMPTY_ACTIVITY : activity.id;
+        ((CardLayout) panes.getLayout()).show(panes, id);
         for (ActivityButton button : activityButtons) {
-            button.setSelected(id.equals(button.id));
+            button.setSelected(button == activity);
         }
-        if ("console".equals(id) && consolePanel != null) {
-            consolePanel.ensureOpen();
-        }
-        if ("git".equals(id) && gitPanel != null) {
-            gitPanel.onShown();
+        if (activity != null) {
+            WindowSettings.activity(id);
+            showActivity(id);
         }
         updateWindowTitle();
         panes.revalidate();
         panes.repaint();
+    }
+
+    private void showActivity(String id) {
+        if ("console".equals(id)) {
+            consolePanel.ensureOpen();
+        }
+        if ("git".equals(id)) {
+            gitPanel.onShown();
+        }
+    }
+
+    private void detachActivity(ActivityButton activity) {
+        if (shuttingDown) {
+            return;
+        }
+        if (activity.detachedWindow != null) {
+            switchPane(activity.id);
+            return;
+        }
+        createDetachedWindow(activity, null);
+        if (activeActivity == activity) {
+            showDockedActivity(defaultDockedActivity());
+        }
+        showDetachedActivity(activity);
+    }
+
+    private void createDetachedWindow(ActivityButton activity, Rectangle savedBounds) {
+        GraphicsDevice display = savedBounds == null ? null : screenShowing(savedBounds);
+        GraphicsConfiguration screen = display == null ? getGraphicsConfiguration() : display.getDefaultConfiguration();
+        JFrame window = new JFrame("Freja — " + activity.caption, screen);
+        window.setIconImages(getIconImages());
+        window.setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
+        window.addWindowListener(new WindowAdapter() {
+            @Override
+            public void windowClosing(WindowEvent event) {
+                if (activity.detachedWindow == window) {
+                    reattachActivity(activity);
+                }
+            }
+        });
+        installApplicationActions(window);
+        activity.detachedWindow = window;
+        activity.setToolTipText(I.translate("{0} (separate window)", activity.caption).get());
+        window.add(activity.panel);
+        // CardLayout hides inactive cards; the same panel must become visible in its new host.
+        activity.panel.setVisible(true);
+        Rectangle usable = usableBounds(screen.getDevice());
+        int width = savedBounds == null ? Math.max(720, getWidth() * 4 / 5) : savedBounds.width;
+        int height = savedBounds == null ? Math.max(500, getHeight() * 4 / 5) : savedBounds.height;
+        window.setSize(Math.min(width, usable.width), Math.min(height, usable.height));
+        if (display == null) {
+            window.setLocationRelativeTo(this);
+        } else {
+            window.setLocation(Math.clamp(savedBounds.x, usable.x, usable.x + usable.width - window.getWidth()),
+                    Math.clamp(savedBounds.y, usable.y, usable.y + usable.height - window.getHeight()));
+        }
+        window.addComponentListener(new ComponentAdapter() {
+            @Override
+            public void componentMoved(ComponentEvent event) {
+                saveDetachedBounds(activity, window);
+            }
+
+            @Override
+            public void componentResized(ComponentEvent event) {
+                saveDetachedBounds(activity, window);
+            }
+        });
+    }
+
+    private void showDetachedActivity(ActivityButton activity) {
+        JFrame window = activity.detachedWindow;
+        window.setVisible(true);
+        saveDetachedBounds(activity, window);
+        showActivity(activity.id);
+    }
+
+    private void saveDetachedBounds(ActivityButton activity, JFrame window) {
+        if (!shuttingDown && activity.detachedWindow == window && window.isShowing() && (window.getExtendedState() & ICONIFIED) == 0) {
+            WindowSettings.get().rememberDetachedWindow(activity.id, window.getBounds());
+        }
+    }
+
+    private void reattachActivity(ActivityButton activity) {
+        JFrame window = activity.detachedWindow;
+        if (shuttingDown || window == null) {
+            return;
+        }
+        activity.detachedWindow = null;
+        WindowSettings.get().rememberDetachedWindow(activity.id, null);
+        activity.setToolTipText(activity.caption);
+        panes.add(activity.panel, activity.id);
+        window.dispose();
+        if (activeActivity == null) {
+            showDockedActivity(activity);
+            return;
+        }
+        if ("console".equals(activity.id)) {
+            consolePanel.deactivate();
+        }
+        panes.revalidate();
+        panes.repaint();
+    }
+
+    private static void bringToFront(JFrame window) {
+        int state = window.getExtendedState();
+        if ((state & JFrame.ICONIFIED) != 0) {
+            window.setExtendedState(state & ~JFrame.ICONIFIED);
+        }
+        if (!window.isFocused()) {
+            window.toFront();
+        }
+    }
+
+    private JFrame activityWindow(JComponent panel) {
+        return SwingUtilities.getWindowAncestor(panel) instanceof JFrame window ? window : this;
     }
 
     /** Marks one activity button with the unread notification dot. */
@@ -620,16 +779,12 @@ public final class MainWindow extends JFrame {
      * The title describes the active activity instead of always reporting the photo library size.
      */
     private void updateWindowTitle() {
-        String activity = activeActivity == null ? "viewer" : activeActivity;
-        setTitle(switch (activity) {
-        case "files" -> "Freja — ファイル";
-        case "console" -> "Freja — コンソール";
-        case "git" -> "Freja — Git管理";
-        case "tasks" -> "Freja — " + I.translate("Tasks").get();
-        case "settings" -> "Freja — 設定";
-        case "showcase" -> "Freja — UI ショーケース";
-        default -> "Freja — " + photoCount + " 枚の写真";
-        });
+        if (activeActivity == null) {
+            setTitle("Freja");
+        } else {
+            String caption = "viewer".equals(activeActivity.id) ? photoCount + " 枚の写真" : activeActivity.caption;
+            setTitle("Freja — " + caption);
+        }
     }
 
     /** The folder a new console starts in: the active file manager folder, else the home folder. */
@@ -652,6 +807,12 @@ public final class MainWindow extends JFrame {
     private final class ActivityButton extends JPanel {
         private final String id;
 
+        private final String caption;
+
+        private final JComponent panel;
+
+        private JFrame detachedWindow;
+
         private boolean selected;
 
         private boolean hovered;
@@ -660,8 +821,10 @@ public final class MainWindow extends JFrame {
 
         private int count;
 
-        ActivityButton(String id, javax.swing.Icon icon, String tooltip, Runnable action) {
+        ActivityButton(String id, javax.swing.Icon icon, String caption, JComponent panel) {
             this.id = id;
+            this.caption = caption;
+            this.panel = panel;
             setOpaque(true);
             // A fixed square target keeps the icon centred whatever the font size is. MigLayout
             // scales unit-less insets with the base font, so padding here moved the icon instead.
@@ -671,22 +834,35 @@ public final class MainWindow extends JFrame {
             setMinimumSize(size);
             setMaximumSize(size);
             setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-            setToolTipText(tooltip);
-            add(new ARXLabel(icon), "push, align center");
-            addMouseListener(new java.awt.event.MouseAdapter() {
+            setToolTipText(caption);
+            setComponentPopupMenu(ARXContextMenu.of(menu -> {
+                if (detachedWindow == null) {
+                    menu.menu(I.translate("Open in a separate window")).action(() -> detachActivity(this));
+                } else {
+                    menu.menu(I.translate("Return to the main window")).action(() -> reattachActivity(this));
+                }
+            }));
+            ARXLabel glyph = new ARXLabel(icon);
+            glyph.setInheritsPopupMenu(true);
+            add(glyph, "push, align center");
+            addMouseListener(new MouseAdapter() {
                 @Override
-                public void mouseClicked(java.awt.event.MouseEvent event) {
-                    action.run();
+                public void mouseClicked(MouseEvent event) {
+                    if (SwingUtilities.isLeftMouseButton(event)) {
+                        switchPane(id);
+                    } else if (event.getButton() == MouseEvent.BUTTON2) {
+                        detachActivity(ActivityButton.this);
+                    }
                 }
 
                 @Override
-                public void mouseEntered(java.awt.event.MouseEvent event) {
+                public void mouseEntered(MouseEvent event) {
                     hovered = true;
                     paintState();
                 }
 
                 @Override
-                public void mouseExited(java.awt.event.MouseEvent event) {
+                public void mouseExited(MouseEvent event) {
                     hovered = false;
                     paintState();
                 }
@@ -853,7 +1029,7 @@ public final class MainWindow extends JFrame {
             return;
         }
         Path root = Path.of(configured);
-        DanbooruDialog.show(this, root, initialTag, request -> {
+        DanbooruDialog.show(sidebarSplit, root, initialTag, request -> {
             Path danbooruRoot = root.resolve("danbooru");
             Path target = danbooruRoot.resolve(DanbooruImporter.safeTag(request.tag()));
             if (!target.startsWith(danbooruRoot)) {
@@ -1237,13 +1413,18 @@ public final class MainWindow extends JFrame {
         return bar;
     }
 
-    private void installApplicationActions() {
+    private void installApplicationActions(JFrame window) {
         ActionBindings<ActionId> application = REGISTRY
-                .on(getRootPane(), ActionSurface.APPLICATION, JComponent.WHEN_IN_FOCUSED_WINDOW, this::isShowing);
-        application.bind(ActionId.TOGGLE_INSPECTOR, () -> performApplicationAction(ActionId.TOGGLE_INSPECTOR));
+                .on(window.getRootPane(), ActionSurface.APPLICATION, JComponent.WHEN_IN_FOCUSED_WINDOW, window::isShowing);
         for (ActionId action : ActionId.values()) {
-            if (action.surface() == ActionSurface.APPLICATION && action != ActionId.TOGGLE_INSPECTOR) {
-                application.bindAlternates(action, () -> performApplicationAction(action));
+            if (action.surface() != ActionSurface.APPLICATION) {
+                continue;
+            }
+            Runnable handler = () -> performApplicationAction(action, window);
+            if (window == this && action != ActionId.TOGGLE_INSPECTOR) {
+                application.bindAlternates(action, handler);
+            } else {
+                application.bind(action, handler);
             }
         }
     }
@@ -1263,15 +1444,25 @@ public final class MainWindow extends JFrame {
     @Override
     public void dispose() {
         keyboard.removeKeyEventDispatcher(minimizeShortcut);
+        for (ActivityButton activity : activityButtons) {
+            if (activity.detachedWindow != null) {
+                activity.detachedWindow.dispose();
+                activity.detachedWindow = null;
+            }
+        }
         super.dispose();
     }
 
     private void performApplicationAction(ActionId action) {
+        performApplicationAction(action, this);
+    }
+
+    private void performApplicationAction(ActionId action, JFrame window) {
         switch (action) {
         case TOGGLE_INSPECTOR -> toggleUiInspector();
         case SHOW_INSPECTOR -> setInspectorVisible(!inspectorItem.isSelected());
         case TOGGLE_DARK_MODE -> setDarkMode(!Theme.isDark());
-        case OPEN_SCAN_FOLDERS -> openScanFolders();
+        case OPEN_SCAN_FOLDERS -> openScanFolders(window);
         case SCAN_ALL -> scanner.scanAll();
         case OPEN_SETTINGS -> switchPane("settings");
         case OPEN_TASKS -> switchPane("tasks");
@@ -1287,15 +1478,15 @@ public final class MainWindow extends JFrame {
         case SHOW_RECENT_PHOTOS -> selectMode(Sidebar.Mode.RECENT, -1);
         case START_SLIDESHOW -> openSlideshow();
         case FOCUS_SEARCH -> {
-            if ("settings".equals(WindowSettings.activity())) {
+            if (settingsPanel.isShowing() && activityWindow(settingsPanel) == window) {
                 settingsPanel.focusSearch();
             } else {
                 search.requestFocusInWindow();
                 search.selectAll();
             }
         }
-        case MANAGE_TAGS -> new TagManager(this, tasks, this::tagsChanged).setVisible(true);
-        case ABOUT -> about();
+        case MANAGE_TAGS -> new TagManager(window, tasks, this::tagsChanged).setVisible(true);
+        case ABOUT -> about(window);
         default -> throw new IllegalArgumentException("Not an application action: " + action);
         }
     }
@@ -1514,6 +1705,11 @@ public final class MainWindow extends JFrame {
      * Starts the background services used by the main window.
      */
     public void start() {
+        for (ActivityButton activity : activityButtons) {
+            if (activity.detachedWindow != null && !activity.detachedWindow.isVisible()) {
+                showDetachedActivity(activity);
+            }
+        }
         if (launcher == null && LauncherWindow.supported()) {
             launcher = new LauncherWindow(this::showLauncherPane, path -> {
                 showLauncherPane("files");
@@ -1539,8 +1735,6 @@ public final class MainWindow extends JFrame {
     }
 
     private void showLauncherPane(String pane) {
-        setExtendedState(getExtendedState() & ~JFrame.ICONIFIED);
-        toFront();
         switchPane(pane);
         if ("settings".equals(pane)) {
             settingsPanel.showLauncherSettings();
@@ -1599,8 +1793,15 @@ public final class MainWindow extends JFrame {
     }
 
     private void openScanFolders() {
-        if (scanFoldersDialog == null) {
-            scanFoldersDialog = new ScanFoldersDialog(this);
+        openScanFolders(activityWindow(sidebarSplit));
+    }
+
+    private void openScanFolders(JFrame owner) {
+        if (scanFoldersDialog == null || scanFoldersDialog.getOwner() != owner) {
+            if (scanFoldersDialog != null) {
+                scanFoldersDialog.dispose();
+            }
+            scanFoldersDialog = new ScanFoldersDialog(owner);
             scanFoldersDialog.setListener(new ScanFoldersDialog.Listener() {
                 @Override
                 public void onRegisterFolder(Path path) {
@@ -1610,7 +1811,7 @@ public final class MainWindow extends JFrame {
                 @Override
                 public void onClearFolders() {
                     int answer = JOptionPane
-                            .showConfirmDialog(MainWindow.this, "登録されているすべてのフォルダと、ライブラリに記録された写真データを削除します。\n" + "ディスク上の写真ファイル自体は削除されません。", "監視フォルダをクリア", JOptionPane.OK_CANCEL_OPTION, JOptionPane.WARNING_MESSAGE);
+                            .showConfirmDialog(scanFoldersDialog, "登録されているすべてのフォルダと、ライブラリに記録された写真データを削除します。\n" + "ディスク上の写真ファイル自体は削除されません。", "監視フォルダをクリア", JOptionPane.OK_CANCEL_OPTION, JOptionPane.WARNING_MESSAGE);
                     if (answer != JOptionPane.OK_OPTION) {
                         return;
                     }
@@ -1659,14 +1860,15 @@ public final class MainWindow extends JFrame {
     }
 
     private void refreshScanFolders() {
-        if (scanFoldersDialog == null) {
+        ScanFoldersDialog dialog = scanFoldersDialog;
+        if (dialog == null) {
             return;
         }
         boolean scanOnStartup = WindowSettings.get().scanOnStartup.get();
         boolean sweep = WindowSettings.get().scanSweep.get();
         tasks.query(library::folders, folders -> {
-            if (scanFoldersDialog != null && folders != null) {
-                scanFoldersDialog.setFolders(folders, scanOnStartup, sweep);
+            if (scanFoldersDialog == dialog && folders != null) {
+                dialog.setFolders(folders, scanOnStartup, sweep);
             }
         });
     }
@@ -2137,7 +2339,7 @@ public final class MainWindow extends JFrame {
     private void openMediaFiles(List<Path> paths, int start) {
         List<Path> files = List.copyOf(paths);
         closeViewer();
-        viewer = ViewerWindow.openFiles(this, files.size(), start, index -> mediaForViewer(files.get(index)),
+        viewer = ViewerWindow.openFiles(activityWindow(fileManager), files.size(), start, index -> mediaForViewer(files.get(index)),
                 index -> PathUtil.isImage(files.get(index)), viewerListener(), this::viewerPlaceholder);
     }
 
@@ -2173,7 +2375,7 @@ public final class MainWindow extends JFrame {
             photos = List.of(photo);
         }
         closeViewer();
-        viewer = ViewerWindow.open(this, photos, photo, viewerListener(), this::viewerPlaceholder);
+        viewer = ViewerWindow.open(activityWindow(sidebarSplit), photos, photo, viewerListener(), this::viewerPlaceholder);
     }
 
     private void closeViewer() {
@@ -2289,12 +2491,12 @@ public final class MainWindow extends JFrame {
         }
     }
 
-    private void about() {
+    private void about(JFrame owner) {
         tasks.query(library::stats, stats -> {
             if (stats == null) {
                 return;
             }
-            JOptionPane.showMessageDialog(this, """
+            JOptionPane.showMessageDialog(owner.isDisplayable() ? owner : this, """
                     Freja 1.0
                     Picasa ライクなローカル写真ライブラリ
                     写真: %d 枚

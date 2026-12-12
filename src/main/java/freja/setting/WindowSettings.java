@@ -9,6 +9,10 @@
  */
 package freja.setting;
 
+import java.awt.Rectangle;
+import java.util.LinkedHashMap;
+import java.util.Map;
+
 import laevatain.preference.Preferences;
 
 /** Window layout and view state shared by the library pane and the file manager. */
@@ -17,6 +21,9 @@ public class WindowSettings extends Preferences {
     public final IntPreference sidebarDivider = initialize(246);
 
     public final Preference<String> activity = initialize("viewer");
+
+    /** One line per detached activity: id, x, y, width and height, separated by tabs. */
+    public final Preference<String> detachedWindows = initialize("");
 
     public final Preference<Boolean> uiInspectorEnabled = initialize(false)
             .label("UI inspector")
@@ -73,6 +80,40 @@ public class WindowSettings extends Preferences {
 
     public static void activity(String id) {
         get().activity.set(id);
+    }
+
+    public Map<String, Rectangle> detachedWindowBounds() {
+        Map<String, Rectangle> windows = new LinkedHashMap<>();
+        for (String line : detachedWindows.get().split("\\R")) {
+            String[] fields = line.split("\t", -1);
+            if (fields.length != 5 || fields[0].isBlank()) {
+                continue;
+            }
+            try {
+                Rectangle bounds = new Rectangle(Integer.parseInt(fields[1]), Integer.parseInt(fields[2]),
+                        Integer.parseInt(fields[3]), Integer.parseInt(fields[4]));
+                if (!bounds.isEmpty()) {
+                    windows.put(fields[0], bounds);
+                }
+            } catch (NumberFormatException ignored) {
+                // Skip invalid saved bounds without losing the other windows.
+            }
+        }
+        return windows;
+    }
+
+    /** Tracks the position of a detached activity; {@code null} means it is docked. */
+    public void rememberDetachedWindow(String id, Rectangle bounds) {
+        Map<String, Rectangle> windows = detachedWindowBounds();
+        if (bounds == null) {
+            windows.remove(id);
+        } else {
+            windows.put(id, bounds);
+        }
+        StringBuilder saved = new StringBuilder();
+        windows.forEach((activity, window) -> saved.append(activity).append('\t').append(window.x).append('\t')
+                .append(window.y).append('\t').append(window.width).append('\t').append(window.height).append('\n'));
+        detachedWindows.set(saved.toString());
     }
 
     /** Whether Ctrl+Shift+X may toggle the development UI inspectors. */
