@@ -2,6 +2,25 @@ const root = {
 	"docs": [],
 	"modules": [],
 	"packages": [
+		"tuatha.de.danaan.action",
+		"tuatha.de.danaan.util",
+		"tuatha.de.danaan.mpv",
+		"tuatha.de.danaan.terminal",
+		"tuatha.de.danaan.terminal.ui",
+		"tuatha.de.danaan",
+		"tuatha.de.danaan.showcase",
+		"tuatha.de.danaan.file",
+		"tuatha.de.danaan.file.ui",
+		"tuatha.de.danaan.task.ui",
+		"tuatha.de.danaan.setting",
+		"tuatha.de.danaan.setting.ui",
+		"tuatha.de.danaan.media.scan",
+		"tuatha.de.danaan.media",
+		"tuatha.de.danaan.media.ui",
+		"tuatha.de.danaan.media.store",
+		"tuatha.de.danaan.sync",
+		"tuatha.de.danaan.sync.ui",
+		"tuatha.de.danaan.launcher",
 		"laevatain.action",
 		"laevatain.action.ui",
 		"laevatain.util",
@@ -10,28 +29,764 @@ const root = {
 		"laevatain.composite",
 		"laevatain.component",
 		"laevatain.api",
-		"laevatain.preference",
-		"freja.action",
-		"freja.util",
-		"freja.mpv",
-		"freja.terminal",
-		"freja.terminal.ui",
-		"freja",
-		"freja.showcase",
-		"freja.file",
-		"freja.file.ui",
-		"freja.task.ui",
-		"freja.setting",
-		"freja.setting.ui",
-		"freja.media.scan",
-		"freja.media",
-		"freja.media.ui",
-		"freja.media.store",
-		"freja.sync",
-		"freja.sync.ui",
-		"freja.launcher"
+		"laevatain.preference"
 	],
 	"types": [
+		{
+			"name": "ActionCategory",
+			"packageName": "tuatha.de.danaan.action",
+			"type": "Enum"
+		},
+		{
+			"name": "DanaanActions",
+			"packageName": "tuatha.de.danaan.action",
+			"type": "Class"
+		},
+		{
+			"name": "ActionId",
+			"packageName": "tuatha.de.danaan.action",
+			"type": "Enum"
+		},
+		{
+			"name": "ActionSurface",
+			"packageName": "tuatha.de.danaan.action",
+			"type": "Enum"
+		},
+		{
+			"name": "PicasaTags",
+			"packageName": "tuatha.de.danaan.util",
+			"type": "Class"
+		},
+		{
+			"name": "FileIcons",
+			"packageName": "tuatha.de.danaan.util",
+			"type": "Class"
+		},
+		{
+			"name": "VideoThumbnailSettings",
+			"packageName": "tuatha.de.danaan.util",
+			"type": "Class"
+		},
+		{
+			"name": "SmartTags",
+			"packageName": "tuatha.de.danaan.util",
+			"type": "Class"
+		},
+		{
+			"name": "PathUtil",
+			"packageName": "tuatha.de.danaan.util",
+			"type": "Class"
+		},
+		{
+			"name": "SizeFormat",
+			"packageName": "tuatha.de.danaan.util",
+			"type": "Class"
+		},
+		{
+			"name": "ArchiveSettings",
+			"packageName": "tuatha.de.danaan.util",
+			"type": "Class"
+		},
+		{
+			"name": "ImageTransforms",
+			"packageName": "tuatha.de.danaan.util",
+			"type": "Class"
+		},
+		{
+			"name": "Mpv",
+			"packageName": "tuatha.de.danaan.mpv",
+			"type": "Class"
+		},
+		{
+			"name": "Mpv.MpvException",
+			"packageName": "tuatha.de.danaan.mpv",
+			"type": "Exception"
+		},
+		{
+			"name": "Mpv.Chapter",
+			"packageName": "tuatha.de.danaan.mpv",
+			"type": "Record"
+		},
+		{
+			"name": "MpvNative",
+			"packageName": "tuatha.de.danaan.mpv",
+			"type": "Class"
+		},
+		{
+			"name": "MpvNative.UnavailableException",
+			"packageName": "tuatha.de.danaan.mpv",
+			"type": "Exception"
+		},
+		{
+			"name": "TerminalFrame",
+			"packageName": "tuatha.de.danaan.terminal",
+			"type": "Record"
+		},
+		{
+			"name": "TerminalFrame.Mouse",
+			"packageName": "tuatha.de.danaan.terminal",
+			"type": "Record"
+		},
+		{
+			"name": "TerminalFrame.Cell",
+			"packageName": "tuatha.de.danaan.terminal",
+			"type": "Record"
+		},
+		{
+			"name": "TerminalFrame.Cursor",
+			"packageName": "tuatha.de.danaan.terminal",
+			"type": "Enum"
+		},
+		{
+			"name": "TerminalWindow",
+			"packageName": "tuatha.de.danaan.terminal.ui",
+			"type": "Class"
+		},
+		{
+			"name": "ConsoleBackgrounds",
+			"packageName": "tuatha.de.danaan.terminal.ui",
+			"type": "Class"
+		},
+		{
+			"name": "ConsolePanel",
+			"packageName": "tuatha.de.danaan.terminal.ui",
+			"type": "Class"
+		},
+		{
+			"name": "TerminalFonts",
+			"packageName": "tuatha.de.danaan.terminal.ui",
+			"type": "Class"
+		},
+		{
+			"name": "TerminalSession",
+			"packageName": "tuatha.de.danaan.terminal",
+			"type": "Class"
+		},
+		{
+			"name": "TerminalSession.Size",
+			"packageName": "tuatha.de.danaan.terminal",
+			"type": "Record"
+		},
+		{
+			"name": "TerminalSession.MouseAction",
+			"packageName": "tuatha.de.danaan.terminal",
+			"type": "Enum"
+		},
+		{
+			"name": "TerminalSession.MouseButton",
+			"packageName": "tuatha.de.danaan.terminal",
+			"type": "Enum"
+		},
+		{
+			"name": "TerminalSession.Key",
+			"packageName": "tuatha.de.danaan.terminal",
+			"type": "Enum"
+		},
+		{
+			"name": "TerminalSession.State",
+			"packageName": "tuatha.de.danaan.terminal",
+			"type": "Enum"
+		},
+		{
+			"name": "AppIcon",
+			"packageName": "tuatha.de.danaan",
+			"type": "Enum"
+		},
+		{
+			"name": "Danaan",
+			"packageName": "tuatha.de.danaan",
+			"type": "Class"
+		},
+		{
+			"name": "ShowcasePanel",
+			"packageName": "tuatha.de.danaan.showcase",
+			"type": "Class"
+		},
+		{
+			"name": "WindowsDisplayMode",
+			"packageName": "tuatha.de.danaan.file",
+			"type": "Enum"
+		},
+		{
+			"name": "FileBrowser",
+			"packageName": "tuatha.de.danaan.file",
+			"type": "Class"
+		},
+		{
+			"name": "FileBrowser.Callback",
+			"packageName": "tuatha.de.danaan.file",
+			"type": "Functional"
+		},
+		{
+			"name": "FileBrowser.Up",
+			"packageName": "tuatha.de.danaan.file",
+			"type": "Record"
+		},
+		{
+			"name": "FileBrowser.ArchiveLocation",
+			"packageName": "tuatha.de.danaan.file",
+			"type": "Record"
+		},
+		{
+			"name": "FileBrowser.Entry",
+			"packageName": "tuatha.de.danaan.file",
+			"type": "Record"
+		},
+		{
+			"name": "FileLocation",
+			"packageName": "tuatha.de.danaan.file",
+			"type": "Interface"
+		},
+		{
+			"name": "FileLocation.Home",
+			"packageName": "tuatha.de.danaan.file",
+			"type": "Enum"
+		},
+		{
+			"name": "FileLocation.Folder",
+			"packageName": "tuatha.de.danaan.file",
+			"type": "Record"
+		},
+		{
+			"name": "WindowsShellExecute",
+			"packageName": "tuatha.de.danaan.file",
+			"type": "Class"
+		},
+		{
+			"name": "FileOperations",
+			"packageName": "tuatha.de.danaan.file",
+			"type": "Class"
+		},
+		{
+			"name": "FileOperations.DeleteFailureHandler",
+			"packageName": "tuatha.de.danaan.file",
+			"type": "Functional"
+		},
+		{
+			"name": "FileOperations.DeleteDecision",
+			"packageName": "tuatha.de.danaan.file",
+			"type": "Record"
+		},
+		{
+			"name": "FileOperations.DeleteAction",
+			"packageName": "tuatha.de.danaan.file",
+			"type": "Enum"
+		},
+		{
+			"name": "FileOperations.Listener",
+			"packageName": "tuatha.de.danaan.file",
+			"type": "Interface"
+		},
+		{
+			"name": "FileClipboard",
+			"packageName": "tuatha.de.danaan.file",
+			"type": "Class"
+		},
+		{
+			"name": "WindowsDirectory",
+			"packageName": "tuatha.de.danaan.file",
+			"type": "Class"
+		},
+		{
+			"name": "WindowsDirectory.Item",
+			"packageName": "tuatha.de.danaan.file",
+			"type": "Record"
+		},
+		{
+			"name": "FileTab",
+			"packageName": "tuatha.de.danaan.file",
+			"type": "Class"
+		},
+		{
+			"name": "FileManagerPanel",
+			"packageName": "tuatha.de.danaan.file.ui",
+			"type": "Class"
+		},
+		{
+			"name": "FileManagerPanel.Listener",
+			"packageName": "tuatha.de.danaan.file.ui",
+			"type": "Functional"
+		},
+		{
+			"name": "FileRename",
+			"packageName": "tuatha.de.danaan.file",
+			"type": "Class"
+		},
+		{
+			"name": "FileRename.Preview",
+			"packageName": "tuatha.de.danaan.file",
+			"type": "Record"
+		},
+		{
+			"name": "FileRename.Row",
+			"packageName": "tuatha.de.danaan.file",
+			"type": "Record"
+		},
+		{
+			"name": "FileRename.Change",
+			"packageName": "tuatha.de.danaan.file",
+			"type": "Record"
+		},
+		{
+			"name": "FileRename.Rules",
+			"packageName": "tuatha.de.danaan.file",
+			"type": "Record"
+		},
+		{
+			"name": "FileRename.Item",
+			"packageName": "tuatha.de.danaan.file",
+			"type": "Record"
+		},
+		{
+			"name": "FileRename.Problem",
+			"packageName": "tuatha.de.danaan.file",
+			"type": "Enum"
+		},
+		{
+			"name": "FileRename.Width",
+			"packageName": "tuatha.de.danaan.file",
+			"type": "Enum"
+		},
+		{
+			"name": "FileRename.LetterCase",
+			"packageName": "tuatha.de.danaan.file",
+			"type": "Enum"
+		},
+		{
+			"name": "FileRename.Scope",
+			"packageName": "tuatha.de.danaan.file",
+			"type": "Enum"
+		},
+		{
+			"name": "FileTabs",
+			"packageName": "tuatha.de.danaan.file",
+			"type": "Class"
+		},
+		{
+			"name": "FileTabs.Listener",
+			"packageName": "tuatha.de.danaan.file",
+			"type": "Functional"
+		},
+		{
+			"name": "MainWindow",
+			"packageName": "tuatha.de.danaan",
+			"type": "Class"
+		},
+		{
+			"name": "TasksPanel",
+			"packageName": "tuatha.de.danaan.task.ui",
+			"type": "Class"
+		},
+		{
+			"name": "NotificationSettings",
+			"packageName": "tuatha.de.danaan.setting",
+			"type": "Class"
+		},
+		{
+			"name": "WindowSettings",
+			"packageName": "tuatha.de.danaan.setting",
+			"type": "Class"
+		},
+		{
+			"name": "GitSyncSettings",
+			"packageName": "tuatha.de.danaan.setting",
+			"type": "Class"
+		},
+		{
+			"name": "SettingsBackup",
+			"packageName": "tuatha.de.danaan.setting",
+			"type": "Class"
+		},
+		{
+			"name": "FileSettings",
+			"packageName": "tuatha.de.danaan.setting",
+			"type": "Class"
+		},
+		{
+			"name": "FileSettings.SizeUnit",
+			"packageName": "tuatha.de.danaan.setting",
+			"type": "Enum"
+		},
+		{
+			"name": "LauncherSettings",
+			"packageName": "tuatha.de.danaan.setting",
+			"type": "Class"
+		},
+		{
+			"name": "LauncherSettings.ScanLocation",
+			"packageName": "tuatha.de.danaan.setting",
+			"type": "Record"
+		},
+		{
+			"name": "LauncherSettings.Modifier",
+			"packageName": "tuatha.de.danaan.setting",
+			"type": "Enum"
+		},
+		{
+			"name": "FavoriteFolders",
+			"packageName": "tuatha.de.danaan.setting",
+			"type": "Class"
+		},
+		{
+			"name": "SettingsPanel",
+			"packageName": "tuatha.de.danaan.setting.ui",
+			"type": "Class"
+		},
+		{
+			"name": "SettingsPanel.Listener",
+			"packageName": "tuatha.de.danaan.setting.ui",
+			"type": "Interface"
+		},
+		{
+			"name": "ConsoleSettings",
+			"packageName": "tuatha.de.danaan.setting",
+			"type": "Class"
+		},
+		{
+			"name": "ConsoleSettings.Position",
+			"packageName": "tuatha.de.danaan.setting",
+			"type": "Enum"
+		},
+		{
+			"name": "ConsoleSettings.Fit",
+			"packageName": "tuatha.de.danaan.setting",
+			"type": "Enum"
+		},
+		{
+			"name": "DanbooruSettings",
+			"packageName": "tuatha.de.danaan.setting",
+			"type": "Class"
+		},
+		{
+			"name": "DanbooruSettings.Queued",
+			"packageName": "tuatha.de.danaan.setting",
+			"type": "Record"
+		},
+		{
+			"name": "FileTabsSettings",
+			"packageName": "tuatha.de.danaan.setting",
+			"type": "Class"
+		},
+		{
+			"name": "AppIconSettings",
+			"packageName": "tuatha.de.danaan.setting",
+			"type": "Class"
+		},
+		{
+			"name": "LibraryScanner",
+			"packageName": "tuatha.de.danaan.media.scan",
+			"type": "Class"
+		},
+		{
+			"name": "LibraryScanner.Listener",
+			"packageName": "tuatha.de.danaan.media.scan",
+			"type": "Interface"
+		},
+		{
+			"name": "LibraryScanner.State",
+			"packageName": "tuatha.de.danaan.media.scan",
+			"type": "Record"
+		},
+		{
+			"name": "LibraryStats",
+			"packageName": "tuatha.de.danaan.media",
+			"type": "Record"
+		},
+		{
+			"name": "PhotoFilter",
+			"packageName": "tuatha.de.danaan.media",
+			"type": "Record"
+		},
+		{
+			"name": "PhotoFilter.SortOrder",
+			"packageName": "tuatha.de.danaan.media",
+			"type": "Enum"
+		},
+		{
+			"name": "Folder",
+			"packageName": "tuatha.de.danaan.media",
+			"type": "Record"
+		},
+		{
+			"name": "Tag",
+			"packageName": "tuatha.de.danaan.media",
+			"type": "Record"
+		},
+		{
+			"name": "PhotoInspector",
+			"packageName": "tuatha.de.danaan.media.ui",
+			"type": "Class"
+		},
+		{
+			"name": "PhotoInspector.Listener",
+			"packageName": "tuatha.de.danaan.media.ui",
+			"type": "Interface"
+		},
+		{
+			"name": "TagPicker",
+			"packageName": "tuatha.de.danaan.media.ui",
+			"type": "Class"
+		},
+		{
+			"name": "ViewerWindow",
+			"packageName": "tuatha.de.danaan.media.ui",
+			"type": "Class"
+		},
+		{
+			"name": "ViewerWindow.PhotoLoader",
+			"packageName": "tuatha.de.danaan.media.ui",
+			"type": "Functional"
+		},
+		{
+			"name": "PhotoGrid",
+			"packageName": "tuatha.de.danaan.media.ui",
+			"type": "Class"
+		},
+		{
+			"name": "PhotoGrid.SortOrderListener",
+			"packageName": "tuatha.de.danaan.media.ui",
+			"type": "Functional"
+		},
+		{
+			"name": "PhotoGrid.GroupMode",
+			"packageName": "tuatha.de.danaan.media.ui",
+			"type": "Enum"
+		},
+		{
+			"name": "FolderList",
+			"packageName": "tuatha.de.danaan.media.ui",
+			"type": "Class"
+		},
+		{
+			"name": "ScanFoldersDialog",
+			"packageName": "tuatha.de.danaan.media.ui",
+			"type": "Class"
+		},
+		{
+			"name": "ScanFoldersDialog.Listener",
+			"packageName": "tuatha.de.danaan.media.ui",
+			"type": "Interface"
+		},
+		{
+			"name": "TagManager",
+			"packageName": "tuatha.de.danaan.media.ui",
+			"type": "Class"
+		},
+		{
+			"name": "ViewerListener",
+			"packageName": "tuatha.de.danaan.media.ui",
+			"type": "Functional"
+		},
+		{
+			"name": "ThumbnailCache",
+			"packageName": "tuatha.de.danaan.media.ui",
+			"type": "Class"
+		},
+		{
+			"name": "DanbooruDialog",
+			"packageName": "tuatha.de.danaan.media.ui",
+			"type": "Class"
+		},
+		{
+			"name": "DanbooruDialog.Request",
+			"packageName": "tuatha.de.danaan.media.ui",
+			"type": "Record"
+		},
+		{
+			"name": "Sidebar",
+			"packageName": "tuatha.de.danaan.media.ui",
+			"type": "Class"
+		},
+		{
+			"name": "Sidebar.Listener",
+			"packageName": "tuatha.de.danaan.media.ui",
+			"type": "Interface"
+		},
+		{
+			"name": "Sidebar.Mode",
+			"packageName": "tuatha.de.danaan.media.ui",
+			"type": "Enum"
+		},
+		{
+			"name": "Photo",
+			"packageName": "tuatha.de.danaan.media",
+			"type": "Record"
+		},
+		{
+			"name": "PhotoImporter",
+			"packageName": "tuatha.de.danaan.media.store",
+			"type": "Class"
+		},
+		{
+			"name": "PhotoImporter.AnalyzedPhoto",
+			"packageName": "tuatha.de.danaan.media.store",
+			"type": "Record"
+		},
+		{
+			"name": "ImageHashes",
+			"packageName": "tuatha.de.danaan.media.store",
+			"type": "Class"
+		},
+		{
+			"name": "Exif",
+			"packageName": "tuatha.de.danaan.media.store",
+			"type": "Class"
+		},
+		{
+			"name": "Exif.Data",
+			"packageName": "tuatha.de.danaan.media.store",
+			"type": "Record"
+		},
+		{
+			"name": "VideoImporter",
+			"packageName": "tuatha.de.danaan.media.store",
+			"type": "Class"
+		},
+		{
+			"name": "Archives",
+			"packageName": "tuatha.de.danaan.media.store",
+			"type": "Class"
+		},
+		{
+			"name": "Archives.Entry",
+			"packageName": "tuatha.de.danaan.media.store",
+			"type": "Record"
+		},
+		{
+			"name": "LibraryTasks",
+			"packageName": "tuatha.de.danaan.media.store",
+			"type": "Class"
+		},
+		{
+			"name": "LibraryTasks.DeleteResult",
+			"packageName": "tuatha.de.danaan.media.store",
+			"type": "Record"
+		},
+		{
+			"name": "Library",
+			"packageName": "tuatha.de.danaan.media.store",
+			"type": "Class"
+		},
+		{
+			"name": "Library.PhotoSave",
+			"packageName": "tuatha.de.danaan.media.store",
+			"type": "Record"
+		},
+		{
+			"name": "Library.LibraryException",
+			"packageName": "tuatha.de.danaan.media.store",
+			"type": "Exception"
+		},
+		{
+			"name": "Library.FileStamp",
+			"packageName": "tuatha.de.danaan.media.store",
+			"type": "Record"
+		},
+		{
+			"name": "Library.Thumbnail",
+			"packageName": "tuatha.de.danaan.media.store",
+			"type": "Record"
+		},
+		{
+			"name": "DanbooruImporter",
+			"packageName": "tuatha.de.danaan.media",
+			"type": "Class"
+		},
+		{
+			"name": "DanbooruImporter.Post",
+			"packageName": "tuatha.de.danaan.media",
+			"type": "Record"
+		},
+		{
+			"name": "DanbooruImporter.Rating",
+			"packageName": "tuatha.de.danaan.media",
+			"type": "Enum"
+		},
+		{
+			"name": "GitSyncService",
+			"packageName": "tuatha.de.danaan.sync",
+			"type": "Class"
+		},
+		{
+			"name": "GitSyncService.Listener",
+			"packageName": "tuatha.de.danaan.sync",
+			"type": "Interface"
+		},
+		{
+			"name": "GitSyncService.RepositoryStatus",
+			"packageName": "tuatha.de.danaan.sync",
+			"type": "Record"
+		},
+		{
+			"name": "GitSyncService.RemoteBranch",
+			"packageName": "tuatha.de.danaan.sync",
+			"type": "Record"
+		},
+		{
+			"name": "GitSyncService.Report",
+			"packageName": "tuatha.de.danaan.sync",
+			"type": "Record"
+		},
+		{
+			"name": "GitSyncService.Outcome",
+			"packageName": "tuatha.de.danaan.sync",
+			"type": "Enum"
+		},
+		{
+			"name": "GitSyncService.Result",
+			"packageName": "tuatha.de.danaan.sync",
+			"type": "Record"
+		},
+		{
+			"name": "GitManagementPanel",
+			"packageName": "tuatha.de.danaan.sync.ui",
+			"type": "Class"
+		},
+		{
+			"name": "GitSyncLog",
+			"packageName": "tuatha.de.danaan.sync",
+			"type": "Class"
+		},
+		{
+			"name": "GitSyncEngine",
+			"packageName": "tuatha.de.danaan.sync",
+			"type": "Class"
+		},
+		{
+			"name": "GitSyncEngine.Pending",
+			"packageName": "tuatha.de.danaan.sync",
+			"type": "Record"
+		},
+		{
+			"name": "GitSyncEngine.Report",
+			"packageName": "tuatha.de.danaan.sync",
+			"type": "Record"
+		},
+		{
+			"name": "GitSyncEngine.Result",
+			"packageName": "tuatha.de.danaan.sync",
+			"type": "Record"
+		},
+		{
+			"name": "GitSyncEngine.Outcome",
+			"packageName": "tuatha.de.danaan.sync",
+			"type": "Enum"
+		},
+		{
+			"name": "GitSyncEngine.Conflict",
+			"packageName": "tuatha.de.danaan.sync",
+			"type": "Record"
+		},
+		{
+			"name": "GitSyncEngine.Side",
+			"packageName": "tuatha.de.danaan.sync",
+			"type": "Enum"
+		},
+		{
+			"name": "LauncherWindow",
+			"packageName": "tuatha.de.danaan.launcher",
+			"type": "Class"
+		},
 		{
 			"name": "ActionBindings",
 			"packageName": "laevatain.action",
@@ -581,761 +1336,6 @@ const root = {
 			"name": "Labeled",
 			"packageName": "laevatain.preference",
 			"type": "Functional"
-		},
-		{
-			"name": "FrejaActions",
-			"packageName": "freja.action",
-			"type": "Class"
-		},
-		{
-			"name": "ActionCategory",
-			"packageName": "freja.action",
-			"type": "Enum"
-		},
-		{
-			"name": "ActionId",
-			"packageName": "freja.action",
-			"type": "Enum"
-		},
-		{
-			"name": "ActionSurface",
-			"packageName": "freja.action",
-			"type": "Enum"
-		},
-		{
-			"name": "PicasaTags",
-			"packageName": "freja.util",
-			"type": "Class"
-		},
-		{
-			"name": "FileIcons",
-			"packageName": "freja.util",
-			"type": "Class"
-		},
-		{
-			"name": "VideoThumbnailSettings",
-			"packageName": "freja.util",
-			"type": "Class"
-		},
-		{
-			"name": "SmartTags",
-			"packageName": "freja.util",
-			"type": "Class"
-		},
-		{
-			"name": "PathUtil",
-			"packageName": "freja.util",
-			"type": "Class"
-		},
-		{
-			"name": "SizeFormat",
-			"packageName": "freja.util",
-			"type": "Class"
-		},
-		{
-			"name": "ArchiveSettings",
-			"packageName": "freja.util",
-			"type": "Class"
-		},
-		{
-			"name": "ImageTransforms",
-			"packageName": "freja.util",
-			"type": "Class"
-		},
-		{
-			"name": "Mpv",
-			"packageName": "freja.mpv",
-			"type": "Class"
-		},
-		{
-			"name": "Mpv.MpvException",
-			"packageName": "freja.mpv",
-			"type": "Exception"
-		},
-		{
-			"name": "Mpv.Chapter",
-			"packageName": "freja.mpv",
-			"type": "Record"
-		},
-		{
-			"name": "MpvNative",
-			"packageName": "freja.mpv",
-			"type": "Class"
-		},
-		{
-			"name": "MpvNative.UnavailableException",
-			"packageName": "freja.mpv",
-			"type": "Exception"
-		},
-		{
-			"name": "TerminalFrame",
-			"packageName": "freja.terminal",
-			"type": "Record"
-		},
-		{
-			"name": "TerminalFrame.Mouse",
-			"packageName": "freja.terminal",
-			"type": "Record"
-		},
-		{
-			"name": "TerminalFrame.Cell",
-			"packageName": "freja.terminal",
-			"type": "Record"
-		},
-		{
-			"name": "TerminalFrame.Cursor",
-			"packageName": "freja.terminal",
-			"type": "Enum"
-		},
-		{
-			"name": "TerminalWindow",
-			"packageName": "freja.terminal.ui",
-			"type": "Class"
-		},
-		{
-			"name": "ConsoleBackgrounds",
-			"packageName": "freja.terminal.ui",
-			"type": "Class"
-		},
-		{
-			"name": "ConsolePanel",
-			"packageName": "freja.terminal.ui",
-			"type": "Class"
-		},
-		{
-			"name": "TerminalFonts",
-			"packageName": "freja.terminal.ui",
-			"type": "Class"
-		},
-		{
-			"name": "TerminalSession",
-			"packageName": "freja.terminal",
-			"type": "Class"
-		},
-		{
-			"name": "TerminalSession.Size",
-			"packageName": "freja.terminal",
-			"type": "Record"
-		},
-		{
-			"name": "TerminalSession.MouseAction",
-			"packageName": "freja.terminal",
-			"type": "Enum"
-		},
-		{
-			"name": "TerminalSession.MouseButton",
-			"packageName": "freja.terminal",
-			"type": "Enum"
-		},
-		{
-			"name": "TerminalSession.Key",
-			"packageName": "freja.terminal",
-			"type": "Enum"
-		},
-		{
-			"name": "TerminalSession.State",
-			"packageName": "freja.terminal",
-			"type": "Enum"
-		},
-		{
-			"name": "AppIcon",
-			"packageName": "freja",
-			"type": "Enum"
-		},
-		{
-			"name": "ShowcasePanel",
-			"packageName": "freja.showcase",
-			"type": "Class"
-		},
-		{
-			"name": "WindowsDisplayMode",
-			"packageName": "freja.file",
-			"type": "Enum"
-		},
-		{
-			"name": "FileBrowser",
-			"packageName": "freja.file",
-			"type": "Class"
-		},
-		{
-			"name": "FileBrowser.Callback",
-			"packageName": "freja.file",
-			"type": "Functional"
-		},
-		{
-			"name": "FileBrowser.Up",
-			"packageName": "freja.file",
-			"type": "Record"
-		},
-		{
-			"name": "FileBrowser.ArchiveLocation",
-			"packageName": "freja.file",
-			"type": "Record"
-		},
-		{
-			"name": "FileBrowser.Entry",
-			"packageName": "freja.file",
-			"type": "Record"
-		},
-		{
-			"name": "FileLocation",
-			"packageName": "freja.file",
-			"type": "Interface"
-		},
-		{
-			"name": "FileLocation.Home",
-			"packageName": "freja.file",
-			"type": "Enum"
-		},
-		{
-			"name": "FileLocation.Folder",
-			"packageName": "freja.file",
-			"type": "Record"
-		},
-		{
-			"name": "WindowsShellExecute",
-			"packageName": "freja.file",
-			"type": "Class"
-		},
-		{
-			"name": "FileOperations",
-			"packageName": "freja.file",
-			"type": "Class"
-		},
-		{
-			"name": "FileOperations.DeleteFailureHandler",
-			"packageName": "freja.file",
-			"type": "Functional"
-		},
-		{
-			"name": "FileOperations.DeleteDecision",
-			"packageName": "freja.file",
-			"type": "Record"
-		},
-		{
-			"name": "FileOperations.DeleteAction",
-			"packageName": "freja.file",
-			"type": "Enum"
-		},
-		{
-			"name": "FileOperations.Listener",
-			"packageName": "freja.file",
-			"type": "Interface"
-		},
-		{
-			"name": "FileClipboard",
-			"packageName": "freja.file",
-			"type": "Class"
-		},
-		{
-			"name": "WindowsDirectory",
-			"packageName": "freja.file",
-			"type": "Class"
-		},
-		{
-			"name": "WindowsDirectory.Item",
-			"packageName": "freja.file",
-			"type": "Record"
-		},
-		{
-			"name": "FileTab",
-			"packageName": "freja.file",
-			"type": "Class"
-		},
-		{
-			"name": "FileManagerPanel",
-			"packageName": "freja.file.ui",
-			"type": "Class"
-		},
-		{
-			"name": "FileManagerPanel.Listener",
-			"packageName": "freja.file.ui",
-			"type": "Functional"
-		},
-		{
-			"name": "FileRename",
-			"packageName": "freja.file",
-			"type": "Class"
-		},
-		{
-			"name": "FileRename.Preview",
-			"packageName": "freja.file",
-			"type": "Record"
-		},
-		{
-			"name": "FileRename.Row",
-			"packageName": "freja.file",
-			"type": "Record"
-		},
-		{
-			"name": "FileRename.Change",
-			"packageName": "freja.file",
-			"type": "Record"
-		},
-		{
-			"name": "FileRename.Rules",
-			"packageName": "freja.file",
-			"type": "Record"
-		},
-		{
-			"name": "FileRename.Item",
-			"packageName": "freja.file",
-			"type": "Record"
-		},
-		{
-			"name": "FileRename.Problem",
-			"packageName": "freja.file",
-			"type": "Enum"
-		},
-		{
-			"name": "FileRename.Width",
-			"packageName": "freja.file",
-			"type": "Enum"
-		},
-		{
-			"name": "FileRename.LetterCase",
-			"packageName": "freja.file",
-			"type": "Enum"
-		},
-		{
-			"name": "FileRename.Scope",
-			"packageName": "freja.file",
-			"type": "Enum"
-		},
-		{
-			"name": "FileTabs",
-			"packageName": "freja.file",
-			"type": "Class"
-		},
-		{
-			"name": "FileTabs.Listener",
-			"packageName": "freja.file",
-			"type": "Functional"
-		},
-		{
-			"name": "MainWindow",
-			"packageName": "freja",
-			"type": "Class"
-		},
-		{
-			"name": "TasksPanel",
-			"packageName": "freja.task.ui",
-			"type": "Class"
-		},
-		{
-			"name": "Freja",
-			"packageName": "freja",
-			"type": "Class"
-		},
-		{
-			"name": "NotificationSettings",
-			"packageName": "freja.setting",
-			"type": "Class"
-		},
-		{
-			"name": "WindowSettings",
-			"packageName": "freja.setting",
-			"type": "Class"
-		},
-		{
-			"name": "GitSyncSettings",
-			"packageName": "freja.setting",
-			"type": "Class"
-		},
-		{
-			"name": "SettingsBackup",
-			"packageName": "freja.setting",
-			"type": "Class"
-		},
-		{
-			"name": "FileSettings",
-			"packageName": "freja.setting",
-			"type": "Class"
-		},
-		{
-			"name": "FileSettings.SizeUnit",
-			"packageName": "freja.setting",
-			"type": "Enum"
-		},
-		{
-			"name": "LauncherSettings",
-			"packageName": "freja.setting",
-			"type": "Class"
-		},
-		{
-			"name": "LauncherSettings.ScanLocation",
-			"packageName": "freja.setting",
-			"type": "Record"
-		},
-		{
-			"name": "LauncherSettings.Modifier",
-			"packageName": "freja.setting",
-			"type": "Enum"
-		},
-		{
-			"name": "FavoriteFolders",
-			"packageName": "freja.setting",
-			"type": "Class"
-		},
-		{
-			"name": "SettingsPanel",
-			"packageName": "freja.setting.ui",
-			"type": "Class"
-		},
-		{
-			"name": "SettingsPanel.Listener",
-			"packageName": "freja.setting.ui",
-			"type": "Interface"
-		},
-		{
-			"name": "ConsoleSettings",
-			"packageName": "freja.setting",
-			"type": "Class"
-		},
-		{
-			"name": "ConsoleSettings.Position",
-			"packageName": "freja.setting",
-			"type": "Enum"
-		},
-		{
-			"name": "ConsoleSettings.Fit",
-			"packageName": "freja.setting",
-			"type": "Enum"
-		},
-		{
-			"name": "DanbooruSettings",
-			"packageName": "freja.setting",
-			"type": "Class"
-		},
-		{
-			"name": "DanbooruSettings.Queued",
-			"packageName": "freja.setting",
-			"type": "Record"
-		},
-		{
-			"name": "FileTabsSettings",
-			"packageName": "freja.setting",
-			"type": "Class"
-		},
-		{
-			"name": "AppIconSettings",
-			"packageName": "freja.setting",
-			"type": "Class"
-		},
-		{
-			"name": "LibraryScanner",
-			"packageName": "freja.media.scan",
-			"type": "Class"
-		},
-		{
-			"name": "LibraryScanner.Listener",
-			"packageName": "freja.media.scan",
-			"type": "Interface"
-		},
-		{
-			"name": "LibraryScanner.State",
-			"packageName": "freja.media.scan",
-			"type": "Record"
-		},
-		{
-			"name": "LibraryStats",
-			"packageName": "freja.media",
-			"type": "Record"
-		},
-		{
-			"name": "PhotoFilter",
-			"packageName": "freja.media",
-			"type": "Record"
-		},
-		{
-			"name": "PhotoFilter.SortOrder",
-			"packageName": "freja.media",
-			"type": "Enum"
-		},
-		{
-			"name": "Folder",
-			"packageName": "freja.media",
-			"type": "Record"
-		},
-		{
-			"name": "Tag",
-			"packageName": "freja.media",
-			"type": "Record"
-		},
-		{
-			"name": "PhotoInspector",
-			"packageName": "freja.media.ui",
-			"type": "Class"
-		},
-		{
-			"name": "PhotoInspector.Listener",
-			"packageName": "freja.media.ui",
-			"type": "Interface"
-		},
-		{
-			"name": "TagPicker",
-			"packageName": "freja.media.ui",
-			"type": "Class"
-		},
-		{
-			"name": "ViewerWindow",
-			"packageName": "freja.media.ui",
-			"type": "Class"
-		},
-		{
-			"name": "ViewerWindow.PhotoLoader",
-			"packageName": "freja.media.ui",
-			"type": "Functional"
-		},
-		{
-			"name": "PhotoGrid",
-			"packageName": "freja.media.ui",
-			"type": "Class"
-		},
-		{
-			"name": "PhotoGrid.SortOrderListener",
-			"packageName": "freja.media.ui",
-			"type": "Functional"
-		},
-		{
-			"name": "PhotoGrid.GroupMode",
-			"packageName": "freja.media.ui",
-			"type": "Enum"
-		},
-		{
-			"name": "FolderList",
-			"packageName": "freja.media.ui",
-			"type": "Class"
-		},
-		{
-			"name": "ScanFoldersDialog",
-			"packageName": "freja.media.ui",
-			"type": "Class"
-		},
-		{
-			"name": "ScanFoldersDialog.Listener",
-			"packageName": "freja.media.ui",
-			"type": "Interface"
-		},
-		{
-			"name": "TagManager",
-			"packageName": "freja.media.ui",
-			"type": "Class"
-		},
-		{
-			"name": "ViewerListener",
-			"packageName": "freja.media.ui",
-			"type": "Functional"
-		},
-		{
-			"name": "ThumbnailCache",
-			"packageName": "freja.media.ui",
-			"type": "Class"
-		},
-		{
-			"name": "DanbooruDialog",
-			"packageName": "freja.media.ui",
-			"type": "Class"
-		},
-		{
-			"name": "DanbooruDialog.Request",
-			"packageName": "freja.media.ui",
-			"type": "Record"
-		},
-		{
-			"name": "Sidebar",
-			"packageName": "freja.media.ui",
-			"type": "Class"
-		},
-		{
-			"name": "Sidebar.Listener",
-			"packageName": "freja.media.ui",
-			"type": "Interface"
-		},
-		{
-			"name": "Sidebar.Mode",
-			"packageName": "freja.media.ui",
-			"type": "Enum"
-		},
-		{
-			"name": "Photo",
-			"packageName": "freja.media",
-			"type": "Record"
-		},
-		{
-			"name": "PhotoImporter",
-			"packageName": "freja.media.store",
-			"type": "Class"
-		},
-		{
-			"name": "PhotoImporter.AnalyzedPhoto",
-			"packageName": "freja.media.store",
-			"type": "Record"
-		},
-		{
-			"name": "ImageHashes",
-			"packageName": "freja.media.store",
-			"type": "Class"
-		},
-		{
-			"name": "Exif",
-			"packageName": "freja.media.store",
-			"type": "Class"
-		},
-		{
-			"name": "Exif.Data",
-			"packageName": "freja.media.store",
-			"type": "Record"
-		},
-		{
-			"name": "VideoImporter",
-			"packageName": "freja.media.store",
-			"type": "Class"
-		},
-		{
-			"name": "Archives",
-			"packageName": "freja.media.store",
-			"type": "Class"
-		},
-		{
-			"name": "Archives.Entry",
-			"packageName": "freja.media.store",
-			"type": "Record"
-		},
-		{
-			"name": "LibraryTasks",
-			"packageName": "freja.media.store",
-			"type": "Class"
-		},
-		{
-			"name": "LibraryTasks.DeleteResult",
-			"packageName": "freja.media.store",
-			"type": "Record"
-		},
-		{
-			"name": "Library",
-			"packageName": "freja.media.store",
-			"type": "Class"
-		},
-		{
-			"name": "Library.PhotoSave",
-			"packageName": "freja.media.store",
-			"type": "Record"
-		},
-		{
-			"name": "Library.LibraryException",
-			"packageName": "freja.media.store",
-			"type": "Exception"
-		},
-		{
-			"name": "Library.FileStamp",
-			"packageName": "freja.media.store",
-			"type": "Record"
-		},
-		{
-			"name": "Library.Thumbnail",
-			"packageName": "freja.media.store",
-			"type": "Record"
-		},
-		{
-			"name": "DanbooruImporter",
-			"packageName": "freja.media",
-			"type": "Class"
-		},
-		{
-			"name": "DanbooruImporter.Post",
-			"packageName": "freja.media",
-			"type": "Record"
-		},
-		{
-			"name": "DanbooruImporter.Rating",
-			"packageName": "freja.media",
-			"type": "Enum"
-		},
-		{
-			"name": "GitSyncService",
-			"packageName": "freja.sync",
-			"type": "Class"
-		},
-		{
-			"name": "GitSyncService.Listener",
-			"packageName": "freja.sync",
-			"type": "Interface"
-		},
-		{
-			"name": "GitSyncService.RepositoryStatus",
-			"packageName": "freja.sync",
-			"type": "Record"
-		},
-		{
-			"name": "GitSyncService.RemoteBranch",
-			"packageName": "freja.sync",
-			"type": "Record"
-		},
-		{
-			"name": "GitSyncService.Report",
-			"packageName": "freja.sync",
-			"type": "Record"
-		},
-		{
-			"name": "GitSyncService.Outcome",
-			"packageName": "freja.sync",
-			"type": "Enum"
-		},
-		{
-			"name": "GitSyncService.Result",
-			"packageName": "freja.sync",
-			"type": "Record"
-		},
-		{
-			"name": "GitManagementPanel",
-			"packageName": "freja.sync.ui",
-			"type": "Class"
-		},
-		{
-			"name": "GitSyncLog",
-			"packageName": "freja.sync",
-			"type": "Class"
-		},
-		{
-			"name": "GitSyncEngine",
-			"packageName": "freja.sync",
-			"type": "Class"
-		},
-		{
-			"name": "GitSyncEngine.Pending",
-			"packageName": "freja.sync",
-			"type": "Record"
-		},
-		{
-			"name": "GitSyncEngine.Report",
-			"packageName": "freja.sync",
-			"type": "Record"
-		},
-		{
-			"name": "GitSyncEngine.Result",
-			"packageName": "freja.sync",
-			"type": "Record"
-		},
-		{
-			"name": "GitSyncEngine.Outcome",
-			"packageName": "freja.sync",
-			"type": "Enum"
-		},
-		{
-			"name": "GitSyncEngine.Conflict",
-			"packageName": "freja.sync",
-			"type": "Record"
-		},
-		{
-			"name": "GitSyncEngine.Side",
-			"packageName": "freja.sync",
-			"type": "Enum"
-		},
-		{
-			"name": "LauncherWindow",
-			"packageName": "freja.launcher",
-			"type": "Class"
 		}
 	]
 }

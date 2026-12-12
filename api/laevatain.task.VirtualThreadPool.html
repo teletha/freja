@@ -19,10 +19,10 @@
 		<link href="https://cdn.jsdelivr.net/npm/ress@4.0.0/dist/ress.min.css" rel="stylesheet"/>
 		<link href="main.css" rel="stylesheet"/>
 	</head>
-	<body class="BB">
-		<header class="w" date="2026-12-12">
-			<h1 class="x"><a href="index.html"><code>Freja</code></a></h1>
-			<nav class="Z"><a href="api/main.html" id="API"><svg class="package">
+	<body class="n">
+		<header class="o" date="2026-12-12">
+			<h1 class="IB"><a href="index.html"><code>Freja</code></a></h1>
+			<nav class="t"><a href="api/main.html" id="API"><svg class="package">
 						<use href="main.svg#package"/>
 					</svg>
 				</a><a href="doc/changelog.html" id="Activity"><svg class="activity">
@@ -35,18 +35,18 @@
 						<use href="main.svg#github"/>
 					</svg>
 				</a></nav>
-			<div class="y"><a aria-label="Change color scheme" id="theme"><svg class="sun">
+			<div class="g"><a aria-label="Change color scheme" id="theme"><svg class="sun">
 						<use href="main.svg#sun"/>
 					</svg><svg class="moon">
 						<use href="main.svg#moon"/>
 					</svg>
 				</a></div>
 		</header>
-		<nav class="CB"></nav>
-		<article class="W" id="Article">
-			<section class="f"><code class="S">laevatain.task</code>
-				<h2 class="Class v"><code class="N">VirtualThreadPool</code></h2>
-				<div class="FB">
+		<nav class="q"></nav>
+		<article class="p" id="Article">
+			<section class="w"><code class="R">laevatain.task</code>
+				<h2 class="Class V"><code class="DB">VirtualThreadPool</code></h2>
+				<div class="z">
 					<ul class="E H">
 						<li><code><a aria-label="java.lang.AutoCloseable 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/AutoCloseable.html">AutoCloseable</a></code></li>
 					</ul>
@@ -55,97 +55,97 @@ Groups do not occupy a permit: they only wait for their children, which themselv
 to this pool. Blocking I/O and sleeps are cheap on virtual threads, but bodies should avoid
 <code>synchronized</code> blocks around blocking calls so the carrier thread is not pinned.
 </p></span></section>
-			<section class="f" id="VirtualThreadPool(java.lang.String,int)">
-				<h2 class="Q"><i class="PUBLIC"></i><code class="N">VirtualThreadPool</code><code class="e">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">name</code>, <code>int</code><code class="parameterName">parallelism</code>)</code></h2>
-				<table class="b">
-					<tr class="k">
+			<section class="w" id="VirtualThreadPool(java.lang.String,int)">
+				<h2 class="u"><i class="PUBLIC"></i><code class="DB">VirtualThreadPool</code><code class="K">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">name</code>, <code>int</code><code class="parameterName">parallelism</code>)</code></h2>
+				<table class="U">
+					<tr class="b">
 						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">name</code></td>
 						<td></td>
 					</tr>
-					<tr class="k">
+					<tr class="b">
 						<td><code>int</code><code class="parameterName">parallelism</code></td>
 						<td></td>
 					</tr>
 				</table><span class="A"><p>Creates a pool with the given thread name prefix and maximum leaf concurrency.</p></span></section>
-			<section class="f" id="shared()">
-				<h2 class="Q"><i class="STATIC PUBLIC"></i><code class="N">shared</code><code class="e">()</code><i class="h"><code><a aria-label="laevatain.task.VirtualThreadPool" href="api/laevatain.task.VirtualThreadPool.html">VirtualThreadPool</a></code></i></h2>
-				<table class="b">
-					<tr class="V">
+			<section class="w" id="shared()">
+				<h2 class="u"><i class="STATIC PUBLIC"></i><code class="DB">shared</code><code class="K">()</code><i class="l"><code><a aria-label="laevatain.task.VirtualThreadPool" href="api/laevatain.task.VirtualThreadPool.html">VirtualThreadPool</a></code></i></h2>
+				<table class="U">
+					<tr class="e">
 						<td><code><a aria-label="laevatain.task.VirtualThreadPool" href="api/laevatain.task.VirtualThreadPool.html">VirtualThreadPool</a></code></td>
 						<td><span><p>the pool shared by the application&apos;s task sources</p></span></td>
 					</tr>
 				</table>
 			</section>
-			<section class="f" id="name()">
-				<h2 class="Q"><i class="PUBLIC"></i><code class="N">name</code><code class="e">()</code><i class="h"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></h2>
-				<table class="b">
-					<tr class="V">
+			<section class="w" id="name()">
+				<h2 class="u"><i class="PUBLIC"></i><code class="DB">name</code><code class="K">()</code><i class="l"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></h2>
+				<table class="U">
+					<tr class="e">
 						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></td>
 						<td><span><p>the thread name prefix of this pool</p></span></td>
 					</tr>
 				</table>
 			</section>
-			<section class="f" id="activeCount()">
-				<h2 class="Q"><i class="PUBLIC"></i><code class="N">activeCount</code><code class="e">()</code><i class="h"><code>int</code></i></h2>
-				<table class="b">
-					<tr class="V">
+			<section class="w" id="activeCount()">
+				<h2 class="u"><i class="PUBLIC"></i><code class="DB">activeCount</code><code class="K">()</code><i class="l"><code>int</code></i></h2>
+				<table class="U">
+					<tr class="e">
 						<td><code>int</code></td>
 						<td><span><p>the number of submitted tasks which have not left the pool yet</p></span></td>
 					</tr>
 				</table>
 			</section>
-			<section class="f" id="isClosed()">
-				<h2 class="Q"><i class="PUBLIC"></i><code class="N">isClosed</code><code class="e">()</code><i class="h"><code>boolean</code></i></h2>
-				<table class="b">
-					<tr class="V">
+			<section class="w" id="isClosed()">
+				<h2 class="u"><i class="PUBLIC"></i><code class="DB">isClosed</code><code class="K">()</code><i class="l"><code>boolean</code></i></h2>
+				<table class="U">
+					<tr class="e">
 						<td><code>boolean</code></td>
 						<td><span><p>true after <code><a aria-label="laevatain.task.VirtualThreadPool" href="api/laevatain.task.VirtualThreadPool.html#close()">#close()</a></code></p></span></td>
 					</tr>
 				</table>
 			</section>
-			<section class="f" id="submit(laevatain.task.Task)">
-				<h2 class="Q"><i class="PUBLIC"></i><code class="N">submit</code><code class="e">(<code><a aria-label="laevatain.task.Task" href="api/laevatain.task.Task.html">Task</a><code class="parameters"><code>V</code></code></code><code class="parameterName">task</code>)</code><i class="h"><code><a aria-label="laevatain.task.Task" href="api/laevatain.task.Task.html">Task</a><code class="parameters"><code>V</code></code></code></i></h2>
-				<table class="b">
-					<tr class="L">
+			<section class="w" id="submit(laevatain.task.Task)">
+				<h2 class="u"><i class="PUBLIC"></i><code class="DB">submit</code><code class="K">(<code><a aria-label="laevatain.task.Task" href="api/laevatain.task.Task.html">Task</a><code class="parameters"><code>V</code></code></code><code class="parameterName">task</code>)</code><i class="l"><code><a aria-label="laevatain.task.Task" href="api/laevatain.task.Task.html">Task</a><code class="parameters"><code>V</code></code></code></i></h2>
+				<table class="U">
+					<tr class="FB">
 						<td><code>V</code></td>
 						<td></td>
 					</tr>
-					<tr class="k">
+					<tr class="b">
 						<td><code><a aria-label="laevatain.task.Task" href="api/laevatain.task.Task.html">Task</a><code class="parameters"><code>V</code></code></code><code class="parameterName">task</code></td>
 						<td></td>
 					</tr>
-					<tr class="V">
+					<tr class="e">
 						<td><code><a aria-label="laevatain.task.Task" href="api/laevatain.task.Task.html">Task</a><code class="parameters"><code>V</code></code></code></td>
 						<td><span><p>the same task, so callers can attach listeners or await its result</p></span></td>
 					</tr>
 				</table><span class="A"><p>Submits a task to the pool and registers it for the progress view.</p></span></section>
-			<section class="f" id="cancelAll()">
-				<h2 class="Q"><i class="PUBLIC"></i><code class="N">cancelAll</code><code class="e">()</code><i class="h"><code>void</code></i></h2><span class="A"><p>Requests cancellation of every task currently submitted to this pool.</p></span></section>
-			<section class="f" id="close()">
-				<h2 class="Q"><i class="OVERRIDE PUBLIC"></i><code class="N">close</code><code class="e">()</code><i class="h"><code>void</code></i></h2><span class="A"><p>Cancels outstanding work and releases the pool&apos;s threads.</p></span></section>
+			<section class="w" id="cancelAll()">
+				<h2 class="u"><i class="PUBLIC"></i><code class="DB">cancelAll</code><code class="K">()</code><i class="l"><code>void</code></i></h2><span class="A"><p>Requests cancellation of every task currently submitted to this pool.</p></span></section>
+			<section class="w" id="close()">
+				<h2 class="u"><i class="OVERRIDE PUBLIC"></i><code class="DB">close</code><code class="K">()</code><i class="l"><code>void</code></i></h2><span class="A"><p>Cancels outstanding work and releases the pool&apos;s threads.</p></span></section>
 		</article>
-		<aside class="m">
-			<div class="P">
-				<h5 class="u">Constructors</h5>
+		<aside class="r">
+			<div class="k">
+				<h5 class="BB">Constructors</h5>
 				<ul>
-					<li class="M"><i class="PUBLIC"></i><code><a href="api/laevatain.task.VirtualThreadPool.html#VirtualThreadPool(java.lang.String,int)">VirtualThreadPool</a></code><code class="e">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">name</code>, <code>int</code><code class="parameterName">parallelism</code>)</code></li>
+					<li class="x"><i class="PUBLIC"></i><code><a href="api/laevatain.task.VirtualThreadPool.html#VirtualThreadPool(java.lang.String,int)">VirtualThreadPool</a></code><code class="K">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">name</code>, <code>int</code><code class="parameterName">parallelism</code>)</code></li>
 				</ul>
-				<h5 class="u">Static Methods</h5>
+				<h5 class="BB">Static Methods</h5>
 				<ul>
-					<li class="M"><i class="STATIC PUBLIC"></i><code><a href="api/laevatain.task.VirtualThreadPool.html#shared()">shared</a></code><code class="e">()</code><i class="DB"><code><a aria-label="laevatain.task.VirtualThreadPool" href="api/laevatain.task.VirtualThreadPool.html">VirtualThreadPool</a></code></i></li>
+					<li class="x"><i class="STATIC PUBLIC"></i><code><a href="api/laevatain.task.VirtualThreadPool.html#shared()">shared</a></code><code class="K">()</code><i class="AB"><code><a aria-label="laevatain.task.VirtualThreadPool" href="api/laevatain.task.VirtualThreadPool.html">VirtualThreadPool</a></code></i></li>
 				</ul>
-				<h5 class="u">Methods</h5>
+				<h5 class="BB">Methods</h5>
 				<ul>
-					<li class="M"><i class="PUBLIC"></i><code><a href="api/laevatain.task.VirtualThreadPool.html#name()">name</a></code><code class="e">()</code><i class="DB"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></li>
-					<li class="M"><i class="PUBLIC"></i><code><a href="api/laevatain.task.VirtualThreadPool.html#activeCount()">activeCount</a></code><code class="e">()</code><i class="DB"><code>int</code></i></li>
-					<li class="M"><i class="PUBLIC"></i><code><a href="api/laevatain.task.VirtualThreadPool.html#isClosed()">isClosed</a></code><code class="e">()</code><i class="DB"><code>boolean</code></i></li>
-					<li class="M"><i class="PUBLIC"></i><code><a href="api/laevatain.task.VirtualThreadPool.html#submit(laevatain.task.Task)">submit</a></code><code class="e">(<code><a aria-label="laevatain.task.Task" href="api/laevatain.task.Task.html">Task</a><code class="parameters"><code>V</code></code></code><code class="parameterName">task</code>)</code><i class="DB"><code><a aria-label="laevatain.task.Task" href="api/laevatain.task.Task.html">Task</a><code class="parameters"><code>V</code></code></code></i></li>
-					<li class="M"><i class="PUBLIC"></i><code><a href="api/laevatain.task.VirtualThreadPool.html#cancelAll()">cancelAll</a></code><code class="e">()</code><i class="DB"><code>void</code></i></li>
-					<li class="M"><i class="OVERRIDE PUBLIC"></i><code><a href="api/laevatain.task.VirtualThreadPool.html#close()">close</a></code><code class="e">()</code><i class="DB"><code>void</code></i></li>
+					<li class="x"><i class="PUBLIC"></i><code><a href="api/laevatain.task.VirtualThreadPool.html#name()">name</a></code><code class="K">()</code><i class="AB"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></li>
+					<li class="x"><i class="PUBLIC"></i><code><a href="api/laevatain.task.VirtualThreadPool.html#activeCount()">activeCount</a></code><code class="K">()</code><i class="AB"><code>int</code></i></li>
+					<li class="x"><i class="PUBLIC"></i><code><a href="api/laevatain.task.VirtualThreadPool.html#isClosed()">isClosed</a></code><code class="K">()</code><i class="AB"><code>boolean</code></i></li>
+					<li class="x"><i class="PUBLIC"></i><code><a href="api/laevatain.task.VirtualThreadPool.html#submit(laevatain.task.Task)">submit</a></code><code class="K">(<code><a aria-label="laevatain.task.Task" href="api/laevatain.task.Task.html">Task</a><code class="parameters"><code>V</code></code></code><code class="parameterName">task</code>)</code><i class="AB"><code><a aria-label="laevatain.task.Task" href="api/laevatain.task.Task.html">Task</a><code class="parameters"><code>V</code></code></code></i></li>
+					<li class="x"><i class="PUBLIC"></i><code><a href="api/laevatain.task.VirtualThreadPool.html#cancelAll()">cancelAll</a></code><code class="K">()</code><i class="AB"><code>void</code></i></li>
+					<li class="x"><i class="OVERRIDE PUBLIC"></i><code><a href="api/laevatain.task.VirtualThreadPool.html#close()">close</a></code><code class="K">()</code><i class="AB"><code>void</code></i></li>
 				</ul>
 			</div>
 		</aside>
-		<footer class="AB">
+		<footer class="c">
 			<p>Powered by <a href="https://github.com/teletha/evergarden" target="_">Evergarden</a></p>
 		</footer>
 	</body>

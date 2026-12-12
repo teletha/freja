@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8"/>
+		<meta content="width=device-width, initial-scale=1" name="viewport"/>
+		<meta content="Explains how to use Freja and its API. " name="description"/>
+		<link href="https://cdn.jsdelivr.net" rel="preconnect"/>
+		<link href="https://fonts.googleapis.com" rel="preconnect"/>
+		<link crossorigin="null" href="https://fonts.gstatic.com" rel="preconnect"/>
+		<link as="style" fetchpriority="high" href="https://fonts.googleapis.com/css2?display=swap&amp;family=Inter" rel="preload"/>
+		<link href="https://fonts.googleapis.com/css2?display=swap&amp;family=Inter" media="print" onload="this.media=&apos;all&apos;" rel="stylesheet"/>
+		<link as="style" fetchpriority="high" href="https://fonts.googleapis.com/css2?display=swap&amp;family=Material+Icons" rel="preload"/>
+		<link href="https://fonts.googleapis.com/css2?display=swap&amp;family=Material+Icons" media="print" onload="this.media=&apos;all&apos;" rel="stylesheet"/>
+		<link as="style" fetchpriority="high" href="https://fonts.googleapis.com/css2?display=swap&amp;family=Vollkorn" rel="preload"/>
+		<link href="https://fonts.googleapis.com/css2?display=swap&amp;family=Vollkorn" media="print" onload="this.media=&apos;all&apos;" rel="stylesheet"/>
+		<title>Freja API</title>
+		<base href="../"/>
+		<script src="mimic.js" type="module"></script>
+		<link href="https://cdn.jsdelivr.net/npm/ress@4.0.0/dist/ress.min.css" rel="stylesheet"/>
+		<link href="main.css" rel="stylesheet"/>
+	</head>
+	<body class="n">
+		<header class="o" date="2026-12-12">
+			<h1 class="IB"><a href="index.html"><code>Freja</code></a></h1>
+			<nav class="t"><a href="api/main.html" id="API"><svg class="package">
+						<use href="main.svg#package"/>
+					</svg>
+				</a><a href="doc/changelog.html" id="Activity"><svg class="activity">
+						<use href="main.svg#activity"/>
+					</svg>
+				</a><a href="https://github.com/teletha/freja/discussions" id="Community" target="_blank"><svg class="user">
+						<use href="main.svg#user"/>
+					</svg>
+				</a><a href="https://github.com/teletha/freja" id="Repository" target="_blank"><svg class="github">
+						<use href="main.svg#github"/>
+					</svg>
+				</a></nav>
+			<div class="g"><a aria-label="Change color scheme" id="theme"><svg class="sun">
+						<use href="main.svg#sun"/>
+					</svg><svg class="moon">
+						<use href="main.svg#moon"/>
+					</svg>
+				</a></div>
+		</header>
+		<nav class="q"></nav>
+		<article class="p" id="Article">
+			<section class="w"><code class="R">tuatha.de.danaan.action</code>
+				<h2 class="Enum V"><code class="DB">ActionId</code></h2>
+				<div class="z">
+					<ul class="E G">
+						<li><code><a aria-label="java.lang.Enum 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Enum.html">Enum</a><code class="parameters"><code><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></code></code></li>
+					</ul>
+					<ul class="E H">
+						<li><code><a aria-label="laevatain.action.ActionDefinition" href="api/laevatain.action.ActionDefinition.html">ActionDefinition</a></code></li>
+						<li><code><a aria-label="java.lang.Comparable 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/Comparable.html">Comparable</a><code class="parameters"><code><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></code></code></li>
+						<li><code><a aria-label="java.lang.constant.Constable 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/constant/Constable.html">Constable</a></code></li>
+						<li><code><a aria-label="java.io.Serializable 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/io/Serializable.html">Serializable</a></code></li>
+					</ul>
+				</div><span class="A"><p>Stable identifiers and presentation defaults for Danaan&apos;s user-facing actions.</p></span></section>
+			<section class="w" id="TOGGLE_INSPECTOR">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">TOGGLE_INSPECTOR</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="SHOW_INSPECTOR">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">SHOW_INSPECTOR</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="TOGGLE_DARK_MODE">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">TOGGLE_DARK_MODE</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="OPEN_SCAN_FOLDERS">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">OPEN_SCAN_FOLDERS</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="SCAN_ALL">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">SCAN_ALL</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="OPEN_SETTINGS">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">OPEN_SETTINGS</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="OPEN_TASKS">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">OPEN_TASKS</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="OPEN_LAUNCHER">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">OPEN_LAUNCHER</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="RESTART">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">RESTART</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="QUIT">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">QUIT</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="SHOW_ALL_PHOTOS">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">SHOW_ALL_PHOTOS</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="SHOW_FAVORITES">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">SHOW_FAVORITES</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="SHOW_RECENT_PHOTOS">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">SHOW_RECENT_PHOTOS</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="START_SLIDESHOW">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">START_SLIDESHOW</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="FOCUS_SEARCH">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">FOCUS_SEARCH</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="MANAGE_TAGS">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">MANAGE_TAGS</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="ABOUT">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">ABOUT</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="FILE_BACK">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">FILE_BACK</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="FILE_FORWARD">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">FILE_FORWARD</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="FILE_UP">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">FILE_UP</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="FILE_REFRESH">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">FILE_REFRESH</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="FILE_OPEN">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">FILE_OPEN</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="FILE_ADD_TAB">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">FILE_ADD_TAB</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="FILE_NEW_FOLDER">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">FILE_NEW_FOLDER</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="FILE_NEW_FILE">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">FILE_NEW_FILE</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="FILE_TOGGLE_FAVORITE">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">FILE_TOGGLE_FAVORITE</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="FILE_COPY_NAME">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">FILE_COPY_NAME</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="FILE_COPY_PATH">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">FILE_COPY_PATH</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="FILE_OPEN_WITH">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">FILE_OPEN_WITH</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="FILE_SELECT_APP">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">FILE_SELECT_APP</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="FILE_RUN_AS_ADMIN">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">FILE_RUN_AS_ADMIN</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="FILE_OPEN_FAVORITE_0">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">FILE_OPEN_FAVORITE_0</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="FILE_OPEN_FAVORITE_1">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">FILE_OPEN_FAVORITE_1</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="FILE_OPEN_FAVORITE_2">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">FILE_OPEN_FAVORITE_2</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="FILE_OPEN_FAVORITE_3">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">FILE_OPEN_FAVORITE_3</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="FILE_OPEN_FAVORITE_4">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">FILE_OPEN_FAVORITE_4</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="FILE_OPEN_FAVORITE_5">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">FILE_OPEN_FAVORITE_5</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="FILE_OPEN_FAVORITE_6">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">FILE_OPEN_FAVORITE_6</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="FILE_OPEN_FAVORITE_7">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">FILE_OPEN_FAVORITE_7</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="FILE_OPEN_FAVORITE_8">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">FILE_OPEN_FAVORITE_8</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="FILE_OPEN_FAVORITE_9">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">FILE_OPEN_FAVORITE_9</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="FILE_COPY">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">FILE_COPY</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="FILE_COPY_TO_CLIPBOARD">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">FILE_COPY_TO_CLIPBOARD</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="FILE_PASTE">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">FILE_PASTE</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="FILE_CUT_TO_CLIPBOARD">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">FILE_CUT_TO_CLIPBOARD</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="FILE_MOVE">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">FILE_MOVE</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="FILE_RENAME">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">FILE_RENAME</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="FILE_DELETE">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">FILE_DELETE</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="FILE_COMPRESS">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">FILE_COMPRESS</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="FILE_EXTRACT">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">FILE_EXTRACT</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="FILE_OPEN_TERMINAL">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">FILE_OPEN_TERMINAL</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="LIBRARY_OPEN">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">LIBRARY_OPEN</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="LIBRARY_FAVORITE">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">LIBRARY_FAVORITE</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="LIBRARY_REVEAL">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">LIBRARY_REVEAL</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="LIBRARY_COPY_PATH">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">LIBRARY_COPY_PATH</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="LIBRARY_RELOAD">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">LIBRARY_RELOAD</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="LIBRARY_REMOVE">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">LIBRARY_REMOVE</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="LIBRARY_DELETE_FROM_DISK">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">LIBRARY_DELETE_FROM_DISK</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="LIBRARY_LEFT">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">LIBRARY_LEFT</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="LIBRARY_RIGHT">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">LIBRARY_RIGHT</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="LIBRARY_UP">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">LIBRARY_UP</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="LIBRARY_DOWN">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">LIBRARY_DOWN</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="LIBRARY_EXTEND_LEFT">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">LIBRARY_EXTEND_LEFT</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="LIBRARY_EXTEND_RIGHT">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">LIBRARY_EXTEND_RIGHT</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="LIBRARY_EXTEND_UP">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">LIBRARY_EXTEND_UP</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="LIBRARY_EXTEND_DOWN">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">LIBRARY_EXTEND_DOWN</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="LIBRARY_SELECT_ALL">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">LIBRARY_SELECT_ALL</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="LIBRARY_CLEAR_SELECTION">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">LIBRARY_CLEAR_SELECTION</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="LIBRARY_FIRST">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">LIBRARY_FIRST</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="LIBRARY_LAST">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">LIBRARY_LAST</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="LIBRARY_EXTEND_FIRST">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">LIBRARY_EXTEND_FIRST</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="LIBRARY_EXTEND_LAST">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">LIBRARY_EXTEND_LAST</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="LIBRARY_SELECT_FOLDER">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">LIBRARY_SELECT_FOLDER</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="LIBRARY_REMOVE_FOLDER">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">LIBRARY_REMOVE_FOLDER</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="LIBRARY_SORT_FOLDER_BY_NAME">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">LIBRARY_SORT_FOLDER_BY_NAME</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="LIBRARY_SORT_FOLDER_NEWEST">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">LIBRARY_SORT_FOLDER_NEWEST</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="LIBRARY_SORT_FOLDER_OLDEST">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">LIBRARY_SORT_FOLDER_OLDEST</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="LIBRARY_SORT_FOLDER_BY_SIZE">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">LIBRARY_SORT_FOLDER_BY_SIZE</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="LIBRARY_RENAME_FOLDER">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">LIBRARY_RENAME_FOLDER</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="LIBRARY_EDIT_FOLDER_TAGS">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">LIBRARY_EDIT_FOLDER_TAGS</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="LIBRARY_RESCAN_FOLDER">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">LIBRARY_RESCAN_FOLDER</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="LIBRARY_REVEAL_FOLDER">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">LIBRARY_REVEAL_FOLDER</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="LIBRARY_DELETE_FOLDER_FROM_DISK">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">LIBRARY_DELETE_FOLDER_FROM_DISK</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="LIBRARY_DELETE_TAG">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">LIBRARY_DELETE_TAG</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="LIBRARY_SAVE_CAPTION">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">LIBRARY_SAVE_CAPTION</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="VIEWER_PREVIOUS">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">VIEWER_PREVIOUS</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="VIEWER_NEXT">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">VIEWER_NEXT</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="VIEWER_CLOSE">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">VIEWER_CLOSE</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="VIEWER_PLAY_PAUSE">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">VIEWER_PLAY_PAUSE</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="VIEWER_STOP_SLIDESHOW">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">VIEWER_STOP_SLIDESHOW</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="VIEWER_ZOOM_IN">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">VIEWER_ZOOM_IN</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="VIEWER_ZOOM_OUT">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">VIEWER_ZOOM_OUT</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="VIEWER_SEEK_BACK">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">VIEWER_SEEK_BACK</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="VIEWER_SEEK_FORWARD">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">VIEWER_SEEK_FORWARD</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="VIEWER_PREVIOUS_CHAPTER">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">VIEWER_PREVIOUS_CHAPTER</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="VIEWER_NEXT_CHAPTER">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">VIEWER_NEXT_CHAPTER</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="VIEWER_MUTE">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">VIEWER_MUTE</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="VIEWER_SUBTITLE">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">VIEWER_SUBTITLE</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="VIEWER_VOLUME_UP">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">VIEWER_VOLUME_UP</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="VIEWER_VOLUME_DOWN">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">VIEWER_VOLUME_DOWN</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="VIEWER_SEEK_0">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">VIEWER_SEEK_0</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="VIEWER_SEEK_1">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">VIEWER_SEEK_1</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="VIEWER_SEEK_2">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">VIEWER_SEEK_2</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="VIEWER_SEEK_3">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">VIEWER_SEEK_3</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="VIEWER_SEEK_4">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">VIEWER_SEEK_4</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="VIEWER_SEEK_5">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">VIEWER_SEEK_5</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="VIEWER_SEEK_6">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">VIEWER_SEEK_6</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="VIEWER_SEEK_7">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">VIEWER_SEEK_7</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="VIEWER_SEEK_8">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">VIEWER_SEEK_8</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="VIEWER_SEEK_9">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">VIEWER_SEEK_9</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="VIEWER_FIT">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">VIEWER_FIT</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="VIEWER_SPEED_DOWN">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">VIEWER_SPEED_DOWN</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="VIEWER_SPEED_UP">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">VIEWER_SPEED_UP</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="VIEWER_HELP">
+				<h2 class="u"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code class="DB">VIEWER_HELP</code><i class="l"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+			</section>
+			<section class="w" id="values()">
+				<h2 class="u"><i class="STATIC PUBLIC"></i><code class="DB">values</code><code class="K">()</code><i class="l"><code array="fix"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+				<table class="U">
+					<tr class="e">
+						<td><code array="fix"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="w" id="valueOf(java.lang.String)">
+				<h2 class="u"><i class="STATIC PUBLIC"></i><code class="DB">valueOf</code><code class="K">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">name</code>)</code><i class="l"><code><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></h2>
+				<table class="U">
+					<tr class="b">
+						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">name</code></td>
+						<td></td>
+					</tr>
+					<tr class="e">
+						<td><code><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="w" id="category()">
+				<h2 class="u"><i class="PUBLIC"></i><code class="DB">category</code><code class="K">()</code><i class="l"><code><a aria-label="tuatha.de.danaan.action.ActionCategory" href="api/tuatha.de.danaan.action.ActionCategory.html">ActionCategory</a></code></i></h2>
+				<table class="U">
+					<tr class="e">
+						<td><code><a aria-label="tuatha.de.danaan.action.ActionCategory" href="api/tuatha.de.danaan.action.ActionCategory.html">ActionCategory</a></code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="w" id="id()">
+				<h2 class="u"><i class="OVERRIDE PUBLIC"></i><code class="DB">id</code><code class="K">()</code><i class="l"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></h2>
+				<table class="U">
+					<tr class="e">
+						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="w" id="categoryLabel()">
+				<h2 class="u"><i class="OVERRIDE PUBLIC"></i><code class="DB">categoryLabel</code><code class="K">()</code><i class="l"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></h2>
+				<table class="U">
+					<tr class="e">
+						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="w" id="surface()">
+				<h2 class="u"><i class="OVERRIDE PUBLIC"></i><code class="DB">surface</code><code class="K">()</code><i class="l"><code><a aria-label="tuatha.de.danaan.action.ActionSurface" href="api/tuatha.de.danaan.action.ActionSurface.html">ActionSurface</a></code></i></h2>
+				<table class="U">
+					<tr class="e">
+						<td><code><a aria-label="tuatha.de.danaan.action.ActionSurface" href="api/tuatha.de.danaan.action.ActionSurface.html">ActionSurface</a></code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="w" id="label()">
+				<h2 class="u"><i class="OVERRIDE PUBLIC"></i><code class="DB">label</code><code class="K">()</code><i class="l"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></h2>
+				<table class="U">
+					<tr class="e">
+						<td><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+			<section class="w" id="defaultShortcuts()">
+				<h2 class="u"><i class="OVERRIDE PUBLIC"></i><code class="DB">defaultShortcuts</code><code class="K">()</code><i class="l"><code><a aria-label="java.util.List 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/List.html">List</a><code class="parameters"><code><a aria-label="javax.swing.KeyStroke 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/KeyStroke.html">KeyStroke</a></code></code></code></i></h2>
+				<table class="U">
+					<tr class="e">
+						<td><code><a aria-label="java.util.List 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/List.html">List</a><code class="parameters"><code><a aria-label="javax.swing.KeyStroke 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/KeyStroke.html">KeyStroke</a></code></code></code></td>
+						<td></td>
+					</tr>
+				</table>
+			</section>
+		</article>
+		<aside class="r">
+			<div class="k">
+				<h5 class="BB">Static Fields</h5>
+				<ul>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#TOGGLE_INSPECTOR">TOGGLE_INSPECTOR</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#SHOW_INSPECTOR">SHOW_INSPECTOR</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#TOGGLE_DARK_MODE">TOGGLE_DARK_MODE</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#OPEN_SCAN_FOLDERS">OPEN_SCAN_FOLDERS</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#SCAN_ALL">SCAN_ALL</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#OPEN_SETTINGS">OPEN_SETTINGS</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#OPEN_TASKS">OPEN_TASKS</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#OPEN_LAUNCHER">OPEN_LAUNCHER</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#RESTART">RESTART</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#QUIT">QUIT</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#SHOW_ALL_PHOTOS">SHOW_ALL_PHOTOS</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#SHOW_FAVORITES">SHOW_FAVORITES</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#SHOW_RECENT_PHOTOS">SHOW_RECENT_PHOTOS</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#START_SLIDESHOW">START_SLIDESHOW</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#FOCUS_SEARCH">FOCUS_SEARCH</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#MANAGE_TAGS">MANAGE_TAGS</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#ABOUT">ABOUT</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#FILE_BACK">FILE_BACK</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#FILE_FORWARD">FILE_FORWARD</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#FILE_UP">FILE_UP</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#FILE_REFRESH">FILE_REFRESH</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#FILE_OPEN">FILE_OPEN</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#FILE_ADD_TAB">FILE_ADD_TAB</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#FILE_NEW_FOLDER">FILE_NEW_FOLDER</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#FILE_NEW_FILE">FILE_NEW_FILE</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#FILE_TOGGLE_FAVORITE">FILE_TOGGLE_FAVORITE</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#FILE_COPY_NAME">FILE_COPY_NAME</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#FILE_COPY_PATH">FILE_COPY_PATH</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#FILE_OPEN_WITH">FILE_OPEN_WITH</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#FILE_SELECT_APP">FILE_SELECT_APP</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#FILE_RUN_AS_ADMIN">FILE_RUN_AS_ADMIN</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#FILE_OPEN_FAVORITE_0">FILE_OPEN_FAVORITE_0</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#FILE_OPEN_FAVORITE_1">FILE_OPEN_FAVORITE_1</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#FILE_OPEN_FAVORITE_2">FILE_OPEN_FAVORITE_2</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#FILE_OPEN_FAVORITE_3">FILE_OPEN_FAVORITE_3</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#FILE_OPEN_FAVORITE_4">FILE_OPEN_FAVORITE_4</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#FILE_OPEN_FAVORITE_5">FILE_OPEN_FAVORITE_5</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#FILE_OPEN_FAVORITE_6">FILE_OPEN_FAVORITE_6</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#FILE_OPEN_FAVORITE_7">FILE_OPEN_FAVORITE_7</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#FILE_OPEN_FAVORITE_8">FILE_OPEN_FAVORITE_8</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#FILE_OPEN_FAVORITE_9">FILE_OPEN_FAVORITE_9</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#FILE_COPY">FILE_COPY</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#FILE_COPY_TO_CLIPBOARD">FILE_COPY_TO_CLIPBOARD</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#FILE_PASTE">FILE_PASTE</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#FILE_CUT_TO_CLIPBOARD">FILE_CUT_TO_CLIPBOARD</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#FILE_MOVE">FILE_MOVE</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#FILE_RENAME">FILE_RENAME</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#FILE_DELETE">FILE_DELETE</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#FILE_COMPRESS">FILE_COMPRESS</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#FILE_EXTRACT">FILE_EXTRACT</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#FILE_OPEN_TERMINAL">FILE_OPEN_TERMINAL</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#LIBRARY_OPEN">LIBRARY_OPEN</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#LIBRARY_FAVORITE">LIBRARY_FAVORITE</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#LIBRARY_REVEAL">LIBRARY_REVEAL</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#LIBRARY_COPY_PATH">LIBRARY_COPY_PATH</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#LIBRARY_RELOAD">LIBRARY_RELOAD</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#LIBRARY_REMOVE">LIBRARY_REMOVE</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#LIBRARY_DELETE_FROM_DISK">LIBRARY_DELETE_FROM_DISK</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#LIBRARY_LEFT">LIBRARY_LEFT</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#LIBRARY_RIGHT">LIBRARY_RIGHT</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#LIBRARY_UP">LIBRARY_UP</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#LIBRARY_DOWN">LIBRARY_DOWN</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#LIBRARY_EXTEND_LEFT">LIBRARY_EXTEND_LEFT</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#LIBRARY_EXTEND_RIGHT">LIBRARY_EXTEND_RIGHT</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#LIBRARY_EXTEND_UP">LIBRARY_EXTEND_UP</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#LIBRARY_EXTEND_DOWN">LIBRARY_EXTEND_DOWN</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#LIBRARY_SELECT_ALL">LIBRARY_SELECT_ALL</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#LIBRARY_CLEAR_SELECTION">LIBRARY_CLEAR_SELECTION</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#LIBRARY_FIRST">LIBRARY_FIRST</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#LIBRARY_LAST">LIBRARY_LAST</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#LIBRARY_EXTEND_FIRST">LIBRARY_EXTEND_FIRST</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#LIBRARY_EXTEND_LAST">LIBRARY_EXTEND_LAST</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#LIBRARY_SELECT_FOLDER">LIBRARY_SELECT_FOLDER</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#LIBRARY_REMOVE_FOLDER">LIBRARY_REMOVE_FOLDER</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#LIBRARY_SORT_FOLDER_BY_NAME">LIBRARY_SORT_FOLDER_BY_NAME</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#LIBRARY_SORT_FOLDER_NEWEST">LIBRARY_SORT_FOLDER_NEWEST</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#LIBRARY_SORT_FOLDER_OLDEST">LIBRARY_SORT_FOLDER_OLDEST</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#LIBRARY_SORT_FOLDER_BY_SIZE">LIBRARY_SORT_FOLDER_BY_SIZE</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#LIBRARY_RENAME_FOLDER">LIBRARY_RENAME_FOLDER</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#LIBRARY_EDIT_FOLDER_TAGS">LIBRARY_EDIT_FOLDER_TAGS</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#LIBRARY_RESCAN_FOLDER">LIBRARY_RESCAN_FOLDER</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#LIBRARY_REVEAL_FOLDER">LIBRARY_REVEAL_FOLDER</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#LIBRARY_DELETE_FOLDER_FROM_DISK">LIBRARY_DELETE_FOLDER_FROM_DISK</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#LIBRARY_DELETE_TAG">LIBRARY_DELETE_TAG</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#LIBRARY_SAVE_CAPTION">LIBRARY_SAVE_CAPTION</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#VIEWER_PREVIOUS">VIEWER_PREVIOUS</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#VIEWER_NEXT">VIEWER_NEXT</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#VIEWER_CLOSE">VIEWER_CLOSE</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#VIEWER_PLAY_PAUSE">VIEWER_PLAY_PAUSE</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#VIEWER_STOP_SLIDESHOW">VIEWER_STOP_SLIDESHOW</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#VIEWER_ZOOM_IN">VIEWER_ZOOM_IN</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#VIEWER_ZOOM_OUT">VIEWER_ZOOM_OUT</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#VIEWER_SEEK_BACK">VIEWER_SEEK_BACK</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#VIEWER_SEEK_FORWARD">VIEWER_SEEK_FORWARD</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#VIEWER_PREVIOUS_CHAPTER">VIEWER_PREVIOUS_CHAPTER</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#VIEWER_NEXT_CHAPTER">VIEWER_NEXT_CHAPTER</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#VIEWER_MUTE">VIEWER_MUTE</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#VIEWER_SUBTITLE">VIEWER_SUBTITLE</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#VIEWER_VOLUME_UP">VIEWER_VOLUME_UP</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#VIEWER_VOLUME_DOWN">VIEWER_VOLUME_DOWN</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#VIEWER_SEEK_0">VIEWER_SEEK_0</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#VIEWER_SEEK_1">VIEWER_SEEK_1</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#VIEWER_SEEK_2">VIEWER_SEEK_2</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#VIEWER_SEEK_3">VIEWER_SEEK_3</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#VIEWER_SEEK_4">VIEWER_SEEK_4</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#VIEWER_SEEK_5">VIEWER_SEEK_5</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#VIEWER_SEEK_6">VIEWER_SEEK_6</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#VIEWER_SEEK_7">VIEWER_SEEK_7</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#VIEWER_SEEK_8">VIEWER_SEEK_8</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#VIEWER_SEEK_9">VIEWER_SEEK_9</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#VIEWER_FIT">VIEWER_FIT</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#VIEWER_SPEED_DOWN">VIEWER_SPEED_DOWN</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#VIEWER_SPEED_UP">VIEWER_SPEED_UP</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="FINAL"><i class="STATIC PUBLIC"></i></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#VIEWER_HELP">VIEWER_HELP</a></code><i class="AB"><code class="return"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+				</ul>
+				<h5 class="BB">Static Methods</h5>
+				<ul>
+					<li class="x"><i class="STATIC PUBLIC"></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#values()">values</a></code><code class="K">()</code><i class="AB"><code array="fix"><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+					<li class="x"><i class="STATIC PUBLIC"></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#valueOf(java.lang.String)">valueOf</a></code><code class="K">(<code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code><code class="parameterName">name</code>)</code><i class="AB"><code><a aria-label="tuatha.de.danaan.action.ActionId" href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></i></li>
+				</ul>
+				<h5 class="BB">Methods</h5>
+				<ul>
+					<li class="x"><i class="PUBLIC"></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#category()">category</a></code><code class="K">()</code><i class="AB"><code><a aria-label="tuatha.de.danaan.action.ActionCategory" href="api/tuatha.de.danaan.action.ActionCategory.html">ActionCategory</a></code></i></li>
+					<li class="x"><i class="OVERRIDE PUBLIC"></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#id()">id</a></code><code class="K">()</code><i class="AB"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></li>
+					<li class="x"><i class="OVERRIDE PUBLIC"></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#categoryLabel()">categoryLabel</a></code><code class="K">()</code><i class="AB"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></li>
+					<li class="x"><i class="OVERRIDE PUBLIC"></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#surface()">surface</a></code><code class="K">()</code><i class="AB"><code><a aria-label="tuatha.de.danaan.action.ActionSurface" href="api/tuatha.de.danaan.action.ActionSurface.html">ActionSurface</a></code></i></li>
+					<li class="x"><i class="OVERRIDE PUBLIC"></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#label()">label</a></code><code class="K">()</code><i class="AB"><code><a aria-label="java.lang.String 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/lang/String.html">String</a></code></i></li>
+					<li class="x"><i class="OVERRIDE PUBLIC"></i><code><a href="api/tuatha.de.danaan.action.ActionId.html#defaultShortcuts()">defaultShortcuts</a></code><code class="K">()</code><i class="AB"><code><a aria-label="java.util.List 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.base/java/util/List.html">List</a><code class="parameters"><code><a aria-label="javax.swing.KeyStroke 🚀" href="https://docs.oracle.com/en/java/javase/24/docs/api/java.desktop/javax/swing/KeyStroke.html">KeyStroke</a></code></code></code></i></li>
+				</ul>
+			</div>
+		</aside>
+		<footer class="c">
+			<p>Powered by <a href="https://github.com/teletha/evergarden" target="_">Evergarden</a></p>
+		</footer>
+	</body>
+	<script src="root.js"></script>
+	<script src="main.js" type="module"></script>
+</html>

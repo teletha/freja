@@ -19,10 +19,10 @@
 		<link href="https://cdn.jsdelivr.net/npm/ress@4.0.0/dist/ress.min.css" rel="stylesheet"/>
 		<link href="main.css" rel="stylesheet"/>
 	</head>
-	<body class="BB">
-		<header class="w" date="2026-12-12">
-			<h1 class="x"><a href="index.html"><code>Freja</code></a></h1>
-			<nav class="Z"><a href="api/main.html" id="API"><svg class="package">
+	<body class="n">
+		<header class="o" date="2026-12-12">
+			<h1 class="IB"><a href="index.html"><code>Freja</code></a></h1>
+			<nav class="t"><a href="api/main.html" id="API"><svg class="package">
 						<use href="main.svg#package"/>
 					</svg>
 				</a><a href="doc/changelog.html" id="Activity"><svg class="activity">
@@ -35,22 +35,56 @@
 						<use href="main.svg#github"/>
 					</svg>
 				</a></nav>
-			<div class="y"><a aria-label="Change color scheme" id="theme"><svg class="sun">
+			<div class="g"><a aria-label="Change color scheme" id="theme"><svg class="sun">
 						<use href="main.svg#sun"/>
 					</svg><svg class="moon">
 						<use href="main.svg#moon"/>
 					</svg>
 				</a></div>
 		</header>
-		<nav class="CB"></nav>
-		<article class="W" id="Article">
-			<div class="f">
+		<nav class="q"></nav>
+		<article class="p" id="Article">
+			<div class="w">
 				<section class="A">
 					<h2>Freja API Overview</h2>
 					<p>This page provides a concise overview of the available APIs, including their purpose, key functionalities, and usage patterns. It serves as a starting point for developers to understand how to integrate and interact with the system effectively.</p>
 					<section class="A">
 						<h4>🛠️ Interface</h4>
 						<table>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.file.FileLocation.html">FileLocation</a></code></td>
+								<td>Where a file tab is looking: a real folder or archive, or the virtual home which gathers drives
+and network locations. Keeping it separate from Path lets the home take part in the same
+history and persistence as ordinary folders.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.file.FileOperations.Listener.html">FileOperations.Listener</a></code></td>
+								<td>no description</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.setting.ui.SettingsPanel.Listener.html">SettingsPanel.Listener</a></code></td>
+								<td>Notifications sent back to the owner after a setting changed.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.media.scan.LibraryScanner.Listener.html">LibraryScanner.Listener</a></code></td>
+								<td>Receives scanner events. Methods may be called from a background thread.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.media.ui.PhotoInspector.Listener.html">PhotoInspector.Listener</a></code></td>
+								<td>User actions initiated from the inspector.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.media.ui.ScanFoldersDialog.Listener.html">ScanFoldersDialog.Listener</a></code></td>
+								<td>Actions requested by this dialog.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.media.ui.Sidebar.Listener.html">Sidebar.Listener</a></code></td>
+								<td>Callbacks for navigation actions.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.sync.GitSyncService.Listener.html">GitSyncService.Listener</a></code></td>
+								<td>Receives synchronization state on the event dispatch thread.</td>
+							</tr>
 							<tr>
 								<td><code><a href="api/laevatain.action.ActionDefinition.html">ActionDefinition</a></code></td>
 								<td>Metadata supplied by the application for each action it registers.</td>
@@ -129,45 +163,39 @@ which builds it.</td>
 keyboard focus and a component name. Keeping them in one interface lets a constructor describe a
 control in a single expression instead of scattering setters through the body.</td>
 							</tr>
-							<tr>
-								<td><code><a href="api/freja.file.FileLocation.html">FileLocation</a></code></td>
-								<td>Where a file tab is looking: a real folder or archive, or the virtual home which gathers drives
-and network locations. Keeping it separate from Path lets the home take part in the same
-history and persistence as ordinary folders.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.file.FileOperations.Listener.html">FileOperations.Listener</a></code></td>
-								<td>no description</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.setting.ui.SettingsPanel.Listener.html">SettingsPanel.Listener</a></code></td>
-								<td>Notifications sent back to the owner after a setting changed.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.media.scan.LibraryScanner.Listener.html">LibraryScanner.Listener</a></code></td>
-								<td>Receives scanner events. Methods may be called from a background thread.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.media.ui.PhotoInspector.Listener.html">PhotoInspector.Listener</a></code></td>
-								<td>User actions initiated from the inspector.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.media.ui.ScanFoldersDialog.Listener.html">ScanFoldersDialog.Listener</a></code></td>
-								<td>Actions requested by this dialog.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.media.ui.Sidebar.Listener.html">Sidebar.Listener</a></code></td>
-								<td>Callbacks for navigation actions.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.sync.GitSyncService.Listener.html">GitSyncService.Listener</a></code></td>
-								<td>Receives synchronization state on the event dispatch thread.</td>
-							</tr>
 						</table>
 					</section>
 					<section class="A">
 						<h4>🛠️ Functional Interface</h4>
 						<table>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.file.FileBrowser.Callback.html">FileBrowser.Callback</a></code></td>
+								<td>no description</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.file.FileOperations.DeleteFailureHandler.html">FileOperations.DeleteFailureHandler</a></code></td>
+								<td>no description</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.file.ui.FileManagerPanel.Listener.html">FileManagerPanel.Listener</a></code></td>
+								<td>no description</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.file.FileTabs.Listener.html">FileTabs.Listener</a></code></td>
+								<td>no description</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.media.ui.ViewerWindow.PhotoLoader.html">ViewerWindow.PhotoLoader</a></code></td>
+								<td>no description</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.media.ui.PhotoGrid.SortOrderListener.html">PhotoGrid.SortOrderListener</a></code></td>
+								<td>Receives the folder and order picked from a header&apos;s sort label.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.media.ui.ViewerListener.html">ViewerListener</a></code></td>
+								<td>Receives changes made while a viewer is open.</td>
+							</tr>
 							<tr>
 								<td><code><a href="api/laevatain.action.ActionScope.html">ActionScope</a></code></td>
 								<td>Application-defined context in which a shortcut can be active.</td>
@@ -190,39 +218,291 @@ history and persistence as ordinary folders.</td>
 I.translate(...), so the visible wording follows the active language instead of exposing
 the raw name().</td>
 							</tr>
-							<tr>
-								<td><code><a href="api/freja.file.FileBrowser.Callback.html">FileBrowser.Callback</a></code></td>
-								<td>no description</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.file.FileOperations.DeleteFailureHandler.html">FileOperations.DeleteFailureHandler</a></code></td>
-								<td>no description</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.file.ui.FileManagerPanel.Listener.html">FileManagerPanel.Listener</a></code></td>
-								<td>no description</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.file.FileTabs.Listener.html">FileTabs.Listener</a></code></td>
-								<td>no description</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.media.ui.ViewerWindow.PhotoLoader.html">ViewerWindow.PhotoLoader</a></code></td>
-								<td>no description</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.media.ui.PhotoGrid.SortOrderListener.html">PhotoGrid.SortOrderListener</a></code></td>
-								<td>Receives the folder and order picked from a header&apos;s sort label.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.media.ui.ViewerListener.html">ViewerListener</a></code></td>
-								<td>Receives changes made while a viewer is open.</td>
-							</tr>
 						</table>
 					</section>
 					<section class="A">
 						<h4>🛠️ Class</h4>
 						<table>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.action.DanaanActions.html">DanaanActions</a></code></td>
+								<td>Registers Danaan&apos;s action definitions and connects them to the application&apos;s preferences.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.util.PicasaTags.html">PicasaTags</a></code></td>
+								<td>Reads the folder-level description Picasa keeps in its hidden .picasa.ini file. Each
+whitespace-separated word of that description becomes a tag, so an old Picasa album&apos;s keywords
+survive a move to Danaan.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.util.FileIcons.html">FileIcons</a></code></td>
+								<td>File-type icons from the Material Icon Theme set, keyed by extension.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.util.VideoThumbnailSettings.html">VideoThumbnailSettings</a></code></td>
+								<td>The user&apos;s preference for the position from which a video&apos;s catalog thumbnail is taken.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.util.SmartTags.html">SmartTags</a></code></td>
+								<td>Derives tags from folder names. A folder whose name starts with one or more bracketed strings is
+tagged with them, e.g. 【旅行】(２０２４) 写真 yields 旅行 and 2024.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.util.PathUtil.html">PathUtil</a></code></td>
+								<td>Path normalization helpers shared by the database and the scanner.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.util.SizeFormat.html">SizeFormat</a></code></td>
+								<td>Formats byte counts with the unit step chosen in the file settings.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.util.ArchiveSettings.html">ArchiveSettings</a></code></td>
+								<td>The user&apos;s preference for indexing images inside ZIP and 7z containers.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.util.ImageTransforms.html">ImageTransforms</a></code></td>
+								<td>Pixel operations shared by thumbnail generation and the full screen viewer.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.mpv.Mpv.html">Mpv</a></code></td>
+								<td>A small, synchronous wrapper around one libmpv instance.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.mpv.MpvNative.html">MpvNative</a></code></td>
+								<td>Downloads and loads the libmpv native library.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.terminal.ui.TerminalWindow.html">TerminalWindow</a></code></td>
+								<td>A single native terminal in its own modeless window.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.terminal.ui.ConsoleBackgrounds.html">ConsoleBackgrounds</a></code></td>
+								<td>Loads and scales the picture shown behind the terminal text.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.terminal.ui.ConsolePanel.html">ConsolePanel</a></code></td>
+								<td>The console activity: shell sessions managed as a vertical tab strip.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.terminal.ui.TerminalFonts.html">TerminalFonts</a></code></td>
+								<td>Resolves the console typeface and the families offered in the settings.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.terminal.TerminalSession.html">TerminalSession</a></code></td>
+								<td>A local shell in a PTY. All native terminal state belongs to one worker, never the Swing EDT.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.Danaan.html">Danaan</a></code></td>
+								<td>The application entry point.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.showcase.ShowcasePanel.html">ShowcasePanel</a></code></td>
+								<td>Interactive ARX demos grouped by use, with feedback in the status bar.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.file.FileBrowser.html">FileBrowser</a></code></td>
+								<td>Lists a directory lazily with psychopath and delivers the result on the EDT.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.file.WindowsShellExecute.html">WindowsShellExecute</a></code></td>
+								<td>Opens explicit files through the Windows shell.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.file.FileOperations.html">FileOperations</a></code></td>
+								<td>Thin adapter from the file manager UI to psychopath&apos;s copy/move/delete/rename operations.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.file.FileClipboard.html">FileClipboard</a></code></td>
+								<td>OS file-list clipboard bridge, compatible with Explorer.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.file.WindowsDirectory.html">WindowsDirectory</a></code></td>
+								<td>Batches a Windows directory&apos;s names and attributes in the same Win32 search.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.file.FileTab.html">FileTab</a></code></td>
+								<td>One vertical tab in the file manager: a pinned folder with its own navigation history.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.file.ui.FileManagerPanel.html">FileManagerPanel</a></code></td>
+								<td>A file manager with pinned folder tabs and a detailed file list, without a directory tree.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.file.FileRename.html">FileRename</a></code></td>
+								<td>Builds and applies a rename plan for items selected in one directory.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.file.FileTabs.html">FileTabs</a></code></td>
+								<td>The pinned folders of the file manager, persisted as a vertical tab strip.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.MainWindow.html">MainWindow</a></code></td>
+								<td>The main application window.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.task.ui.TasksPanel.html">TasksPanel</a></code></td>
+								<td>A live list of every submitted task, opened from the activity bar.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.setting.NotificationSettings.html">NotificationSettings</a></code></td>
+								<td>Observable defaults for toast notifications, persisted by Preferences.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.setting.WindowSettings.html">WindowSettings</a></code></td>
+								<td>Window layout and view state shared by the library pane and the file manager.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.setting.GitSyncSettings.html">GitSyncSettings</a></code></td>
+								<td>Persisted preferences for the background Git synchronizer.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.setting.SettingsBackup.html">SettingsBackup</a></code></td>
+								<td>Bulk export and import of the application&apos;s settings. A backup is a zip holding one JSON file per
+Preferences class under preferences/, plus a format marker. Restoring replaces the
+whole preference directory so stale values from the current machine cannot survive an import.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.setting.FileSettings.html">FileSettings</a></code></td>
+								<td>File manager preferences shared by the settings page and the browser.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.setting.LauncherSettings.html">LauncherSettings</a></code></td>
+								<td>Preferences for the Windows application launcher, including its scan roots.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.setting.FavoriteFolders.html">FavoriteFolders</a></code></td>
+								<td>Favourite paths, each optionally bound to a single number key on the home page.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.setting.ui.SettingsPanel.html">SettingsPanel</a></code></td>
+								<td>Danaan&apos;s settings page: the reusable ARXSettingsPane scaffold - searchable rail, anchored
+sections, glide scrolling and cards - filled with the application&apos;s appearance, font, language
+and system settings. Captions are written in English and translated by
+I#translate(String, Object...),
+so both the page and its search follow the language picked on the language section.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.setting.ConsoleSettings.html">ConsoleSettings</a></code></td>
+								<td>Persisted console tabs, fonts and the background picture.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.setting.DanbooruSettings.html">DanbooruSettings</a></code></td>
+								<td>Where pictures collected from Danbooru are stored, and how far each collection has progressed.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.setting.FileTabsSettings.html">FileTabsSettings</a></code></td>
+								<td>Persisted pinned folders of the file manager.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.setting.AppIconSettings.html">AppIconSettings</a></code></td>
+								<td>The persisted window and taskbar icon design.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.media.scan.LibraryScanner.html">LibraryScanner</a></code></td>
+								<td>Keeps the catalog in sync with the folders on disk.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.media.ui.PhotoInspector.html">PhotoInspector</a></code></td>
+								<td>The details panel shown next to the thumbnail grid.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.media.ui.TagPicker.html">TagPicker</a></code></td>
+								<td>A GitHub-issue-style label picker shown as a popover instead of a modal dialog: a new-label field,
+a searchable list of coloured labels and the current selection in one compact dropdown.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.media.ui.ViewerWindow.html">ViewerWindow</a></code></td>
+								<td>A full-screen viewer with a video-site style overlay.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.media.ui.PhotoGrid.html">PhotoGrid</a></code></td>
+								<td>A virtualized, Picasa-like thumbnail grid.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.media.ui.FolderList.html">FolderList</a></code></td>
+								<td>The folder rail of the library, built on JList so only the rows inside the viewport are
+painted. A library which discovers ten thousand directories builds no components for the rows
+which are scrolled away: the model keeps plain Folder records and the renderer is one
+shared cell.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.media.ui.ScanFoldersDialog.html">ScanFoldersDialog</a></code></td>
+								<td>Dialog for managing the folders the library watches and scans.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.media.ui.TagManager.html">TagManager</a></code></td>
+								<td>A dialog for creating, renaming and removing tags. Tags are colour-coded and searchable, names
+can be edited in place, and selected rows can be renamed with a preview or removed together.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.media.ui.ThumbnailCache.html">ThumbnailCache</a></code></td>
+								<td>A bounded in-memory cache of decoded thumbnails with background loading.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.media.ui.DanbooruDialog.html">DanbooruDialog</a></code></td>
+								<td>Collects the single tag and rating used for one Danbooru download.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.media.ui.Sidebar.html">Sidebar</a></code></td>
+								<td>The navigation sidebar: a library list built from the reusable ARXNavList and the
+registered folders, which use the virtualized FolderList so a library with tens of
+thousands of directories paints only what the viewport shows. Captions are bound to live
+translations from I#translate(String, Object...).</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.media.store.PhotoImporter.html">PhotoImporter</a></code></td>
+								<td>Decodes an image once and produces everything the library stores about it.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.media.store.ImageHashes.html">ImageHashes</a></code></td>
+								<td>Perceptual hashes used to find visually similar pictures without decoding originals.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.media.store.Exif.html">Exif</a></code></td>
+								<td>A small, dependency-free reader for the EXIF block of a JPEG file.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.media.store.VideoImporter.html">VideoImporter</a></code></td>
+								<td>Produces the catalog entry of a video: a still frame for the thumbnail plus the dimensions and
+duration reported by libmpv.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.media.store.Archives.html">Archives</a></code></td>
+								<td>Reads images inside every archive the file manager can browse, through psychopath&apos;s archive file
+system. No entry is extracted to a permanent location: a virtual photo keeps a synthetic path
+below the archive and all reads of the original bytes go through #read(Photo).</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.media.store.LibraryTasks.html">LibraryTasks</a></code></td>
+								<td>Runs catalog work on a dedicated background thread and returns results through a UI dispatcher.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.media.store.Library.html">Library</a></code></td>
+								<td>The SQLite-backed photo catalog.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.media.DanbooruImporter.html">DanbooruImporter</a></code></td>
+								<td>Reads post metadata and pictures from Danbooru&apos;s public JSON API.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.sync.GitSyncService.html">GitSyncService</a></code></td>
+								<td>Runs automatic synchronization and publishes its results to the UI.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.sync.ui.GitManagementPanel.html">GitManagementPanel</a></code></td>
+								<td>The Git management activity: repository workspace and sync history.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.sync.GitSyncLog.html">GitSyncLog</a></code></td>
+								<td>Reads and writes the structured Git synchronization history.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.sync.GitSyncEngine.html">GitSyncEngine</a></code></td>
+								<td>Synchronizes the repositories registered.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.launcher.LauncherWindow.html">LauncherWindow</a></code></td>
+								<td>Diana&apos;s keyboard-driven application launcher, owned by Danaan&apos;s application lifecycle.</td>
+							</tr>
 							<tr>
 								<td><code><a href="api/laevatain.action.ActionBindings.html">ActionBindings</a></code></td>
 								<td>Installs catalogued shortcuts on a Swing component and refreshes them when preferences change.</td>
@@ -571,291 +851,122 @@ path, so the next build bundles them and a packaged application never needs the 
 								<td><code><a href="api/laevatain.preference.Preferences.Preference.html">Preferences.Preference</a></code></td>
 								<td>An observable value with a default and optional validation rules.</td>
 							</tr>
-							<tr>
-								<td><code><a href="api/freja.action.FrejaActions.html">FrejaActions</a></code></td>
-								<td>Registers Freja&apos;s action definitions and connects them to the application&apos;s preferences.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.util.PicasaTags.html">PicasaTags</a></code></td>
-								<td>Reads the folder-level description Picasa keeps in its hidden .picasa.ini file. Each
-whitespace-separated word of that description becomes a tag, so an old Picasa album&apos;s keywords
-survive a move to Freja.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.util.FileIcons.html">FileIcons</a></code></td>
-								<td>File-type icons from the Material Icon Theme set, keyed by extension.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.util.VideoThumbnailSettings.html">VideoThumbnailSettings</a></code></td>
-								<td>The user&apos;s preference for the position from which a video&apos;s catalog thumbnail is taken.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.util.SmartTags.html">SmartTags</a></code></td>
-								<td>Derives tags from folder names. A folder whose name starts with one or more bracketed strings is
-tagged with them, e.g. 【旅行】(２０２４) 写真 yields 旅行 and 2024.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.util.PathUtil.html">PathUtil</a></code></td>
-								<td>Path normalization helpers shared by the database and the scanner.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.util.SizeFormat.html">SizeFormat</a></code></td>
-								<td>Formats byte counts with the unit step chosen in the file settings.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.util.ArchiveSettings.html">ArchiveSettings</a></code></td>
-								<td>The user&apos;s preference for indexing images inside ZIP and 7z containers.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.util.ImageTransforms.html">ImageTransforms</a></code></td>
-								<td>Pixel operations shared by thumbnail generation and the full screen viewer.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.mpv.Mpv.html">Mpv</a></code></td>
-								<td>A small, synchronous wrapper around one libmpv instance.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.mpv.MpvNative.html">MpvNative</a></code></td>
-								<td>Downloads and loads the libmpv native library.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.terminal.ui.TerminalWindow.html">TerminalWindow</a></code></td>
-								<td>A single native terminal in its own modeless window.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.terminal.ui.ConsoleBackgrounds.html">ConsoleBackgrounds</a></code></td>
-								<td>Loads and scales the picture shown behind the terminal text.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.terminal.ui.ConsolePanel.html">ConsolePanel</a></code></td>
-								<td>The console activity: shell sessions managed as a vertical tab strip.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.terminal.ui.TerminalFonts.html">TerminalFonts</a></code></td>
-								<td>Resolves the console typeface and the families offered in the settings.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.terminal.TerminalSession.html">TerminalSession</a></code></td>
-								<td>A local shell in a PTY. All native terminal state belongs to one worker, never the Swing EDT.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.showcase.ShowcasePanel.html">ShowcasePanel</a></code></td>
-								<td>Interactive ARX demos grouped by use, with feedback in the status bar.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.file.FileBrowser.html">FileBrowser</a></code></td>
-								<td>Lists a directory lazily with psychopath and delivers the result on the EDT.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.file.WindowsShellExecute.html">WindowsShellExecute</a></code></td>
-								<td>Opens explicit files through the Windows shell.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.file.FileOperations.html">FileOperations</a></code></td>
-								<td>Thin adapter from the file manager UI to psychopath&apos;s copy/move/delete/rename operations.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.file.FileClipboard.html">FileClipboard</a></code></td>
-								<td>OS file-list clipboard bridge, compatible with Explorer.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.file.WindowsDirectory.html">WindowsDirectory</a></code></td>
-								<td>Batches a Windows directory&apos;s names and attributes in the same Win32 search.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.file.FileTab.html">FileTab</a></code></td>
-								<td>One vertical tab in the file manager: a pinned folder with its own navigation history.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.file.ui.FileManagerPanel.html">FileManagerPanel</a></code></td>
-								<td>A file manager with pinned folder tabs and a detailed file list, without a directory tree.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.file.FileRename.html">FileRename</a></code></td>
-								<td>Builds and applies a rename plan for items selected in one directory.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.file.FileTabs.html">FileTabs</a></code></td>
-								<td>The pinned folders of the file manager, persisted as a vertical tab strip.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.MainWindow.html">MainWindow</a></code></td>
-								<td>The main application window.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.task.ui.TasksPanel.html">TasksPanel</a></code></td>
-								<td>A live list of every submitted task, opened from the activity bar.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.Freja.html">Freja</a></code></td>
-								<td>The application entry point.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.setting.NotificationSettings.html">NotificationSettings</a></code></td>
-								<td>Observable defaults for toast notifications, persisted by Preferences.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.setting.WindowSettings.html">WindowSettings</a></code></td>
-								<td>Window layout and view state shared by the library pane and the file manager.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.setting.GitSyncSettings.html">GitSyncSettings</a></code></td>
-								<td>Persisted preferences for the background Git synchronizer.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.setting.SettingsBackup.html">SettingsBackup</a></code></td>
-								<td>Bulk export and import of the application&apos;s settings. A backup is a zip holding one JSON file per
-Preferences class under preferences/, plus a format marker. Restoring replaces the
-whole preference directory so stale values from the current machine cannot survive an import.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.setting.FileSettings.html">FileSettings</a></code></td>
-								<td>File manager preferences shared by the settings page and the browser.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.setting.LauncherSettings.html">LauncherSettings</a></code></td>
-								<td>Preferences for the Windows application launcher, including its scan roots.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.setting.FavoriteFolders.html">FavoriteFolders</a></code></td>
-								<td>Favourite paths, each optionally bound to a single number key on the home page.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.setting.ui.SettingsPanel.html">SettingsPanel</a></code></td>
-								<td>Freja&apos;s settings page: the reusable ARXSettingsPane scaffold - searchable rail, anchored
-sections, glide scrolling and cards - filled with the application&apos;s appearance, font, language
-and system settings. Captions are written in English and translated by
-I#translate(String, Object...),
-so both the page and its search follow the language picked on the language section.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.setting.ConsoleSettings.html">ConsoleSettings</a></code></td>
-								<td>Persisted console tabs, fonts and the background picture.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.setting.DanbooruSettings.html">DanbooruSettings</a></code></td>
-								<td>Where pictures collected from Danbooru are stored, and how far each collection has progressed.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.setting.FileTabsSettings.html">FileTabsSettings</a></code></td>
-								<td>Persisted pinned folders of the file manager.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.setting.AppIconSettings.html">AppIconSettings</a></code></td>
-								<td>The persisted window and taskbar icon design.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.media.scan.LibraryScanner.html">LibraryScanner</a></code></td>
-								<td>Keeps the catalog in sync with the folders on disk.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.media.ui.PhotoInspector.html">PhotoInspector</a></code></td>
-								<td>The details panel shown next to the thumbnail grid.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.media.ui.TagPicker.html">TagPicker</a></code></td>
-								<td>A GitHub-issue-style label picker shown as a popover instead of a modal dialog: a new-label field,
-a searchable list of coloured labels and the current selection in one compact dropdown.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.media.ui.ViewerWindow.html">ViewerWindow</a></code></td>
-								<td>A full-screen viewer with a video-site style overlay.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.media.ui.PhotoGrid.html">PhotoGrid</a></code></td>
-								<td>A virtualized, Picasa-like thumbnail grid.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.media.ui.FolderList.html">FolderList</a></code></td>
-								<td>The folder rail of the library, built on JList so only the rows inside the viewport are
-painted. A library which discovers ten thousand directories builds no components for the rows
-which are scrolled away: the model keeps plain Folder records and the renderer is one
-shared cell.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.media.ui.ScanFoldersDialog.html">ScanFoldersDialog</a></code></td>
-								<td>Dialog for managing the folders the library watches and scans.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.media.ui.TagManager.html">TagManager</a></code></td>
-								<td>A dialog for creating, renaming and removing tags. Tags are colour-coded and searchable, names
-can be edited in place, and selected rows can be renamed with a preview or removed together.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.media.ui.ThumbnailCache.html">ThumbnailCache</a></code></td>
-								<td>A bounded in-memory cache of decoded thumbnails with background loading.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.media.ui.DanbooruDialog.html">DanbooruDialog</a></code></td>
-								<td>Collects the single tag and rating used for one Danbooru download.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.media.ui.Sidebar.html">Sidebar</a></code></td>
-								<td>The navigation sidebar: a library list built from the reusable ARXNavList and the
-registered folders, which use the virtualized FolderList so a library with tens of
-thousands of directories paints only what the viewport shows. Captions are bound to live
-translations from I#translate(String, Object...).</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.media.store.PhotoImporter.html">PhotoImporter</a></code></td>
-								<td>Decodes an image once and produces everything the library stores about it.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.media.store.ImageHashes.html">ImageHashes</a></code></td>
-								<td>Perceptual hashes used to find visually similar pictures without decoding originals.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.media.store.Exif.html">Exif</a></code></td>
-								<td>A small, dependency-free reader for the EXIF block of a JPEG file.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.media.store.VideoImporter.html">VideoImporter</a></code></td>
-								<td>Produces the catalog entry of a video: a still frame for the thumbnail plus the dimensions and
-duration reported by libmpv.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.media.store.Archives.html">Archives</a></code></td>
-								<td>Reads images inside every archive the file manager can browse, through psychopath&apos;s archive file
-system. No entry is extracted to a permanent location: a virtual photo keeps a synthetic path
-below the archive and all reads of the original bytes go through #read(Photo).</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.media.store.LibraryTasks.html">LibraryTasks</a></code></td>
-								<td>Runs catalog work on a dedicated background thread and returns results through a UI dispatcher.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.media.store.Library.html">Library</a></code></td>
-								<td>The SQLite-backed photo catalog.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.media.DanbooruImporter.html">DanbooruImporter</a></code></td>
-								<td>Reads post metadata and pictures from Danbooru&apos;s public JSON API.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.sync.GitSyncService.html">GitSyncService</a></code></td>
-								<td>Runs automatic synchronization and publishes its results to the UI.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.sync.ui.GitManagementPanel.html">GitManagementPanel</a></code></td>
-								<td>The Git management activity: repository workspace and sync history.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.sync.GitSyncLog.html">GitSyncLog</a></code></td>
-								<td>Reads and writes the structured Git synchronization history.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.sync.GitSyncEngine.html">GitSyncEngine</a></code></td>
-								<td>Synchronizes the repositories registered.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.launcher.LauncherWindow.html">LauncherWindow</a></code></td>
-								<td>Diana&apos;s keyboard-driven application launcher, owned by Freja&apos;s application lifecycle.</td>
-							</tr>
 						</table>
 					</section>
 					<section class="A">
 						<h4>🛠️ Enum</h4>
 						<table>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.action.ActionCategory.html">ActionCategory</a></code></td>
+								<td>The settings and help section an action belongs to.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.action.ActionId.html">ActionId</a></code></td>
+								<td>Stable identifiers and presentation defaults for Danaan&apos;s user-facing actions.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.action.ActionSurface.html">ActionSurface</a></code></td>
+								<td>A place where an action can be invoked and its shortcut can be active.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.terminal.TerminalFrame.Cursor.html">TerminalFrame.Cursor</a></code></td>
+								<td>no description</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.terminal.TerminalSession.MouseAction.html">TerminalSession.MouseAction</a></code></td>
+								<td>no description</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.terminal.TerminalSession.MouseButton.html">TerminalSession.MouseButton</a></code></td>
+								<td>no description</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.terminal.TerminalSession.Key.html">TerminalSession.Key</a></code></td>
+								<td>no description</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.terminal.TerminalSession.State.html">TerminalSession.State</a></code></td>
+								<td>no description</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.AppIcon.html">AppIcon</a></code></td>
+								<td>The window icons Danaan can switch between in the settings page. Each design is an SVG in
+icons/app, rendered by FlatSVGIcon at the exact size the caller asks for. This
+keeps the same vector pipeline as the rest of the interface and lets FlatLaf produce crisp
+variants for small sizes and HiDPI screens instead of shrinking a single 128px bitmap.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.file.WindowsDisplayMode.html">WindowsDisplayMode</a></code></td>
+								<td>Windows projection modes used by the home panel and launcher.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.file.FileLocation.Home.html">FileLocation.Home</a></code></td>
+								<td>The Windows-style &quot;HOME&quot; view, with drives and network locations.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.file.FileOperations.DeleteAction.html">FileOperations.DeleteAction</a></code></td>
+								<td>no description</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.file.FileRename.Problem.html">FileRename.Problem</a></code></td>
+								<td>no description</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.file.FileRename.Width.html">FileRename.Width</a></code></td>
+								<td>no description</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.file.FileRename.LetterCase.html">FileRename.LetterCase</a></code></td>
+								<td>no description</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.file.FileRename.Scope.html">FileRename.Scope</a></code></td>
+								<td>no description</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.setting.FileSettings.SizeUnit.html">FileSettings.SizeUnit</a></code></td>
+								<td>Whether size units step up at 1024 (binary) or 1000 (decimal).</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.setting.LauncherSettings.Modifier.html">LauncherSettings.Modifier</a></code></td>
+								<td>no description</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.setting.ConsoleSettings.Position.html">ConsoleSettings.Position</a></code></td>
+								<td>Where the overflow is anchored when the picture is covered.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.setting.ConsoleSettings.Fit.html">ConsoleSettings.Fit</a></code></td>
+								<td>How the background picture is fitted to the terminal canvas.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.media.PhotoFilter.SortOrder.html">PhotoFilter.SortOrder</a></code></td>
+								<td>How a result set is ordered.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.media.ui.PhotoGrid.GroupMode.html">PhotoGrid.GroupMode</a></code></td>
+								<td>How the visible photos are divided by headers.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.media.ui.Sidebar.Mode.html">Sidebar.Mode</a></code></td>
+								<td>The selected library view.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.media.DanbooruImporter.Rating.html">DanbooruImporter.Rating</a></code></td>
+								<td>Rating metatag offered at download time; NONE omits the filter.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.sync.GitSyncService.Outcome.html">GitSyncService.Outcome</a></code></td>
+								<td>The outcome of one repository in a pass.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.sync.GitSyncEngine.Outcome.html">GitSyncEngine.Outcome</a></code></td>
+								<td>What one pass did for one repository.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.sync.GitSyncEngine.Side.html">GitSyncEngine.Side</a></code></td>
+								<td>Which side of a conflicting file to keep.</td>
+							</tr>
 							<tr>
 								<td><code><a href="api/laevatain.task.TaskState.html">TaskState</a></code></td>
 								<td>The lifecycle of a Task.</td>
@@ -896,122 +1007,176 @@ below the archive and all reads of the original bytes go through #read(Photo).</
 								<td><code><a href="api/laevatain.component.ARXPopup.Side.html">ARXPopup.Side</a></code></td>
 								<td>The side of the anchor on which the popup appears.</td>
 							</tr>
-							<tr>
-								<td><code><a href="api/freja.action.ActionCategory.html">ActionCategory</a></code></td>
-								<td>The settings and help section an action belongs to.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.action.ActionId.html">ActionId</a></code></td>
-								<td>Stable identifiers and presentation defaults for Freja&apos;s user-facing actions.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.action.ActionSurface.html">ActionSurface</a></code></td>
-								<td>A place where an action can be invoked and its shortcut can be active.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.terminal.TerminalFrame.Cursor.html">TerminalFrame.Cursor</a></code></td>
-								<td>no description</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.terminal.TerminalSession.MouseAction.html">TerminalSession.MouseAction</a></code></td>
-								<td>no description</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.terminal.TerminalSession.MouseButton.html">TerminalSession.MouseButton</a></code></td>
-								<td>no description</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.terminal.TerminalSession.Key.html">TerminalSession.Key</a></code></td>
-								<td>no description</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.terminal.TerminalSession.State.html">TerminalSession.State</a></code></td>
-								<td>no description</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.AppIcon.html">AppIcon</a></code></td>
-								<td>The window icons Freja can switch between in the settings page. Each design is an SVG in
-icons/app, rendered by FlatSVGIcon at the exact size the caller asks for. This
-keeps the same vector pipeline as the rest of the interface and lets FlatLaf produce crisp
-variants for small sizes and HiDPI screens instead of shrinking a single 128px bitmap.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.file.WindowsDisplayMode.html">WindowsDisplayMode</a></code></td>
-								<td>Windows projection modes used by the home panel and launcher.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.file.FileLocation.Home.html">FileLocation.Home</a></code></td>
-								<td>The Windows-style &quot;HOME&quot; view, with drives and network locations.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.file.FileOperations.DeleteAction.html">FileOperations.DeleteAction</a></code></td>
-								<td>no description</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.file.FileRename.Problem.html">FileRename.Problem</a></code></td>
-								<td>no description</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.file.FileRename.Width.html">FileRename.Width</a></code></td>
-								<td>no description</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.file.FileRename.LetterCase.html">FileRename.LetterCase</a></code></td>
-								<td>no description</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.file.FileRename.Scope.html">FileRename.Scope</a></code></td>
-								<td>no description</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.setting.FileSettings.SizeUnit.html">FileSettings.SizeUnit</a></code></td>
-								<td>Whether size units step up at 1024 (binary) or 1000 (decimal).</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.setting.LauncherSettings.Modifier.html">LauncherSettings.Modifier</a></code></td>
-								<td>no description</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.setting.ConsoleSettings.Position.html">ConsoleSettings.Position</a></code></td>
-								<td>Where the overflow is anchored when the picture is covered.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.setting.ConsoleSettings.Fit.html">ConsoleSettings.Fit</a></code></td>
-								<td>How the background picture is fitted to the terminal canvas.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.media.PhotoFilter.SortOrder.html">PhotoFilter.SortOrder</a></code></td>
-								<td>How a result set is ordered.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.media.ui.PhotoGrid.GroupMode.html">PhotoGrid.GroupMode</a></code></td>
-								<td>How the visible photos are divided by headers.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.media.ui.Sidebar.Mode.html">Sidebar.Mode</a></code></td>
-								<td>The selected library view.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.media.DanbooruImporter.Rating.html">DanbooruImporter.Rating</a></code></td>
-								<td>Rating metatag offered at download time; NONE omits the filter.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.sync.GitSyncService.Outcome.html">GitSyncService.Outcome</a></code></td>
-								<td>The outcome of one repository in a pass.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.sync.GitSyncEngine.Outcome.html">GitSyncEngine.Outcome</a></code></td>
-								<td>What one pass did for one repository.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.sync.GitSyncEngine.Side.html">GitSyncEngine.Side</a></code></td>
-								<td>Which side of a conflicting file to keep.</td>
-							</tr>
 						</table>
 					</section>
 					<section class="A">
 						<h4>🛠️ Record</h4>
 						<table>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.mpv.Mpv.Chapter.html">Mpv.Chapter</a></code></td>
+								<td>One chapter of the loaded file: its starting second and its optional title.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.terminal.TerminalFrame.html">TerminalFrame</a></code></td>
+								<td>A copy of the visible terminal grid; safe to paint without holding any native resources.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.terminal.TerminalFrame.Mouse.html">TerminalFrame.Mouse</a></code></td>
+								<td>Which mouse protocols the running program enabled. A click is only reported when the program
+asked for it, so ordinary shells keep their text selection behaviour.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.terminal.TerminalFrame.Cell.html">TerminalFrame.Cell</a></code></td>
+								<td>Colors are packed RGB. Width is 0 for a spacer and 1 or 2 for a drawable grapheme.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.terminal.TerminalSession.Size.html">TerminalSession.Size</a></code></td>
+								<td>no description</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.file.FileBrowser.Up.html">FileBrowser.Up</a></code></td>
+								<td>One step up in the UI, retaining the row to select in the destination.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.file.FileBrowser.ArchiveLocation.html">FileBrowser.ArchiveLocation</a></code></td>
+								<td>no description</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.file.FileBrowser.Entry.html">FileBrowser.Entry</a></code></td>
+								<td>One row of the file list. Home entries carry a section and drive capacities.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.file.FileLocation.Folder.html">FileLocation.Folder</a></code></td>
+								<td>An ordinary directory, archive or archive entry.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.file.FileOperations.DeleteDecision.html">FileOperations.DeleteDecision</a></code></td>
+								<td>no description</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.file.WindowsDirectory.Item.html">WindowsDirectory.Item</a></code></td>
+								<td>Attributes of the directory entry itself. Read its target explicitly when following links.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.file.FileRename.Preview.html">FileRename.Preview</a></code></td>
+								<td>no description</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.file.FileRename.Row.html">FileRename.Row</a></code></td>
+								<td>no description</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.file.FileRename.Change.html">FileRename.Change</a></code></td>
+								<td>no description</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.file.FileRename.Rules.html">FileRename.Rules</a></code></td>
+								<td>A non-null newName allows direct editing of a single item.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.file.FileRename.Item.html">FileRename.Item</a></code></td>
+								<td>no description</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.setting.LauncherSettings.ScanLocation.html">LauncherSettings.ScanLocation</a></code></td>
+								<td>no description</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.setting.DanbooruSettings.Queued.html">DanbooruSettings.Queued</a></code></td>
+								<td>no description</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.media.scan.LibraryScanner.State.html">LibraryScanner.State</a></code></td>
+								<td>A snapshot of the scanner state for the status bar.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.media.LibraryStats.html">LibraryStats</a></code></td>
+								<td>Aggregate counters shown by the sidebar and status bar.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.media.PhotoFilter.html">PhotoFilter</a></code></td>
+								<td>A query against the photo library.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.media.Folder.html">Folder</a></code></td>
+								<td>A directory registered with the library.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.media.Tag.html">Tag</a></code></td>
+								<td>A label that can be attached to folders.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.media.ui.DanbooruDialog.Request.html">DanbooruDialog.Request</a></code></td>
+								<td>What the user chose; null when the dialog was cancelled.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.media.Photo.html">Photo</a></code></td>
+								<td>One photo managed by the library.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.media.store.PhotoImporter.AnalyzedPhoto.html">PhotoImporter.AnalyzedPhoto</a></code></td>
+								<td>The result of inspecting one image file.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.media.store.Exif.Data.html">Exif.Data</a></code></td>
+								<td>The parsed values. All fields are optional.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.media.store.Archives.Entry.html">Archives.Entry</a></code></td>
+								<td>One image entry of an archive.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.media.store.LibraryTasks.DeleteResult.html">LibraryTasks.DeleteResult</a></code></td>
+								<td>Outcome of a &quot;delete from disk&quot; request: successfully removed files and failures.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.media.store.Library.PhotoSave.html">Library.PhotoSave</a></code></td>
+								<td>One catalog write waiting to be committed.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.media.store.Library.FileStamp.html">Library.FileStamp</a></code></td>
+								<td>The file attributes a scan compares against the catalog.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.media.store.Library.Thumbnail.html">Library.Thumbnail</a></code></td>
+								<td>A thumbnail stored in the database.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.media.DanbooruImporter.Post.html">DanbooruImporter.Post</a></code></td>
+								<td>One usable post from a search result.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.sync.GitSyncService.RepositoryStatus.html">GitSyncService.RepositoryStatus</a></code></td>
+								<td>The current state of one repository, including pending conflicts.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.sync.GitSyncService.RemoteBranch.html">GitSyncService.RemoteBranch</a></code></td>
+								<td>The remote and full ref name of a tracking branch.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.sync.GitSyncService.Report.html">GitSyncService.Report</a></code></td>
+								<td>The complete outcome of one synchronization pass.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.sync.GitSyncService.Result.html">GitSyncService.Result</a></code></td>
+								<td>One result for a single repository.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.sync.GitSyncEngine.Pending.html">GitSyncEngine.Pending</a></code></td>
+								<td>A pending merge whose conflicting files need a side choice.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.sync.GitSyncEngine.Report.html">GitSyncEngine.Report</a></code></td>
+								<td>The complete result of one pass.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.sync.GitSyncEngine.Result.html">GitSyncEngine.Result</a></code></td>
+								<td>The result of one pass for one repository.</td>
+							</tr>
+							<tr>
+								<td><code><a href="api/tuatha.de.danaan.sync.GitSyncEngine.Conflict.html">GitSyncEngine.Conflict</a></code></td>
+								<td>A file the automatic merge could not resolve. The text fields show only the changed lines.</td>
+							</tr>
 							<tr>
 								<td><code><a href="api/laevatain.action.ShortcutSettings.Conflict.html">ShortcutSettings.Conflict</a></code></td>
 								<td>no description</td>
@@ -1040,178 +1205,13 @@ translation, while the origin stays stable so a query finds a row in every langu
 								<td>A theme the user can pick: an identifier, a display name and whether it is dark. Built-ins
 carry a short id, IntelliJ themes their look and feel class name.</td>
 							</tr>
-							<tr>
-								<td><code><a href="api/freja.mpv.Mpv.Chapter.html">Mpv.Chapter</a></code></td>
-								<td>One chapter of the loaded file: its starting second and its optional title.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.terminal.TerminalFrame.html">TerminalFrame</a></code></td>
-								<td>A copy of the visible terminal grid; safe to paint without holding any native resources.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.terminal.TerminalFrame.Mouse.html">TerminalFrame.Mouse</a></code></td>
-								<td>Which mouse protocols the running program enabled. A click is only reported when the program
-asked for it, so ordinary shells keep their text selection behaviour.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.terminal.TerminalFrame.Cell.html">TerminalFrame.Cell</a></code></td>
-								<td>Colors are packed RGB. Width is 0 for a spacer and 1 or 2 for a drawable grapheme.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.terminal.TerminalSession.Size.html">TerminalSession.Size</a></code></td>
-								<td>no description</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.file.FileBrowser.Up.html">FileBrowser.Up</a></code></td>
-								<td>One step up in the UI, retaining the row to select in the destination.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.file.FileBrowser.ArchiveLocation.html">FileBrowser.ArchiveLocation</a></code></td>
-								<td>no description</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.file.FileBrowser.Entry.html">FileBrowser.Entry</a></code></td>
-								<td>One row of the file list. Home entries carry a section and drive capacities.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.file.FileLocation.Folder.html">FileLocation.Folder</a></code></td>
-								<td>An ordinary directory, archive or archive entry.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.file.FileOperations.DeleteDecision.html">FileOperations.DeleteDecision</a></code></td>
-								<td>no description</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.file.WindowsDirectory.Item.html">WindowsDirectory.Item</a></code></td>
-								<td>Attributes of the directory entry itself. Read its target explicitly when following links.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.file.FileRename.Preview.html">FileRename.Preview</a></code></td>
-								<td>no description</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.file.FileRename.Row.html">FileRename.Row</a></code></td>
-								<td>no description</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.file.FileRename.Change.html">FileRename.Change</a></code></td>
-								<td>no description</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.file.FileRename.Rules.html">FileRename.Rules</a></code></td>
-								<td>A non-null newName allows direct editing of a single item.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.file.FileRename.Item.html">FileRename.Item</a></code></td>
-								<td>no description</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.setting.LauncherSettings.ScanLocation.html">LauncherSettings.ScanLocation</a></code></td>
-								<td>no description</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.setting.DanbooruSettings.Queued.html">DanbooruSettings.Queued</a></code></td>
-								<td>no description</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.media.scan.LibraryScanner.State.html">LibraryScanner.State</a></code></td>
-								<td>A snapshot of the scanner state for the status bar.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.media.LibraryStats.html">LibraryStats</a></code></td>
-								<td>Aggregate counters shown by the sidebar and status bar.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.media.PhotoFilter.html">PhotoFilter</a></code></td>
-								<td>A query against the photo library.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.media.Folder.html">Folder</a></code></td>
-								<td>A directory registered with the library.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.media.Tag.html">Tag</a></code></td>
-								<td>A label that can be attached to folders.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.media.ui.DanbooruDialog.Request.html">DanbooruDialog.Request</a></code></td>
-								<td>What the user chose; null when the dialog was cancelled.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.media.Photo.html">Photo</a></code></td>
-								<td>One photo managed by the library.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.media.store.PhotoImporter.AnalyzedPhoto.html">PhotoImporter.AnalyzedPhoto</a></code></td>
-								<td>The result of inspecting one image file.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.media.store.Exif.Data.html">Exif.Data</a></code></td>
-								<td>The parsed values. All fields are optional.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.media.store.Archives.Entry.html">Archives.Entry</a></code></td>
-								<td>One image entry of an archive.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.media.store.LibraryTasks.DeleteResult.html">LibraryTasks.DeleteResult</a></code></td>
-								<td>Outcome of a &quot;delete from disk&quot; request: successfully removed files and failures.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.media.store.Library.PhotoSave.html">Library.PhotoSave</a></code></td>
-								<td>One catalog write waiting to be committed.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.media.store.Library.FileStamp.html">Library.FileStamp</a></code></td>
-								<td>The file attributes a scan compares against the catalog.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.media.store.Library.Thumbnail.html">Library.Thumbnail</a></code></td>
-								<td>A thumbnail stored in the database.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.media.DanbooruImporter.Post.html">DanbooruImporter.Post</a></code></td>
-								<td>One usable post from a search result.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.sync.GitSyncService.RepositoryStatus.html">GitSyncService.RepositoryStatus</a></code></td>
-								<td>The current state of one repository, including pending conflicts.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.sync.GitSyncService.RemoteBranch.html">GitSyncService.RemoteBranch</a></code></td>
-								<td>The remote and full ref name of a tracking branch.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.sync.GitSyncService.Report.html">GitSyncService.Report</a></code></td>
-								<td>The complete outcome of one synchronization pass.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.sync.GitSyncService.Result.html">GitSyncService.Result</a></code></td>
-								<td>One result for a single repository.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.sync.GitSyncEngine.Pending.html">GitSyncEngine.Pending</a></code></td>
-								<td>A pending merge whose conflicting files need a side choice.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.sync.GitSyncEngine.Report.html">GitSyncEngine.Report</a></code></td>
-								<td>The complete result of one pass.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.sync.GitSyncEngine.Result.html">GitSyncEngine.Result</a></code></td>
-								<td>The result of one pass for one repository.</td>
-							</tr>
-							<tr>
-								<td><code><a href="api/freja.sync.GitSyncEngine.Conflict.html">GitSyncEngine.Conflict</a></code></td>
-								<td>A file the automatic merge could not resolve. The text fields show only the changed lines.</td>
-							</tr>
 						</table>
 					</section>
 				</section>
 			</div>
 		</article>
-		<aside class="m"></aside>
-		<footer class="AB">
+		<aside class="r"></aside>
+		<footer class="c">
 			<p>Powered by <a href="https://github.com/teletha/evergarden" target="_">Evergarden</a></p>
 		</footer>
 	</body>
