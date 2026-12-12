@@ -130,6 +130,7 @@ import laevatain.preference.Theme;
 import laevatain.task.Task;
 import laevatain.task.TaskState;
 import laevatain.task.VirtualThreadPool;
+import laevatain.util.Ime;
 import laevatain.util.InspectorSupport;
 import net.miginfocom.swing.MigLayout;
 
@@ -816,6 +817,10 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         };
         if (listScroll.getViewport().getView() != target) {
             listScroll.setViewportView(target);
+            if (home) {
+                // The home page has no text entry, so a leftover IME must not compose its keys.
+                Ime.disable(homePanel);
+            }
         }
         updateHorizontalScrollPolicy();
     }
@@ -2068,6 +2073,13 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
         HomeContent() {
             setLayout(new MigLayout("insets 12 18 16 18, flowy, fillx, gap 0, hideMode 3", "[fill, grow]"));
             setBackground(Theme.BACKGROUND);
+            Ime.disable(this);
+            addFocusListener(new java.awt.event.FocusAdapter() {
+                @Override
+                public void focusGained(java.awt.event.FocusEvent event) {
+                    Ime.disable(HomeContent.this);
+                }
+            });
         }
 
         @Override
@@ -2265,6 +2277,14 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
 
         FileList(ListModel<FileBrowser.Entry> model) {
             super(model);
+            // The list only takes keyboard navigation, so a Japanese IME must never intercept keys.
+            Ime.disable(this);
+            addFocusListener(new java.awt.event.FocusAdapter() {
+                @Override
+                public void focusGained(java.awt.event.FocusEvent event) {
+                    Ime.disable(FileList.this);
+                }
+            });
         }
 
         void dragStart(FileDragStart start) {
@@ -2302,6 +2322,14 @@ public final class FileManagerPanel extends JPanel implements ComponentHelper<Fi
 
         FileTable(TableModel model) {
             super(model);
+            // The table only takes keyboard navigation, so a Japanese IME must never intercept keys.
+            Ime.disable(this);
+            addFocusListener(new java.awt.event.FocusAdapter() {
+                @Override
+                public void focusGained(java.awt.event.FocusEvent event) {
+                    Ime.disable(FileTable.this);
+                }
+            });
             setAutoResizeMode(AUTO_RESIZE_ALL_COLUMNS);
             // Size values read as numbers and align right; the heading stays centred like the rest.
             DefaultTableCellRenderer sizeHeading = new DefaultTableCellRenderer();

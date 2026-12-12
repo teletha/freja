@@ -166,10 +166,6 @@ public final class LauncherWindow extends JFrame implements AutoCloseable {
 
     private static final Pattern COMMAND_SEPARATOR = Pattern.compile("\\p{javaWhitespace}+");
 
-    private static final int WM_IME_CONTROL = 0x0283;
-
-    private static final int IMC_SETOPENSTATUS = 0x0006;
-
     private static final int SEARCH_ICON_PADDING = 4;
 
     private static final int SLIDE_DISTANCE = 16;
@@ -809,35 +805,7 @@ public final class LauncherWindow extends JFrame implements AutoCloseable {
 
     /** Reset the Windows IME on focus, like Diana, without waiting on the Swing thread. */
     private void disableIme() {
-        // A dummy AWT input context keeps IME composition off for this field even if it was
-        // switched on after the launcher received focus.
-        try {
-            input.enableInputMethods(false);
-        } catch (RuntimeException ignored) {
-            // The native reset below is still attempted.
-        }
-        try {
-            HWND launcher = new HWND(Native.getComponentPointer(this));
-            Thread.ofVirtual().name("freja-launcher-ime").start(() -> {
-                try {
-                    HWND ime = Imm32.INSTANCE.ImmGetDefaultIMEWnd(launcher);
-                    if (ime != null) {
-                        User32.INSTANCE.SendMessageTimeout(ime, WM_IME_CONTROL, new WPARAM(IMC_SETOPENSTATUS), new LPARAM(0),
-                                WinUser.SMTO_BLOCK | WinUser.SMTO_ABORTIFHUNG, 200, null);
-                    }
-                } catch (RuntimeException | LinkageError e) {
-                    System.err.println("Launcher IME: " + e.getMessage());
-                }
-            });
-        } catch (RuntimeException | LinkageError e) {
-            System.err.println("Launcher IME: " + e.getMessage());
-        }
-    }
-
-    private interface Imm32 extends StdCallLibrary {
-        Imm32 INSTANCE = Native.load("imm32", Imm32.class);
-
-        HWND ImmGetDefaultIMEWnd(HWND window);
+        laevatain.util.Ime.disable(input);
     }
 
     private static ExecutorService worker(String name) {

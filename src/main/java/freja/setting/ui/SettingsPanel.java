@@ -53,6 +53,8 @@ import javax.swing.event.DocumentListener;
 import javax.swing.filechooser.FileNameExtensionFilter;
 
 import freja.AppIcon;
+import freja.action.ActionId;
+import freja.action.FrejaActions;
 import freja.launcher.LauncherWindow;
 import freja.setting.ConsoleSettings;
 import freja.setting.DanbooruSettings;
@@ -61,8 +63,6 @@ import freja.setting.GitSyncSettings;
 import freja.setting.LauncherSettings;
 import freja.setting.NotificationSettings;
 import freja.setting.SettingsBackup;
-import freja.action.ActionId;
-import freja.action.FrejaActions;
 import freja.setting.WindowSettings;
 import freja.sync.GitSyncService;
 import freja.terminal.ui.ConsoleBackgrounds;
@@ -172,8 +172,7 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
 
     private final ARXSettingsPane pane = new ARXSettingsPane(I.translate("Settings"));
 
-    private final ShortcutPanel<ActionId> shortcuts = new ShortcutPanel<>(FrejaActions.SHORTCUTS,
-            FrejaActions.SHORTCUT_AREAS, FrejaActions::shortcutArea);
+    private final ShortcutPanel<ActionId> shortcuts = new ShortcutPanel<>(FrejaActions.SHORTCUTS, FrejaActions.SHORTCUT_AREAS, FrejaActions::shortcutArea);
 
     /** The preview tiles by theme id, so choosing a theme can refresh every badge. */
     private final Map<String, ThemeTile> themeTiles = new LinkedHashMap<>();
@@ -293,10 +292,11 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
         }
     }
 
-    /** Builds a row with a preview, its opacity, fitting and cover anchor for one console background setting. */
-    private ARXSettingsPane.Row consoleBackgroundRow(String caption, String description, String theme,
-            Preference<String> image, Preference<Integer> opacity, Preference<ConsoleSettings.Fit> fit,
-            Preference<ConsoleSettings.Position> position) {
+    /**
+     * Builds a row with a preview, its opacity, fitting and cover anchor for one console background
+     * setting.
+     */
+    private ARXSettingsPane.Row consoleBackgroundRow(String caption, String description, String theme, Preference<String> image, Preference<Integer> opacity, Preference<ConsoleSettings.Fit> fit, Preference<ConsoleSettings.Position> position) {
         JPanel controls = new JPanel(new BorderLayout(10, 0));
         controls.setOpaque(false);
         controls.add(backgroundPreview(image, position), BorderLayout.WEST);
@@ -325,8 +325,7 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
         controls.add(settings, BorderLayout.CENTER);
 
         return ARXSettingsPane.row(ARXSettingsPane.Text.of(caption), ARXSettingsPane.Text.of(description), controls)
-                .keywords("console", "terminal", "background", "image", "wallpaper", "picture", theme, "opacity", "transparency",
-                        "fit", "cover", "contain", "position", "anchor", "top", "bottom", "left", "right", "center");
+                .keywords("console", "terminal", "background", "image", "wallpaper", "picture", theme, "opacity", "transparency", "fit", "cover", "contain", "position", "anchor", "top", "bottom", "left", "right", "center");
     }
 
     /** A small label for the compact controls beside the preview. */
@@ -348,6 +347,7 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
     /** One clickable preview which re-crops itself when the cover anchor changes. */
     private final class BackgroundPreviewTile extends JLayeredPane {
         private static final int WIDTH = 160;
+
         private static final int HEIGHT = 90;
 
         private final Preference<String> image;
@@ -405,7 +405,8 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
                 showNo(source);
                 return;
             }
-            // Decoding a camera image takes long enough to freeze the page, so it happens elsewhere.
+            // Decoding a camera image takes long enough to freeze the page, so it happens
+            // elsewhere.
             ConsoleBackgrounds.loadAsync(source, 320, loaded -> {
                 // A slower decode must not overwrite the preview of a newer choice.
                 if (!source.equals(decodedSource) || !source.equals(this.image.get())) {
@@ -509,12 +510,8 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
         List<ARXSettingsPane.Row> controls = new ArrayList<>(PreferenceControls.rows(Language.get()));
         controls.add(appIconRow);
         controls.add(filterRow);
-        controls.add(consoleBackgroundRow("Console background (light)",
-                "Picture behind the terminal text in light themes.", "light", console.backgroundImageLight,
-                console.backgroundOpacityLight, console.backgroundFitLight, console.backgroundPositionLight));
-        controls.add(consoleBackgroundRow("Console background (dark)",
-                "Picture behind the terminal text in dark themes.", "dark", console.backgroundImageDark,
-                console.backgroundOpacityDark, console.backgroundFitDark, console.backgroundPositionDark));
+        controls.add(consoleBackgroundRow("Console background (light)", "Picture behind the terminal text in light themes.", "light", console.backgroundImageLight, console.backgroundOpacityLight, console.backgroundFitLight, console.backgroundPositionLight));
+        controls.add(consoleBackgroundRow("Console background (dark)", "Picture behind the terminal text in dark themes.", "dark", console.backgroundImageDark, console.backgroundOpacityDark, console.backgroundFitDark, console.backgroundPositionDark));
         section.addCard(controls);
         themeGrid = new ARXPanel(themeGridLayout()) {
             @Override
@@ -653,14 +650,15 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
         JPanel control = new JPanel(new java.awt.BorderLayout(6, 0));
         control.setOpaque(false);
         control.add(PreferenceControls.input(settings.libraryFolder), java.awt.BorderLayout.CENTER);
-        ARXButton browse = new ARXButton("参照", Icons.folder(14, Theme.MUTED), ARXButton.Variant.SECONDARY,
-                () -> chooseDanbooruFolder(settings));
+        ARXButton browse = new ARXButton("参照", Icons
+                .folder(14, Theme.MUTED), ARXButton.Variant.SECONDARY, () -> chooseDanbooruFolder(settings));
         JPanel actions = new JPanel(new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT, 6, 0));
         actions.setOpaque(false);
         actions.add(browse);
         control.add(actions, java.awt.BorderLayout.EAST);
-        return ARXSettingsPane.row(ARXSettingsPane.Text.of("Danbooru library folder"), ARXSettingsPane.Text
-                .of("Root folder for pictures collected from Danbooru."), control)
+        return ARXSettingsPane
+                .row(ARXSettingsPane.Text.of("Danbooru library folder"), ARXSettingsPane.Text
+                        .of("Root folder for pictures collected from Danbooru."), control)
                 .keywords("danbooru", "library", "folder", "download", "image");
     }
 
@@ -686,13 +684,12 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
     /** The Git management section: manual repository actions and hourly synchronization. */
     private void gitManagementSection() {
         GitSyncSettings settings = GitSyncSettings.get();
-        ARXSettingsPane.Section section = pane.addSection(GIT_MANAGEMENT, ARXSettingsPane.Text.of("Git management"),
-                ARXSettingsPane.Text.of("Manage local repositories and keep them in sync with their remotes."),
-                Icons.of("mdi:source-branch", 16, Theme.MUTED));
+        ARXSettingsPane.Section section = pane.addSection(GIT_MANAGEMENT, ARXSettingsPane.Text.of("Git management"), ARXSettingsPane.Text
+                .of("Manage local repositories and keep them in sync with their remotes."), Icons.of("mdi:source-branch", 16, Theme.MUTED));
         List<ARXSettingsPane.Row> rows = new ArrayList<>();
-        rows.add(ARXSettingsPane
-                .row(ARXSettingsPane.Text.of("Automatic sync"), ARXSettingsPane.Text
-                        .of("Pull remote changes automatically. Local changes are not committed or pushed."), PreferenceControls.input(settings.enabled))
+        rows.add(ARXSettingsPane.row(ARXSettingsPane.Text.of("Automatic sync"), ARXSettingsPane.Text
+                .of("Pull remote changes automatically. Local changes are not committed or pushed."), PreferenceControls
+                        .input(settings.enabled))
                 .keywords("git", "sync", "pull", "fetch", "schedule", "automatic"));
         rows.add(ARXSettingsPane
                 .row(ARXSettingsPane.Text.of("Sync interval (hours)"), ARXSettingsPane.Text
@@ -732,26 +729,26 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
                 save.run();
             }
         });
-        ARXButton choose = new ARXButton(I.translate("Choose folder"), Icons.folder(15, Theme.MUTED),
-                ARXButton.Variant.SECONDARY, () -> {
-                    JFileChooser chooser = new JFileChooser(ARXFileChooser.ChooserLocations.getOrNull("gitSyncRoot"));
-                    chooser.setDialogTitle(I.translate("Choose repository folder").get());
-                    chooser.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);
-                    if (chooser.showOpenDialog(this) == JFileChooser.APPROVE_OPTION) {
-                        File selected = chooser.getSelectedFile();
-                        if (selected != null) {
-                            ARXFileChooser.ChooserLocations.remember("gitSyncRoot", selected);
-                            root.setText(selected.getAbsolutePath());
-                            save.run();
-                        }
-                    }
-                });
+        ARXButton choose = new ARXButton(I.translate("Choose folder"), Icons.folder(15, Theme.MUTED), ARXButton.Variant.SECONDARY, () -> {
+            JFileChooser chooser = new JFileChooser(ARXFileChooser.ChooserLocations.getOrNull("gitSyncRoot"));
+            chooser.setDialogTitle(I.translate("Choose repository folder").get());
+            chooser.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);
+            if (chooser.showOpenDialog(this) == JFileChooser.APPROVE_OPTION) {
+                File selected = chooser.getSelectedFile();
+                if (selected != null) {
+                    ARXFileChooser.ChooserLocations.remember("gitSyncRoot", selected);
+                    root.setText(selected.getAbsolutePath());
+                    save.run();
+                }
+            }
+        });
         JPanel editor = new JPanel(new BorderLayout(8, 0));
         editor.setOpaque(false);
         editor.add(root, BorderLayout.CENTER);
         editor.add(choose, BorderLayout.EAST);
-        return ARXSettingsPane.row(ARXSettingsPane.Text.of("Repository folder"), ARXSettingsPane.Text
-                .of("Folder whose direct subfolders are Git repositories."), editor)
+        return ARXSettingsPane
+                .row(ARXSettingsPane.Text.of("Repository folder"), ARXSettingsPane.Text
+                        .of("Folder whose direct subfolders are Git repositories."), editor)
                 .keywords("git", "repository", "folder", "root", "development");
     }
 
@@ -776,8 +773,8 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
         } else if (last != null) {
             status.setText(gitManagementSummary(last));
         }
-        ARXButton sync = new ARXButton(I.translate("Sync now"), Icons.refresh(14, Theme.ACCENT_DARK),
-                ARXButton.Variant.SECONDARY, GitSyncService::syncNow);
+        ARXButton sync = new ARXButton(I.translate("Sync now"), Icons
+                .refresh(14, Theme.ACCENT_DARK), ARXButton.Variant.SECONDARY, GitSyncService::syncNow);
         sync.setFont(Theme.font(Font.PLAIN, 12));
         JPanel controls = new ARXFlexPanel().gap(8).spacer();
         controls.setOpaque(false);
@@ -789,8 +786,8 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
     }
 
     private ARXSettingsPane.Row gitManagementHistoryRow() {
-        ARXButton open = new ARXButton(I.translate("View history"), Icons.of("mdi:source-branch", 14, Theme.MUTED),
-                ARXButton.Variant.SECONDARY, listener::onGitManagement);
+        ARXButton open = new ARXButton(I.translate("View history"), Icons
+                .of("mdi:source-branch", 14, Theme.MUTED), ARXButton.Variant.SECONDARY, listener::onGitManagement);
         open.setFont(Theme.font(Font.PLAIN, 12));
         return ARXSettingsPane
                 .row(ARXSettingsPane.Text.of("Sync history"), ARXSettingsPane.Text
@@ -799,8 +796,8 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
     }
 
     private static String gitManagementSummary(GitSyncService.Report report) {
-        return I.translate("{0} synced, {1} up to date, {2} need decision, {3} failed", report.synced(),
-                report.upToDate(), report.conflicts(), report.failed()).get();
+        return I.translate("{0} synced, {1} up to date, {2} need decision, {3} failed", report.synced(), report.upToDate(), report
+                .conflicts(), report.failed()).get();
     }
 
     /** Toast defaults: the section and its rows are generated from the preferences object. */
@@ -870,9 +867,7 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
             console.fontFamily.set("");
             consoleSaved = "";
         }
-        consoleFamily.setSelectedItem(consoleSaved == null || consoleSaved.isBlank()
-                ? TerminalFonts.AUTOMATIC
-                : consoleSaved);
+        consoleFamily.setSelectedItem(consoleSaved == null || consoleSaved.isBlank() ? TerminalFonts.AUTOMATIC : consoleSaved);
         consoleFamily.setFont(Theme.font(Font.PLAIN, 13));
         consoleFamily.setMinimumSize(new Dimension(240, 30));
         consoleFamily.setPreferredSize(new Dimension(240, 30));
@@ -881,8 +876,9 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
                 console.fontFamily.set(TerminalFonts.AUTOMATIC.equals(chosen) ? "" : chosen);
             }
         });
-        rows.add(ARXSettingsPane.row(ARXSettingsPane.Text.of("Console font family"), ARXSettingsPane.Text
-                .of("Typeface used by the terminal"), consoleFamily)
+        rows.add(ARXSettingsPane
+                .row(ARXSettingsPane.Text.of("Console font family"), ARXSettingsPane.Text
+                        .of("Typeface used by the terminal"), consoleFamily)
                 .keywords("console", "terminal", "font", "family", "typeface"));
         rows.addAll(PreferenceControls.rows(console, Set.of("fontSize")));
         rows.add(previewRow);
@@ -919,8 +915,7 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
 
     /** Shortcut assignments for actions across the application surfaces. */
     private void shortcutsSection() {
-        ARXSettingsPane.Section section = pane.addSection(SHORTCUTS, ARXSettingsPane.Text.of("Shortcuts"),
-                null, Icons.of("mdi:keyboard"));
+        ARXSettingsPane.Section section = pane.addSection(SHORTCUTS, ARXSettingsPane.Text.of("Shortcuts"), null, Icons.of("mdi:keyboard"));
         section.addContent(shortcuts, "keyboard", "keys", "shortcuts", "key bindings", "actions");
     }
 
@@ -932,13 +927,15 @@ public final class SettingsPanel extends JPanel implements ComponentHelper<Setti
 
     private void launcherSection() {
         LauncherSettings settings = LauncherSettings.get();
-        ARXSettingsPane.Section section = pane.addSection(LAUNCHER, ARXSettingsPane.Text.of(settings.title()),
-                ARXSettingsPane.Text.of(settings.description()), Icons.search());
-        List<ARXSettingsPane.Row> rows = PreferenceControls.rows(settings, Set.of("globalHotkey", "modifier", "key", "width", "showFullPath"));
-        ARXButton edit = new ARXButton(I.translate("Edit launcher folders…"), null, ARXButton.Variant.SECONDARY,
-                () -> new LauncherFoldersDialog(SwingUtilities.getWindowAncestor(this)).setVisible(true));
-        rows.add(ARXSettingsPane.row(ARXSettingsPane.Text.of("Launcher scan folders"),
-                ARXSettingsPane.Text.of("Choose which folders the launcher searches for applications."), edit));
+        ARXSettingsPane.Section section = pane.addSection(LAUNCHER, ARXSettingsPane.Text.of(settings.title()), ARXSettingsPane.Text
+                .of(settings.description()), Icons.search());
+        List<ARXSettingsPane.Row> rows = PreferenceControls
+                .rows(settings, Set.of("globalHotkey", "modifier", "key", "width", "showFullPath"));
+        ARXButton edit = new ARXButton(I
+                .translate("Edit launcher folders…"), null, ARXButton.Variant.SECONDARY, () -> new LauncherFoldersDialog(SwingUtilities
+                        .getWindowAncestor(this)).setVisible(true));
+        rows.add(ARXSettingsPane.row(ARXSettingsPane.Text.of("Launcher scan folders"), ARXSettingsPane.Text
+                .of("Choose which folders the launcher searches for applications."), edit));
         section.addCard(rows);
     }
 

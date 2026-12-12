@@ -155,16 +155,21 @@ public final class TasksPanel extends JPanel {
     }
 
     private static JPanel emptyState() {
-        ARXPanel panel = new ARXPanel(new MigLayout("insets 32 20, gap 6 0, wrap 1, align center center", "[grow,fill]"));
+        // Each row fills the panel width and centres its own content, so the icon and both captions
+        // share the same centre line regardless of how wide the viewport is.
+        ARXPanel panel = new ARXPanel(new MigLayout("insets 32 20, gap 6 0, wrap 1", "[grow,fill]"));
         panel.setOpaque(false);
-        ARXLabel glyph = new ARXLabel(Icons.of("mdi:clock", 28, Theme.FAINT));
-        glyph.setHorizontalAlignment(SwingConstants.CENTER);
-        panel.add(glyph, "align center");
-        panel.add(new ARXLabel(I.translate("No tasks yet")).font(Theme.font(Font.BOLD, 14)).color(Theme.TEXT),
-                "align center");
-        panel.add(new ARXLabel(I.translate("Background work will appear here.")).font(Theme.font(Font.PLAIN, 12))
-                .color(Theme.MUTED), "align center");
+        panel.add(centered(new ARXLabel(Icons.of("mdi:clock", 28, Theme.FAINT))));
+        panel.add(centered(
+                new ARXLabel(I.translate("No tasks yet")).font(Theme.font(Font.BOLD, 14)).color(Theme.TEXT)));
+        panel.add(centered(new ARXLabel(I.translate("Background work will appear here.")).font(Theme.font(Font.PLAIN, 12))
+                .color(Theme.MUTED)));
         return panel;
+    }
+
+    private static ARXLabel centered(ARXLabel label) {
+        label.setHorizontalAlignment(SwingConstants.CENTER);
+        return label;
     }
 
     /** Left-aligns the card list and caps its width while still filling a narrow viewport. */
