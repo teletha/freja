@@ -19,6 +19,7 @@ import java.util.List;
 
 import org.eclipse.jgit.api.Git;
 import org.eclipse.jgit.lib.ConfigConstants;
+import org.eclipse.jgit.revwalk.RevCommit;
 import org.eclipse.jgit.transport.URIish;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -201,6 +202,51 @@ class GitSyncEngineTest {
         assertEquals(Outcome.SYNCED, result.outcome(), result.detail());
         assertEquals("local\n", Files.readString(added));
         assertEquals("remote\n", Files.readString(local.resolve("remote.txt")));
+    }
+
+    @Test
+    void pushesLocalCommitsWithoutCreatingAMergeCommit(@TempDir Path directory) throws Exception {
+        Path workspace = Files.createTempDirectory(directory, "run-");
+        Path bare = workspace.resolve("bare.git");
+        Path local = workspace.resolve("local");
+        setup(bare, local, "base\n");
+
+        commit(local, "local.txt", "local\n", "chore: local change");
+
+        Result result = GitSyncEngine.synchronize(local);
+
+        assertEquals(Outcome.SYNCED, result.outcome(), result.detail());
+        try (Git git = Git.open(local.toFile())) {
+            RevCommit head = git.log().setMaxCount(1).call().iterator().next();
+            assertEquals(1, head.getParentCount(), "the remote had no new commit, so no merge is needed");
+        }
+        Path second = workspace.resolve("second");
+        try (Git ignored = Git.cloneRepository().setURI(bare.toUri().toString()).setDirectory(second.toFile()).call()) {
+        }
+        assertEquals("local\n", Files.readString(second.resolve("local.txt")));
+    }
+
+    @Test
+    void fastForwardsWhenTheLocalSideHasNoChanges(@TempDir Path directory) throws Exception {
+        Path workspace = Files.createTempDirectory(directory, "run-");
+        Path bare = workspace.resolve("bare.git");
+        Path local = workspace.resolve("local");
+        setup(bare, local, "base\n");
+
+        Path second = workspace.resolve("second");
+        try (Git ignored = Git.cloneRepository().setURI(bare.toUri().toString()).setDirectory(second.toFile()).call()) {
+        }
+        commitAndPush(second, "remote.txt", "remote\n", "chore: remote change");
+
+        Result result = GitSyncEngine.synchronize(local);
+
+        assertEquals(Outcome.SYNCED, result.outcome(), result.detail());
+        assertEquals("remote\n", Files.readString(local.resolve("remote.txt")));
+        try (Git git = Git.open(local.toFile())) {
+            RevCommit head = git.log().setMaxCount(1).call().iterator().next();
+            assertEquals(1, head.getParentCount(), "a fast-forward must not add a merge commit");
+            assertEquals("chore: remote change", head.getShortMessage());
+        }
     }
 
     @Test

@@ -203,6 +203,23 @@ public final class GitSyncEngine {
             try (RevWalk walk = new RevWalk(repository)) {
                 RevCommit localHead = walk.parseCommit(local);
                 RevCommit remoteHead = walk.parseCommit(remote);
+
+                // A pull has nothing to integrate when the remote is already an ancestor.
+                if (walk.isMergedInto(remoteHead, localHead)) {
+                    return new Result(directory, branch, Outcome.UP_TO_DATE, "Up to date", null, List.of());
+                }
+
+                // The local side is behind: fast-forward instead of writing an empty merge commit.
+                if (walk.isMergedInto(localHead, remoteHead)) {
+                    String blocked = blockedPath(repository, remoteHead.getTree());
+                    if (blocked != null) {
+                        return failed(directory, "An untracked or ignored file would be overwritten: " + blocked);
+                    }
+                    updateBranch(repository, branch, local, remote, remoteHead.getTree());
+                    return new Result(directory, branch, Outcome.SYNCED, "Fast-forwarded to the remote", null,
+                            List.of());
+                }
+
                 String message = commitMessage(git, localHead, remoteHead, null);
                 Integration integration = integrate(repository, walk, localHead, remoteHead, null);
                 if (integration.conflicts().isEmpty()) {
@@ -278,6 +295,26 @@ public final class GitSyncEngine {
             try (RevWalk walk = new RevWalk(repository)) {
                 RevCommit localHead = walk.parseCommit(local);
                 RevCommit remoteHead = walk.parseCommit(remote);
+
+                // The remote is already contained in the local history: this is a plain push. Without
+                // this check a merge commit with an identical tree would be created and recorded as
+                // "integrate remote changes" with no changed files.
+                if (walk.isMergedInto(remoteHead, localHead)) {
+                    return push(git, directory, branch, upstream, Constants.R_HEADS + branch, remote,
+                            "Pushed local changes", Outcome.SYNCED, localCommit);
+                }
+
+                // The local side is an ancestor of the remote: a fast-forward needs no new commit.
+                if (walk.isMergedInto(localHead, remoteHead)) {
+                    String blocked = blockedPath(repository, remoteHead.getTree());
+                    if (blocked != null) {
+                        return failed(directory, "An untracked or ignored file would be overwritten: " + blocked);
+                    }
+                    updateBranch(repository, branch, local, remote, remoteHead.getTree());
+                    return new Result(directory, branch, Outcome.SYNCED, "Fast-forwarded to the remote", localCommit,
+                            List.of());
+                }
+
                 String message = commitMessage(git, localHead, remoteHead, localCommit);
                 Integration integration = integrate(repository, walk, localHead, remoteHead, null);
                 if (integration.conflicts().isEmpty()) {
