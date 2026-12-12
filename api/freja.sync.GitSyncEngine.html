@@ -19,10 +19,10 @@
 		<link href="https://cdn.jsdelivr.net/npm/ress@4.0.0/dist/ress.min.css" rel="stylesheet"/>
 		<link href="main.css" rel="stylesheet"/>
 	</head>
-	<body class="w">
-		<header class="N" date="2026-12-11">
-			<h1 class="O"><a href="index.html"><code>Freja</code></a></h1>
-			<nav class="L"><a href="api/main.html" id="API"><svg class="package">
+	<body class="y">
+		<header class="i" date="2026-12-12">
+			<h1 class="j"><a href="index.html"><code>Freja</code></a></h1>
+			<nav class="k"><a href="api/main.html" id="API"><svg class="package">
 						<use href="main.svg#package"/>
 					</svg>
 				</a><a href="doc/changelog.html" id="Activity"><svg class="activity">
@@ -35,28 +35,29 @@
 						<use href="main.svg#github"/>
 					</svg>
 				</a></nav>
-			<div class="P"><a aria-label="Change color scheme" id="theme"><svg class="sun">
+			<div class="l"><a aria-label="Change color scheme" id="theme"><svg class="sun">
 						<use href="main.svg#sun"/>
 					</svg><svg class="moon">
 						<use href="main.svg#moon"/>
 					</svg>
 				</a></div>
 		</header>
-		<nav class="h"></nav>
-		<article class="f" id="Article">
-			<section class="HB"><code class="l">freja.sync</code>
-				<h2 class="Class DB"><code class="IB">GitSyncEngine</code></h2>
-				<div class="t"></div><span class="A"><p>Synchronizes the repositories registered.</p><p>
-Every pass snapshots local changes into a local commit, fetches the remote,
-integrates it without touching the working tree, and pushes the result. The
-only operation left to the user is choosing &quot;local&quot; or &quot;remote&quot; for each
-file whose conflicting lines cannot be merged mechanically.
+		<nav class="s"></nav>
+		<article class="P" id="Article">
+			<section class="IB"><code class="JB">freja.sync</code>
+				<h2 class="Class f"><code class="KB">GitSyncEngine</code></h2>
+				<div class="g"></div><span class="A"><p>Synchronizes the repositories registered.</p><p>
+A full pass snapshots local changes into a local commit, fetches the remote, integrates it and
+pushes the result. A pull pass fetches and integrates the remote only: it never commits the
+working tree and never pushes, so background synchronization cannot publish local work. The
+only operation left to the user after either pass is choosing &quot;local&quot; or &quot;remote&quot; for each file
+whose conflicting lines cannot be merged mechanically.
 </p></span></section>
 		</article>
-		<aside class="x">
-			<div class="a"></div>
+		<aside class="Q">
+			<div class="c"></div>
 		</aside>
-		<footer class="k">
+		<footer class="O">
 			<p>Powered by <a href="https://github.com/teletha/evergarden" target="_">Evergarden</a></p>
 		</footer>
 	</body>
